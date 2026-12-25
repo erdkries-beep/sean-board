@@ -968,6 +968,25 @@ html, body {
 .mode-pt { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.45); font-family: "Pretendard Variable", "Pretendard", sans-serif; font-size: 11px; font-weight: 800; vertical-align: middle; }
 .eg-note { font-family: "Pretendard Variable", "Pretendard", sans-serif; font-size: 11px; font-weight: 700; color: var(--ink-muted); }
 .eg-cap-note { flex-shrink: 0; text-align: center; padding: 4px 8px; border-radius: 10px; background: var(--mint-soft); color: #0B7A5E; font-size: 11px; font-weight: 800; line-height: 1.3; }
+.eng-note-row { flex-shrink: 0; text-align: center; padding: 5px 8px; border-radius: 10px; background: var(--mint-soft); color: #0B7A5E; font-size: 11.5px; font-weight: 800; line-height: 1.3; }
+/* 오늘 탭 통합 스크롤 보드 (서브탭 없이 3섹션을 한 카드에) */
+.today-card { overflow-y: auto; -webkit-overflow-scrolling: touch; gap: 8px; padding: 12px 12px 16px; }
+.today-card .chk-list { flex: none; overflow: visible; gap: 6px; }
+.today-card .chk-list .chk-item { flex: none; height: auto; min-height: 46px; max-height: none; padding: 7px 10px; }
+.today-card .chk-list .chk-row { flex: none; height: auto; min-height: 46px; max-height: none; }
+.today-card .chk-list .chk-row .chk-item { height: auto; max-height: none; }
+.today-card .bonus-row .bonus-pill { min-height: 42px; font-size: 12.5px; }
+.today-sec-head { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 2px; }
+.today-sec-title { margin: 0; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 16px; color: var(--ink); }
+.today-sec-count { flex-shrink: 0; padding: 2px 8px; border-radius: 999px; background: var(--card-soft); font-size: 11px; font-weight: 800; color: var(--ink-muted); }
+.today-sec-count.ok { background: var(--mint-soft); color: #0B7A5E; }
+.today-divider { flex-shrink: 0; height: 2px; border-radius: 2px; background: var(--line); margin: 4px 0 2px; }
+.math-slots { flex-shrink: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.math-slot { min-height: 46px; padding: 3px 4px; border: 2px solid var(--line); border-bottom-width: 4px; border-radius: 12px; background: var(--card-soft); color: var(--ink); font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 14px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.1; }
+.math-slot small { font-family: "Pretendard Variable", "Pretendard", sans-serif; font-size: 10px; font-weight: 800; color: var(--ink-muted); }
+.math-slot.done { background: var(--mint-soft); border-color: var(--mint); color: #0B7A5E; }
+.math-slot.done small { color: #087F5B; }
+.math-slot:active { transform: translateY(2px); border-bottom-width: 2px; }
 .eg-gain { font-family: "Pretendard Variable", "Pretendard", sans-serif; font-size: 11.5px; font-weight: 800; color: #0B7A5E; }
 .dia-card { display: flex; flex-direction: column; gap: 4px; padding: 10px 11px; border-radius: 14px; background: linear-gradient(135deg, #E7F5FF, #F3F0FF); border: 2px solid #C5DCF7; }
 .dia-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -1101,8 +1120,8 @@ const DAILY_TASKS = [
   { id: "epic2", title: "Epic! 영어책 2권 읽기", sub: "오늘 두 번째 책 (2/2)" },
   { id: "hanja", title: "기탄한자 B2 5호 · 1장", sub: "기탄한자 B2집 5호 (49a~60a)" },
   { id: "guk", title: "기탄국어 F-1 · 2장", sub: "F-1 시작 · 하루 2장 목표 (세부 페이지 확인 전)" },
-  { id: "math", title: "기탄수학 H-1 풀기", sub: "7~10회 중 오늘 분량" },
-  { id: "eng", title: "윤선생 영어 복습", sub: "단어판 놀이 · 빠진 곳 체크" }
+  { id: "math", title: "기탄숙제 · 1페이지씩", sub: "7~10회 중 오늘 분량" },
+  { id: "eng", title: "윤선생 패드수업", sub: "단어판 놀이 · 빠진 곳 체크" }
 ];
 
 function todayKey() {
@@ -1121,7 +1140,7 @@ function todayLabel() {
 }
 function dailyFlagKey(id) { return `daily_${todayKey()}_${id}`; }
 function dailyDoneCount() { return DAILY_TASKS.filter(t => getFlag(dailyFlagKey(t.id))).length; }
-const ROUTINE_LABEL = { epic1: "Epic 1권", epic2: "Epic 2권", hanja: "한자", guk: "기탄국어", math: "기탄수학", eng: "윤선생 영어" };
+const ROUTINE_LABEL = { epic1: "Epic 1권", epic2: "Epic 2권", hanja: "한자", guk: "기탄국어", math: "기탄숙제", eng: "윤선생 패드수업" };
 
 const ENG_CHECKS = [
   { id: "chk_eng_p2", title: "p.2 desk·bag 고치고 pencil 뜻 쓰기", sub: "cest→desk · bug→bag · 연필" },
@@ -1166,7 +1185,7 @@ function routinePts(stateMap) { return cfgNum(stateMap, "cfg_routine", 10); }
 const ROUTINE_IDS = ["epic1", "epic2", "hanja", "guk", "math", "eng"];
 // ×5 스케일 확정 기본값 (한자·에픽 5P, 윤선생 25P, 국어·수학 10P) — parent.html 밸런스 설정에서 언제든 수정
 const ROUTINE_DEFAULTS = { epic1: 5, epic2: 5, hanja: 5, guk: 10, math: 10, eng: 25 };
-const SCALE_DEFAULTS = { cfg_r_epic1: "5", cfg_r_epic2: "5", cfg_r_hanja: "5", cfg_r_guk: "10", cfg_r_math: "10", cfg_r_eng: "25", cfg_e_quiz: "1", cfg_e_spell: "2", cfg_e_sent: "2", cfg_m_cap: "30", cfg_e_cap: "30", cpnp_yt30: "80", cpnp_hanja_skip: "30", cpnp_epic_skip: "60", cpnp_eng_skip: "150" };
+const SCALE_DEFAULTS = { cfg_r_epic1: "5", cfg_r_epic2: "5", cfg_r_hanja: "5", cfg_r_guk: "10", cfg_r_math: "10", cfg_r_eng: "25", cfg_e_quiz: "1", cfg_e_spell: "2", cfg_e_sent: "2", cfg_eng_chk: "1", cfg_m_cap: "30", cfg_e_cap: "30", cpnp_yt30: "80", cpnp_hanja_skip: "30", cpnp_epic_skip: "60", cpnp_eng_skip: "150" };
 function routineDefPts(taskId) {
   return Object.prototype.hasOwnProperty.call(ROUTINE_DEFAULTS, taskId) ? ROUTINE_DEFAULTS[taskId] : 10;
 }
@@ -1205,6 +1224,8 @@ function englishQuizPts(stateMap, mode) {
   if (mode === "sentence") return cfgNum(stateMap, "cfg_e_sent", 2);
   return cfgNum(stateMap, "cfg_e_quiz", 1);
 }
+// 이번 주 영어 리뷰 (chk_eng_* 완료 항목당, 체크 해제 시 자동 차감)
+function engReviewPts(stateMap) { return cfgNum(stateMap, "cfg_eng_chk", 1); }
 function seedScaleDefaults(stateMap) {
   // 아직 값이 없는 키만 ×5 스케일 기본값으로 채움 (이미 저장한 값은 건드리지 않음)
   const s = stateMap || {};
@@ -1372,7 +1393,7 @@ function calcPoints(stateMap) {
   const s = stateMap || {};
   const bp = bonusPts(s, "book");
   const cp = bonusPts(s, "comic");
-  let daily = 0, bookN = 0, comicN = 0, box = 0, mgp = 0, egp = 0, padj = 0;
+  let daily = 0, bookN = 0, comicN = 0, box = 0, mgp = 0, egp = 0, engChkN = 0, padj = 0;
   Object.keys(s).forEach(function (k) {
     const v = String(s[k]);
     if (k.indexOf("daily_") === 0 && v === "1" && /^daily_\d{4}-\d{2}-\d{2}_/.test(k)) {
@@ -1380,6 +1401,7 @@ function calcPoints(stateMap) {
       if (m) daily += dailyTaskPts(s, m[2]);
       return;
     }
+    if (k.indexOf("chk_eng_") === 0 && v === "1") { engChkN++; return; }
     if (k.indexOf("bonus_") === 0) {
       const mb = k.match(/^bonus_(\d{4}-\d{2}-\d{2})_(book|comic)$/);
       if (mb) {
@@ -1394,10 +1416,11 @@ function calcPoints(stateMap) {
     if (k.indexOf("padj_") === 0) { padj += _intVal(String(v).split(":")[0]); return; }
   });
   const bonus = bookN * bp + comicN * cp;
-  const total = daily + bonus + box + mgp + egp + padj;
+  const engReview = engChkN * engReviewPts(s);
+  const total = daily + bonus + box + mgp + egp + engReview + padj;
   let spent = 0;
   cpnList(s).forEach(function (c) { if (c.state === "req" || c.state === "used") spent += c.cost; });
-  return { daily: daily, bonus: bonus, box: box, mgp: mgp, egp: egp, padj: padj, total: total, spent: spent, available: total - spent };
+  return { daily: daily, bonus: bonus, box: box, mgp: mgp, egp: egp, engReview: engReview, padj: padj, total: total, spent: spent, available: total - spent };
 }
 function subjectDayDone(s, sub, day) {
   if (sub.dailyIds) {
@@ -1501,10 +1524,12 @@ function pointsLedger(stateMap) {
   const s = stateMap || {};
   const bp = bonusPts(s, "book");
   const cp = bonusPts(s, "comic");
-  const taskNames = { epic1: "Epic 1권", epic2: "Epic 2권", hanja: "한자", guk: "기탄국어", math: "기탄수학", eng: "윤선생 영어" };
+  const taskNames = { epic1: "Epic 1권", epic2: "Epic 2권", hanja: "한자", guk: "기탄국어", math: "기탄숙제", eng: "윤선생 패드수업" };
   const out = [];
+  let engChkN = 0;
   Object.keys(s).forEach(function (k) {
     const v = String(s[k]);
+    if (k.indexOf("chk_eng_") === 0 && v === "1") { engChkN++; return; }
     if (k.indexOf("daily_") === 0 && v === "1") {
       const m = k.match(/^daily_(\d{4}-\d{2}-\d{2})_(.+)$/);
       if (!m) return;
@@ -1574,6 +1599,10 @@ function pointsLedger(stateMap) {
       return;
     }
   });
+  if (engChkN > 0) {
+    const engAmt = engChkN * engReviewPts(s);
+    if (engAmt) out.push({ ts: 0, date: "", label: "영어 리뷰" + (engChkN > 1 ? " ×" + engChkN : ""), amount: engAmt, kind: "engReview" });
+  }
   out.sort(function (a, b) { return (b.ts - a.ts) || (a.label < b.label ? -1 : 1); });
   return out;
 }
@@ -2803,50 +2832,52 @@ function renderBonusRow(today) {
 }
 
 function renderChecklist() {
-  const mode = state.checkTab;
   const today = todayKey();
   const st = readLocalFlags();
   const dia = calcDiamonds(st, today);
-  let items;
-  if (mode === "eng") {
-    items = ENG_CHECKS.map(c => ({ id: c.id, title: c.title, sub: c.sub, done: getFlag(c.id) }));
-  } else if (mode === "math") {
-    items = MATH_SHEETS.map(s => ({ id: s.chkId, title: s.chkTitle, sub: s.chkSub, done: getFlag(s.chkId) }));
-  }
-  return el("div", { class: "board-card" }, [
-    el("div", { class: "pill-row" }, [
-      el("button", { class: "pill-btn" + (mode === "daily" ? " active" : ""), onclick: () => { state.checkTab = "daily"; render(); } }, [
-        el("span", { text: `오늘 ${todayLabel()}` }),
-        el("small", { text: `${dailyDoneCount()}/${DAILY_TASKS.length} 완료` })
-      ]),
-      el("button", { class: "pill-btn" + (mode === "eng" ? " active" : ""), onclick: () => { state.checkTab = "eng"; render(); } }, [
-        el("span", { text: "영어 숙제" }),
-        el("small", { text: `${engDoneCount()}/${ENG_CHECKS.length} 완료` })
-      ]),
-      el("button", { class: "pill-btn" + (mode === "math" ? " active" : ""), onclick: () => { state.checkTab = "math"; render(); } }, [
-        el("span", { text: "수학 H-1" }),
-        el("small", { text: `${mathDoneCount()}/${MATH_SHEETS.length}장` })
-      ])
+  const engPts = engReviewPts(st);
+  const engItems = ENG_CHECKS.map(c => ({ id: c.id, title: c.title, sub: c.sub, done: getFlag(c.id) }));
+  const mathItems = MATH_SHEETS.map(s => ({ id: s.chkId, title: s.chkTitle, sub: s.chkSub, done: getFlag(s.chkId) }));
+  const engList = el("div", { class: "chk-list" }, engItems.map(it => el("button", {
+    class: "chk-item" + (it.done ? " done" : ""),
+    onclick: () => {
+      const was = it.done;
+      toggleFlag(it.id);
+      playTone(was ? "tap" : "ok");
+      if (!was && it.id.indexOf("chk_eng_") === 0) showPointPop(engReviewPts(readLocalFlags()), "영어 리뷰");
+      render();
+    }
+  }, [
+    el("span", { class: "chk-box", text: it.done ? "✓" : "" }),
+    el("span", { class: "chk-text" }, [
+      el("span", { class: "chk-title", text: it.title }),
+      el("span", { class: "chk-sub", text: it.sub })
     ]),
-    mode === "daily" ? renderDailyList(today) :
-      el("div", { class: "chk-list" }, items.map(it => el("button", {
-        class: "chk-item" + (it.done ? " done" : ""),
-        onclick: () => {
-          toggleFlag(it.id);
-          playTone(it.done ? "tap" : "ok");
-          render();
-        }
-      }, [
-        el("span", { class: "chk-box", text: it.done ? "✓" : "" }),
-        el("span", { class: "chk-text" }, [
-          el("span", { class: "chk-title", text: it.title }),
-          el("span", { class: "chk-sub", text: it.sub })
-        ])
-      ]))),
-    mode === "math" ? el("div", { class: "action-row" }, [
-      el("button", { class: "btn btn-primary", text: "연산도전! 풀러 가기 →", onclick: () => { state.tab = "math"; render(); } })
-    ]) : mode === "daily" ? renderBonusRow(today) : null,
-    mode === "daily" ? el("div", { class: "dia-chip-row" }, [
+    el("span", { class: "chk-pt", text: "+" + engPts + "P" })
+  ])));
+  const mathSlots = el("div", { class: "math-slots" }, mathItems.map(it => el("button", {
+    class: "math-slot" + (it.done ? " done" : ""),
+    title: it.title + " · 1장 체크",
+    onclick: () => {
+      toggleFlag(it.id);
+      playTone(it.done ? "tap" : "ok");
+      render();
+    }
+  }, [
+    el("span", { text: (it.done ? "✓ " : "") + it.title }),
+    el("small", { text: it.done ? "완료" : "체크" })
+  ])));
+  function secHead(title, countTxt, ok) {
+    return el("div", { class: "today-sec-head" }, [
+      el("h2", { class: "today-sec-title", text: title }),
+      el("span", { class: "today-sec-count" + (ok ? " ok" : ""), text: countTxt })
+    ]);
+  }
+  return el("div", { class: "board-card today-card", id: "todayBoard" }, [
+    secHead("오늘 할 일 · " + todayLabel(), dailyDoneCount() + "/" + DAILY_TASKS.length + " 완료", dailyDoneCount() >= DAILY_TASKS.length),
+    renderDailyList(today),
+    renderBonusRow(today),
+    el("div", { class: "dia-chip-row" }, [
       el("button", {
         class: "dia-chip", id: "diaChip", title: "다이아 & 무한쇼핑권 (눌러서 쿠폰 상점 열기)", onclick: openShop
       }, [
@@ -2856,7 +2887,18 @@ function renderChecklist() {
         el("span", { class: "dia-chip-sep", text: "·" }),
         el("span", { text: "이번 주 " + dia.weekDone + "/5일" })
       ])
-    ]) : null
+    ]),
+    el("div", { class: "today-divider" }),
+    secHead("이번 주 영어 리뷰", engDoneCount() + "/" + ENG_CHECKS.length + " 완료", engDoneCount() >= ENG_CHECKS.length),
+    el("div", { class: "eng-note-row", text: "교재 복습 · 이번 주 안에 천천히 — 완료할 때마다 +" + engPts + "P" }),
+    engList,
+    el("div", { class: "today-divider" }),
+    secHead("기탄숙제 (1장씩 체크)", mathDoneCount() + "/" + MATH_SHEETS.length + "장", mathDoneCount() >= MATH_SHEETS.length),
+    mathSlots,
+    el("div", { class: "eng-note-row", text: "오늘 푼 기탄숙제 장을 하나씩 체크해요 · 완료 포인트는 위 「기탄숙제 · 1페이지씩」 체크에서 +" + routinePtsFor(st, "math") + "P" }),
+    el("div", { class: "action-row" }, [
+      el("button", { class: "btn btn-primary", text: "연산도전! 풀러 가기 →", onclick: () => { state.tab = "math"; render(); } })
+    ])
   ]);
 }
 
