@@ -1061,6 +1061,7 @@ html, body {
 .book-prog-txt { font-size: 11px; font-weight: 700; color: var(--ink-muted); }
 .mode-grid.mode-grid-5 { grid-template-columns: repeat(2, 1fr); grid-template-rows: none; grid-auto-rows: minmax(74px, auto); gap: 9px; }
 .mode-gram { background: #7B5BE6; box-shadow: 0 5px 0 #5A3FC0; }
+.quiz-body.gram-body { flex: none; justify-content: flex-start; gap: 9px; }
 .gram-tag { align-self: flex-start; display: inline-block; padding: 3px 10px; border-radius: 999px; background: #EFE9FF; color: #4B32A8; font-size: 12px; font-weight: 800; }
 .gram-q { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 23px; color: var(--ink); line-height: 1.3; word-break: keep-all; }
 .gram-choices { display: flex; flex-direction: column; gap: 8px; }
@@ -3170,7 +3171,7 @@ function renderGrammar() {
   const next = () => { state.idx++; if (state.idx < state.items.length) loadGrammar(); render(); };
   return el("div", { class: "board-card" }, [
     renderProgHeader("← 영어", () => { state.engView = "menu"; render(); }),
-    el("div", { class: "quiz-body" }, [
+    el("div", { class: "quiz-body gram-body" }, [
       el("span", { class: "gram-tag", text: g.tag }),
       el("div", { class: "gram-q", text: g.q }),
       el("div", { class: "gram-choices" }, state.gramChoices.map((c, i) => {
