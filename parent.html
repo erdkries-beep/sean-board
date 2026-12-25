@@ -1,0 +1,1181 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#2D7DD2">
+<title>Sean Board · 엄마 관리</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #2D7DD2; --board-dots: rgba(255,255,255,0.14);
+  --card: #FFFFFF; --card-soft: #F2F7FD; --ink: #162436; --ink-muted: #4B607A;
+  --mint: #0CA678; --mint-edge: #087F5B; --mint-soft: #E6FCF5;
+  --coral: #E8594F; --coral-edge: #C23B32; --coral-soft: #FFF0EE;
+  --blue-btn: #2266B0; --blue-edge: #174B84; --line: #D4E2F2;
+  --tile: #FFD43B; --tile-edge: #D9A400; --tile-ink: #241A00;
+  --tile-used: #DCE6F2; --tile-used-ink: #7A8DA6;
+  --shadow: 0 8px 20px rgba(13, 44, 82, 0.22);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; min-height: 100%; background-color: var(--bg); background-image: radial-gradient(var(--board-dots) 2px, transparent 2px); background-size: 22px 22px; color: var(--ink); font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+.wrap { width: 100%; max-width: 640px; margin: 0 auto; padding: max(10px, env(safe-area-inset-top)) 12px max(24px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; }
+.hdr { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.hdr h1 { margin: 0; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(18px, 5vw, 22px); color: #FFFFFF; letter-spacing: 0.2px; white-space: nowrap; }
+.hdr-actions { display: flex; align-items: center; gap: 6px; }
+.sync-btn { position: relative; width: 38px; height: 38px; border: none; border-radius: 12px; background: rgba(255,255,255,0.94); box-shadow: 0 3px 0 rgba(16,48,86,0.24); font-size: 17px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.sync-dot { position: absolute; right: -4px; bottom: -4px; width: 11px; height: 11px; border-radius: 50%; border: 2.5px solid #FFFFFF; background: #9FB3C8; }
+.sync-btn.st-synced .sync-dot { background: #0CA678; }
+.sync-btn.st-pending .sync-dot { background: #FFB020; }
+.sync-btn.st-syncing .sync-dot { background: #FFB020; }
+.sync-btn.st-error .sync-dot { background: #E8594F; }
+.hdr-link { display: inline-flex; align-items: center; min-height: 36px; padding: 0 11px; border-radius: 11px; background: rgba(255,255,255,0.94); color: #162436; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 13.5px; text-decoration: none; box-shadow: 0 3px 0 rgba(16,48,86,0.24); white-space: nowrap; }
+.tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; background: rgba(12,42,78,0.22); padding: 4px; border-radius: 14px; }
+.tab { min-height: 40px; border: none; border-radius: 11px; background: transparent; color: rgba(255,255,255,0.9); font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 15px; cursor: pointer; }
+.tab.active { background: #FFFFFF; color: #162436; box-shadow: 0 3px 0 rgba(16,48,86,0.2); }
+.card { background: var(--card); border-radius: 18px; padding: 12px 13px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; }
+.card-title { margin: 0; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 16px; color: var(--ink); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.card-title small { font-family: "Pretendard Variable", "Pretendard", sans-serif; font-size: 11px; font-weight: 700; color: var(--ink-muted); }
+.pts-big { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 34px; color: #0B7A5E; line-height: 1; }
+.pts-big.neg { color: var(--coral-edge); }
+.muted { font-size: 11.5px; font-weight: 600; color: var(--ink-muted); line-height: 1.45; word-break: keep-all; }
+.stat-line { display: flex; flex-wrap: wrap; gap: 5px; }
+.stat-chip { padding: 3px 8px; border-radius: 999px; background: var(--card-soft); font-size: 11.5px; font-weight: 700; color: var(--ink); }
+.stat-chip.ok { background: var(--mint-soft); color: #0B7A5E; }
+.stat-chip.warn { background: #FFF3BF; color: #8A5A00; }
+.stat-chip.bad { background: var(--coral-soft); color: var(--coral-edge); }
+.carry-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.carry-cell { padding: 7px 6px; border-radius: 11px; background: var(--card-soft); border: 2px solid var(--line); text-align: center; font-size: 11px; font-weight: 700; color: var(--ink); line-height: 1.3; }
+.carry-cell b { display: block; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 18px; }
+.carry-cell.has { background: #FFF9DB; border-color: #E0A800; color: #241A00; }
+table.week { width: 100%; border-collapse: collapse; font-size: 11px; font-weight: 700; }
+table.week th { padding: 3px 1px; color: var(--ink-muted); font-size: 10px; font-weight: 800; text-align: center; }
+table.week td { padding: 5px 1px; text-align: center; border-top: 1px solid var(--line); color: var(--ink); }
+table.week td.date { text-align: left; font-size: 10.5px; white-space: nowrap; padding-left: 2px; }
+table.week tr.today td { background: var(--card-soft); }
+table.week td.o { color: #0B7A5E; }
+table.week td.arrow { color: #C77800; }
+table.week td.skip { color: var(--blue-btn); }
+table.week td.carryout { color: var(--coral-edge); font-size: 10.5px; }
+.cpn-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 9px; border-radius: 12px; background: var(--card-soft); border: 2px solid var(--line); }
+.cpn-item.req { background: #FFF9DB; border-color: #E0A800; }
+.cpn-item.cancel { opacity: 0.6; }
+.cpn-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cpn-name { font-size: 12.5px; font-weight: 800; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cpn-sub { font-size: 10.5px; font-weight: 600; color: var(--ink-muted); }
+.cpn-actions { display: flex; gap: 4px; flex-shrink: 0; }
+.mini-btn { min-height: 34px; padding: 3px 8px; border: none; border-radius: 9px; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.mini-btn.ok { background: var(--mint); color: #fff; box-shadow: 0 2px 0 var(--mint-edge); }
+.mini-btn.warn { background: var(--tile); color: var(--tile-ink); box-shadow: 0 2px 0 var(--tile-edge); }
+.mini-btn.grey { background: var(--tile-used); color: var(--tile-used-ink); }
+.badge { flex-shrink: 0; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800; white-space: nowrap; }
+.badge.req { background: #FFE8A3; color: #8A5A00; }
+.badge.used { background: var(--mint-soft); color: #0B7A5E; }
+.badge.cancel { background: var(--tile-used); color: var(--tile-used-ink); }
+.badge.auto { background: var(--coral-soft); color: var(--coral-edge); }
+.badge.def { background: #E7F1FF; color: var(--blue-btn); }
+.row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+input[type="text"], input[type="number"], input[type="url"], input[type="date"] { min-height: 38px; padding: 6px 9px; border: 2px solid var(--line); border-radius: 10px; background: var(--card-soft); color: var(--ink); font-family: inherit; font-size: 13.5px; font-weight: 600; outline: none; }
+input:focus { border-color: var(--blue-btn); background: var(--card); }
+.field { display: flex; flex-direction: column; gap: 3px; font-size: 11px; font-weight: 700; color: var(--ink-muted); min-width: 0; }
+.field input { width: 100%; }
+.grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.btn { min-height: 40px; padding: 6px 12px; border: none; border-radius: 11px; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 14px; cursor: pointer; }
+.btn-primary { background: var(--mint); color: #fff; box-shadow: 0 3px 0 var(--mint-edge); }
+.btn-warn { background: var(--tile); color: var(--tile-ink); box-shadow: 0 3px 0 var(--tile-edge); }
+.btn-secondary { background: var(--card-soft); color: var(--ink); border: 2px solid var(--line); }
+.btn-danger { background: var(--coral); color: #fff; box-shadow: 0 3px 0 var(--coral-edge); }
+.ledger { display: flex; flex-direction: column; gap: 4px; max-height: 320px; overflow-y: auto; }
+.ledger-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 8px; border-radius: 9px; background: var(--card-soft); font-size: 11.5px; font-weight: 700; color: var(--ink); }
+.ledger-left { min-width: 0; display: flex; align-items: baseline; gap: 5px; }
+.ledger-date { flex-shrink: 0; font-size: 10px; font-weight: 600; color: var(--ink-muted); }
+.ledger-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ledger-amt { flex-shrink: 0; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 13px; }
+.ledger-amt.plus { color: #0B7A5E; }
+.ledger-amt.minus { color: var(--coral-edge); }
+.ledger-amt.zero { color: var(--ink-muted); }
+.preview-note { background: #FFF3BF; color: #6B4A00; border-radius: 12px; padding: 8px 10px; font-size: 12px; font-weight: 800; line-height: 1.4; }
+.preview-frame { width: 100%; height: min(82vh, 780px); border: 3px solid rgba(255,255,255,0.75); border-radius: 22px; background: #fff; box-shadow: var(--shadow); }
+.empty { font-size: 12px; font-weight: 600; color: var(--ink-muted); padding: 4px 2px; }
+.toast { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translate(-50%, 16px); max-width: min(92vw, 440px); padding: 10px 16px; border-radius: 999px; background: rgba(18,34,54,0.94); color: #fff; font-size: 13px; font-weight: 700; text-align: center; opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; z-index: 120; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.ok { background: #0B7A5E; }
+.toast.bad { background: #B3392F; }
+.toast.warn { background: #8A6410; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+/* ===== 엄마 관리 페이지 (parent.html) — index.html 과 같은 localStorage/시트 키 사용 ===== */
+const CFG = {
+  api: "seanboard_api",
+  key: "seanboard_key",
+  pending: "seanboard_pending",
+  last: "seanboard_last_sync"
+};
+const FLAG_PREFIXES = ["daily_", "chk_eng_", "chk_math_", "star_", "box_", "mgp_", "mgc_", "cpn_", "cpnp_", "padj_", "def_", "ad_", "cd_", "carry_", "bonus_", "cfg_", "rstart"];
+const ROUTINES = [
+  { id: "epic1", label: "Epic1" },
+  { id: "epic2", label: "Epic2" },
+  { id: "hanja", label: "한자" },
+  { id: "guk", label: "국어" },
+  { id: "math", label: "수학" },
+  { id: "eng", label: "영어" }
+];
+const DAILY_TASKS = ROUTINES.map(function (r) { return { id: r.id }; });
+
+function isFlagKey(k) {
+  for (let i = 0; i < FLAG_PREFIXES.length; i++) {
+    if (k.indexOf(FLAG_PREFIXES[i]) === 0) return true;
+  }
+  return false;
+}
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) {
+  try { if (v === null || v === undefined) localStorage.removeItem(k); else localStorage.setItem(k, String(v)); } catch (e) {}
+}
+function getFlag(k) { return lsGet(k) === "1"; }
+function getVal(k) { return lsGet(k); }
+function readLocalFlags() {
+  const out = {};
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !isFlagKey(k)) continue;
+      const v = localStorage.getItem(k);
+      if (v === null || v === "" || v === "0") continue;
+      out[k] = String(v);
+    }
+  } catch (e) {}
+  return out;
+}
+function todayKey() {
+  try {
+    const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+    const map = {};
+    parts.forEach(function (p) { map[p.type] = p.value; });
+    return map.year + "-" + map.month + "-" + map.day;
+  } catch (e) {
+    return new Date().toISOString().slice(0, 10);
+  }
+}
+function todayLabel() {
+  const k = todayKey();
+  return k.slice(5, 7) + "/" + k.slice(8, 10);
+}
+
+/* =====================================================================
+   [POINTS-START] 포인트 · 쿠폰 상점 · 내일로 미루기 · 누적 이월 (순수 계산)
+   - index.html 과 parent.html 이 완전히 같은 함수를 사용합니다.
+   - 모든 상태는 { key: "문자열 값" } 객체(stateMap)로 넘겨받습니다.
+   ===================================================================== */
+const COUPONS = [
+  { id: "yt30", name: "유튜브 30분", price: 80, emoji: "📺" },
+  { id: "hanja_skip", name: "오늘 한자 면제", price: 100, emoji: "✏️" },
+  { id: "epic_skip", name: "오늘 에픽 면제", price: 120, emoji: "📚" },
+  { id: "eng_skip", name: "오늘 윤선생 면제", price: 150, emoji: "🔤" }
+];
+const SUBJECTS = [
+  { subj: "hanja", skipId: "hanja_skip", dailyId: "hanja", name: "한자" },
+  { subj: "epic", skipId: "epic_skip", dailyIds: ["epic1", "epic2"], name: "에픽" },
+  { subj: "eng", skipId: "eng_skip", dailyId: "eng", name: "윤선생" }
+];
+const ATT_DATE = "2026-12-25";
+
+function _intVal(v) {
+  const n = parseInt(String(v === null || v === undefined ? "" : v), 10);
+  return isFinite(n) ? n : 0;
+}
+function cfgNum(stateMap, key, def) {
+  const raw = stateMap ? stateMap[key] : null;
+  if (raw === undefined || raw === null || String(raw) === "") return def;
+  const n = parseInt(String(raw), 10);
+  return isFinite(n) && n >= 0 ? n : def;
+}
+function routinePts(stateMap) { return cfgNum(stateMap, "cfg_routine", 10); }
+function bonusPts(stateMap, kind) {
+  return kind === "book" ? cfgNum(stateMap, "cfg_book", 20) : cfgNum(stateMap, "cfg_comic", 5);
+}
+function dateKeyTs(d) {
+  const p = String(d || "").split("-");
+  if (p.length !== 3) return 0;
+  return Date.UTC(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10)) / 1000;
+}
+function shiftDateKey(key, delta) {
+  const p = String(key).split("-");
+  const d = new Date(Date.UTC(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10) + delta));
+  const mm = d.getUTCMonth() + 1, dd = d.getUTCDate();
+  return d.getUTCFullYear() + "-" + (mm < 10 ? "0" : "") + mm + "-" + (dd < 10 ? "0" : "") + dd;
+}
+function parseCpnValue(v) {
+  const parts = String(v === null || v === undefined ? "" : v).split(":");
+  if (parts.length < 4) return null;
+  const id = parts[0];
+  const cost = _intVal(parts[1]);
+  const date = parts[2];
+  const st = parts[3];
+  if (!id || (st !== "req" && st !== "used" && st !== "cancel")) return null;
+  return { id: id, cost: cost, date: date, state: st };
+}
+function cpnList(stateMap) {
+  const out = [];
+  Object.keys(stateMap || {}).forEach(function (k) {
+    if (k.indexOf("cpn_") !== 0) return;
+    const c = parseCpnValue(stateMap[k]);
+    if (!c) return;
+    const m = k.match(/^cpn_(\d+)_/);
+    c.key = k;
+    c.ts = m ? parseInt(m[1], 10) : (dateKeyTs(c.date) + 43200);
+    out.push(c);
+  });
+  out.sort(function (a, b) { return (b.ts - a.ts) || (a.key < b.key ? 1 : -1); });
+  return out;
+}
+function couponBase(id) {
+  for (let i = 0; i < COUPONS.length; i++) if (COUPONS[i].id === id) return COUPONS[i].price;
+  return 0;
+}
+function couponName(id) {
+  for (let i = 0; i < COUPONS.length; i++) if (COUPONS[i].id === id) return COUPONS[i].name;
+  return id;
+}
+function subjName(subj) {
+  for (let i = 0; i < SUBJECTS.length; i++) if (SUBJECTS[i].subj === subj) return SUBJECTS[i].name;
+  return subj;
+}
+function couponPrice(stateMap, id) {
+  const v = _intVal(stateMap ? stateMap["cpnp_" + id] : "");
+  return v > 0 ? v : couponBase(id);
+}
+function deferralCost(stateMap, subOrSkipId) {
+  const skipId = (subOrSkipId === "hanja" || subOrSkipId === "epic" || subOrSkipId === "eng") ? (subOrSkipId + "_skip") : subOrSkipId;
+  return Math.round(couponPrice(stateMap, skipId) / 3);
+}
+function parsePadjValue(v) {
+  const parts = String(v === null || v === undefined ? "" : v).split(":");
+  return { delta: _intVal(parts[0]), date: parts[1] || "", memo: parts.slice(2).join(":") || "" };
+}
+function makePadjValue(delta, dateKey, memo) {
+  const m = String(memo === null || memo === undefined ? "" : memo).replace(/[|:\r\n]/g, " ").trim().slice(0, 60);
+  return String(delta) + ":" + dateKey + ":" + (m || "-");
+}
+function setCpnStateValue(v, newState) {
+  const c = parseCpnValue(v);
+  if (!c) return null;
+  return c.id + ":" + c.cost + ":" + c.date + ":" + newState;
+}
+function rollBoxPick(r) {
+  if (r < 0.40) return 10;
+  if (r < 0.75) return 20;
+  if (r < 0.95) return 30;
+  return 50;
+}
+function mathPointsForLevel(level, stateMap) {
+  if (level === "easy") return cfgNum(stateMap, "cfg_m_easy", 1);
+  if (level === "hard") return cfgNum(stateMap, "cfg_m_hard", 3);
+  return cfgNum(stateMap, "cfg_m_mid", 2);
+}
+function calcPoints(stateMap) {
+  const s = stateMap || {};
+  const rp = routinePts(s);
+  const bp = bonusPts(s, "book");
+  const cp = bonusPts(s, "comic");
+  let dailyN = 0, bookN = 0, comicN = 0, box = 0, mgp = 0, padj = 0;
+  Object.keys(s).forEach(function (k) {
+    const v = String(s[k]);
+    if (k.indexOf("daily_") === 0 && v === "1" && /^daily_\d{4}-\d{2}-\d{2}_/.test(k)) { dailyN++; return; }
+    if (k.indexOf("bonus_") === 0 && v === "1") {
+      if (/^bonus_\d{4}-\d{2}-\d{2}_book$/.test(k)) bookN++;
+      else if (/^bonus_\d{4}-\d{2}-\d{2}_comic$/.test(k)) comicN++;
+      return;
+    }
+    if (/^box_\d{4}-\d{2}-\d{2}$/.test(k)) { box += _intVal(v); return; }
+    if (/^mgp_\d{4}-\d{2}-\d{2}$/.test(k)) { mgp += _intVal(v); return; }
+    if (k.indexOf("padj_") === 0) { padj += _intVal(String(v).split(":")[0]); return; }
+  });
+  const daily = dailyN * rp;
+  const bonus = bookN * bp + comicN * cp;
+  const total = daily + bonus + box + mgp + padj;
+  let spent = 0;
+  cpnList(s).forEach(function (c) { if (c.state === "req" || c.state === "used") spent += c.cost; });
+  return { daily: daily, bonus: bonus, box: box, mgp: mgp, padj: padj, total: total, spent: spent, available: total - spent };
+}
+function subjectDayDone(s, sub, day) {
+  if (sub.dailyIds) {
+    for (let i = 0; i < sub.dailyIds.length; i++) if (String(s["daily_" + day + "_" + sub.dailyIds[i]]) !== "1") return false;
+    return true;
+  }
+  return String(s["daily_" + day + "_" + sub.dailyId]) === "1";
+}
+function subjectSkippedOn(s, sub, day) {
+  const keys = Object.keys(s);
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i];
+    if (k.indexOf("cpn_") !== 0) continue;
+    const p = parseCpnValue(s[k]);
+    if (p && p.id === sub.skipId && p.date === day && (p.state === "req" || p.state === "used")) return true;
+  }
+  return false;
+}
+function subjectDeferCanceledOn(s, sub, day) {
+  const keys = Object.keys(s);
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i];
+    if (k.indexOf("cpn_") !== 0) continue;
+    const p = parseCpnValue(s[k]);
+    if (p && p.id === "def_" + sub.subj && p.date === day && p.state === "cancel") return true;
+  }
+  return false;
+}
+function canRollBox(stateMap, dateKey) {
+  const s = stateMap || {};
+  if (s["box_" + dateKey] !== undefined && String(s["box_" + dateKey]) !== "") return false;
+  let n = 0;
+  for (let i = 0; i < DAILY_TASKS.length; i++) if (String(s["daily_" + dateKey + "_" + DAILY_TASKS[i].id]) === "1") n++;
+  if (n !== DAILY_TASKS.length) return false;
+  const rec = reconcileRollover(s, dateKey, 14);
+  for (let j = 0; j < SUBJECTS.length; j++) {
+    const subj = SUBJECTS[j].subj;
+    const need = rec.carry[subj] || 0;
+    if (need > 0 && _intVal(s["cd_" + dateKey + "_" + subj]) < need) return false;
+  }
+  return true;
+}
+function reconcileRollover(stateMap, today, maxDays) {
+  const s = {};
+  Object.keys(stateMap || {}).forEach(function (k) { s[k] = String(stateMap[k]); });
+  let start = /^\d{4}-\d{2}-\d{2}$/.test(String(s["rstart"] || "")) ? s["rstart"] : today;
+  if (start > today) start = today;
+  const days = [];
+  let d = start, guard = 0;
+  while (d < today && guard < 400) { days.push(d); d = shiftDateKey(d, 1); guard++; }
+  const limit = maxDays || 14;
+  const used = days.length > limit ? days.slice(days.length - limit) : days;
+  const writes = {};
+  const carry = { hanja: 0, epic: 0, eng: 0 };
+  const detail = [];
+  SUBJECTS.forEach(function (sub) {
+    let c = 0;
+    for (let i = 0; i < used.length; i++) {
+      const day = used[i];
+      const expected = 1 + c;
+      const doneBase = subjectDayDone(s, sub, day) ? 1 : 0;
+      const cd = _intVal(s["cd_" + day + "_" + sub.subj]);
+      const done = doneBase + cd;
+      const exempt = subjectSkippedOn(s, sub, day);
+      const canceledDefer = !exempt && subjectDeferCanceledOn(s, sub, day);
+      let unpaid = 0;
+      if (exempt || canceledDefer) {
+        c = 0;
+        unpaid = 0;
+      } else {
+        unpaid = Math.max(0, expected - done);
+        c = unpaid;
+      }
+      const manual = s["def_" + day + "_" + sub.subj] === "1";
+      const autoKey = "cpn_auto_" + day + "_" + sub.subj;
+      const adKey = "ad_" + day + "_" + sub.subj;
+      const hasAuto = Object.prototype.hasOwnProperty.call(s, autoKey) && s[autoKey] !== "";
+      const hasAd = Object.prototype.hasOwnProperty.call(s, adKey) && s[adKey] !== "";
+      const autoRec = hasAuto ? parseCpnValue(s[autoKey]) : null;
+      const canceled = !!(autoRec && autoRec.state === "cancel");
+      const charged = hasAd || !!(autoRec && autoRec.state === "used");
+      let chargedNow = false;
+      if (unpaid > 0 && !exempt && !canceledDefer && !manual && !charged && !canceled) {
+        const cost = deferralCost(s, sub.skipId);
+        writes[adKey] = String(unpaid);
+        writes[autoKey] = "auto_" + sub.subj + ":" + cost + ":" + day + ":used";
+        chargedNow = true;
+      }
+      detail.push({
+        day: day, subj: sub.subj, expected: expected, done: done, unpaid: unpaid,
+        exempt: exempt, manual: manual, canceledDefer: canceledDefer,
+        charged: charged || chargedNow, canceled: canceled
+      });
+    }
+    carry[sub.subj] = c;
+  });
+  return { writes: writes, carry: carry, detail: detail, days: used };
+}
+function pointsLedger(stateMap) {
+  const s = stateMap || {};
+  const rp = routinePts(s);
+  const bp = bonusPts(s, "book");
+  const cp = bonusPts(s, "comic");
+  const taskNames = { epic1: "Epic 1권", epic2: "Epic 2권", hanja: "한자", guk: "기탄국어", math: "기탄수학", eng: "윤선생 영어" };
+  const out = [];
+  Object.keys(s).forEach(function (k) {
+    const v = String(s[k]);
+    if (k.indexOf("daily_") === 0 && v === "1") {
+      const m = k.match(/^daily_(\d{4}-\d{2}-\d{2})_(.+)$/);
+      if (!m) return;
+      let nm = taskNames[m[2]];
+      if (!nm && m[2].indexOf("carry_") === 0) {
+        const parts = m[2].slice(6).split("_");
+        nm = "이월 완료 · " + subjName(parts[0]);
+      }
+      out.push({ ts: dateKeyTs(m[1]) + 1, date: m[1], label: nm || m[2], amount: rp, kind: "routine" });
+      return;
+    }
+    if (k.indexOf("bonus_") === 0 && v === "1") {
+      const m = k.match(/^bonus_(\d{4}-\d{2}-\d{2})_(book|comic)$/);
+      if (!m) return;
+      out.push({ ts: dateKeyTs(m[1]) + 1, date: m[1], label: m[2] === "book" ? "줄글책 20분" : "만화책 20분", amount: m[2] === "book" ? bp : cp, kind: "bonus" });
+      return;
+    }
+    if (k.indexOf("box_") === 0) {
+      const m = k.match(/^box_(\d{4}-\d{2}-\d{2})$/);
+      if (!m) return;
+      const amt = _intVal(v);
+      if (amt) out.push({ ts: dateKeyTs(m[1]) + 2, date: m[1], label: "행운 보물상자", amount: amt, kind: "box" });
+      return;
+    }
+    if (k.indexOf("mgp_") === 0) {
+      const m = k.match(/^mgp_(\d{4}-\d{2}-\d{2})$/);
+      if (!m) return;
+      const amt = _intVal(v);
+      if (amt) out.push({ ts: dateKeyTs(m[1]) + 3, date: m[1], label: "연산도전! 정답 보너스", amount: amt, kind: "math" });
+      return;
+    }
+    if (k.indexOf("padj_") === 0) {
+      const pj = parsePadjValue(v);
+      let date = pj.date;
+      const am = k.match(/^padj_att_(\d{4}-\d{2}-\d{2})$/);
+      if (am) date = am[1];
+      const mts = k.match(/^padj_(\d+)_/);
+      const ts = mts ? parseInt(mts[1], 10) : (dateKeyTs(date) + 4);
+      let label = pj.memo || "포인트 조정";
+      let kind = "adjust";
+      if (k === "padj_start") { label = pj.memo || "시작 기본 포인트"; kind = "start"; }
+      if (am) { label = pj.memo || "오늘 출석 포인트"; kind = "att"; }
+      out.push({ ts: ts, date: date, label: label, amount: pj.delta, kind: kind });
+      return;
+    }
+    if (k.indexOf("cpn_") === 0) {
+      const c = parseCpnValue(v);
+      if (!c) return;
+      const mk = k.match(/^cpn_(\d+)_/);
+      const ts = mk ? parseInt(mk[1], 10) : (dateKeyTs(c.date) + 5);
+      let label, kind;
+      if (c.id.indexOf("auto_") === 0) { label = "자동 이월 차감 · " + subjName(c.id.slice(5)); kind = "auto"; }
+      else if (c.id.indexOf("def_") === 0) { label = "내일로 미루기 · " + subjName(c.id.slice(4)); kind = "defer"; }
+      else { label = "쿠폰 · " + couponName(c.id); kind = "coupon"; }
+      if (c.state === "cancel") label += " (취소/환불)";
+      const amount = c.state === "cancel" ? 0 : -c.cost;
+      out.push({ ts: ts, date: c.date, label: label, amount: amount, kind: kind, state: c.state, key: k });
+      return;
+    }
+  });
+  out.sort(function (a, b) { return (b.ts - a.ts) || (a.label < b.label ? -1 : 1); });
+  return out;
+}
+// [POINTS-END]
+
+/* [MERGE-START] 동기화 병합: "1"/"0" 불리언 키와 문자열 값(cpn_/padj_ 등)을 모두 보존 */
+function mergeSyncState(remote, pending, localFlags) {
+  const merged = {};
+  Object.keys(remote || {}).forEach(function (k) {
+    const v = remote[k];
+    merged[k] = (v === null || v === undefined) ? "" : String(v);
+  });
+  Object.keys(pending || {}).forEach(function (k) {
+    const v = pending[k];
+    const sv = (v === null || v === undefined) ? "" : String(v);
+    merged[k] = sv === "" ? "0" : sv;
+  });
+  Object.keys(localFlags || {}).forEach(function (k) {
+    if (!(k in merged) || merged[k] === "") merged[k] = String(localFlags[k]);
+  });
+  const items = {};
+  Object.keys(pending || {}).forEach(function (k) { items[k] = merged[k]; });
+  Object.keys(merged).forEach(function (k) {
+    const rv = (k in (remote || {})) ? String(remote[k]) : null;
+    if (rv !== merged[k]) items[k] = merged[k];
+  });
+  return { merged: merged, items: items };
+}
+// [MERGE-END]
+
+function el(tag, attrs, children) {
+  const n = document.createElement(tag);
+  if (attrs) {
+    Object.keys(attrs).forEach(function (k) {
+      if (k === "class") n.className = attrs[k];
+      else if (k === "text") n.textContent = attrs[k];
+      else if (k.indexOf("on") === 0) n.addEventListener(k.slice(2), attrs[k]);
+      else n.setAttribute(k, attrs[k]);
+    });
+  }
+  if (children) {
+    (Array.isArray(children) ? children : [children]).forEach(function (c) {
+      if (c === null || c === undefined || c === false) return;
+      n.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+    });
+  }
+  return n;
+}
+
+/* ----- 동기화 (index.html 과 같은 Apps Script · 같은 localStorage 키) ----- */
+const sync = { state: "local", busy: false, again: false, timer: null, lastError: "", lastAt: 0, lastTry: 0 };
+let syncIntervalId = null;
+let bootDone = false;
+const state = { tab: "manage" };
+
+function cfgApi() { return (lsGet(CFG.api) || "").trim(); }
+function cfgKey() { return lsGet(CFG.key) || ""; }
+function readPending() {
+  try {
+    const raw = lsGet(CFG.pending);
+    const o = raw ? JSON.parse(raw) : {};
+    return o && typeof o === "object" ? o : {};
+  } catch (e) { return {}; }
+}
+function writePending(o) { lsSet(CFG.pending, Object.keys(o).length ? JSON.stringify(o) : null); }
+function markPending(key, val) {
+  if (!cfgApi() || !isFlagKey(key)) return;
+  const p = readPending();
+  p[key] = val;
+  writePending(p);
+  setSyncState("pending");
+}
+function setVal(key, val) {
+  const sv = (val === null || val === undefined || val === "") ? null : String(val);
+  lsSet(key, sv);
+  markPending(key, sv === null ? "0" : sv);
+  scheduleSync();
+  return sv;
+}
+function timeLabel(ts) {
+  try { return new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(ts)); } catch (e) { return ""; }
+}
+function setSyncState(s) { sync.state = s; updateSyncBadge(); }
+function syncTitle() {
+  if (sync.state === "syncing") return "시트와 동기화 중…";
+  if (sync.state === "pending") return "시트에 저장할 변경이 있어요";
+  if (sync.state === "synced") return "시트와 동기화됨" + (sync.lastAt ? " · " + timeLabel(sync.lastAt) : "");
+  if (sync.state === "error") return "동기화 오류" + (sync.lastError ? ": " + sync.lastError : "");
+  return "이 기기에만 저장 중 — 아래에서 시트 연결하기";
+}
+function updateSyncBadge() {
+  const b = document.getElementById("syncBtn");
+  if (!b) return;
+  b.className = "sync-btn st-" + sync.state;
+  b.title = syncTitle();
+  const st = document.getElementById("sync-status");
+  if (st) st.textContent = statusText();
+}
+function scheduleSync(delay) {
+  if (!cfgApi()) { setSyncState("local"); return; }
+  if (sync.timer) clearTimeout(sync.timer);
+  sync.timer = setTimeout(function () { sync.timer = null; syncNow(false); }, delay || 900);
+}
+async function apiLoad(api, key) {
+  const url = api + (api.indexOf("?") >= 0 ? "&" : "?") + "action=load&key=" + encodeURIComponent(key) + "&_=" + Date.now();
+  const resp = await fetch(url, { method: "GET", cache: "no-store", redirect: "follow" });
+  if (!resp.ok) throw new Error("HTTP " + resp.status);
+  const text = await resp.text();
+  try { return JSON.parse(text); } catch (e) { throw new Error("응답을 읽지 못했어요 — 웹 앱 배포 설정을 확인해 주세요"); }
+}
+async function apiSet(api, key, items) {
+  try {
+    const resp = await fetch(api, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "set", key: key, items: items }),
+      redirect: "follow"
+    });
+    if (!resp.ok) return { ok: false, error: "http_" + resp.status };
+    let data = null;
+    try { data = JSON.parse(await resp.text()); } catch (e) {}
+    if (data && data.ok === false) return { ok: false, error: data.error || "" };
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: "network" };
+  }
+}
+async function syncNow(manual) {
+  const api = cfgApi();
+  if (!api) { setSyncState("local"); if (manual) showToast("먼저 아래에서 시트를 연결해 주세요", "warn"); return false; }
+  if (sync.busy) { sync.again = true; return false; }
+  sync.busy = true;
+  sync.lastTry = Date.now();
+  setSyncState("syncing");
+  let ok = false;
+  let errorMsg = "";
+  try {
+    const key = cfgKey();
+    const data = await apiLoad(api, key);
+    if (!data || data.ok !== true) {
+      errorMsg = data && data.error === "unauthorized" ? "키가 맞지 않아요" : "시트에서 불러오지 못했어요";
+      throw new Error(errorMsg);
+    }
+    const remote = (data.state && typeof data.state === "object") ? data.state : {};
+    const pending = readPending();
+    const localFlags = readLocalFlags();
+    const mergedRes = mergeSyncState(remote, pending, localFlags);
+    const merged = mergedRes.merged;
+    const items = mergedRes.items;
+
+    let pushOk = true;
+    if (Object.keys(items).length) {
+      const res = await apiSet(api, key, items);
+      pushOk = !!(res && res.ok);
+      if (!pushOk) {
+        errorMsg = res && res.error === "unauthorized" ? "키가 맞지 않아요"
+          : res && res.error === "network" ? "시트에 연결하지 못했어요"
+          : "시트에 저장하지 못했어요";
+      }
+    }
+    const afterPush = readPending();
+    let changed = false;
+    Object.keys(merged).forEach(function (k) {
+      const busyKey = (k in afterPush) && (!(k in pending) || afterPush[k] !== pending[k]);
+      if (busyKey) return;
+      const want = String(merged[k]);
+      const stored = (want === "0" || want === "") ? null : want;
+      if (lsGet(k) !== stored) { lsSet(k, stored); changed = true; }
+    });
+    if (pushOk) {
+      const keep = {};
+      Object.keys(afterPush).forEach(function (k) {
+        if (!(k in pending) || afterPush[k] !== pending[k]) keep[k] = afterPush[k];
+      });
+      writePending(keep);
+      if (Object.keys(keep).length) sync.again = true;
+      sync.lastAt = Date.now();
+      lsSet(CFG.last, String(sync.lastAt));
+      sync.lastError = "";
+      ok = true;
+    } else {
+      sync.lastError = errorMsg;
+    }
+    if (!bootDone) { ensureDefaultsAndRollover(); changed = true; }
+    applyRollover(todayKey());
+    if (changed && state.tab === "manage") render();
+  } catch (e) {
+    const msg = (e && e.message) ? e.message : "";
+    sync.lastError = (msg === "Failed to fetch" || msg === "Load failed" || msg === "NetworkError when attempting to fetch resource.")
+      ? "인터넷 연결을 확인해 주세요" : (msg || "네트워크 오류");
+    ok = false;
+  } finally {
+    sync.busy = false;
+  }
+  if (!bootDone) { ensureDefaultsAndRollover(); if (state.tab === "manage") render(); }
+  setSyncState(ok ? "synced" : "error");
+  if (manual) showToast(ok ? "시트와 동기화했어요" : ("동기화 실패 — " + (sync.lastError || "잠시 후 다시 시도해 주세요")), ok ? "ok" : "bad");
+  if (sync.again) { sync.again = false; scheduleSync(150); }
+  return ok;
+}
+
+/* ----- 공통 UI 헬퍼 ----- */
+let toastTimer = null;
+function showToast(msg, kind) {
+  let t = document.getElementById("toast");
+  if (!t) {
+    t = document.createElement("div");
+    t.id = "toast";
+    t.setAttribute("role", "status");
+    t.setAttribute("aria-live", "polite");
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.className = "toast show" + (kind ? " " + kind : "");
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.className = "toast" + (kind ? " " + kind : ""); }, 2800);
+}
+function statusText() {
+  let s = "";
+  if (sync.state === "local") s = "아직 연결 전 — 이 기기에만 저장 중";
+  else if (sync.state === "syncing") s = "동기화 중…";
+  else if (sync.state === "pending") s = "저장 대기 중인 변경이 있어요";
+  else if (sync.state === "error") s = "오류: " + (sync.lastError || "알 수 없음");
+  else s = "연결됨 · 마지막 동기화 " + (sync.lastAt ? timeLabel(sync.lastAt) : "방금");
+  return s;
+}
+function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return fallbackCopy(text); });
+  }
+  return Promise.resolve(fallbackCopy(text));
+}
+function fallbackCopy(text) {
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "readonly");
+    ta.style.position = "fixed";
+    ta.style.top = "-1000px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return ok;
+  } catch (e) { return false; }
+}
+function shareBase(kind) {
+  let base = "";
+  try {
+    const dir = location.origin + location.pathname.replace(/[^/]*$/, "");
+    base = dir + (kind === "parent" ? "parent.html" : "index.html");
+  } catch (e) {}
+  if (!/^https?:/i.test(base || "")) base = "https://erdkries-beep.github.io/sean-board/" + (kind === "parent" ? "parent.html" : "index.html");
+  const api = cfgApi();
+  if (!api) return "";
+  return base + "?api=" + encodeURIComponent(api) + "&key=" + encodeURIComponent(cfgKey());
+}
+function applyUrlConfig() {
+  let changed = false;
+  try {
+    const q = new URLSearchParams(location.search);
+    const api = q.get("api");
+    const key = q.get("key");
+    if (api && /^https?:\/\//i.test(api.trim())) { lsSet(CFG.api, api.trim()); changed = true; }
+    if (key !== null && cfgApi()) { lsSet(CFG.key, key); changed = true; }
+    if (changed) { try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {} }
+  } catch (e) {}
+  return changed;
+}
+
+/* ----- 기본 포인트 · 누적 이월 자동 정산 ----- */
+function applyRollover(today) {
+  const st = readLocalFlags();
+  const res = reconcileRollover(st, today, 14);
+  const keys = Object.keys(res.writes);
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i];
+    if (lsGet(k) !== res.writes[k]) setVal(k, res.writes[k]);
+  }
+  return res;
+}
+function ensureDefaultsAndRollover() {
+  const today = todayKey();
+  if (lsGet("rstart") === null) setVal("rstart", today);
+  if (lsGet("padj_start") === null) setVal("padj_start", makePadjValue(300, lsGet("rstart") || today, "시작 기본 포인트"));
+  if (lsGet("padj_att_" + ATT_DATE) === null) setVal("padj_att_" + ATT_DATE, makePadjValue(10, ATT_DATE, "오늘 출석 포인트"));
+  applyRollover(today);
+  bootDone = true;
+}
+
+function rand4() {
+  let s = "";
+  while (s.length < 4) s += Math.random().toString(36).slice(2);
+  return s.slice(0, 4);
+}
+function newPadjKey() {
+  let k = "";
+  for (let i = 0; i < 6; i++) {
+    k = "padj_" + Math.floor(Date.now() / 1000) + "_" + rand4();
+    if (lsGet(k) === null) return k;
+  }
+  return k;
+}
+
+/* ----- 관리 액션 ----- */
+function parentSetCoupon(key, newState) {
+  const st = readLocalFlags();
+  const cur = st[key];
+  const c = parseCpnValue(cur);
+  if (!c) return;
+  const label = c.id.indexOf("auto_") === 0 ? "자동 이월 차감" : (c.id.indexOf("def_") === 0 ? "내일로 미루기" : "쿠폰");
+  const name = c.id.indexOf("auto_") === 0 ? subjName(c.id.slice(5)) : (c.id.indexOf("def_") === 0 ? subjName(c.id.slice(4)) : couponName(c.id));
+  let msg;
+  if (newState === "used") msg = "사용 완료로 처리할까요?\n" + label + " · " + name + " (" + c.cost + "P)";
+  else msg = "취소/환불할까요?\n" + label + " · " + name + " — " + c.cost + "P가 돌아와요" + (c.id.indexOf("def_") === 0 ? "\n(내일로 미뤘던 이월도 해제돼요)" : "");
+  if (!window.confirm(msg)) return;
+  setVal(key, setCpnStateValue(cur, newState));
+  if (newState === "cancel" && c.id.indexOf("def_") === 0) {
+    setVal("def_" + c.date + "_" + c.id.slice(4), "0");
+  }
+  syncNow(false);
+  render();
+  showToast(newState === "used" ? "사용 완료로 처리했어요" : "취소/환불했어요 — 포인트가 돌아왔어요", "ok");
+}
+function adjustPoints(sign) {
+  const st = readLocalFlags();
+  const amtEl = document.getElementById("adjAmt");
+  const memoEl = document.getElementById("adjMemo");
+  let amt = parseInt(amtEl ? amtEl.value : "", 10);
+  const memo = memoEl ? memoEl.value : "";
+  if (!isFinite(amt) || amt <= 0 || amt > 99999) { showToast("1~99999 사이의 숫자를 넣어 주세요", "warn"); return; }
+  amt = Math.min(99999, amt);
+  const delta = sign < 0 ? -amt : amt;
+  if (delta < 0) {
+    const p = calcPoints(st);
+    if (amt > p.available) { showToast("사용 가능 포인트(" + p.available + "P)보다 많이 뺄 수 없어요", "warn"); return; }
+  }
+  const msg = (delta > 0 ? "+" : "") + delta + "P를 " + (delta > 0 ? "줄까요?" : "뺄까요?") + (memo ? "\n메모: " + memo : "");
+  if (!window.confirm(msg)) return;
+  setVal(newPadjKey(), makePadjValue(delta, todayKey(), memo));
+  syncNow(false);
+  render();
+  showToast((delta > 0 ? "+" : "") + delta + "P 반영했어요", "ok");
+}
+function savePrices() {
+  let n = 0;
+  COUPONS.forEach(function (c) {
+    const inp = document.getElementById("price_" + c.id);
+    if (!inp) return;
+    let v = parseInt(inp.value, 10);
+    if (!isFinite(v) || v < 1) return;
+    v = Math.min(99999, v);
+    if (lsGet("cpnp_" + c.id) !== String(v)) { setVal("cpnp_" + c.id, String(v)); n++; }
+  });
+  showToast(n ? "쿠폰 가격을 저장했어요" : "바뀐 가격이 없어요", n ? "ok" : "warn");
+  render();
+}
+function saveBalanceSettings() {
+  const map = { cfg_routine: 10, cfg_book: 20, cfg_comic: 5, cfg_m_easy: 1, cfg_m_mid: 2, cfg_m_hard: 3 };
+  let n = 0;
+  Object.keys(map).forEach(function (key) {
+    const inp = document.getElementById("cfg_" + key);
+    if (!inp) return;
+    let v = parseInt(inp.value, 10);
+    if (!isFinite(v) || v < 0) return;
+    v = Math.min(99999, v);
+    const cur = lsGet(key);
+    if (cur !== String(v)) { setVal(key, String(v)); n++; }
+  });
+  showToast(n ? "밸런스 설정을 저장했어요" : "바뀐 값이 없어요", n ? "ok" : "warn");
+  render();
+}
+function saveRstart(value) {
+  const v = String(value || "").trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { showToast("날짜를 골라 주세요", "warn"); return; }
+  if (!window.confirm("누적 이월 시작일을 " + v + "로 바꿀까요?\n이 날짜 이전은 이월·자동 차감하지 않아요.")) return;
+  setVal("rstart", v);
+  syncNow(false);
+  render();
+  showToast("누적 이월 시작일을 " + v + "로 저장했어요", "ok");
+}
+function saveSyncSettings() {
+  const apiEl = document.getElementById("p-api");
+  const keyEl = document.getElementById("p-key");
+  const apiVal = (apiEl ? apiEl.value : "").trim();
+  const keyVal = (keyEl ? keyEl.value : "").trim();
+  if (!/^https?:\/\//i.test(apiVal)) { showToast("https:// 로 시작하는 웹 앱 URL을 넣어 주세요", "warn"); return; }
+  lsSet(CFG.api, apiVal);
+  lsSet(CFG.key, keyVal);
+  syncNow(true);
+}
+function copyLink(kind) {
+  const link = shareBase(kind);
+  if (!link) { showToast("먼저 시트 URL을 저장해 주세요", "warn"); return; }
+  copyText(link).then(function (okCopy) {
+    showToast(okCopy ? (kind === "parent" ? "엄마용 링크를 복사했어요" : "아이용 링크를 복사했어요") : "복사가 안 되면 링크를 길게 눌러 복사해 주세요", okCopy ? "ok" : "warn");
+  });
+}
+
+/* ----- 렌더링 ----- */
+function renderHeader() {
+  return el("div", { class: "hdr" }, [
+    el("h1", { text: "Sean Board · 엄마 관리" }),
+    el("div", { class: "hdr-actions" }, [
+      el("button", { class: "sync-btn st-" + sync.state, id: "syncBtn", title: syncTitle(), "aria-label": "지금 동기화", text: "🔄", onclick: function () { syncNow(true); } }),
+      el("a", { class: "hdr-link", href: "./index.html", text: "아이 화면 →" })
+    ])
+  ]);
+}
+function renderTabsRow() {
+  return el("div", { class: "tabs" }, [
+    el("button", { class: "tab" + (state.tab === "manage" ? " active" : ""), text: "관리", onclick: function () { state.tab = "manage"; render(); } }),
+    el("button", { class: "tab" + (state.tab === "preview" ? " active" : ""), text: "미리보기 (저장 안 됨)", onclick: function () { state.tab = "preview"; render(); } })
+  ]);
+}
+function ledgerRowNode(en) {
+  const amtCls = en.amount > 0 ? "plus" : en.amount < 0 ? "minus" : "zero";
+  const amtTxt = en.amount > 0 ? "+" + en.amount + "P" : en.amount < 0 ? en.amount + "P" : "0P";
+  const mmdd = String(en.date || "").slice(5).replace("-", "/");
+  return el("div", { class: "ledger-row" }, [
+    el("span", { class: "ledger-left" }, [
+      el("span", { class: "ledger-date", text: mmdd || "-" }),
+      el("span", { class: "ledger-name", text: en.label })
+    ]),
+    el("span", { class: "ledger-amt " + amtCls, text: amtTxt })
+  ]);
+}
+function cpnTypeInfo(c) {
+  if (c.id.indexOf("auto_") === 0) return { kind: "auto", label: "자동 이월 차감", name: subjName(c.id.slice(5)) };
+  if (c.id.indexOf("def_") === 0) return { kind: "def", label: "내일로 미루기", name: subjName(c.id.slice(4)) };
+  return { kind: "coupon", label: "쿠폰", name: couponName(c.id) };
+}
+function buildManage() {
+  const today = todayKey();
+  const st = readLocalFlags();
+  const p = calcPoints(st);
+  const tally = (function () {
+    const raw = st["mgc_" + today];
+    if (raw) {
+      const parts = String(raw).split(":");
+      return { solved: parseInt(parts[0], 10) || 0, correct: parseInt(parts[1], 10) || 0 };
+    }
+    return { solved: 0, correct: 0 };
+  })();
+  const mgpToday = _intVal(st["mgp_" + today]);
+  const doneToday = ROUTINES.filter(function (r) { return st["daily_" + today + "_" + r.id] === "1"; }).length;
+  const boxToday = st["box_" + today];
+  const rec = reconcileRollover(st, today, 14);
+  const carry = rec.carry;
+  const todayCarry = [];
+  SUBJECTS.forEach(function (sub) {
+    const c = carry[sub.subj] || 0;
+    const cd = Math.min(c, _intVal(st["cd_" + today + "_" + sub.subj]));
+    todayCarry.push(el("div", { class: "carry-cell" + (c > 0 ? " has" : "") }, [
+      el("span", { text: sub.name + " 총 " + (1 + c) + "개" }),
+      el("b", { text: c > 0 ? "이월 " + c + " + 본래 1" : "본래 1" }),
+      el("span", { text: c > 0 ? "이월 완료 " + cd + "/" + c : "이월 없음" })
+    ]));
+  });
+
+  const summary = el("section", { class: "card" }, [
+    el("h2", { class: "card-title" }, ["오늘 현황 " + todayLabel(), el("small", { text: "루틴 " + doneToday + "/6" })]),
+    el("div", { class: "pts-big" + (p.available < 0 ? " neg" : ""), text: p.available + "P" }),
+    el("div", { class: "muted", text: "사용 가능 포인트 = 총 적립 " + p.total + "P − 쿠폰/차감 " + p.spent + "P" }),
+    el("div", { class: "stat-line" }, [
+      el("span", { class: "stat-chip ok", text: "루틴 +" + p.daily + "P" }),
+      el("span", { class: "stat-chip ok", text: "독서 +" + p.bonus + "P" }),
+      el("span", { class: "stat-chip ok", text: "연산 +" + p.mgp + "P" }),
+      el("span", { class: "stat-chip", text: "상자 " + p.box + "P" }),
+      el("span", { class: "stat-chip", text: "조정 " + (p.padj >= 0 ? "+" : "") + p.padj + "P" }),
+      el("span", { class: "stat-chip bad", text: "쿠폰/차감 −" + p.spent + "P" })
+    ]),
+    el("div", { class: "muted", text: "오늘 연산: " + tally.solved + "문제 · 정답 " + tally.correct + " · +" + mgpToday + "P (쉬움 +" + mathPointsForLevel("easy", st) + "P · 보통 +" + mathPointsForLevel("normal", st) + "P · 도전 +" + mathPointsForLevel("hard", st) + "P)" }),
+    el("div", { class: "muted", text: "독서 보너스: 줄글책 20분 +" + bonusPts(st, "book") + "P · 만화책 20분 +" + bonusPts(st, "comic") + "P · 오늘 상자 " + (boxToday ? "+" + _intVal(boxToday) + "P" : "미오픈") })
+  ]);
+
+  const carryCard = el("section", { class: "card" }, [
+    el("h2", { class: "card-title" }, ["오늘 누적 이월 현황", el("small", { text: "rstart " + (st["rstart"] || "-") })]),
+    el("div", { class: "carry-grid" }, todayCarry),
+    el("p", { class: "muted", text: "자정(12시) 전까지 못 하면 면제값 1/3 자동 차감 & 내일 누적 이월! 미룬 날은 오늘 +10P가 없고, 면제권(req/used)을 쓴 날은 이월 0개예요." })
+  ]);
+
+  // 최근 7일 표
+  const dayMap = {};
+  rec.detail.forEach(function (row) {
+    if (!dayMap[row.day]) dayMap[row.day] = { unpaid: 0, manual: false, charged: false };
+    dayMap[row.day].unpaid += row.unpaid;
+    if (row.manual) dayMap[row.day].manual = true;
+    if (row.charged) dayMap[row.day].charged = true;
+  });
+  const days = [];
+  for (let i = 6; i >= 0; i--) days.push(shiftDateKey(today, -i));
+  const trHead = el("tr", {}, [el("th", { text: "날짜" })].concat(ROUTINES.map(function (r) { return el("th", { text: r.label }); })).concat([el("th", { text: "이월" })]));
+  const trs = days.map(function (d) {
+    const tds = [el("td", { class: "date", text: d.slice(5).replace("-", "/") + (d === today ? " 오늘" : "") })];
+    ROUTINES.forEach(function (r) {
+      const done = st["daily_" + d + "_" + r.id] === "1";
+      let cls = "", txt = "";
+      if (done) { cls = "o"; txt = "O"; }
+      else {
+        // 미룸/면제는 3과목(한자·에픽·윤선생)에만 해당
+        if (r.id === "hanja" && (st["def_" + d + "_hanja"] === "1" || st["ad_" + d + "_hanja"])) { cls = "arrow"; txt = "→"; }
+        else if (r.id === "eng" && (st["def_" + d + "_eng"] === "1" || st["ad_" + d + "_eng"])) { cls = "arrow"; txt = "→"; }
+        else if (r.id === "epic2" && (st["def_" + d + "_epic"] === "1" || st["ad_" + d + "_epic"])) { cls = "arrow"; txt = "→"; }
+        else if (r.id === "epic1") {
+          const e1 = st["daily_" + d + "_epic1"] === "1", e2 = st["daily_" + d + "_epic2"] === "1";
+          if (e1 !== e2) { cls = "o"; txt = "△"; }
+        }
+      }
+      tds.push(el("td", { class: cls, text: txt }));
+    });
+    const dm = dayMap[d];
+    let carryTxt = "-";
+    if (dm && dm.unpaid > 0) carryTxt = "이월 " + dm.unpaid;
+    else if (d === today) { const n = (carry.hanja || 0) + (carry.epic || 0) + (carry.eng || 0); carryTxt = n > 0 ? "이월 " + n : "-"; }
+    tds.push(el("td", { class: dm && dm.unpaid > 0 ? "carryout" : "", text: carryTxt }));
+    return el("tr", { class: d === today ? "today" : "" }, tds);
+  });
+  const weekCard = el("section", { class: "card" }, [
+    el("h2", { class: "card-title" }, ["최근 7일 현황", el("small", { text: "O 완료 · △ 일부 · → 미룸/차감" })]),
+    el("table", { class: "week" }, [el("thead", {}, trHead), el("tbody", {}, trs)])
+  ]);
+
+  // 쿠폰 · 미루기 · 차감 요청 관리
+  const allCpns = cpnList(st);
+  const pend = allCpns.filter(function (c) { return c.state === "req"; });
+  const hist = allCpns.filter(function (c) { return c.state !== "req"; });
+  function cpnNode(c, isPending) {
+    const info = cpnTypeInfo(c);
+    const badgeCls = c.state === "req" ? "req" : c.state === "used" ? (info.kind === "auto" ? "auto" : "used") : "cancel";
+    const badgeTxt = c.state === "req" ? "요청됨 · 대기" : c.state === "used" ? (info.kind === "auto" ? "자동 차감" : "사용 완료") : "취소/환불";
+    const actions = [];
+    if (c.state === "req") {
+      actions.push(el("button", { class: "mini-btn ok", text: "사용 완료", onclick: function () { parentSetCoupon(c.key, "used"); } }));
+      actions.push(el("button", { class: "mini-btn warn", text: "취소/환불", onclick: function () { parentSetCoupon(c.key, "cancel"); } }));
+    } else if (c.state === "used") {
+      actions.push(el("button", { class: "mini-btn warn", text: "취소/환불", onclick: function () { parentSetCoupon(c.key, "cancel"); } }));
+    }
+    return el("div", { class: "cpn-item " + c.state }, [
+      el("div", { class: "cpn-main" }, [
+        el("span", { class: "cpn-name", text: info.label + " · " + info.name + " (" + c.cost + "P)" }),
+        el("span", { class: "cpn-sub", text: c.date + " · " + c.key })
+      ]),
+      el("div", { class: "cpn-actions" }, [el("span", { class: "badge " + badgeCls, text: badgeTxt })].concat(actions))
+    ]);
+  }
+  const couponCard = el("section", { class: "card" }, [
+    el("h2", { class: "card-title" }, ["쿠폰 · 미루기 · 차감 관리", el("small", { text: "대기 " + pend.length + "건" })]),
+    pend.length ? el("div", { class: "row", style: "flex-direction:column;align-items:stretch" }, pend.map(function (c) { return cpnNode(c, true); }))
+      : el("p", { class: "empty", text: "대기 중인 쿠폰 요청이 없어요." }),
+    el("p", { class: "muted", text: "사용 완료 = 아이가 요청한 쿠폰 승인 · 취소/환불 = 포인트 복구 (+ 내일로 미루기 취소 시 이월 해제, 자동 차감 취소 시 재차감 안 함)" }),
+    el("div", { class: "row", style: "flex-direction:column;align-items:stretch" }, hist.length ? hist.slice(0, 40).map(function (c) { return cpnNode(c, false); }) : [el("p", { class: "empty", text: "아직 처리 내역이 없어요." })])
+  ]);
+
+  // 포인트 직접 주기/빼기
+  const padjList = Object.keys(st).filter(function (k) { return k.indexOf("padj_") === 0; })
+    .map(function (k) { const v = parsePadjValue(st[k]); return { key: k, delta: v.delta, date: v.date, memo: v.memo }; })
+    .sort(function (a, b) { return a.key < b.key ? 1 : -1; });
+  const adjCard = el("section", { class: "card" }, [
+    el("h2", { class: "card-title" }, ["포인트 직접 주기 / 빼기", el("small", { text: "현재 " + p.available + "P" })]),
+    el("div", { class: "row" }, [
+      el("button", { class: "mini-btn grey", text: "+10", onclick: function () { const i = document.getElementById("adjAmt"); if (i) i.value = "10"; } }),
+      el("button", { class: "mini-btn grey", text: "+20", onclick: function () { const i = document.getElementById("adjAmt"); if (i) i.value = "20"; } }),
+      el("button", { class: "mini-btn grey", text: "+50", onclick: function () { const i = document.getElementById("adjAmt"); if (i) i.value = "50"; } })
+    ]),
+    el("div", { class: "grid2" }, [
+      el("label", { class: "field" }, [el("span", { text: "포인트 수" }), el("input", { id: "adjAmt", type: "number", inputmode: "numeric", min: "1", max: "99999", value: "10" })]),
+      el("label", { class: "field" }, [el("span", { text: "사유 메모 (최대 60자)" }), el("input", { id: "adjMemo", type: "text", maxlength: "60", placeholder: "예: 심부름 도와줘서" })])
+    ]),
+    el("div", { class: "row" }, [
+      el("button", { class: "btn btn-primary", style: "flex:1", text: "+ 주기", onclick: function () { adjustPoints(1); } }),
+      el("button", { class: "btn btn-secondary", style: "flex:1", text: "− 빼기", onclick: function () { adjustPoints(-1); } })
+    ]),
+    el("div", { class: "ledger" }, padjList.slice(0, 10).map(function (it) {
+      return el("div", { class: "ledger-row" }, [
+        el("span", { class: "ledger-left" }, [
+          el("span", { class: "ledger-date", text: (it.date || "").slice(5).replace("-", "/") }),
+          el("span", { class: "ledger-name", text: it.memo || "포인트 조정" })
+        ]),
+        el("span", { class: "ledger-amt " + (it.delta > 0 ? "plus" : it.delta < 0 ? "minus" : "zero"), text: (it.delta > 0 ? "+" : "") + it.delta + "P" })
+      ]);
+    }))
+  ]);
+
+  // 쿠폰 가격
+  const priceCard = el("section", { class: "card" }, [
+    el("h2", { class: "card-title", text: "쿠폰 가격 관리" }),
+    el("div", { class: "grid2" }, COUPONS.map(function (c) {
+      return el("label", { class: "field" }, [
+        el("span", { text: c.emoji + " " + c.name }),
+        el("input", { id: "price_" + c.id, type: "number", inputmode: "numeric", min: "1", max: "99999", value: String(couponPrice(st, c.id)) })
+      ]);
+    })),
+    el("p", { class: "muted", text: "내일로 미루기 가격은 면제권 가격의 1/3로 자동 계산돼요: 한자 " + deferralCost(st, "hanja_skip") + "P · 에픽 " + deferralCost(st, "epic_skip") + "P · 윤선생 " + deferralCost(st, "eng_skip") + "P" }),
+    el("button", { class: "btn btn-primary", text: "가격 저장", onclick: savePrices })
+  ]);
+
+  // 밸런스 설정
+  const cfgDefs = [
+    { key: "cfg_routine", label: "루틴 1개 완료", def: 10 },
+    { key: "cfg_book", label: "줄글책 20분", def: 20 },
+    { key: "cfg_comic", label: "만화책 20분", def: 5 },
+    { key: "cfg_m_easy", label: "연산 쉬움", def: 1 },
+    { key: "cfg_m_mid", label: "연산 보통", def: 2 },
+    { key: "cfg_m_hard", label: "연산 도전", def: 3 }
+  ];
+  const balanceCard = el("section", { class: "card" }, [
+    el("h2", { class: "card-title", text: "밸런스 설정 (적립 포인트)" }),
+    el("div", { class: "grid3" }, cfgDefs.map(function (d) {
+      return el("label", { class: "field" }, [
+        el("span", { text: d.label }),
+        el("input", { id: "cfg_" + d.key, type: "number", inputmode: "numeric", min: "0", max: "99999", value: String(cfgNum(st, d.key, d.def)) })
+      ]);
+    })),
+    el("button", { class: "btn btn-primary", text: "밸런스 저장", onclick: saveBalanceSettings })
+  ]);
+
+  // rstart
+  const rstartCard = el("section", { class: "card" }, [
+    el("h2", { class: "card-title", text: "누적 이월 시작일 (rstart)" }),
+    el("div", { class: "row" }, [
+      el("input", { id: "rstartDate", type: "date", value: /^\d{4}-\d{2}-\d{2}$/.test(st["rstart"] || "") ? st["rstart"] : today, style: "flex:1" }),
+      el("button", { class: "btn btn-primary", text: "저장", onclick: function () { const i = document.getElementById("rstartDate"); saveRstart(i ? i.value : ""); } }),
+      el("button", { class: "btn btn-secondary", text: "오늘로", onclick: function () { saveRstart(today); } })
+    ]),
+    el("p", { class: "muted", text: "이 날짜 이전은 이월·자동 차감하지 않아요. 리셋하고 싶을 때 오늘 날짜로 바꾸면 돼요." })
+  ]);
+
+  // 동기화 & 링크
+  const syncCard = el("section", { class: "card" }, [
+    el("h2", { class: "card-title", text: "동기화 & 링크" }),
+    el("label", { class: "field" }, [el("span", { text: "Apps Script 웹 앱 URL" }), el("input", { id: "p-api", type: "url", placeholder: "https://script.google.com/macros/s/.../exec", value: cfgApi() })]),
+    el("label", { class: "field" }, [el("span", { text: "동기화 키 (PIN)" }), el("input", { id: "p-key", type: "text", placeholder: "Code.gs의 SYNC_KEY와 같은 값", value: cfgKey() })]),
+    el("div", { class: "row" }, [
+      el("button", { class: "btn btn-primary", style: "flex:1", text: "저장 후 동기화", onclick: saveSyncSettings })
+    ]),
+    el("div", { class: "muted", id: "sync-status", text: statusText() }),
+    el("div", { class: "row" }, [
+      el("button", { class: "btn btn-warn", style: "flex:1", text: "아이용 공유 링크 복사", onclick: function () { copyLink("index"); } }),
+      el("button", { class: "btn btn-secondary", style: "flex:1", text: "엄마용 링크 복사", onclick: function () { copyLink("parent"); } })
+    ]),
+    el("p", { class: "muted", text: "아이 화면(index.html)과 같은 시트·같은 키를 써요. 링크를 새 기기에서 한 번 열면 자동으로 연결돼요." })
+  ]);
+
+  // 전체 포인트 내역 원장
+  const ledger = pointsLedger(st);
+  const ledgerCard = el("section", { class: "card" }, [
+    el("h2", { class: "card-title" }, ["포인트 내역 (전체)", el("small", { text: ledger.length + "건 · 합계 " + p.total + "P" })]),
+    el("div", { class: "ledger" }, ledger.length ? ledger.slice(0, 200).map(ledgerRowNode) : [el("p", { class: "empty", text: "내역이 없어요." })])
+  ]);
+
+  return el("div", { style: "display:flex;flex-direction:column;gap:10px" }, [
+    summary, carryCard, weekCard, couponCard, adjCard, priceCard, balanceCard, rstartCard, syncCard, ledgerCard
+  ]);
+}
+function buildPreviewPane() {
+  const pane = el("div", { style: "display:flex;flex-direction:column;gap:10px" });
+  const note = el("div", { class: "preview-note", text: "👀 아이 화면 미리보기 — 직접 눌러 보고 풀어 봐도 기록·포인트·시트엔 저장되지 않아요." });
+  const row = el("div", { class: "row" }, [
+    el("button", {
+      class: "btn btn-warn", text: "🔄 새로 시작 (초기화)",
+      onclick: function () {
+        const f = document.getElementById("previewFrame");
+        if (f) f.src = "./index.html?preview=1&t=" + Date.now();
+        showToast("미리보기를 처음 상태로 다시 불러왔어요", "ok");
+      }
+    })
+  ]);
+  const frame = el("iframe", { id: "previewFrame", class: "preview-frame", src: "./index.html?preview=1", title: "아이 화면 미리보기" });
+  pane.appendChild(note);
+  pane.appendChild(row);
+  pane.appendChild(frame);
+  return pane;
+}
+function render() {
+  const root = document.getElementById("app");
+  root.replaceChildren();
+  root.appendChild(renderHeader());
+  root.appendChild(renderTabsRow());
+  if (state.tab === "preview") root.appendChild(buildPreviewPane());
+  else root.appendChild(buildManage());
+  updateSyncBadge();
+}
+
+/* ----- 시작 ----- */
+const urlCfgApplied = applyUrlConfig();
+if (!cfgApi()) ensureDefaultsAndRollover();
+render();
+sync.lastAt = Number(lsGet(CFG.last) || 0) || 0;
+if (cfgApi()) {
+  syncNow(false);
+  if (!syncIntervalId) {
+    syncIntervalId = setInterval(function () {
+      if (!document.hidden && !sync.busy && state.tab === "manage") syncNow(false);
+    }, 45000);
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && cfgApi() && !sync.busy && Date.now() - sync.lastTry > 4000) syncNow(false);
+  });
+} else {
+  setSyncState("local");
+}
+if (urlCfgApplied) showToast("공유 링크로 시트 동기화를 연결했어요", "ok");
+</script>
+</body>
+</html>

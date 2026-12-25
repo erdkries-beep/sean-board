@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="Sean Board — compact study board with optional Google Sheets sync">
 <meta name="theme-color" content="#2D7DD2">
@@ -35,6 +36,7 @@
 */
 
 :root {
+  color-scheme: light;
   --bg: #2D7DD2;
   --board-dots: rgba(255, 255, 255, 0.14);
   --card: #FFFFFF;
@@ -60,33 +62,7 @@
   --star-off: #CFDCEB;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #172940;
-    --board-dots: rgba(145, 195, 255, 0.08);
-    --card: #213752;
-    --card-soft: #1B2E45;
-    --ink: #F2F7FF;
-    --ink-muted: #A9C0DA;
-    --tile: #FFD43B;
-    --tile-edge: #C99700;
-    --tile-ink: #241A00;
-    --tile-used: #2D4563;
-    --tile-used-ink: #6D88A8;
-    --mint: #20C997;
-    --mint-edge: #0CA678;
-    --mint-soft: #143B34;
-    --coral: #FF7870;
-    --coral-edge: #C94A42;
-    --coral-soft: #422224;
-    --blue-btn: #4A98E8;
-    --blue-edge: #2B6CB0;
-    --line: #344F70;
-    --shadow: 0 10px 24px rgba(0, 0, 0, 0.36);
-    --star-on: #FFD43B;
-    --star-off: #3B5575;
-  }
-}
+
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
@@ -255,10 +231,7 @@ html, body {
   color: #241A00;
 }
 .pill-btn.active small { color: #7C5C00; }
-@media (prefers-color-scheme: dark) {
-  .pill-btn.active { background: #3B3314; border-color: #FFD43B; color: #FFF7D1; }
-  .pill-btn.active small { color: #FFE68A; }
-}
+
 
 .mode-grid {
   flex: 1;
@@ -500,10 +473,7 @@ html, body {
 }
 .feedback.ok { background: var(--mint-soft); color: var(--mint-edge); }
 .feedback.bad { background: var(--coral-soft); color: var(--coral-edge); }
-@media (prefers-color-scheme: dark) {
-  .feedback.ok { color: #63E6BE; }
-  .feedback.bad { color: #FFA8A8; }
-}
+
 
 /* 단어 카드 1장씩 컴팩트 뷰 */
 .flash-box {
@@ -598,45 +568,173 @@ html, body {
   text-overflow: ellipsis;
 }
 
-/* 수학 한 문제 컴팩트 뷰 */
-.math-problem {
-  flex: 1;
-  min-height: 0;
-  border: 2px solid var(--line);
-  border-radius: 18px;
-  background: var(--card-soft);
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 10px;
-}
-.math-q {
-  font-size: clamp(16px, 4.3vw, 19px);
-  font-weight: 700;
-  color: var(--ink);
-  line-height: 1.45;
-  text-align: left;
-  word-break: keep-all;
-}
-.math-reveal {
-  padding: 10px 12px;
-  border-radius: 13px;
-  background: var(--card);
-  border: 2px solid var(--line);
+/* ===== 연산도전! 무한생성기 + 모눈 연습장 ===== */
+.gen-card { gap: 7px; padding: 12px; }
+.gen-types { flex-shrink: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+.gen-type {
+  min-height: 36px; padding: 2px;
+  border: 2px solid var(--line); border-bottom-width: 3px; border-radius: 10px;
+  background: var(--card-soft); color: var(--ink);
   font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif;
-  font-size: 18px;
-  color: var(--ink);
-  text-align: center;
+  font-size: 13.5px; line-height: 1.1; cursor: pointer; white-space: nowrap;
 }
-.math-reveal.ans {
-  background: var(--mint-soft);
-  border-color: var(--mint);
-  color: var(--mint-edge);
+.gen-type.active { background: #FFF9DB; border-color: #E0A800; color: #241A00; }
+
+
+.gen-levels { flex-shrink: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.gen-level {
+  min-height: 40px; padding: 2px 4px;
+  border: 2px solid var(--line); border-bottom-width: 3px; border-radius: 11px;
+  background: var(--card-soft); color: var(--ink); cursor: pointer; line-height: 1.12;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 14px;
 }
-@media (prefers-color-scheme: dark) {
-  .math-reveal.ans { color: #63E6BE; }
+.gen-level small { font-family: "Pretendard Variable", "Pretendard", sans-serif; font-size: 10.5px; font-weight: 700; color: var(--ink-muted); }
+.gen-level.active { background: #FFF9DB; border-color: #E0A800; color: #241A00; }
+.gen-level.active small { color: #7C5C00; }
+
+.gen-pt { font-weight: 700; color: #0B7A5E; }
+
+
+.gen-statrow { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11.5px; font-weight: 700; color: var(--ink-muted); }
+.gen-badge { flex-shrink: 0; padding: 1px 8px; border-radius: 999px; background: var(--mint-soft); color: var(--mint-edge); }
+
+
+.gen-expr { flex-shrink: 0; text-align: center; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(28px, 8vw, 40px); color: var(--ink); line-height: 1.08; letter-spacing: 0.5px; white-space: nowrap; }
+.gen-boxmark { color: var(--coral); }
+
+.gen-bar { flex-shrink: 0; display: flex; align-items: center; gap: 6px; }
+.gen-blanktag { flex-shrink: 0; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 19px; color: var(--ink-muted); }
+.gen-input {
+  flex: 1; min-width: 0; width: 0; height: 44px; padding: 4px 8px; text-align: center;
+  border: 2px solid var(--line); border-radius: 12px; background: var(--card-soft); color: var(--ink);
+  font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 24px; outline: none;
 }
+.gen-input:focus { border-color: var(--blue-btn); background: var(--card); }
+.gen-input.ok { border-color: var(--mint); background: var(--mint-soft); color: var(--mint-edge); }
+.gen-input.bad { border-color: var(--coral); background: var(--coral-soft); color: var(--coral-edge); }
+.gen-input:disabled { opacity: 0.75; }
+.gen-btn { flex-shrink: 0; height: 44px; padding: 0 10px; border: none; border-radius: 12px; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 14.5px; cursor: pointer; white-space: nowrap; }
+.gen-check { background: var(--mint); color: #FFFFFF; box-shadow: 0 3px 0 var(--mint-edge); }
+.gen-check:active:not(:disabled) { transform: translateY(2px); }
+.gen-check:disabled { background: var(--tile-used); color: var(--tile-used-ink); box-shadow: none; }
+.gen-next { background: var(--card-soft); color: var(--ink); border: 2px solid var(--line); }
+.gen-next.primary { background: var(--tile); color: var(--tile-ink); border: 2px solid var(--tile-edge); box-shadow: 0 3px 0 var(--tile-edge); }
+
+.gen-feedback { flex-shrink: 0; min-height: 19px; display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; font-size: 12px; font-weight: 700; line-height: 1.3; text-align: center; color: var(--ink-muted); }
+.gen-feedback.ok { color: #0B7A5E; }
+.gen-feedback.bad, .gen-feedback.hint { color: var(--coral-edge); }
+
+.gen-show { flex-shrink: 0; border: 1.5px solid var(--coral); border-radius: 999px; background: var(--card); color: var(--coral-edge); font-size: 11px; font-weight: 800; padding: 2px 8px; cursor: pointer; }
+
+.gen-tools { flex-shrink: 0; display: flex; align-items: center; gap: 4px; }
+.gen-tool { flex: 1 1 0; min-width: 0; height: 30px; padding: 0 2px; border: 1.5px solid var(--line); border-radius: 9px; background: var(--card-soft); color: var(--ink); font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; overflow: hidden; }
+.gen-tool.active { background: #FFF9DB; border-color: #E0A800; color: #241A00; }
+
+.gen-tool.danger { color: var(--coral-edge); }
+
+.gen-canvas-wrap {
+  position: relative; flex: 1 1 auto; min-height: 180px;
+  border: 2px solid var(--line); border-radius: 16px; overflow: hidden;
+  background-color: var(--card-soft);
+  background-image:
+    linear-gradient(to right, rgba(45, 125, 210, 0.10) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(45, 125, 210, 0.10) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.gen-canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+.gen-placeholder { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); padding: 0 12px; text-align: center; font-size: 12.5px; font-weight: 700; color: var(--ink-muted); opacity: 0.5; pointer-events: none; }
+@media (max-height: 600px) {
+  .gen-canvas-wrap { min-height: 0; }
+  .gen-level { min-height: 36px; }
+  .gen-tool { height: 26px; }
+  .gen-expr { font-size: clamp(24px, 7vw, 34px); }
+}
+
+/* ===== 포인트 · 쿠폰 상점 · 이펙트 ===== */
+.coin-pill { border: none; cursor: pointer; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; }
+.coin-pill:active { transform: scale(0.96); }
+.coin-pill.bump { animation: coinBump 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes coinBump { 0% { transform: scale(1); } 35% { transform: scale(1.22) rotate(-4deg); } 65% { transform: scale(0.95) rotate(2deg); } 100% { transform: scale(1); } }
+.shop-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.shop-pts { display: flex; align-items: baseline; gap: 6px; padding: 8px 12px; border-radius: 14px; background: var(--mint-soft); }
+.shop-pts-main { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 26px; color: #0B7A5E; }
+.shop-pts-main.neg { color: var(--coral-edge); }
+.shop-pts-sub { font-size: 11.5px; font-weight: 700; color: var(--ink-muted); }
+.shop-section-title { margin: 2px 0 0; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 15px; color: var(--ink); }
+.shop-box { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 10px; border-radius: 13px; background: var(--card-soft); border: 2px solid var(--line); }
+.shop-box-txt { font-size: 12px; font-weight: 700; color: var(--ink); line-height: 1.3; }
+.shop-box-btn { flex-shrink: 0; min-height: 36px; padding: 4px 10px; border: none; border-radius: 11px; background: var(--tile-used); color: var(--tile-used-ink); font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 13px; cursor: pointer; }
+.shop-box-btn.ready { background: var(--tile); color: var(--tile-ink); box-shadow: 0 3px 0 var(--tile-edge); }
+.shop-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+.shop-card { display: flex; flex-direction: column; gap: 4px; padding: 8px; border-radius: 13px; background: var(--card-soft); border: 2px solid var(--line); }
+.shop-card-top { display: flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 800; color: var(--ink); }
+.shop-emoji { font-size: 15px; }
+.shop-price { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 18px; color: var(--ink); }
+.shop-buy { min-height: 34px; border: none; border-radius: 10px; background: var(--mint); color: #FFFFFF; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 13px; cursor: pointer; box-shadow: 0 3px 0 var(--mint-edge); }
+.shop-buy:disabled { background: var(--tile-used); color: var(--tile-used-ink); box-shadow: none; cursor: default; }
+.shop-defer { display: flex; flex-direction: column; gap: 5px; }
+.shop-defer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 9px; border-radius: 12px; background: var(--card-soft); border: 2px solid var(--line); font-size: 12.5px; font-weight: 700; color: var(--ink); }
+.shop-defer-btn { flex-shrink: 0; min-height: 32px; padding: 3px 9px; border: none; border-radius: 10px; background: var(--blue-btn); color: #FFFFFF; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 12.5px; cursor: pointer; }
+.shop-defer-btn:disabled { background: var(--tile-used); color: var(--tile-used-ink); cursor: default; }
+.shop-list { display: flex; flex-direction: column; gap: 5px; }
+.shop-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 9px; border-radius: 11px; background: var(--card-soft); font-size: 12px; font-weight: 700; color: var(--ink); }
+.shop-row.cancel { opacity: 0.55; }
+.shop-row-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shop-row-meta { font-size: 10.5px; font-weight: 600; color: var(--ink-muted); font-family: "Pretendard Variable", "Pretendard", sans-serif; }
+.shop-badge { flex-shrink: 0; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800; }
+.shop-badge.req { background: #FFF3BF; color: #8A5A00; }
+.shop-badge.used { background: var(--mint-soft); color: #0B7A5E; }
+.shop-badge.cancel { background: var(--tile-used); color: var(--tile-used-ink); }
+.shop-note { margin: 0; font-size: 11px; font-weight: 600; color: var(--ink-muted); line-height: 1.4; }
+.ledger-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 8px; border-radius: 10px; background: var(--card-soft); font-size: 11.5px; font-weight: 700; color: var(--ink); }
+.ledger-left { min-width: 0; display: flex; align-items: baseline; gap: 5px; }
+.ledger-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ledger-date { flex-shrink: 0; font-size: 10px; font-weight: 600; color: var(--ink-muted); }
+.ledger-amt { flex-shrink: 0; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 13px; }
+.ledger-amt.plus { color: #0B7A5E; }
+.ledger-amt.minus { color: var(--coral-edge); }
+.ledger-amt.zero { color: var(--ink-muted); }
+
+.price-box { display: flex; flex-direction: column; gap: 6px; padding: 9px 10px; border-radius: 13px; background: var(--card-soft); border: 2px solid var(--line); }
+.price-title { font-size: 12.5px; font-weight: 800; color: var(--ink); }
+.price-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.price-field { gap: 2px; font-size: 11px; }
+.price-field input { min-height: 34px; padding: 4px 7px; font-size: 13px; background: var(--card); }
+.parent-link { display: block; text-align: center; font-size: 12.5px; font-weight: 800; color: var(--blue-btn); text-decoration: none; padding: 6px 4px 2px; }
+
+/* 오늘 탭: 이월/미루기 컨트롤 & 독서 보너스 */
+.chk-row { flex: 1; min-height: 0; max-height: 58px; display: flex; align-items: stretch; gap: 5px; }
+.chk-row .chk-item { flex: 1; min-width: 0; max-height: none; height: 100%; }
+.chk-side { flex-shrink: 0; width: 64px; padding: 2px 3px; border: 2px solid var(--line); border-bottom-width: 3px; border-radius: 11px; background: var(--card-soft); color: var(--ink); font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 11.5px; line-height: 1.1; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+.chk-side small { font-family: "Pretendard Variable", "Pretendard", sans-serif; font-size: 9.5px; font-weight: 800; color: #0B7A5E; }
+.chk-side.carry { background: #FFF9DB; border-color: #E0A800; color: #241A00; }
+.chk-side.carry.done { background: var(--mint-soft); border-color: var(--mint); color: #0B7A5E; cursor: default; }
+.chk-side.defer { width: 46px; color: var(--blue-btn); }
+.chk-side.deferred { width: 58px; border-style: dashed; color: var(--ink-muted); font-size: 10px; cursor: default; }
+
+.bonus-row { flex-shrink: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.bonus-pill { min-height: 38px; padding: 3px 6px; border: 2px solid var(--line); border-bottom-width: 3px; border-radius: 12px; background: var(--card-soft); color: var(--ink); font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; }
+.bonus-pill small { font-family: "Pretendard Variable", "Pretendard", sans-serif; font-size: 10.5px; font-weight: 800; color: #0B7A5E; }
+.bonus-pill.on { background: var(--mint-soft); border-color: var(--mint); color: #0B7A5E; }
+
+
+.preview-bar { flex-shrink: 0; text-align: center; padding: 3px 8px; border-radius: 10px; background: rgba(255, 212, 59, 0.95); color: #3B2D00; font-size: 11.5px; font-weight: 800; line-height: 1.25; }
+
+.pt-pop { position: fixed; left: 50%; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 10px); transform: translate(-50%, 24px) scale(0.8); opacity: 0; padding: 9px 16px; border-radius: 999px; background: linear-gradient(135deg, #0CA678, #20C997); color: #FFFFFF; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 16px; font-weight: 700; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25); z-index: 140; pointer-events: none; transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.22s ease; white-space: nowrap; }
+.pt-pop.show { transform: translate(-50%, 0) scale(1); opacity: 1; }
+.pt-pop.out { transform: translate(-50%, 8px) scale(0.95); opacity: 0; transition: transform 0.35s ease, opacity 0.35s ease; }
+.pt-pop.big { font-size: 19px; background: linear-gradient(135deg, #E0A800, #FFD43B); color: #3B2D00; }
+.pt-confetti { position: fixed; left: 50%; bottom: 118px; width: 0; height: 0; z-index: 139; pointer-events: none; }
+.pt-bit { position: absolute; width: 8px; height: 8px; border-radius: 50%; animation: ptBurst 0.8s cubic-bezier(0.16, 0.8, 0.3, 1) forwards; }
+@keyframes ptBurst { 0% { transform: translate(0, 0) scale(1); opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(0.3); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .pt-pop, .pt-pop.show, .pt-pop.out { transition: opacity 0.15s linear; transform: translate(-50%, 0); }
+  .pt-bit { animation-duration: 0.01s; opacity: 0; }
+  .coin-pill.bump { animation: none; }
+}
+
 
 .done-box {
   flex: 1;
@@ -838,9 +936,7 @@ html, body {
   gap: 8px;
 }
 .modal-actions .btn { min-height: 44px; padding: 6px 10px; font-size: 15px; }
-@media (prefers-color-scheme: dark) {
-  .modal-backdrop { background: rgba(4, 12, 24, 0.66); }
-}
+
 
 /* 오늘 루틴: 목표 페이지/회차 문구가 두 줄까지 보이도록 */
 .chk-list.daily .chk-sub {
@@ -850,6 +946,14 @@ html, body {
   line-height: 1.22;
   font-size: 11px;
 }
+
+/* 상단 헤더(별·코인·동기화·설정)가 좁은 폰에서도 한 줄에 들어가게 */
+.top-bar { gap: 5px; }
+.brand-title { font-size: clamp(17px, 4.9vw, 22px); }
+.top-actions { gap: 4px; }
+.star-pill { padding: 4px 8px; font-size: 13px; gap: 4px; }
+.star-pill svg { width: 14px; height: 14px; }
+.icon-btn { width: 36px; height: 36px; border-radius: 11px; font-size: 16px; }
 </style>
 </head>
 <body>
@@ -980,66 +1084,663 @@ const ENG_CHECKS = [
   { id: "chk_eng_p33", title: "p.33 family 고치기 & Test 체크", sub: "fymily→family · 오른쪽 Test 칸" }
 ];
 
-const MATH_SHEETS = [
-  {
-    id: "7",
-    label: "7회",
-    sub: "곱셈 · 규칙",
-    chkId: "chk_math_7",
-    chkTitle: "기탄 H-1 7회 (4문제)",
-    chkSub: "63×83 · 규칙(×17) · 24×56 · 67×48",
-    problems: [
-      { id: "m7_1", q: "① 63색 크레파스가 83세트 있습니다. 크레파스는 모두 몇 개입니까?", eq: "63 × 83", ans: "5,229개" },
-      { id: "m7_2", q: "② 규칙을 찾아 빈 곳에 알맞은 수를 써넣으세요. (가운데 17: 위 2→34, 아래 9→153, 왼쪽 14→ㄱ, 오른쪽 36→ㄴ)", eq: "가운데 ×17 → 17×14, 17×36", ans: "ㄱ = 238, ㄴ = 612" },
-      { id: "m7_3", q: "③ 24색 색연필이 56세트 있습니다. 색연필은 모두 몇 자루입니까?", eq: "24 × 56", ans: "1,344자루" },
-      { id: "m7_4", q: "④ 귤 1상자에 67개 들어 있습니다. 48상자에는 모두 몇 개입니까?", eq: "67 × 48", ans: "3,216개" }
-    ]
-  },
-  {
-    id: "8",
-    label: "8회",
-    sub: "1월 31일",
-    chkId: "chk_math_8",
-    chkTitle: "기탄 H-1 8회 (4문제)",
-    chkSub: "37×38 · 19×55 · 43×31 · 35×53",
-    problems: [
-      { id: "m8_1", q: "① 건전지 1개로 선풍기를 37분 사용합니다. 38개로는 몇 분 사용할 수 있습니까?", eq: "37 × 38", ans: "1,406분" },
-      { id: "m8_2", q: "② 1m 철근 1개 무게가 19kg입니다. 55개의 무게는 모두 몇 kg입니까?", eq: "19 × 55", ans: "1,045kg" },
-      { id: "m8_3", q: "③ 하루 한 번 43곳 정류장에 서는 버스가 1월 한 달 동안 몇 번 정차합니까?", eq: "43 × 31 (1월은 31일!)", ans: "1,333번" },
-      { id: "m8_4", q: "④ 35분짜리 동화 CD 53장을 다 들으면 모두 몇 분 걸립니까?", eq: "35 × 53", ans: "1,855분" }
-    ]
-  },
-  {
-    id: "9",
-    label: "9회",
-    sub: "혼합 · 동전",
-    chkId: "chk_math_9",
-    chkTitle: "기탄 H-1 9회 (4문제)",
-    chkSub: "밤+호두 · 몸무게 · 윗몸 · 10원×97",
-    problems: [
-      { id: "m9_1", q: "① 밤 53개씩 32상자, 호두 44개씩 28상자를 더하면 모두 몇 개입니까?", eq: "(53×32) + (44×28) = 1,696 + 1,232", ans: "2,928개" },
-      { id: "m9_2", q: "② 47kg인 사람이 16명, 55kg인 사람이 20명이면 몸무게 합은 몇 kg입니까?", eq: "(47×16) + (55×20) = 752 + 1,100", ans: "1,852kg" },
-      { id: "m9_3", q: "③ 윗몸 말아 올리기를 매일 53번씩 25일 동안 하면 모두 몇 번입니까?", eq: "53 × 25", ans: "1,325번" },
-      { id: "m9_4", q: "④ 10원짜리 동전을 97개 모았다면 얼마입니까?", eq: "10 × 97", ans: "970원" }
-    ]
-  },
-  {
-    id: "10",
-    label: "10회",
-    sub: "초록 탭!",
-    chkId: "chk_math_10",
-    chkTitle: "기탄 H-1 10회 (4문제)",
-    chkSub: "39×92 · 16×60 · 16×11 · 40×96",
-    problems: [
-      { id: "m10_1", q: "① 매일 39번씩 줄넘기를 합니다. 6월~8월 모두 몇 번 했습니까?", eq: "6월(30)+7월(31)+8월(31)=92일 → 39×92", ans: "3,588번" },
-      { id: "m10_2", q: "② 1봉지에 쿠키 16개씩 60봉지에는 모두 몇 개 들어 있습니까?", eq: "16 × 60", ans: "960개" },
-      { id: "m10_3", q: "③ 직사각형을 채우는데 가로 16개, 세로 11개가 딱 맞으면 정사각형은 모두 몇 개입니까?", eq: "16 × 11", ans: "176개" },
-      { id: "m10_4", q: "④ 자이로드롭 1회 40명 탑승, 하루 96번 운행하면 최대 몇 명 탈 수 있습니까?", eq: "40 × 96", ans: "3,840명" }
-    ]
+/* =====================================================================
+   [POINTS-START] 포인트 · 쿠폰 상점 · 내일로 미루기 · 누적 이월 (순수 계산)
+   - index.html 과 parent.html 이 완전히 같은 함수를 사용합니다.
+   - 모든 상태는 { key: "문자열 값" } 객체(stateMap)로 넘겨받습니다.
+   ===================================================================== */
+const COUPONS = [
+  { id: "yt30", name: "유튜브 30분", price: 80, emoji: "📺" },
+  { id: "hanja_skip", name: "오늘 한자 면제", price: 100, emoji: "✏️" },
+  { id: "epic_skip", name: "오늘 에픽 면제", price: 120, emoji: "📚" },
+  { id: "eng_skip", name: "오늘 윤선생 면제", price: 150, emoji: "🔤" }
+];
+const SUBJECTS = [
+  { subj: "hanja", skipId: "hanja_skip", dailyId: "hanja", name: "한자" },
+  { subj: "epic", skipId: "epic_skip", dailyIds: ["epic1", "epic2"], name: "에픽" },
+  { subj: "eng", skipId: "eng_skip", dailyId: "eng", name: "윤선생" }
+];
+const ATT_DATE = "2026-12-25";
+
+function _intVal(v) {
+  const n = parseInt(String(v === null || v === undefined ? "" : v), 10);
+  return isFinite(n) ? n : 0;
+}
+function cfgNum(stateMap, key, def) {
+  const raw = stateMap ? stateMap[key] : null;
+  if (raw === undefined || raw === null || String(raw) === "") return def;
+  const n = parseInt(String(raw), 10);
+  return isFinite(n) && n >= 0 ? n : def;
+}
+function routinePts(stateMap) { return cfgNum(stateMap, "cfg_routine", 10); }
+function bonusPts(stateMap, kind) {
+  return kind === "book" ? cfgNum(stateMap, "cfg_book", 20) : cfgNum(stateMap, "cfg_comic", 5);
+}
+function dateKeyTs(d) {
+  const p = String(d || "").split("-");
+  if (p.length !== 3) return 0;
+  return Date.UTC(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10)) / 1000;
+}
+function shiftDateKey(key, delta) {
+  const p = String(key).split("-");
+  const d = new Date(Date.UTC(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10) + delta));
+  const mm = d.getUTCMonth() + 1, dd = d.getUTCDate();
+  return d.getUTCFullYear() + "-" + (mm < 10 ? "0" : "") + mm + "-" + (dd < 10 ? "0" : "") + dd;
+}
+function parseCpnValue(v) {
+  const parts = String(v === null || v === undefined ? "" : v).split(":");
+  if (parts.length < 4) return null;
+  const id = parts[0];
+  const cost = _intVal(parts[1]);
+  const date = parts[2];
+  const st = parts[3];
+  if (!id || (st !== "req" && st !== "used" && st !== "cancel")) return null;
+  return { id: id, cost: cost, date: date, state: st };
+}
+function cpnList(stateMap) {
+  const out = [];
+  Object.keys(stateMap || {}).forEach(function (k) {
+    if (k.indexOf("cpn_") !== 0) return;
+    const c = parseCpnValue(stateMap[k]);
+    if (!c) return;
+    const m = k.match(/^cpn_(\d+)_/);
+    c.key = k;
+    c.ts = m ? parseInt(m[1], 10) : (dateKeyTs(c.date) + 43200);
+    out.push(c);
+  });
+  out.sort(function (a, b) { return (b.ts - a.ts) || (a.key < b.key ? 1 : -1); });
+  return out;
+}
+function couponBase(id) {
+  for (let i = 0; i < COUPONS.length; i++) if (COUPONS[i].id === id) return COUPONS[i].price;
+  return 0;
+}
+function couponName(id) {
+  for (let i = 0; i < COUPONS.length; i++) if (COUPONS[i].id === id) return COUPONS[i].name;
+  return id;
+}
+function subjName(subj) {
+  for (let i = 0; i < SUBJECTS.length; i++) if (SUBJECTS[i].subj === subj) return SUBJECTS[i].name;
+  return subj;
+}
+function couponPrice(stateMap, id) {
+  const v = _intVal(stateMap ? stateMap["cpnp_" + id] : "");
+  return v > 0 ? v : couponBase(id);
+}
+function deferralCost(stateMap, subOrSkipId) {
+  const skipId = (subOrSkipId === "hanja" || subOrSkipId === "epic" || subOrSkipId === "eng") ? (subOrSkipId + "_skip") : subOrSkipId;
+  return Math.round(couponPrice(stateMap, skipId) / 3);
+}
+function parsePadjValue(v) {
+  const parts = String(v === null || v === undefined ? "" : v).split(":");
+  return { delta: _intVal(parts[0]), date: parts[1] || "", memo: parts.slice(2).join(":") || "" };
+}
+function makePadjValue(delta, dateKey, memo) {
+  const m = String(memo === null || memo === undefined ? "" : memo).replace(/[|:\r\n]/g, " ").trim().slice(0, 60);
+  return String(delta) + ":" + dateKey + ":" + (m || "-");
+}
+function setCpnStateValue(v, newState) {
+  const c = parseCpnValue(v);
+  if (!c) return null;
+  return c.id + ":" + c.cost + ":" + c.date + ":" + newState;
+}
+function rollBoxPick(r) {
+  if (r < 0.40) return 10;
+  if (r < 0.75) return 20;
+  if (r < 0.95) return 30;
+  return 50;
+}
+function mathPointsForLevel(level, stateMap) {
+  if (level === "easy") return cfgNum(stateMap, "cfg_m_easy", 1);
+  if (level === "hard") return cfgNum(stateMap, "cfg_m_hard", 3);
+  return cfgNum(stateMap, "cfg_m_mid", 2);
+}
+function calcPoints(stateMap) {
+  const s = stateMap || {};
+  const rp = routinePts(s);
+  const bp = bonusPts(s, "book");
+  const cp = bonusPts(s, "comic");
+  let dailyN = 0, bookN = 0, comicN = 0, box = 0, mgp = 0, padj = 0;
+  Object.keys(s).forEach(function (k) {
+    const v = String(s[k]);
+    if (k.indexOf("daily_") === 0 && v === "1" && /^daily_\d{4}-\d{2}-\d{2}_/.test(k)) { dailyN++; return; }
+    if (k.indexOf("bonus_") === 0 && v === "1") {
+      if (/^bonus_\d{4}-\d{2}-\d{2}_book$/.test(k)) bookN++;
+      else if (/^bonus_\d{4}-\d{2}-\d{2}_comic$/.test(k)) comicN++;
+      return;
+    }
+    if (/^box_\d{4}-\d{2}-\d{2}$/.test(k)) { box += _intVal(v); return; }
+    if (/^mgp_\d{4}-\d{2}-\d{2}$/.test(k)) { mgp += _intVal(v); return; }
+    if (k.indexOf("padj_") === 0) { padj += _intVal(String(v).split(":")[0]); return; }
+  });
+  const daily = dailyN * rp;
+  const bonus = bookN * bp + comicN * cp;
+  const total = daily + bonus + box + mgp + padj;
+  let spent = 0;
+  cpnList(s).forEach(function (c) { if (c.state === "req" || c.state === "used") spent += c.cost; });
+  return { daily: daily, bonus: bonus, box: box, mgp: mgp, padj: padj, total: total, spent: spent, available: total - spent };
+}
+function subjectDayDone(s, sub, day) {
+  if (sub.dailyIds) {
+    for (let i = 0; i < sub.dailyIds.length; i++) if (String(s["daily_" + day + "_" + sub.dailyIds[i]]) !== "1") return false;
+    return true;
   }
+  return String(s["daily_" + day + "_" + sub.dailyId]) === "1";
+}
+function subjectSkippedOn(s, sub, day) {
+  const keys = Object.keys(s);
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i];
+    if (k.indexOf("cpn_") !== 0) continue;
+    const p = parseCpnValue(s[k]);
+    if (p && p.id === sub.skipId && p.date === day && (p.state === "req" || p.state === "used")) return true;
+  }
+  return false;
+}
+function subjectDeferCanceledOn(s, sub, day) {
+  const keys = Object.keys(s);
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i];
+    if (k.indexOf("cpn_") !== 0) continue;
+    const p = parseCpnValue(s[k]);
+    if (p && p.id === "def_" + sub.subj && p.date === day && p.state === "cancel") return true;
+  }
+  return false;
+}
+function canRollBox(stateMap, dateKey) {
+  const s = stateMap || {};
+  if (s["box_" + dateKey] !== undefined && String(s["box_" + dateKey]) !== "") return false;
+  let n = 0;
+  for (let i = 0; i < DAILY_TASKS.length; i++) if (String(s["daily_" + dateKey + "_" + DAILY_TASKS[i].id]) === "1") n++;
+  if (n !== DAILY_TASKS.length) return false;
+  const rec = reconcileRollover(s, dateKey, 14);
+  for (let j = 0; j < SUBJECTS.length; j++) {
+    const subj = SUBJECTS[j].subj;
+    const need = rec.carry[subj] || 0;
+    if (need > 0 && _intVal(s["cd_" + dateKey + "_" + subj]) < need) return false;
+  }
+  return true;
+}
+function reconcileRollover(stateMap, today, maxDays) {
+  const s = {};
+  Object.keys(stateMap || {}).forEach(function (k) { s[k] = String(stateMap[k]); });
+  let start = /^\d{4}-\d{2}-\d{2}$/.test(String(s["rstart"] || "")) ? s["rstart"] : today;
+  if (start > today) start = today;
+  const days = [];
+  let d = start, guard = 0;
+  while (d < today && guard < 400) { days.push(d); d = shiftDateKey(d, 1); guard++; }
+  const limit = maxDays || 14;
+  const used = days.length > limit ? days.slice(days.length - limit) : days;
+  const writes = {};
+  const carry = { hanja: 0, epic: 0, eng: 0 };
+  const detail = [];
+  SUBJECTS.forEach(function (sub) {
+    let c = 0;
+    for (let i = 0; i < used.length; i++) {
+      const day = used[i];
+      const expected = 1 + c;
+      const doneBase = subjectDayDone(s, sub, day) ? 1 : 0;
+      const cd = _intVal(s["cd_" + day + "_" + sub.subj]);
+      const done = doneBase + cd;
+      const exempt = subjectSkippedOn(s, sub, day);
+      const canceledDefer = !exempt && subjectDeferCanceledOn(s, sub, day);
+      let unpaid = 0;
+      if (exempt || canceledDefer) {
+        c = 0;
+        unpaid = 0;
+      } else {
+        unpaid = Math.max(0, expected - done);
+        c = unpaid;
+      }
+      const manual = s["def_" + day + "_" + sub.subj] === "1";
+      const autoKey = "cpn_auto_" + day + "_" + sub.subj;
+      const adKey = "ad_" + day + "_" + sub.subj;
+      const hasAuto = Object.prototype.hasOwnProperty.call(s, autoKey) && s[autoKey] !== "";
+      const hasAd = Object.prototype.hasOwnProperty.call(s, adKey) && s[adKey] !== "";
+      const autoRec = hasAuto ? parseCpnValue(s[autoKey]) : null;
+      const canceled = !!(autoRec && autoRec.state === "cancel");
+      const charged = hasAd || !!(autoRec && autoRec.state === "used");
+      let chargedNow = false;
+      if (unpaid > 0 && !exempt && !canceledDefer && !manual && !charged && !canceled) {
+        const cost = deferralCost(s, sub.skipId);
+        writes[adKey] = String(unpaid);
+        writes[autoKey] = "auto_" + sub.subj + ":" + cost + ":" + day + ":used";
+        chargedNow = true;
+      }
+      detail.push({
+        day: day, subj: sub.subj, expected: expected, done: done, unpaid: unpaid,
+        exempt: exempt, manual: manual, canceledDefer: canceledDefer,
+        charged: charged || chargedNow, canceled: canceled
+      });
+    }
+    carry[sub.subj] = c;
+  });
+  return { writes: writes, carry: carry, detail: detail, days: used };
+}
+function pointsLedger(stateMap) {
+  const s = stateMap || {};
+  const rp = routinePts(s);
+  const bp = bonusPts(s, "book");
+  const cp = bonusPts(s, "comic");
+  const taskNames = { epic1: "Epic 1권", epic2: "Epic 2권", hanja: "한자", guk: "기탄국어", math: "기탄수학", eng: "윤선생 영어" };
+  const out = [];
+  Object.keys(s).forEach(function (k) {
+    const v = String(s[k]);
+    if (k.indexOf("daily_") === 0 && v === "1") {
+      const m = k.match(/^daily_(\d{4}-\d{2}-\d{2})_(.+)$/);
+      if (!m) return;
+      let nm = taskNames[m[2]];
+      if (!nm && m[2].indexOf("carry_") === 0) {
+        const parts = m[2].slice(6).split("_");
+        nm = "이월 완료 · " + subjName(parts[0]);
+      }
+      out.push({ ts: dateKeyTs(m[1]) + 1, date: m[1], label: nm || m[2], amount: rp, kind: "routine" });
+      return;
+    }
+    if (k.indexOf("bonus_") === 0 && v === "1") {
+      const m = k.match(/^bonus_(\d{4}-\d{2}-\d{2})_(book|comic)$/);
+      if (!m) return;
+      out.push({ ts: dateKeyTs(m[1]) + 1, date: m[1], label: m[2] === "book" ? "줄글책 20분" : "만화책 20분", amount: m[2] === "book" ? bp : cp, kind: "bonus" });
+      return;
+    }
+    if (k.indexOf("box_") === 0) {
+      const m = k.match(/^box_(\d{4}-\d{2}-\d{2})$/);
+      if (!m) return;
+      const amt = _intVal(v);
+      if (amt) out.push({ ts: dateKeyTs(m[1]) + 2, date: m[1], label: "행운 보물상자", amount: amt, kind: "box" });
+      return;
+    }
+    if (k.indexOf("mgp_") === 0) {
+      const m = k.match(/^mgp_(\d{4}-\d{2}-\d{2})$/);
+      if (!m) return;
+      const amt = _intVal(v);
+      if (amt) out.push({ ts: dateKeyTs(m[1]) + 3, date: m[1], label: "연산도전! 정답 보너스", amount: amt, kind: "math" });
+      return;
+    }
+    if (k.indexOf("padj_") === 0) {
+      const pj = parsePadjValue(v);
+      let date = pj.date;
+      const am = k.match(/^padj_att_(\d{4}-\d{2}-\d{2})$/);
+      if (am) date = am[1];
+      const mts = k.match(/^padj_(\d+)_/);
+      const ts = mts ? parseInt(mts[1], 10) : (dateKeyTs(date) + 4);
+      let label = pj.memo || "포인트 조정";
+      let kind = "adjust";
+      if (k === "padj_start") { label = pj.memo || "시작 기본 포인트"; kind = "start"; }
+      if (am) { label = pj.memo || "오늘 출석 포인트"; kind = "att"; }
+      out.push({ ts: ts, date: date, label: label, amount: pj.delta, kind: kind });
+      return;
+    }
+    if (k.indexOf("cpn_") === 0) {
+      const c = parseCpnValue(v);
+      if (!c) return;
+      const mk = k.match(/^cpn_(\d+)_/);
+      const ts = mk ? parseInt(mk[1], 10) : (dateKeyTs(c.date) + 5);
+      let label, kind;
+      if (c.id.indexOf("auto_") === 0) { label = "자동 이월 차감 · " + subjName(c.id.slice(5)); kind = "auto"; }
+      else if (c.id.indexOf("def_") === 0) { label = "내일로 미루기 · " + subjName(c.id.slice(4)); kind = "defer"; }
+      else { label = "쿠폰 · " + couponName(c.id); kind = "coupon"; }
+      if (c.state === "cancel") label += " (취소/환불)";
+      const amount = c.state === "cancel" ? 0 : -c.cost;
+      out.push({ ts: ts, date: c.date, label: label, amount: amount, kind: kind, state: c.state, key: k });
+      return;
+    }
+  });
+  out.sort(function (a, b) { return (b.ts - a.ts) || (a.label < b.label ? -1 : 1); });
+  return out;
+}
+// [POINTS-END]
+
+/* [MERGE-START] 동기화 병합: "1"/"0" 불리언 키와 문자열 값(cpn_/padj_ 등)을 모두 보존 */
+function mergeSyncState(remote, pending, localFlags) {
+  const merged = {};
+  Object.keys(remote || {}).forEach(function (k) {
+    const v = remote[k];
+    merged[k] = (v === null || v === undefined) ? "" : String(v);
+  });
+  Object.keys(pending || {}).forEach(function (k) {
+    const v = pending[k];
+    const sv = (v === null || v === undefined) ? "" : String(v);
+    merged[k] = sv === "" ? "0" : sv;
+  });
+  Object.keys(localFlags || {}).forEach(function (k) {
+    if (!(k in merged) || merged[k] === "") merged[k] = String(localFlags[k]);
+  });
+  const items = {};
+  Object.keys(pending || {}).forEach(function (k) { items[k] = merged[k]; });
+  Object.keys(merged).forEach(function (k) {
+    const rv = (k in (remote || {})) ? String(remote[k]) : null;
+    if (rv !== merged[k]) items[k] = merged[k];
+  });
+  return { merged: merged, items: items };
+}
+// [MERGE-END]
+
+/* [GEN-START] 초등 2~3학년 연산 무한생성기 (덧셈/뺄셈/곱셈/나눗셈/빈칸 × 쉬움/보통/도전) */
+const GEN_TYPES = [
+  { id: "all", label: "전체" },
+  { id: "add", label: "덧셈" },
+  { id: "sub", label: "뺄셈" },
+  { id: "mul", label: "곱셈" },
+  { id: "div", label: "나눗셈" },
+  { id: "blank", label: "빈칸" }
+];
+const GEN_LEVELS = [
+  { id: "easy", label: "쉬움", sub: "2학년" },
+  { id: "normal", label: "보통", sub: "2~3학년" },
+  { id: "hard", label: "도전", sub: "3학년+" }
+];
+const GEN_PRAISES = ["정확해요!", "최고예요!", "척척 박사!", "완벽해요!", "멋져요!"];
+
+function genRint(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+function genPick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function genAddCarry(a, b) {
+  let carry = 0;
+  while (a > 0 || b > 0) {
+    if ((a % 10) + (b % 10) + carry >= 10) return true;
+    carry = 0;
+    a = Math.floor(a / 10); b = Math.floor(b / 10);
+  }
+  return false;
+}
+function genSubBorrow(a, b) {
+  let borrow = 0;
+  while (a > 0 || b > 0) {
+    if ((a % 10) - borrow - (b % 10) < 0) return true;
+    borrow = 0;
+    a = Math.floor(a / 10); b = Math.floor(b / 10);
+  }
+  return false;
+}
+function genMulCarries(a, b) {
+  let n = 0, carry = 0;
+  while (a > 0) {
+    const p = (a % 10) * b + carry;
+    if (p >= 10) n++;
+    carry = Math.floor(p / 10);
+    a = Math.floor(a / 10);
+  }
+  return n;
+}
+function genAddHint(a, b) {
+  const ao = a % 10, bo = b % 10;
+  if (ao + bo >= 10) return "일의 자리부터: " + ao + "+" + bo + "=" + (ao + bo) + " → " + ((ao + bo) % 10) + " 쓰고 1 올림";
+  return "일의 자리부터 차례로 더해요: " + ao + "+" + bo + "=" + (ao + bo);
+}
+function genSubHint(a, b) {
+  const ao = a % 10, bo = b % 10;
+  if (ao < bo) return "일의 자리: " + ao + "보다 " + bo + "가 커서 10을 빌려요 → " + (ao + 10) + "−" + bo + "=" + (ao + 10 - bo);
+  return "일의 자리부터 차례로 빼요: " + ao + "−" + bo + "=" + (ao - bo);
+}
+function genMulHint(a, b) {
+  if (b < 10) {
+    if (a < 10) {
+      if (b % 2 === 0) return a + "×" + (b / 2) + "=" + (a * (b / 2)) + "를 두 배로 만들어요";
+      return a + "×" + (b - 1) + "=" + (a * (b - 1)) + "에 " + a + "를 하나 더해요";
+    }
+    const parts = [];
+    let x = a, place = 1;
+    while (x > 0) {
+      if (x % 10 > 0) parts.push((x % 10) * place);
+      x = Math.floor(x / 10); place *= 10;
+    }
+    if (parts.length > 1) return a + "를 " + parts.join(" + ") + "로 나눠서 각각 " + b + "와 곱해요";
+    return a + "를 " + b + "번 더해요 (" + a + "×" + b + ")";
+  }
+  const bt = Math.floor(b / 10) * 10, bo = b % 10;
+  if (bo === 0) return a + "×" + (b / 10) + "=" + (a * (b / 10)) + " 뒤에 0을 붙여요";
+  return a + "×" + b + " → " + a + "×" + bt + " + " + a + "×" + bo;
+}
+function genDivHint(a, b) {
+  const q = a / b;
+  if (a <= 81 && q <= 9) return b + "단: " + b + "×?=" + a + "인 수를 찾아보세요";
+  const tens = Math.floor(q / 10) * 10;
+  if (tens > 0) {
+    const base = b * tens;
+    return b + "×" + tens + "=" + base + " → " + a + "−" + base + "=" + (a - base) + " → 남은 것도 " + b + "로 나눠요";
+  }
+  return a + "를 " + b + "로 나눠 떨어지는 수부터 찾아보세요";
+}
+function genAddQ(level) {
+  let a = 0, b = 0;
+  if (level === "easy") {
+    const wantCarry = Math.random() < 0.35;
+    for (let i = 0; i < 50; i++) {
+      a = genRint(11, 89); b = genRint(11, 89);
+      if (genAddCarry(a, b) === wantCarry) break;
+    }
+  } else if (level === "normal") {
+    if (Math.random() < 0.8) {
+      let ok = false;
+      for (let i = 0; i < 80; i++) {
+        a = genRint(100, 889);
+        b = Math.random() < 0.55 ? genRint(10, 99) : genRint(100, 899);
+        if (a + b <= 999) { ok = true; break; }
+      }
+      if (!ok) { a = genRint(100, 499); b = genRint(10, 99); }
+    } else {
+      a = genRint(150, 700);
+      b = genRint(1000 - a, Math.min(899, 1250 - a));
+    }
+  } else {
+    for (let i = 0; i < 50; i++) {
+      a = genRint(123, 989); b = genRint(123, 989);
+      if (genAddCarry(a, b)) break;
+    }
+  }
+  return {
+    type: "add", a: a, b: b,
+    text: a + " + " + b + " =", answer: a + b,
+    hint: genAddHint(a, b), key: "add:" + a + "+" + b
+  };
+}
+function genSubQ(level) {
+  let a = 0, b = 0;
+  if (level === "easy") {
+    const wantBorrow = Math.random() < 0.35;
+    for (let i = 0; i < 60; i++) {
+      a = genRint(21, 99); b = genRint(11, a - 1);
+      if (genSubBorrow(a, b) === wantBorrow) break;
+    }
+  } else if (level === "normal") {
+    for (let i = 0; i < 80; i++) {
+      a = genRint(100, 999);
+      b = Math.random() < 0.5 ? genRint(10, 99) : (a > 100 ? genRint(100, a - 1) : genRint(10, 99));
+      if (a - b >= 1) break;
+    }
+    if (a - b < 1) { a = 500; b = 100; }
+  } else {
+    for (let i = 0; i < 60; i++) {
+      a = genRint(211, 999); b = genRint(100, a - 1);
+      if (genSubBorrow(a, b)) break;
+    }
+  }
+  return {
+    type: "sub", a: a, b: b,
+    text: a + " − " + b + " =", answer: a - b,
+    hint: genSubHint(a, b), key: "sub:" + a + "-" + b
+  };
+}
+function genMulQ(level) {
+  let a = 0, b = 0;
+  if (level === "easy") {
+    a = genRint(2, 9); b = genRint(2, 9);
+  } else if (level === "normal") {
+    if (Math.random() < 0.72) {
+      a = genRint(12, 99); b = genRint(2, 9);
+    } else {
+      let ok = false;
+      for (let i = 0; i < 200; i++) {
+        a = genRint(101, 349); b = genRint(2, 4);
+        if (genMulCarries(a, b) <= 1) { ok = true; break; }
+      }
+      if (!ok) { a = 112; b = 2; }
+    }
+  } else {
+    if (Math.random() < 0.7) {
+      a = genRint(112, 989); b = genRint(2, 9);
+    } else {
+      a = genRint(12, 45); b = genRint(11, 29);
+    }
+  }
+  return {
+    type: "mul", a: a, b: b,
+    text: a + " × " + b + " =", answer: a * b,
+    hint: genMulHint(a, b), key: "mul:" + a + "x" + b
+  };
+}
+function genDivQ(level) {
+  let a = 0, b = 2, q = 0;
+  if (level === "easy") {
+    b = genRint(2, 9); q = genRint(2, 9); a = b * q;
+  } else if (level === "normal") {
+    for (let i = 0; i < 100; i++) {
+      b = genRint(2, 9);
+      const qmin = Math.max(2, Math.ceil(10 / b));
+      const qmax = Math.floor(99 / b);
+      if (qmax < qmin) continue;
+      q = genRint(qmin, qmax); a = b * q;
+      if (a >= 10 && a <= 99 && a % b === 0) break;
+    }
+  } else {
+    for (let i = 0; i < 100; i++) {
+      b = genRint(2, 9);
+      const qmin = Math.ceil(100 / b);
+      const qmax = Math.floor(999 / b);
+      if (qmax < qmin) continue;
+      q = genRint(qmin, qmax); a = b * q;
+      if (a >= 100 && a <= 999 && a % b === 0) break;
+    }
+  }
+  return {
+    type: "div", a: a, b: b,
+    text: a + " ÷ " + b + " =", answer: q,
+    hint: genDivHint(a, b), key: "div:" + a + "/" + b
+  };
+}
+function genBlankQ(level) {
+  if (level === "easy") {
+    const t = genRint(0, 2);
+    if (t === 0) {
+      const b = genRint(11, 60);
+      const x = genRint(11, 99 - b);
+      const c = x + b;
+      return { type: "blank", subType: "add", a: x, b: b, c: c, blank: "a", text: "□ + " + b + " = " + c, answer: x, hint: c + " − " + b + "를 계산해요", key: "blank:add:" + x + "+" + b };
+    }
+    if (t === 1) {
+      const a = genRint(22, 99);
+      const x = genRint(11, a - 1);
+      const c = a - x;
+      return { type: "blank", subType: "sub", a: a, b: x, c: c, blank: "b", text: a + " − □ = " + c, answer: x, hint: a + " − " + c + "를 계산해요", key: "blank:sub:" + a + "-" + x };
+    }
+    const b = genRint(2, 9), x = genRint(2, 9), c = b * x;
+    return { type: "blank", subType: "mul", a: x, b: b, c: c, blank: "a", text: "□ × " + b + " = " + c, answer: x, hint: c + " ÷ " + b + "를 계산해요 (" + b + "단)", key: "blank:mul:" + x + "x" + b };
+  }
+  if (level === "normal") {
+    const t = Math.random();
+    if (t < 0.35) {
+      const a = genRint(100, 700);
+      const b = genRint(100, Math.min(899, 999 - a));
+      const c = a + b;
+      if (Math.random() < 0.5) {
+        return { type: "blank", subType: "add", a: a, b: b, c: c, blank: "a", text: "□ + " + b + " = " + c, answer: a, hint: c + " − " + b + "를 계산해요", key: "blank:add:" + a + "+" + b };
+      }
+      return { type: "blank", subType: "add", a: a, b: b, c: c, blank: "b", text: a + " + □ = " + c, answer: b, hint: c + " − " + a + "를 계산해요", key: "blank:add:" + a + "+" + b };
+    }
+    if (t < 0.70) {
+      const a = Math.random() < 0.7 ? genRint(200, 999) : genRint(30, 99);
+      const b = genRint(10, a - 10);
+      const c = a - b;
+      if (Math.random() < 0.5) {
+        return { type: "blank", subType: "sub", a: a, b: b, c: c, blank: "b", text: a + " − □ = " + c, answer: b, hint: a + " − " + c + "를 계산해요", key: "blank:sub:" + a + "-" + b };
+      }
+      return { type: "blank", subType: "sub", a: a, b: b, c: c, blank: "a", text: "□ − " + b + " = " + c, answer: a, hint: c + " + " + b + "를 계산해요", key: "blank:sub:" + a + "-" + b };
+    }
+    const b = genRint(2, 9), x = genRint(2, 12), c = b * x;
+    return { type: "blank", subType: "mul", a: x, b: b, c: c, blank: "a", text: "□ × " + b + " = " + c, answer: x, hint: c + " ÷ " + b + "를 계산해요 (" + b + "단)", key: "blank:mul:" + x + "x" + b };
+  }
+  const t = Math.random();
+  if (t < 0.35) {
+    const a = genRint(12, 49), x = genRint(2, 9), c = a * x;
+    return { type: "blank", subType: "mul", a: a, b: x, c: c, blank: "b", text: a + " × □ = " + c, answer: x, hint: c + " ÷ " + a + "를 계산해요", key: "blank:mul:" + a + "x" + x };
+  }
+  if (t < 0.50) {
+    const b = genRint(2, 9);
+    const qmin = Math.max(12, Math.ceil(100 / b));
+    const qmax = Math.floor(999 / b);
+    const x = genRint(qmin, qmax);
+    const c = b * x;
+    return { type: "blank", subType: "mul", a: x, b: b, c: c, blank: "a", text: "□ × " + b + " = " + c, answer: x, hint: c + " ÷ " + b + "를 계산해요", key: "blank:mul:" + x + "x" + b };
+  }
+  if (t < 0.75) {
+    const a = genRint(100, 700);
+    const b = genRint(100, Math.min(899, 999 - a));
+    const c = a + b;
+    if (Math.random() < 0.5) {
+      return { type: "blank", subType: "add", a: a, b: b, c: c, blank: "a", text: "□ + " + b + " = " + c, answer: a, hint: c + " − " + b + "를 계산해요", key: "blank:add:" + a + "+" + b };
+    }
+    return { type: "blank", subType: "add", a: a, b: b, c: c, blank: "b", text: a + " + □ = " + c, answer: b, hint: c + " − " + a + "를 계산해요", key: "blank:add:" + a + "+" + b };
+  }
+  const a = genRint(200, 999);
+  const b = genRint(100, a - 10);
+  const c = a - b;
+  if (Math.random() < 0.5) {
+    return { type: "blank", subType: "sub", a: a, b: b, c: c, blank: "b", text: a + " − □ = " + c, answer: b, hint: a + " − " + c + "를 계산해요", key: "blank:sub:" + a + "-" + b };
+  }
+  return { type: "blank", subType: "sub", a: a, b: b, c: c, blank: "a", text: "□ − " + b + " = " + c, answer: a, hint: c + " + " + b + "를 계산해요", key: "blank:sub:" + a + "-" + b };
+}
+function makeQuestion(type, level) {
+  if (type === "add") return genAddQ(level);
+  if (type === "sub") return genSubQ(level);
+  if (type === "mul") return genMulQ(level);
+  if (type === "div") return genDivQ(level);
+  return genBlankQ(level);
+}
+function genLevelLabel(id) {
+  for (let i = 0; i < GEN_LEVELS.length; i++) if (GEN_LEVELS[i].id === id) return GEN_LEVELS[i].label;
+  return "";
+}
+// [GEN-END]
+
+// 기탄수학 H-1 7~10회 — 진도 체크리스트 전용 (문제·정답 본문은 담지 않습니다)
+const MATH_SHEETS = [
+  { id: "7", label: "7회", chkId: "chk_math_7", chkTitle: "기탄수학 H-1 7회", chkSub: "진도 체크 · 누르면 완료" },
+  { id: "8", label: "8회", chkId: "chk_math_8", chkTitle: "기탄수학 H-1 8회", chkSub: "진도 체크 · 누르면 완료" },
+  { id: "9", label: "9회", chkId: "chk_math_9", chkTitle: "기탄수학 H-1 9회", chkSub: "진도 체크 · 누르면 완료" },
+  { id: "10", label: "10회", chkId: "chk_math_10", chkTitle: "기탄수학 H-1 10회", chkSub: "진도 체크 · 누르면 완료" }
 ];
 
-// localStorage에 항목별 개별 키(daily_*, chk_*, math_ok_*, star_*)로 즉시 저장 + 캐시
+// [STORAGE] localStorage(또는 미리보기용 메모리 저장소)에 항목별 개별 키로 즉시 저장 + 캐시
+const PREVIEW = (function () {
+  try { return new URLSearchParams(location.search).get("preview") === "1"; } catch (e) { return false; }
+})();
+const MEM_STORE = {};
+if (PREVIEW) {
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k) MEM_STORE[k] = localStorage.getItem(k);
+    }
+  } catch (e) {}
+}
+function storeGet(k) {
+  if (PREVIEW) return Object.prototype.hasOwnProperty.call(MEM_STORE, k) ? MEM_STORE[k] : null;
+  try { return localStorage.getItem(k); } catch (e) { return null; }
+}
+function storeSet(k, v) {
+  if (PREVIEW) {
+    if (v === null || v === undefined) delete MEM_STORE[k]; else MEM_STORE[k] = String(v);
+    return;
+  }
+  try { if (v === null || v === undefined) localStorage.removeItem(k); else localStorage.setItem(k, String(v)); } catch (e) {}
+}
+function storeKeys() {
+  if (PREVIEW) return Object.keys(MEM_STORE);
+  const out = [];
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k) out.push(k); } } catch (e) {}
+  return out;
+}
+
 const CFG = {
   api: "seanboard_api",
   key: "seanboard_key",
@@ -1047,7 +1748,7 @@ const CFG = {
   last: "seanboard_last_sync",
   hanjaStart: "seanboard_hanja_start"   // 이 기기 전용 표시 설정 (동기화 대상 아님)
 };
-const FLAG_PREFIXES = ["daily_", "chk_eng_", "chk_math_", "math_ok_", "star_"];
+const FLAG_PREFIXES = ["daily_", "chk_eng_", "chk_math_", "star_", "box_", "mgp_", "mgc_", "cpn_", "cpnp_", "padj_", "def_", "ad_", "cd_", "carry_", "bonus_", "cfg_", "rstart"];
 
 function isFlagKey(k) {
   for (let i = 0; i < FLAG_PREFIXES.length; i++) {
@@ -1055,21 +1756,38 @@ function isFlagKey(k) {
   }
   return false;
 }
-function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-function lsSet(k, v) {
-  try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {}
-}
+function lsGet(k) { return storeGet(k); }
+function lsSet(k, v) { storeSet(k, v); }
 
-function getFlag(key) { try { return localStorage.getItem(key) === "1"; } catch (e) { return false; } }
-function setLocalOnly(key, on) {
-  try { if (on) localStorage.setItem(key, "1"); else localStorage.removeItem(key); } catch (e) {}
-}
+function getFlag(key) { return storeGet(key) === "1"; }
+function getVal(key) { return storeGet(key); }
+function setLocalOnly(key, on) { storeSet(key, on ? "1" : null); }
 function setFlag(key, on) {
   setLocalOnly(key, on);
   markPending(key, on ? "1" : "0");   // 시트에 보낼 변경 대기열에 기록
   scheduleSync();                     // 잠시 뒤 자동 동기화
 }
 function toggleFlag(key) { const next = !getFlag(key); setFlag(key, next); return next; }
+// 문자열 값 키 저장 (cpn_*, padj_*, box_*, mgp_*, cfg_* 등)
+function setVal(key, val) {
+  const sv = (val === null || val === undefined || val === "") ? null : String(val);
+  storeSet(key, sv);
+  markPending(key, sv === null ? "0" : sv);
+  scheduleSync();
+  return sv;
+}
+function readLocalFlags() {
+  const out = {};
+  const keys = storeKeys();
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i];
+    if (!isFlagKey(k)) continue;
+    const v = storeGet(k);
+    if (v === null || v === "" || v === "0") continue;
+    out[k] = String(v);
+  }
+  return out;
+}
 
 function totalStars() {
   const s = new Set();
@@ -1082,8 +1800,7 @@ function uniqueWords() {
   return s.size;
 }
 function engDoneCount() { return ENG_CHECKS.filter(c => getFlag(c.id)).length; }
-function mathSheetDoneCount(sheet) { return sheet.problems.filter(p => getFlag("math_ok_" + p.id)).length; }
-function mathSheetDone(sheet) { return getFlag(sheet.chkId) || mathSheetDoneCount(sheet) === sheet.problems.length; }
+function mathSheetDone(sheet) { return getFlag(sheet.chkId); }
 function mathDoneCount() { return MATH_SHEETS.filter(mathSheetDone).length; }
 
 // 오늘 루틴의 목표 문구: 남은 숙제에서 자동으로 계산
@@ -1106,12 +1823,11 @@ function hanjaStart() {
 }
 function hanjaDoneDays() {
   let n = 0;
-  try {
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (k && /^daily_\d{4}-\d{2}-\d{2}_hanja$/.test(k) && localStorage.getItem(k) === "1") n++;
-    }
-  } catch (e) {}
+  const keys = storeKeys();
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i];
+    if (k && /^daily_\d{4}-\d{2}-\d{2}_hanja$/.test(k) && storeGet(k) === "1") n++;
+  }
   return n;
 }
 function hanjaProgress() {
@@ -1213,10 +1929,22 @@ const state = {
   engView: "menu", // menu | spell | quiz | sentence | cards
   unitId: "review",
   checkTab: "daily", // daily | eng | math
-  mathSheet: "7",
-  mathIdx: 0,
-  showEq: false,
-  showAns: false,
+  // 연산도전! 무한생성기
+  mathType: "all",      // all | add | sub | mul | div | blank
+  mathLevel: "normal",  // easy | normal | hard
+  genQ: null,
+  genInput: "",
+  genStatus: "idle",     // idle | ok | bad | shown
+  genHint: "",
+  genPraise: "",
+  genLastPts: 0,
+  genCounted: false,
+  genLastKey: "",
+  genStrokes: [],
+  genPen: "black",      // black | blue | eraser
+  genDrawing: false,
+  genPointerId: null,
+  genPraiseText: "",
   // quiz states
   items: [], idx: 0, score: 0,
   spellTarget: [], spellSlots: [], spellTiles: [], spellState: "idle",
@@ -1226,7 +1954,6 @@ const state = {
 };
 
 function curUnit() { return UNITS.find(u => u.id === state.unitId) || UNITS[0]; }
-function curSheet() { return MATH_SHEETS.find(s => s.id === state.mathSheet) || MATH_SHEETS[0]; }
 
 function startSpell() {
   const u = curUnit();
@@ -1284,12 +2011,22 @@ function startCards() {
 }
 
 function renderTop() {
+  const pts = calcPoints(readLocalFlags());
   return el("div", { class: "top-bar" }, [
     el("h1", { class: "brand-title", text: "Sean Board" }),
     el("div", { class: "top-actions" }, [
-      el("div", { class: "star-pill", title: "외운 단어 별 스티커" }, [
+      el("div", { class: "star-pill", title: "외운 단어 별 스티커 (영어 단어 " + uniqueWords() + "개)" }, [
         starSvg(),
         el("span", { text: `${totalStars()}/${uniqueWords()}` })
+      ]),
+      el("button", {
+        class: "star-pill coin-pill",
+        id: "coinBtn",
+        title: "쿠폰 상점 · 쓸 수 있는 포인트",
+        onclick: openShop
+      }, [
+        el("span", { text: "🪙" }),
+        el("span", { text: pts.available + "P" })
       ]),
       el("button", {
         class: "icon-btn sync-btn st-" + sync.state,
@@ -1317,7 +2054,7 @@ function renderTabs() {
   const tabs = [
     { id: "check", label: `오늘 ${dailyDoneCount()}/${DAILY_TASKS.length}` },
     { id: "eng", label: "영어" },
-    { id: "math", label: "수학 7~10" }
+    { id: "math", label: "연산도전!" }
   ];
   return el("div", { class: "nav-tabs" }, tabs.map(t => el("button", {
     class: "nav-tab" + (state.tab === t.id ? " active" : ""),
@@ -1542,20 +2279,172 @@ function renderCards() {
   ]);
 }
 
+/* ---------- 연산도전! 무한생성기 · 연습장 · 포인트 이펙트 ---------- */
+
+function subjectDef(subj) {
+  for (let i = 0; i < SUBJECTS.length; i++) if (SUBJECTS[i].subj === subj) return SUBJECTS[i];
+  return null;
+}
+function carryFor(dateKey) {
+  try { return reconcileRollover(readLocalFlags(), dateKey, 14).carry; } catch (e) { return { hanja: 0, epic: 0, eng: 0 }; }
+}
+function dailySideSubject(taskId) {
+  if (taskId === "hanja") return "hanja";
+  if (taskId === "eng") return "eng";
+  if (taskId === "epic2") return "epic";
+  return null;
+}
+function rand4() {
+  let s = "";
+  while (s.length < 4) s += Math.random().toString(36).slice(2);
+  return s.slice(0, 4);
+}
+function newCpnKey() {
+  let k = "";
+  for (let i = 0; i < 6; i++) {
+    k = "cpn_" + Math.floor(Date.now() / 1000) + "_" + rand4();
+    if (storeGet(k) === null) return k;
+  }
+  return k;
+}
+function newPadjKey() {
+  let k = "";
+  for (let i = 0; i < 6; i++) {
+    k = "padj_" + Math.floor(Date.now() / 1000) + "_" + rand4();
+    if (storeGet(k) === null) return k;
+  }
+  return k;
+}
+function completeCarry(subj) {
+  const today = todayKey();
+  const st = readLocalFlags();
+  const carry = reconcileRollover(st, today, 14).carry[subj] || 0;
+  const cd = _intVal(st["cd_" + today + "_" + subj]);
+  if (cd >= carry) return;
+  const n = cd + 1;
+  setVal("cd_" + today + "_" + subj, String(n));
+  const dk = "daily_" + today + "_carry_" + subj + (n >= 2 ? "_" + n : "");
+  setFlag(dk, true);
+  playTone("ok");
+  showPointPop(routinePts(readLocalFlags()), "이월 완료 · " + subjName(subj));
+  render();
+}
+function confirmDefer(subj) {
+  const def = subjectDef(subj);
+  if (!def) return;
+  const today = todayKey();
+  const st = readLocalFlags();
+  if (st["def_" + today + "_" + subj] === "1") return;
+  if (subjectDayDone(st, def, today)) { showToast("오늘 이미 완료한 과목이에요", "warn"); return; }
+  const cost = deferralCost(st, def.skipId);
+  const pts = calcPoints(st);
+  if (pts.available < cost) { showToast("포인트가 " + (cost - pts.available) + "P 부족해요", "warn"); return; }
+  const rp = routinePts(st);
+  const msg = cost + "P를 쓰고 내일로 미룰까요?\n내일은 오늘 분 + 미룬 분 = 2개를 해야 해요!\n(오늘 완료 +" + rp + "P는 내일 완료할 때 지급돼요.)";
+  if (!window.confirm(msg)) return;
+  const st2 = readLocalFlags();
+  if (st2["def_" + today + "_" + subj] === "1") return;
+  const cost2 = deferralCost(st2, def.skipId);
+  const pts2 = calcPoints(st2);
+  if (pts2.available < cost2) { showToast("포인트가 " + (cost2 - pts2.available) + "P 부족해요", "warn"); return; }
+  setVal(newCpnKey(), "def_" + subj + ":" + cost2 + ":" + today + ":used");
+  setVal("def_" + today + "_" + subj, "1");
+  playTone("ok");
+  showToast(def.name + " 숙제를 내일로 미뤘어요! 내일은 2개!", "ok");
+  syncNow(false);
+  render();
+}
+function renderCarrySide(subj, today, st) {
+  const def = subjectDef(subj);
+  const carry = reconcileRollover(st, today, 14).carry[subj] || 0;
+  const cd = _intVal(st["cd_" + today + "_" + subj]);
+  const deferred = st["def_" + today + "_" + subj] === "1";
+  const baseDone = def ? subjectDayDone(st, def, today) : false;
+  if (carry > 0) {
+    const capped = Math.min(cd, carry);
+    if (capped < carry) {
+      return el("button", {
+        class: "chk-side carry", title: "이월 임무 완료 (+" + routinePts(st) + "P)",
+        onclick: function (ev) { ev.stopPropagation(); completeCarry(subj); }
+      }, [
+        el("span", { text: "이월 " + carry }),
+        el("small", { text: capped + "/" + carry + " +1" })
+      ]);
+    }
+    return el("span", { class: "chk-side carry done", text: "이월 " + carry + " ✓" });
+  }
+  if (deferred) return el("span", { class: "chk-side deferred", text: "내일로 미룸" });
+  if (!baseDone && def) {
+    const cost = deferralCost(st, def.skipId);
+    return el("button", {
+      class: "chk-side defer", title: "내일로 미루기 (" + cost + "P)", text: "미루기",
+      onclick: function (ev) { ev.stopPropagation(); confirmDefer(subj); }
+    });
+  }
+  return null;
+}
+function renderDailyList(today) {
+  const st = readLocalFlags();
+  return el("div", { class: "chk-list" }, DAILY_TASKS.map(function (t) {
+    const id = dailyFlagKey(t.id);
+    const done = getFlag(id);
+    const sideSubj = dailySideSubject(t.id);
+    let sub = dailySub(t);
+    if (sideSubj && st["def_" + today + "_" + sideSubj] === "1") sub += " · 내일로 미룸 → 내일 2개!";
+    const mainBtn = el("button", {
+      class: "chk-item" + (done ? " done" : ""),
+      onclick: function () {
+        const was = getFlag(id);
+        setFlag(id, !was);
+        playTone(was ? "tap" : "ok");
+        if (!was) showPointPop(routinePts(readLocalFlags()), "루틴 완료");
+        render();
+      }
+    }, [
+      el("span", { class: "chk-box", text: done ? "✓" : "" }),
+      el("span", { class: "chk-text" }, [
+        el("span", { class: "chk-title", text: t.title }),
+        el("span", { class: "chk-sub", text: sub })
+      ])
+    ]);
+    const side = sideSubj ? renderCarrySide(sideSubj, today, st) : null;
+    if (!side) return mainBtn;
+    return el("div", { class: "chk-row" }, [mainBtn, side]);
+  }));
+}
+function renderBonusRow(today) {
+  const st = readLocalFlags();
+  const book = st["bonus_" + today + "_book"] === "1";
+  const comic = st["bonus_" + today + "_comic"] === "1";
+  const bp = bonusPts(st, "book"), cp = bonusPts(st, "comic");
+  function pill(kind, label, on, pts) {
+    return el("button", {
+      class: "bonus-pill" + (on ? " on" : ""),
+      onclick: function () {
+        setFlag("bonus_" + today + "_" + kind, !on);
+        playTone(on ? "tap" : "ok");
+        if (!on) showPointPop(pts, kind === "book" ? "줄글책 20분" : "만화책 20분");
+        render();
+      }
+    }, [
+      el("span", { text: (on ? "✓ " : "") + label }),
+      el("small", { text: "+" + pts + "P" })
+    ]);
+  }
+  return el("div", { class: "bonus-row" }, [
+    pill("book", "📖 줄글책 20분", book, bp),
+    pill("comic", "📚 만화책 20분", comic, cp)
+  ]);
+}
+
 function renderChecklist() {
   const mode = state.checkTab;
+  const today = todayKey();
   let items;
-  if (mode === "daily") {
-    items = DAILY_TASKS.map(t => ({ id: dailyFlagKey(t.id), title: t.title, sub: dailySub(t), done: getFlag(dailyFlagKey(t.id)) }));
-  } else if (mode === "eng") {
+  if (mode === "eng") {
     items = ENG_CHECKS.map(c => ({ id: c.id, title: c.title, sub: c.sub, done: getFlag(c.id) }));
-  } else {
-    items = MATH_SHEETS.map(s => ({
-      id: s.chkId,
-      title: s.chkTitle,
-      sub: `${s.chkSub} · 문제 ${mathSheetDoneCount(s)}/4`,
-      done: getFlag(s.chkId) || mathSheetDoneCount(s) === 4
-    }));
+  } else if (mode === "math") {
+    items = MATH_SHEETS.map(s => ({ id: s.chkId, title: s.chkTitle, sub: s.chkSub, done: getFlag(s.chkId) }));
   }
   return el("div", { class: "board-card" }, [
     el("div", { class: "pill-row" }, [
@@ -1572,60 +2461,672 @@ function renderChecklist() {
         el("small", { text: `${mathDoneCount()}/${MATH_SHEETS.length}장` })
       ])
     ]),
-    el("div", { class: "chk-list" + (mode === "daily" ? " daily" : "") }, items.map(it => el("button", {
-      class: "chk-item" + (it.done ? " done" : ""),
-      onclick: () => {
-        toggleFlag(it.id);
-        playTone(it.done ? "tap" : "ok");
-        render();
-      }
-    }, [
-      el("span", { class: "chk-box", text: it.done ? "✓" : "" }),
-      el("span", { class: "chk-text" }, [
-        el("span", { class: "chk-title", text: it.title }),
-        el("span", { class: "chk-sub", text: it.sub })
-      ])
-    ]))),
+    mode === "daily" ? renderDailyList(today) :
+      el("div", { class: "chk-list" }, items.map(it => el("button", {
+        class: "chk-item" + (it.done ? " done" : ""),
+        onclick: () => {
+          toggleFlag(it.id);
+          playTone(it.done ? "tap" : "ok");
+          render();
+        }
+      }, [
+        el("span", { class: "chk-box", text: it.done ? "✓" : "" }),
+        el("span", { class: "chk-text" }, [
+          el("span", { class: "chk-title", text: it.title }),
+          el("span", { class: "chk-sub", text: it.sub })
+        ])
+      ]))),
     mode === "math" ? el("div", { class: "action-row" }, [
-      el("button", { class: "btn btn-primary", text: "수학 문제·정답 보기 →", onclick: () => { state.tab = "math"; render(); } })
-    ]) : mode === "daily" ? el("div", { class: "mini-summary" }, [
-      el("span", { text: "매일 자정마다 새 체크리스트로 초기화돼요!" }),
-      el("strong", { text: `${dailyDoneCount() === DAILY_TASKS.length ? "오늘 완료!" : `${DAILY_TASKS.length - dailyDoneCount()}개 남음`}` })
-    ]) : null
+      el("button", { class: "btn btn-primary", text: "연산도전! 풀러 가기 →", onclick: () => { state.tab = "math"; render(); } })
+    ]) : mode === "daily" ? renderBonusRow(today) : null
   ]);
 }
 
+/* ----- 연산도전! ----- */
+function readMgc(dateKey) {
+  const raw = getVal("mgc_" + dateKey);
+  if (raw) {
+    const p = String(raw).split(":");
+    return { solved: parseInt(p[0], 10) || 0, correct: parseInt(p[1], 10) || 0 };
+  }
+  return { solved: 0, correct: 0 };
+}
+function bumpMathTally(correctInc, points) {
+  const d = todayKey();
+  const cur = readMgc(d);
+  cur.solved += 1;
+  cur.correct += correctInc;
+  setVal("mgc_" + d, cur.solved + ":" + cur.correct);
+  if (points > 0) {
+    const curP = _intVal(getVal("mgp_" + d));
+    setVal("mgp_" + d, String(curP + points));
+  }
+}
+function getGenStreak() { return _intVal(getVal("math_gen_" + todayKey() + "_streak")); }
+function setGenStreak(n) { storeSet("math_gen_" + todayKey() + "_streak", String(n)); }
+
+function newGenQuestion() {
+  const pickFrom = ["add", "sub", "mul", "div", "blank"];
+  const type = state.mathType === "all" ? pickFrom[Math.floor(Math.random() * pickFrom.length)] : state.mathType;
+  let q = makeQuestion(type, state.mathLevel);
+  for (let i = 0; i < 40 && q.key === state.genLastKey; i++) q = makeQuestion(type, state.mathLevel);
+  state.genQ = q;
+  state.genLastKey = q.key;
+  state.genInput = "";
+  state.genStatus = "idle";
+  state.genHint = "";
+  state.genPraise = "";
+  state.genLastPts = 0;
+  state.genCounted = false;
+  state.genStrokes = [];
+  state.genDrawing = false;
+  state.genPointerId = null;
+  storeSet("math_gen_last_key", q.key);
+}
+
+function genExprNodes(text) {
+  const parts = String(text).split("□");
+  const out = [];
+  for (let i = 0; i < parts.length; i++) {
+    if (i > 0) out.push(el("span", { class: "gen-boxmark", text: "□" }));
+    if (parts[i]) out.push(document.createTextNode(parts[i]));
+  }
+  return out;
+}
+function renderGenFeedback() {
+  const st = state.genStatus;
+  if (st === "ok") {
+    return el("div", { class: "gen-feedback ok", text: "⭕ 정답! " + state.genPraise + (state.genLastPts > 0 ? " · +" + state.genLastPts + "P 받았어요" : "") });
+  }
+  if (st === "shown") {
+    return el("div", { class: "gen-feedback", text: "정답은 " + (state.genQ ? state.genQ.answer : "") + " · 정답 보기는 0P예요" });
+  }
+  if (state.genHint) {
+    return el("div", { class: "gen-feedback " + (st === "bad" ? "bad" : "hint") }, [
+      el("span", { text: (st === "bad" ? "❌ 아쉬워요! " : "") + "💡 " + state.genHint }),
+      el("button", { class: "gen-show", text: "정답 보기", onclick: genShowAnswer })
+    ]);
+  }
+  return el("div", { class: "gen-feedback", text: "답을 쓰고 정답 확인을 눌러요 · 정답이면 +" + mathPointsForLevel(state.mathLevel, readLocalFlags()) + "P" });
+}
 function renderMath() {
-  const sheet = curSheet();
-  const p = sheet.problems[state.mathIdx];
-  const ok = getFlag("math_ok_" + p.id);
-  return el("div", { class: "board-card" }, [
-    el("div", { class: "pill-row cols-4" }, MATH_SHEETS.map(s => el("button", {
-      class: "pill-btn" + (s.id === sheet.id ? " active" : ""),
-      onclick: () => { state.mathSheet = s.id; state.mathIdx = 0; state.showEq = false; state.showAns = false; render(); }
+  const q = state.genQ;
+  const today = todayKey();
+  const st = readLocalFlags();
+  const tally = readMgc(today);
+  const streak = getGenStreak();
+  const lvl = state.mathLevel;
+  const pts = mathPointsForLevel(lvl, st);
+  const status = state.genStatus;
+  const locked = status === "ok" || status === "shown";
+
+  const typeRow = el("div", { class: "gen-types" }, GEN_TYPES.map(function (t) {
+    return el("button", {
+      class: "gen-type" + (state.mathType === t.id ? " active" : ""),
+      text: t.label,
+      onclick: function () {
+        if (state.mathType === t.id) return;
+        state.mathType = t.id;
+        newGenQuestion();
+        render();
+      }
+    });
+  }));
+
+  const levelRow = el("div", { class: "gen-levels" }, GEN_LEVELS.map(function (l) {
+    return el("button", {
+      class: "gen-level" + (lvl === l.id ? " active" : ""),
+      onclick: function () {
+        if (lvl === l.id) return;
+        state.mathLevel = l.id;
+        newGenQuestion();
+        render();
+      }
     }, [
-      el("span", { text: s.label }),
-      el("small", { text: `${mathSheetDoneCount(s)}/4` })
-    ]))),
-    el("div", { class: "row-between" }, [
-      el("span", { class: "sec-title", text: `기탄 H-1 · ${sheet.label}` }),
-      el("span", { class: "prog-txt", text: `${state.mathIdx + 1}/4 · ${sheet.sub}` })
-    ]),
-    el("div", { class: "math-problem" }, [
-      el("div", { class: "math-q", text: p.q }),
-      state.showEq ? el("div", { class: "math-reveal", text: `식: ${p.eq}` }) : null,
-      state.showAns ? el("div", { class: "math-reveal ans", text: `정답: ${p.ans}` }) : null
-    ]),
-    el("div", { class: "action-row" }, [
-      el("button", { class: "btn btn-warn", text: state.showEq ? "식 숨기기" : "식 힌트", onclick: () => { state.showEq = !state.showEq; render(); } }),
-      el("button", { class: "btn btn-secondary", text: state.showAns ? "정답 숨기기" : "정답 확인", onclick: () => { state.showAns = !state.showAns; render(); } })
-    ]),
-    el("div", { class: "action-row" }, [
-      el("button", { class: "btn btn-secondary", text: "←", style: "flex:0.6", onclick: () => { state.mathIdx = (state.mathIdx + 3) % 4; state.showEq = false; state.showAns = false; render(); } }),
-      el("button", { class: ok ? "btn btn-primary" : "btn btn-secondary", text: ok ? "✓ 풀었어요" : "완료 체크", onclick: () => { toggleFlag("math_ok_" + p.id); playTone(ok ? "tap" : "ok"); render(); } }),
-      el("button", { class: "btn btn-secondary", text: "→", style: "flex:0.6", onclick: () => { state.mathIdx = (state.mathIdx + 1) % 4; state.showEq = false; state.showAns = false; render(); } })
-    ])
+      el("span", {}, [l.label + " ", el("b", { class: "gen-pt", text: "+" + mathPointsForLevel(l.id, st) + "P" })]),
+      el("small", { text: l.sub })
+    ]);
+  }));
+
+  const statRow = el("div", { class: "gen-statrow" }, [
+    el("span", { class: "gen-stat", text: "오늘 " + tally.solved + "문제 · 맞힘 " + tally.correct + " · 연속 " + streak }),
+    el("span", { class: "gen-badge", text: genLevelLabel(lvl) + " · 정답 +" + pts + "P" })
   ]);
+
+  const expr = el("div", { class: "gen-expr" }, genExprNodes(q.text));
+
+  const inputAttrs = {
+    id: "genInput", class: "gen-input" + (locked ? " ok" : status === "bad" ? " bad" : ""),
+    type: "text", inputmode: "numeric", pattern: "[0-9]*", maxlength: "5", autocomplete: "off",
+    placeholder: "?", "aria-label": "답 입력",
+    oninput: genInputEvent, onkeydown: genInputKeyEvent
+  };
+  if (locked) inputAttrs.disabled = "disabled";
+  const input = el("input", inputAttrs);
+  input.value = status === "shown" ? String(q.answer) : (state.genInput || "");
+
+  const checkAttrs = {
+    class: "gen-btn gen-check", text: locked ? "✓ 완료" : "정답 확인",
+    onclick: function () { genCheck(true); }
+  };
+  if (locked) checkAttrs.disabled = "disabled";
+
+  const bar = el("div", { class: "gen-bar" }, [
+    q.type === "blank" ? el("span", { class: "gen-blanktag", text: "□ =" }) : null,
+    input,
+    el("button", checkAttrs),
+    el("button", {
+      class: "gen-btn gen-next" + (locked ? " primary" : ""),
+      text: "다음 문제 →",
+      onclick: function () { genNext(); }
+    })
+  ]);
+
+  const feedback = renderGenFeedback();
+
+  const toolBtn = function (toolId, label, title) {
+    return el("button", {
+      class: "gen-tool" + (state.genPen === toolId ? " active" : ""),
+      title: title,
+      text: label,
+      onclick: function () { state.genPen = toolId; render(); }
+    });
+  };
+  const tools = el("div", { class: "gen-tools" }, [
+    toolBtn("black", "✏️ 펜", "검정 펜"),
+    toolBtn("blue", "🖊 파랑", "파랑 펜"),
+    toolBtn("eraser", "🧽 지우개", "지우개"),
+    el("button", { class: "gen-tool", title: "되돌리기", text: "↶ 되돌리기", onclick: genUndo }),
+    el("button", { class: "gen-tool danger", title: "전체 지우기", text: "🗑 전체", onclick: genClear })
+  ]);
+
+  const canvasWrap = el("div", { class: "gen-canvas-wrap", id: "genCanvasWrap" }, [
+    el("canvas", {
+      id: "genCanvas", class: "gen-canvas",
+      onpointerdown: genPointerDown, onpointermove: genPointerMove,
+      onpointerup: genPointerUp, onpointercancel: genPointerUp
+    }),
+    el("div", { class: "gen-placeholder", id: "genPlaceholder", style: state.genStrokes.length ? "display:none" : "", text: "여기에 손가락으로 세로셈을 써 보세요" })
+  ]);
+
+  return el("div", { class: "board-card gen-card" }, [
+    typeRow, levelRow, statRow, expr, bar, feedback, tools, canvasWrap
+  ]);
+}
+
+function genSetInput(v) {
+  if (state.genStatus === "ok" || state.genStatus === "shown") return;
+  const clean = String(v === null || v === undefined ? "" : v).replace(/\D/g, "").slice(0, 5);
+  state.genInput = clean;
+  const inp = document.getElementById("genInput");
+  if (inp) {
+    if (inp.value !== clean) inp.value = clean;
+    if (state.genStatus === "bad") { state.genStatus = "idle"; inp.classList.remove("bad"); }
+  }
+}
+function genInputEvent(e) { genSetInput(e.target.value); if (e.target.value !== state.genInput) e.target.value = state.genInput; }
+function genInputKeyEvent(e) {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    if (state.genStatus === "ok" || state.genStatus === "shown") genNext(); else genCheck(true);
+  }
+}
+function genCheck(keepFocus) {
+  if (!state.genQ) return;
+  if (state.genStatus === "ok" || state.genStatus === "shown") { genNext(); return; }
+  const inp = document.getElementById("genInput");
+  if (inp) genSetInput(inp.value);
+  const raw = state.genInput || "";
+  if (!raw.length) {
+    showToast("답을 먼저 입력해 주세요", "warn");
+    if (inp) { try { inp.focus({ preventScroll: true }); } catch (e) {} }
+    return;
+  }
+  const q = state.genQ;
+  const val = parseInt(raw, 10);
+  if (val === q.answer) {
+    let pts = 0;
+    state.genStatus = "ok";
+    state.genPraise = genPick(GEN_PRAISES);
+    if (!state.genCounted) {
+      state.genCounted = true;
+      pts = mathPointsForLevel(state.mathLevel, readLocalFlags());
+      bumpMathTally(1, pts);
+      setGenStreak(getGenStreak() + 1);
+    }
+    state.genLastPts = pts;
+    playTone("ok");
+    if (pts > 0) showPointPop(pts, "연산 정답");
+  } else {
+    state.genStatus = "bad";
+    state.genHint = q.hint;
+    state.genLastPts = 0;
+    setGenStreak(0);
+    playTone("bad");
+  }
+  render();
+  if (keepFocus) {
+    const el2 = document.getElementById("genInput");
+    if (el2 && state.genStatus !== "ok") { try { el2.focus({ preventScroll: true }); } catch (e) {} }
+  }
+}
+function genShowAnswer() {
+  if (!state.genQ) return;
+  if (state.genStatus === "ok" || state.genStatus === "shown") return;
+  state.genStatus = "shown";
+  state.genLastPts = 0;
+  state.genHint = "";
+  if (!state.genCounted) {
+    state.genCounted = true;
+    bumpMathTally(0, 0);
+  }
+  setGenStreak(0);
+  playTone("tap");
+  render();
+}
+function genNext() {
+  newGenQuestion();
+  playTone("tap");
+  render();
+}
+
+/* ----- 모눈 연습장 캔버스 ----- */
+let genResizeObs = null;
+function genCanvasEl() { return document.getElementById("genCanvas"); }
+function genDpr() { return Math.max(1, Math.min(3, window.devicePixelRatio || 1)); }
+function genCtx() {
+  const c = genCanvasEl();
+  if (!c || !c.getContext) return null;
+  const ctx = c.getContext("2d");
+  if (!ctx) return null;
+  const dpr = genDpr();
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return ctx;
+}
+function genPenStyle() {
+  if (state.genPen === "eraser") return { color: "#000000", size: 22, erase: true };
+  if (state.genPen === "blue") return { color: "#2D7DD2", size: 3, erase: false };
+  return { color: "#1B2A41", size: 3, erase: false };
+}
+function genCanvasPoint(e) {
+  const c = genCanvasEl();
+  const rect = c.getBoundingClientRect();
+  return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+}
+function updateGenPlaceholder() {
+  const ph = document.getElementById("genPlaceholder");
+  if (ph) ph.style.display = state.genStrokes.length ? "none" : "";
+}
+function drawGenStroke(ctx, s) {
+  if (!s.points || !s.points.length) return;
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.lineWidth = s.size;
+  ctx.globalCompositeOperation = s.erase ? "destination-out" : "source-over";
+  ctx.strokeStyle = s.color;
+  ctx.fillStyle = s.color;
+  if (s.points.length === 1) {
+    ctx.beginPath();
+    ctx.arc(s.points[0].x, s.points[0].y, s.size / 2, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    ctx.beginPath();
+    ctx.moveTo(s.points[0].x, s.points[0].y);
+    for (let i = 1; i < s.points.length; i++) ctx.lineTo(s.points[i].x, s.points[i].y);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawGenStrokes() {
+  const c = genCanvasEl();
+  if (!c) return;
+  const ctx = genCtx();
+  if (!ctx) return;
+  const rect = c.getBoundingClientRect();
+  ctx.clearRect(0, 0, rect.width, rect.height);
+  for (let i = 0; i < state.genStrokes.length; i++) drawGenStroke(ctx, state.genStrokes[i]);
+  updateGenPlaceholder();
+}
+function sizeGenCanvas() {
+  const c = genCanvasEl();
+  if (!c) return;
+  const rect = c.getBoundingClientRect();
+  if (rect.width < 2 || rect.height < 2) return;
+  const dpr = genDpr();
+  const w = Math.round(rect.width * dpr), h = Math.round(rect.height * dpr);
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  drawGenStrokes();
+}
+function attachGenCanvas() {
+  const wrap = document.getElementById("genCanvasWrap");
+  if (!wrap) return;
+  if (genResizeObs) { try { genResizeObs.disconnect(); } catch (e) {} genResizeObs = null; }
+  if (typeof ResizeObserver !== "undefined") {
+    genResizeObs = new ResizeObserver(function () { sizeGenCanvas(); });
+    genResizeObs.observe(wrap);
+  }
+  sizeGenCanvas();
+}
+function genPointerDown(e) {
+  const c = genCanvasEl();
+  if (!c) return;
+  if (e.pointerType === "mouse" && e.button !== 0) return;
+  if (e.preventDefault) e.preventDefault();
+  try { c.setPointerCapture(e.pointerId); } catch (err) {}
+  const style = genPenStyle();
+  const s = { color: style.color, size: style.size, erase: style.erase, points: [genCanvasPoint(e)] };
+  state.genStrokes.push(s);
+  state.genDrawing = true;
+  state.genPointerId = e.pointerId;
+  const ctx = genCtx();
+  if (ctx) {
+    ctx.save();
+    ctx.globalCompositeOperation = s.erase ? "destination-out" : "source-over";
+    ctx.fillStyle = s.color;
+    ctx.beginPath();
+    ctx.arc(s.points[0].x, s.points[0].y, s.size / 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  updateGenPlaceholder();
+}
+function genPointerMove(e) {
+  if (!state.genDrawing || e.pointerId !== state.genPointerId) return;
+  const s = state.genStrokes[state.genStrokes.length - 1];
+  if (!s) return;
+  if (e.preventDefault) e.preventDefault();
+  const pt = genCanvasPoint(e);
+  const prev = s.points[s.points.length - 1];
+  if (prev && Math.abs(pt.x - prev.x) < 0.01 && Math.abs(pt.y - prev.y) < 0.01) return;
+  s.points.push(pt);
+  const ctx = genCtx();
+  if (ctx) {
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = s.size;
+    ctx.globalCompositeOperation = s.erase ? "destination-out" : "source-over";
+    ctx.strokeStyle = s.color;
+    ctx.beginPath();
+    ctx.moveTo(prev.x, prev.y);
+    ctx.lineTo(pt.x, pt.y);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+function genPointerUp(e) {
+  if (!state.genDrawing) return;
+  if (e && e.pointerId !== undefined && state.genPointerId !== null && e.pointerId !== state.genPointerId) return;
+  state.genDrawing = false;
+  state.genPointerId = null;
+  const c = genCanvasEl();
+  if (c && e && e.pointerId !== undefined) { try { c.releasePointerCapture(e.pointerId); } catch (err) {} }
+}
+function genUndo() {
+  if (!state.genStrokes.length) return;
+  state.genStrokes.pop();
+  state.genDrawing = false;
+  state.genPointerId = null;
+  drawGenStrokes();
+  playTone("tap");
+}
+function genClear() {
+  state.genStrokes = [];
+  state.genDrawing = false;
+  state.genPointerId = null;
+  const c = genCanvasEl();
+  if (c) {
+    const ctx = genCtx();
+    const rect = c.getBoundingClientRect();
+    if (ctx) ctx.clearRect(0, 0, rect.width, rect.height);
+  }
+  updateGenPlaceholder();
+  playTone("tap");
+}
+
+/* ----- 포인트 팝업 · 반짝이 이펙트 ----- */
+function showPointPop(amount, label, big) {
+  const amt = Number(amount) || 0;
+  if (!amt) return;
+  try {
+    const old = document.getElementById("ptPop");
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    const pop = document.createElement("div");
+    pop.id = "ptPop";
+    pop.className = "pt-pop" + (big ? " big" : "");
+    pop.textContent = "+" + amt + "P! " + (label || "");
+    document.body.appendChild(pop);
+    requestAnimationFrame(function () { pop.classList.add("show"); });
+    setTimeout(function () { pop.classList.add("out"); }, 1800);
+    setTimeout(function () { if (pop.parentNode) pop.parentNode.removeChild(pop); }, 2400);
+    confettiBurst(big ? 28 : 16);
+    bounceCoin();
+  } catch (e) {}
+}
+function confettiBurst(n) {
+  try {
+    const old = document.getElementById("ptConfetti");
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    const wrap = document.createElement("div");
+    wrap.className = "pt-confetti";
+    wrap.id = "ptConfetti";
+    const colors = ["#FFD43B", "#20C997", "#FF8787", "#4DABF7", "#B197FC", "#FFA94D"];
+    for (let i = 0; i < n; i++) {
+      const bit = document.createElement("span");
+      bit.className = "pt-bit";
+      const ang = (Math.PI * 2 * i) / n + Math.random() * 0.5;
+      const dist = 60 + Math.random() * (n > 20 ? 120 : 70);
+      bit.style.setProperty("--dx", Math.round(Math.cos(ang) * dist) + "px");
+      bit.style.setProperty("--dy", Math.round(Math.sin(ang) * dist - 40) + "px");
+      bit.style.background = colors[i % colors.length];
+      bit.style.left = (Math.random() * 30 - 15) + "px";
+      bit.style.top = (Math.random() * 20 - 10) + "px";
+      if (i % 3 === 0) bit.style.borderRadius = "2px";
+      wrap.appendChild(bit);
+    }
+    document.body.appendChild(wrap);
+    setTimeout(function () { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }, 950);
+  } catch (e) {}
+}
+function bounceCoin() {
+  const b = document.getElementById("coinBtn");
+  if (!b) return;
+  b.classList.remove("bump");
+  void b.offsetWidth;
+  b.classList.add("bump");
+}
+
+/* ----- 쿠폰 상점 모달 (아이 화면 · 읽기 전용 내역) ----- */
+function ledgerRowNode(en) {
+  const amtCls = en.amount > 0 ? "plus" : en.amount < 0 ? "minus" : "zero";
+  const amtTxt = en.amount > 0 ? "+" + en.amount + "P" : en.amount < 0 ? en.amount + "P" : "0P";
+  const mmdd = String(en.date || "").slice(5).replace("-", "/");
+  return el("div", { class: "ledger-row" }, [
+    el("span", { class: "ledger-left" }, [
+      el("span", { class: "ledger-date", text: mmdd || "-" }),
+      el("span", { class: "ledger-name", text: en.label })
+    ]),
+    el("span", { class: "ledger-amt " + amtCls, text: amtTxt })
+  ]);
+}
+function cpnDisplayName(c) {
+  if (c.id.indexOf("auto_") === 0) return "자동 이월 차감 · " + subjName(c.id.slice(5));
+  if (c.id.indexOf("def_") === 0) return "내일로 미루기 · " + subjName(c.id.slice(4));
+  return couponName(c.id);
+}
+function buildShopModal() {
+  const today = todayKey();
+  const st = readLocalFlags();
+  const p = calcPoints(st);
+  const done = DAILY_TASKS.filter(function (t) { return st["daily_" + today + "_" + t.id] === "1"; }).length;
+  const boxVal = st["box_" + today];
+  const boxOpen = boxVal !== undefined && boxVal !== "";
+  const boxAmt = boxOpen ? _intVal(boxVal) : 0;
+  const canRoll = canRollBox(st, today);
+
+  const boxAttrs = {
+    class: "shop-box-btn" + (canRoll ? " ready" : ""),
+    text: boxOpen ? ("오늘 상자 +" + boxAmt + "P 받았어요!") : (canRoll ? "🎁 랜덤 상자 열기!" : "오늘 6/6 채우면 열려요! (" + done + "/6)"),
+    onclick: function () { openBox(); }
+  };
+  if (!canRoll) boxAttrs.disabled = "disabled";
+
+  const shopCards = COUPONS.map(function (c) {
+    const price = couponPrice(st, c.id);
+    const can = p.available >= price;
+    const b = {
+      class: "shop-buy",
+      text: can ? "구매·요청" : (price - p.available) + "P 부족",
+      onclick: function () { buyCoupon(c.id); }
+    };
+    if (!can) b.disabled = "disabled";
+    return el("div", { class: "shop-card" }, [
+      el("div", { class: "shop-card-top" }, [el("span", { class: "shop-emoji", text: c.emoji }), el("span", { class: "shop-name", text: c.name })]),
+      el("div", { class: "shop-price", text: price + "P" }),
+      el("button", b)
+    ]);
+  });
+
+  const rec = reconcileRollover(st, today, 14);
+  const carry = rec.carry;
+  const defers = SUBJECTS.map(function (sub) {
+    const def = st["def_" + today + "_" + sub.subj] === "1";
+    const doneToday = subjectDayDone(st, sub, today);
+    const cost = deferralCost(st, sub.skipId);
+    let bText = "내일로 미루기 (" + cost + "P)";
+    let disabled = false;
+    if (def) { bText = "내일로 미룸 → 내일 2개!"; disabled = true; }
+    else if (doneToday) { bText = "오늘 완료"; disabled = true; }
+    else if (p.available < cost) { bText = (cost - p.available) + "P 부족"; disabled = true; }
+    const attrs = { class: "shop-defer-btn", text: bText, onclick: function () { confirmDefer(sub.subj); } };
+    if (disabled) attrs.disabled = "disabled";
+    const carryN = carry[sub.subj] || 0;
+    const cd = Math.min(carryN, _intVal(st["cd_" + today + "_" + sub.subj]));
+    return el("div", { class: "shop-defer-row" }, [
+      el("span", { text: "⏭ " + sub.name + " · " + cost + "P" + (carryN > 0 ? " (이월 " + carryN + "개 · " + cd + "/" + carryN + ")" : "") }),
+      el("button", attrs)
+    ]);
+  });
+
+  const cpnRows = cpnList(st).slice(0, 20).map(function (c) {
+    const badge = c.state === "req" ? "요청됨 · 엄마 확인 대기" : c.state === "used" ? "사용 완료" : "취소됨";
+    return el("div", { class: "shop-row " + c.state }, [
+      el("span", { class: "shop-row-name" }, [
+        cpnDisplayName(c) + " · " + c.cost + "P ",
+        el("span", { class: "shop-row-meta", text: c.date })
+      ]),
+      el("span", { class: "shop-badge " + c.state, text: badge })
+    ]);
+  });
+
+  const ledger = pointsLedger(st).slice(0, 30).map(ledgerRowNode);
+
+  const children = [
+    el("div", { class: "shop-head" }, [
+      el("h2", { class: "sec-title", id: "shop-title", text: "🪙 쿠폰 상점" }),
+      el("button", { class: "modal-x", "aria-label": "닫기", text: "✕", onclick: closeModal })
+    ]),
+    el("div", { class: "shop-pts" }, [
+      el("span", { class: "shop-pts-main" + (p.available < 0 ? " neg" : ""), text: p.available + "P" }),
+      el("span", { class: "shop-pts-sub", text: "사용 가능 · 적립 " + p.total + "P − 쿠폰 " + p.spent + "P" })
+    ]),
+    el("div", { class: "shop-box" }, [
+      el("span", { class: "shop-box-txt", text: "🎁 오늘 6/6 올클리어 행운 보물상자\n(10·20·30·50P 중 랜덤!)" }),
+      el("button", boxAttrs)
+    ]),
+    el("h3", { class: "shop-section-title", text: "쿠폰 상점" }),
+    el("div", { class: "shop-grid" }, shopCards),
+    el("h3", { class: "shop-section-title", text: "내일로 미루기 — 면제권의 1/3 가격" }),
+    el("p", { class: "shop-note", text: "자정(12시) 전까지 못 하면 면제값 1/3 자동 차감 & 내일 누적 이월! 미루면 내일은 오늘 분 + 미룬 분 = 2개를 해요." }),
+    el("div", { class: "shop-defer" }, defers),
+    el("h3", { class: "shop-section-title", text: "내 쿠폰 · 미루기 · 자동 차감" }),
+    cpnRows.length ? el("div", { class: "shop-list" }, cpnRows) : el("p", { class: "shop-note", text: "아직 사용한 쿠폰이 없어요." }),
+    el("p", { class: "shop-note", text: "사용 완료·취소/환불은 엄마 관리 페이지에서 해요." }),
+    el("h3", { class: "shop-section-title", text: "포인트 내역 (읽기 전용)" }),
+    el("div", { class: "shop-list" }, ledger),
+    el("p", { class: "shop-note", text: "루틴 1개 +" + routinePts(st) + "P · 줄글책 +" + bonusPts(st, "book") + "P · 만화책 +" + bonusPts(st, "comic") + "P · 연산 쉬움 +" + mathPointsForLevel("easy", st) + "P / 보통 +" + mathPointsForLevel("normal", st) + "P / 도전 +" + mathPointsForLevel("hard", st) + "P" })
+  ];
+  const backdrop = el("div", { class: "modal-backdrop" }, [
+    el("div", { class: "modal-card shop-modal", role: "dialog", "aria-modal": "true", "aria-labelledby": "shop-title" }, children)
+  ]);
+  backdrop.addEventListener("click", function (ev) { if (ev.target === backdrop) closeModal(); });
+  return backdrop;
+}
+function openShop() {
+  let root = document.getElementById("modal-root");
+  if (!root) {
+    root = document.createElement("div");
+    root.id = "modal-root";
+    document.body.appendChild(root);
+  }
+  modalOpen = true;
+  root.replaceChildren();
+  root.appendChild(buildShopModal());
+  playTone("tap");
+}
+function closeModal() {
+  const root = document.getElementById("modal-root");
+  if (root) root.replaceChildren();
+  modalOpen = false;
+}
+function openBox() {
+  const today = todayKey();
+  const st = readLocalFlags();
+  if (!canRollBox(st, today)) { showToast("오늘 6/6 루틴을 다 채우면 열려요!", "warn"); return; }
+  const amt = rollBoxPick(Math.random());
+  setVal("box_" + today, String(amt));
+  playTone("ok");
+  syncNow(false);
+  showPointPop(amt, "행운 보물상자", true);
+  openShop();
+}
+function buyCoupon(id) {
+  const name = couponName(id);
+  const st0 = readLocalFlags();
+  const price0 = couponPrice(st0, id);
+  if (!window.confirm("정말 요청할까요?\n" + name + " · " + price0 + "P")) return;
+  const st = readLocalFlags();
+  const price = couponPrice(st, id);
+  const p = calcPoints(st);
+  if (p.available < price) { showToast("포인트가 " + (price - p.available) + "P 부족해요", "warn"); openShop(); return; }
+  const today = todayKey();
+  const key = newCpnKey();
+  setVal(key, id + ":" + price + ":" + today + ":req");
+  playTone("ok");
+  showToast(name + " 쿠폰을 요청했어요! 엄마 확인을 기다려요", "ok");
+  syncNow(false);
+  openShop();
+}
+
+/* ----- 기본 포인트 · 누적 이월 자동 정산 ----- */
+let bootDone = false;
+function applyRollover(today) {
+  const st = readLocalFlags();
+  const res = reconcileRollover(st, today, 14);
+  const keys = Object.keys(res.writes);
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i];
+    if (storeGet(k) !== res.writes[k]) setVal(k, res.writes[k]);
+  }
+  return res;
+}
+function ensureDefaultsAndRollover() {
+  const today = todayKey();
+  if (storeGet("rstart") === null) setVal("rstart", today);
+  if (storeGet("padj_start") === null) setVal("padj_start", makePadjValue(300, storeGet("rstart") || today, "시작 기본 포인트"));
+  if (storeGet("padj_att_" + ATT_DATE) === null) setVal("padj_att_" + ATT_DATE, makePadjValue(10, ATT_DATE, "오늘 출석 포인트"));
+  applyRollover(today);
+  bootDone = true;
+}
+function pruneOldGenKeys() {
+  if (PREVIEW) return;
+  const today = todayKey();
+  const keys = storeKeys();
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i];
+    if (/^math_gen_\d{4}-\d{2}-\d{2}_/.test(k) && k.indexOf("math_gen_" + today + "_") !== 0) storeSet(k, null);
+  }
 }
 
 /* =====================================================================
@@ -1640,8 +3141,8 @@ const sync = { state: "local", busy: false, again: false, timer: null, lastError
 let syncIntervalId = null;
 let modalOpen = false;
 
-function cfgApi() { return (lsGet(CFG.api) || "").trim(); }
-function cfgKey() { return lsGet(CFG.key) || ""; }
+function cfgApi() { if (PREVIEW) return ""; return (lsGet(CFG.api) || "").trim(); }
+function cfgKey() { if (PREVIEW) return ""; return lsGet(CFG.key) || ""; }
 
 function readPending() {
   try {
@@ -1654,22 +3155,13 @@ function writePending(o) {
   lsSet(CFG.pending, Object.keys(o).length ? JSON.stringify(o) : null);
 }
 function markPending(key, val) {
-  if (!cfgApi() || !isFlagKey(key)) return;   // 동기화를 설정하기 전에는 대기열을 만들지 않음
+  if (PREVIEW || !cfgApi() || !isFlagKey(key)) return;   // 미리보기·동기화 설정 전에는 대기열을 만들지 않음
   const p = readPending();
   p[key] = val;
   writePending(p);
   setSyncState("pending");
 }
-function listLocalOn() {
-  const out = [];
-  try {
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (k && isFlagKey(k) && localStorage.getItem(k) === "1") out.push(k);
-    }
-  } catch (e) {}
-  return out;
-}
+function listLocalOn() { return Object.keys(readLocalFlags()); }
 
 function timeLabel(ts) {
   try {
@@ -1696,12 +3188,14 @@ function updateSyncBadge() {
 }
 
 function scheduleSync(delay) {
+  if (PREVIEW) return;
   if (!cfgApi()) { setSyncState("local"); return; }
   if (sync.timer) clearTimeout(sync.timer);
   sync.timer = setTimeout(function () { sync.timer = null; syncNow(false); }, delay || 900);
 }
 
 function onSyncClick() {
+  if (PREVIEW) { showToast("👀 미리보기 모드예요 — 저장·동기화되지 않아요", "warn"); return; }
   if (!cfgApi()) {
     showToast("먼저 ⚙️에서 동기화를 설정해 주세요", "warn");
     openSettings();
@@ -1738,6 +3232,7 @@ async function apiSet(api, key, items) {
 }
 
 async function syncNow(manual) {
+  if (PREVIEW) { setSyncState("local"); return false; }
   const api = cfgApi();
   if (!api) { setSyncState("local"); return false; }
   if (sync.busy) { sync.again = true; return false; }
@@ -1755,20 +3250,13 @@ async function syncNow(manual) {
     }
     const remote = (data.state && typeof data.state === "object") ? data.state : {};
     const pending = readPending();
-    const localOn = listLocalOn();
+    const localFlags = readLocalFlags();
 
-    // 병합: 원격 값이 기본 → 이 기기의 대기 중 변경이 우선 → 원격에 없는 이 기기의 체크는 새로 올리기
-    const merged = {};
-    Object.keys(remote).forEach(function (k) { merged[k] = String(remote[k]) === "1" ? "1" : "0"; });
-    Object.keys(pending).forEach(function (k) { merged[k] = String(pending[k]) === "1" ? "1" : "0"; });
-    localOn.forEach(function (k) { if (!(k in merged)) merged[k] = "1"; });
-
-    const items = {};
-    Object.keys(pending).forEach(function (k) { items[k] = merged[k]; });
-    Object.keys(merged).forEach(function (k) {
-      const rv = (k in remote) ? (String(remote[k]) === "1" ? "1" : "0") : null;
-      if (rv !== merged[k]) items[k] = merged[k];
-    });
+    // 병합: 원격 값이 기본 → 이 기기의 대기 중 변경이 우선 → 원격에 없는 이 기기의 값은 새로 올리기
+    // "1"/"0" 불리언 키와 문자열 값(cpn_, padj_, cfg_ 등)을 모두 그대로 보존한다.
+    const mergedRes = mergeSyncState(remote, pending, localFlags);
+    const merged = mergedRes.merged;
+    const items = mergedRes.items;
 
     let pushOk = true;
     if (Object.keys(items).length) {
@@ -1787,8 +3275,9 @@ async function syncNow(manual) {
     Object.keys(merged).forEach(function (k) {
       const busyKey = (k in afterPush) && (!(k in pending) || afterPush[k] !== pending[k]);
       if (busyKey) return;
-      const want = merged[k] === "1";
-      if (getFlag(k) !== want) { setLocalOnly(k, want); changed = true; }
+      const want = String(merged[k]);
+      const stored = (want === "0" || want === "") ? null : want;
+      if (lsGet(k) !== stored) { lsSet(k, stored); changed = true; }
     });
 
     if (pushOk) {
@@ -1814,6 +3303,11 @@ async function syncNow(manual) {
   } finally {
     sync.busy = false;
   }
+  // 첫 동기화 뒤(성공/실패와 무관하게) 기본 포인트·누적 이월 부트스트랩은 1회만
+  if (!bootDone && !PREVIEW) {
+    ensureDefaultsAndRollover();
+    render();
+  }
   setSyncState(ok ? "synced" : "error");
   if (manual) showToast(ok ? "시트와 동기화했어요" : ("동기화 실패 — " + (sync.lastError || "잠시 후 다시 시도해 주세요")), ok ? "ok" : "bad");
   if (sync.again) { sync.again = false; scheduleSync(150); }
@@ -1826,7 +3320,8 @@ function statusText() {
   const n = listLocalOn().length;
   const p = Object.keys(readPending()).length;
   let s = "";
-  if (sync.state === "local") s = "아직 연결 전 — 이 기기에만 저장 중";
+  if (PREVIEW) s = "미리보기 모드 — 저장·동기화 안 함";
+  else if (sync.state === "local") s = "아직 연결 전 — 이 기기에만 저장 중";
   else if (sync.state === "syncing") s = "동기화 중…";
   else if (sync.state === "pending") s = "저장 대기 중인 변경이 있어요";
   else if (sync.state === "error") s = "오류: " + (sync.lastError || "알 수 없음");
@@ -1948,6 +3443,23 @@ function openSettings() {
   linkInput.placeholder = "저장 후 동기화하면 여기에 공유 링크가 생겨요";
   linkInput.value = buildShareLink();
 
+  const priceBox = el("div", { class: "price-box" }, [
+    el("div", { class: "price-title", text: "쿠폰 가격 (P) — 바꾸면 엄마·아이 폰에 함께 적용" }),
+    el("div", { class: "price-grid" }, COUPONS.map(function (c) {
+      const inp = document.createElement("input");
+      inp.type = "number";
+      inp.inputMode = "numeric";
+      inp.min = "1";
+      inp.max = "99999";
+      inp.value = String(couponPrice(readLocalFlags(), c.id));
+      inp.addEventListener("change", function () { commitCouponPrice(c.id, inp); });
+      return el("label", { class: "field price-field" }, [
+        el("span", { text: c.emoji + " " + c.name }),
+        inp
+      ]);
+    }))
+  ]);
+
   const backdrop = el("div", {
     class: "modal-backdrop",
     onclick: function (ev) { if (ev.target === backdrop) closeSettings(); }
@@ -1980,6 +3492,7 @@ function openSettings() {
         })
       ]),
       el("div", { class: "modal-status", id: "cfg-status", text: statusText() }),
+      priceBox,
       el("div", { class: "modal-actions" }, [
         el("button", {
           class: "btn btn-primary",
@@ -2019,7 +3532,8 @@ function openSettings() {
             showToast("동기화 설정을 지웠어요 (체크 기록은 그대로예요)", "warn");
           }
         })
-      ])
+      ]),
+      el("a", { class: "parent-link", href: "./parent.html", target: "_blank", rel: "noopener", text: "엄마 관리 페이지 열기 →" })
     ])
   ]);
   root.appendChild(backdrop);
@@ -2029,7 +3543,18 @@ function openSettings() {
 
 /* ---------- 주소 파라미터(?api=...&key=...)로 자동 연결 · 시작 ---------- */
 
+function commitCouponPrice(id, input) {
+  let v = parseInt(input.value, 10);
+  if (!isFinite(v) || v < 1) v = couponPrice(readLocalFlags(), id);
+  v = Math.min(99999, v);
+  input.value = String(v);
+  if (getVal("cpnp_" + id) === String(v)) return;
+  setVal("cpnp_" + id, String(v));
+  showToast("쿠폰 가격을 " + v + "P로 저장했어요", "ok");
+}
+
 function applyUrlConfig() {
+  if (PREVIEW) return false;
   let changed = false;
   try {
     const q = new URLSearchParams(location.search);
@@ -2054,8 +3579,36 @@ function applyUrlConfig() {
 function initSync() {
   sync.lastAt = Number(lsGet(CFG.last) || 0) || 0;
   document.addEventListener("keydown", function (ev) {
-    if (ev.key === "Escape" && modalOpen) closeSettings();
+    if (ev.key === "Escape" && modalOpen) { closeModal(); return; }
+    if (modalOpen) return;
+    if (state.tab !== "math") return;
+    const ae = document.activeElement;
+    const tag = ae && ae.tagName ? String(ae.tagName).toUpperCase() : "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    if (/^[0-9]$/.test(ev.key)) {
+      if (state.genStatus === "ok" || state.genStatus === "shown") return;
+      ev.preventDefault();
+      genSetInput((state.genInput || "") + ev.key);
+    } else if (ev.key === "Backspace") {
+      ev.preventDefault();
+      genSetInput((state.genInput || "").slice(0, -1));
+    } else if (ev.key === "Enter") {
+      ev.preventDefault();
+      if (state.genStatus === "ok" || state.genStatus === "shown") genNext(); else genCheck(false);
+    }
   });
+  window.addEventListener("resize", function () { sizeGenCanvas(); });
+  // 날짜가 바뀌면(자정 지나면) 누적 이월·자동 차감을 다시 정산
+  let lastSeenDay = todayKey();
+  setInterval(function () {
+    const d = todayKey();
+    if (d !== lastSeenDay) {
+      lastSeenDay = d;
+      ensureDefaultsAndRollover();
+      render();
+    }
+  }, 30000);
+  if (PREVIEW) { setSyncState("local"); return; }
   if (cfgApi()) {
     syncNow(false);
     if (!syncIntervalId) {
@@ -2077,6 +3630,7 @@ function initSync() {
 function render() {
   const root = document.getElementById("app");
   root.replaceChildren();
+  if (PREVIEW) root.appendChild(el("div", { class: "preview-bar", text: "👀 미리보기 (풀어 봐도 저장·동기화 안 돼요)" }));
   root.appendChild(renderTop());
   root.appendChild(renderTabs());
 
@@ -2089,10 +3643,14 @@ function render() {
   else if (state.engView === "cards") stage.appendChild(renderCards());
   else stage.appendChild(renderEngMenu());
   root.appendChild(stage);
-
+  if (state.tab === "math") attachGenCanvas();
 }
 
 const urlCfgApplied = applyUrlConfig();
+if (PREVIEW || !cfgApi()) ensureDefaultsAndRollover();
+pruneOldGenKeys();
+state.genLastKey = lsGet("math_gen_last_key") || "";
+newGenQuestion();
 render();
 initSync();
 if (urlCfgApplied) showToast("공유 링크로 시트 동기화를 연결했어요", "ok");
