@@ -815,6 +815,24 @@ html, body {
   color: var(--ink-muted);
   word-break: keep-all;
 }
+.field.hanja-start {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  background: var(--card-soft);
+  border: 2px solid var(--line);
+}
+.field.hanja-start input {
+  width: 68px;
+  min-height: 34px;
+  padding: 4px 6px;
+  text-align: center;
+  font-size: 14px;
+  background: var(--card);
+}
 .modal-actions {
   display: flex;
   gap: 8px;
@@ -928,7 +946,7 @@ const SENTENCES = [
 const DAILY_TASKS = [
   { id: "epic1", title: "Epic! 영어책 1권 읽기", sub: "오늘 첫 번째 책 (1/2)" },
   { id: "epic2", title: "Epic! 영어책 2권 읽기", sub: "오늘 두 번째 책 (2/2)" },
-  { id: "hanja", title: "한자 1장", sub: "매일 1장 꾸준히!" },
+  { id: "hanja", title: "기탄한자 B2 5호 · 1장", sub: "기탄한자 B2집 5호 (49a~60a)" },
   { id: "guk", title: "기탄국어 F-1 · 2장", sub: "F-1 시작 · 하루 2장 목표 (세부 페이지 확인 전)" },
   { id: "math", title: "기탄수학 H-1 풀기", sub: "7~10회 중 오늘 분량" },
   { id: "eng", title: "윤선생 영어 복습", sub: "단어판 놀이 · 빠진 곳 체크" }
@@ -1026,7 +1044,8 @@ const CFG = {
   api: "seanboard_api",
   key: "seanboard_key",
   pending: "seanboard_pending",
-  last: "seanboard_last_sync"
+  last: "seanboard_last_sync",
+  hanjaStart: "seanboard_hanja_start"   // 이 기기 전용 표시 설정 (동기화 대상 아님)
 };
 const FLAG_PREFIXES = ["daily_", "chk_eng_", "chk_math_", "math_ok_", "star_"];
 
@@ -1078,6 +1097,43 @@ function nextEngGoal() {
   if (!remaining.length) return null;
   return `다음 목표: ${remaining[0].id.replace("chk_eng_p", "p.")} (남은 ${remaining.length}곳)`;
 }
+// 한자: 기탄한자 B2집 5호 (49a~60a) — 하루 1장, 완료한 날 수만큼 다음 장으로
+const HANJA = { first: 49, last: 60, defaultStart: 50 };
+function hanjaStart() {
+  const raw = parseInt(lsGet(CFG.hanjaStart), 10);
+  if (!isFinite(raw)) return HANJA.defaultStart;
+  return Math.max(HANJA.first, Math.min(HANJA.last, raw));
+}
+function hanjaDoneDays() {
+  let n = 0;
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && /^daily_\d{4}-\d{2}-\d{2}_hanja$/.test(k) && localStorage.getItem(k) === "1") n++;
+    }
+  } catch (e) {}
+  return n;
+}
+function hanjaProgress() {
+  const start = hanjaStart();
+  const done = hanjaDoneDays();
+  const todayDone = getFlag(dailyFlagKey("hanja"));
+  const cur = start + done - (todayDone ? 1 : 0);   // 오늘 목표(또는 오늘 한) 페이지
+  return { start: start, done: done, todayDone: todayDone, cur: cur, next: cur + 1 };
+}
+function hanjaPageLabel(p) { return p >= HANJA.last ? "B2-60a" : `B2-${p}a/b`; }
+function nextHanjaGoal() {
+  const p = hanjaProgress();
+  if (p.cur > HANJA.last) return "B2 5호 (49a-60a) 완료!";
+  if (p.todayDone) {
+    if (p.cur >= HANJA.last) return "오늘 완료! (B2 5호 완료!)";
+    return `오늘 완료! (내일 목표: ${hanjaPageLabel(p.next)})`;
+  }
+  if (p.cur >= HANJA.last) return "다음 목표: B2-60a";
+  if (p.cur === 50) return "다음 목표: B2-50a/b · 까치와 선비 (50~60a)";
+  if (p.cur === 51) return "다음 목표: B2-51a/b · 車 수레 거/차 (51~60a)";
+  return `다음 목표: B2-${p.cur}a/b (${p.cur}~60a 중 ${HANJA.last - p.cur + 1}장 남음)`;
+}
 function dailySub(task) {
   if (task.id === "math") {
     const goal = nextMathGoal();
@@ -1087,7 +1143,7 @@ function dailySub(task) {
     const goal = nextEngGoal();
     return goal || "Unit 3~4 체크 모두 완료!";
   }
-  if (task.id === "hanja") return "목표 페이지 미정 · 교재 알려 주시면 자동 표시";
+  if (task.id === "hanja") return nextHanjaGoal();
   return task.sub;
 }
 
@@ -1830,6 +1886,17 @@ function showToast(msg, kind) {
   toastTimer = setTimeout(function () { t.className = "toast" + (kind ? " " + kind : ""); }, 2800);
 }
 
+function commitHanjaStart(input) {
+  const before = hanjaStart();
+  const raw = parseInt(input.value, 10);
+  const v = isFinite(raw) ? Math.max(HANJA.first, Math.min(HANJA.last, raw)) : HANJA.defaultStart;
+  input.value = String(v);
+  if (v === before && lsGet(CFG.hanjaStart) !== null) return;
+  lsSet(CFG.hanjaStart, String(v));
+  render();
+  showToast(`한자 시작 번호를 ${v}로 저장했어요`, "ok");
+}
+
 function closeSettings() {
   const root = document.getElementById("modal-root");
   if (root) root.replaceChildren();
@@ -1863,6 +1930,16 @@ function openSettings() {
   keyInput.placeholder = "Code.gs의 SYNC_KEY와 같은 값";
   keyInput.value = cfgKey();
 
+  const hanjaInput = document.createElement("input");
+  hanjaInput.id = "cfg-hanja-start";
+  hanjaInput.type = "number";
+  hanjaInput.inputMode = "numeric";
+  hanjaInput.min = String(HANJA.first);
+  hanjaInput.max = String(HANJA.last);
+  hanjaInput.step = "1";
+  hanjaInput.value = String(hanjaStart());
+  hanjaInput.addEventListener("change", function () { commitHanjaStart(hanjaInput); });
+
   const linkInput = document.createElement("input");
   linkInput.id = "cfg-link";
   linkInput.type = "text";
@@ -1883,6 +1960,10 @@ function openSettings() {
       el("p", { class: "modal-desc", text: "Google 스프레드시트의 Apps Script 웹 앱을 연결하면 엄마 폰과 아이 폰이 같은 체크 기록을 함께 봐요. 설정하지 않아도 이 기기에 바로 저장돼요." }),
       el("label", { class: "field" }, [el("span", { text: "Apps Script 웹 앱 URL" }), apiInput]),
       el("label", { class: "field" }, [el("span", { text: "동기화 키 (PIN)" }), keyInput]),
+      el("label", { class: "field hanja-start", title: "기탄한자 B2 5호 · 49a~60a (비워 두면 50)" }, [
+        el("span", { text: "한자 시작 번호 (49~60, 기본 50)" }),
+        hanjaInput
+      ]),
       el("div", { class: "share-box" }, [
         el("label", { class: "field" }, [el("span", { text: "연결된 공유 링크 (아이 폰에서 한 번 열면 자동 연결)" }), linkInput]),
         el("button", {
@@ -1905,6 +1986,7 @@ function openSettings() {
           style: "flex:1.4",
           text: "저장 후 동기화",
           onclick: function () {
+            commitHanjaStart(hanjaInput);
             const apiVal = (apiInput.value || "").trim();
             const keyVal = (keyInput.value || "").trim();
             if (!/^https?:\/\//i.test(apiVal)) {
