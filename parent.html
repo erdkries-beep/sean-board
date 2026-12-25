@@ -2683,10 +2683,11 @@ function reconcileDiamonds(stateMap, today) {
      → 쿠폰을 써도 레벨은 절대 내려가지 않음! (순수 노력만 쌓임)
    - 레벨 곡선: step(lv) = 70 + (lv-1)×11  →  xpForLevel(lv) = 70·n + 11·n(n-1)/2  (n = lv-1)
      Lv.1=0 · Lv.10=1,026 · Lv.70=30,636 · Lv.121=86,940 · Lv.171=169,915 · Lv.1501=12,471,750 XP
-   - 19단계 사다리: 아기 → 어린이집 → 유치원 → 초등학교 → 영재초등학교 → 중학교 → 고등학교(진학 선택)
-     → 대학교(삼수·재수 이스터에그) → 편입 도전 → 하버드 석사 → 하버드 박사 → 사회인 → 사장님 → 회장님
+   - 19단계 사다리: 아기 → 어린이집(선택) → 유치원(선택) → 초등학교 → 영재초등학교 → 중학교 → 고등학교(진학 선택)
+     → 대학교(삼수·재수 이스터에그) → 편입 도전 → 하버드 석사 → 하버드 박사 → 사회인(직업 선택) → 사장님 → 회장님
      → 세계 영웅 → 우주 영웅 → 우주 개척자 → 은하 영웅 → 은하 전설(∞)
-   - 동기화 선택 키(Sheets 안전 · 영숫자만): lv_hs(gifted|sci|lang) · lv_uni(snu|yonsei|korea|cau|sogang|khu|skku) · lv_tr(snu|yonsei|korea|stay)
+   - 동기화 선택 키(Sheets 안전 · 영숫자만): lv_daycare(hyerim|deungchon|haengbok) · lv_kinder(inhye|english) · lv_job(photo|teacher|painter|police|soldier|soccer|pharmacist|doctor|scientist|cs|cardev) · lv_hs(gifted|sci|lang) · lv_uni(snu|yonsei|korea|cau|sogang|khu|skku) · lv_tr(snu|yonsei|korea|stay)
+   - v3.7: 어린이집(Lv.11~25) · 유치원(Lv.26~40) · 사회인(Lv.351~430)은 고르기 전까지 일반 티어명(어린이집/유치원/사회인)으로 표시하고, 그 구간에 있으면 선택 모달을 띄웁니다 (스포일러 방지 성장 지도는 그대로).
    ===================================================================== */
 const LEVEL_DIA_XP = 300;
 const LEVEL_XP_BASE = 70;
@@ -2694,8 +2695,8 @@ const LEVEL_XP_STEP = 11;
 
 const LEVEL_TIERS = [
   { key: "baby",        emoji: "👶", name: "아기",            from: 1,    to: 10 },
-  { key: "daycare",     emoji: "🧸", name: "어린이집",        from: 11,   to: 25 },
-  { key: "kinder",      emoji: "🎨", name: "유치원",          from: 26,   to: 40 },
+  { key: "daycare",     emoji: "🧸", name: "어린이집",        from: 11,   to: 25,  dynamic: "daycare", banner: "🧸 어린이집 선택!" },
+  { key: "kinder",      emoji: "🎨", name: "유치원",          from: 26,   to: 40,  dynamic: "kinder", banner: "🎒 유치원 선택!" },
   { key: "elem",        emoji: "🏫", name: "초등학교",        from: 41,   to: 55 },
   { key: "giftelem",    emoji: "🌟", name: "영재초등학교",    from: 56,   to: 70,  banner: "🎊 영재초등학교로 전학 갔습니다!" },
   { key: "middle",      emoji: "📚", name: "중학교",          from: 71,   to: 120 },
@@ -2704,7 +2705,7 @@ const LEVEL_TIERS = [
   { key: "transfer",    emoji: "🎓", name: "편입 도전",       from: 206,  to: 240, dynamic: "tr" },
   { key: "harvard_ms",  emoji: "🎓", name: "하버드 석사과정", from: 241,  to: 290, banner: "🎉 하버드 석사과정 입학!" },
   { key: "harvard_phd", emoji: "👨‍🔬", name: "하버드 박사과정", from: 291, to: 350, banner: "🏅 하버드 박사과정 진입!" },
-  { key: "worker",      emoji: "💼", name: "사회인",          from: 351,  to: 430 },
+  { key: "worker",      emoji: "💼", name: "사회인",          from: 351,  to: 430, dynamic: "job", banner: "💼 직업 선택!" },
   { key: "boss",        emoji: "🏆", name: "사장님",          from: 431,  to: 530 },
   { key: "chairman",    emoji: "👑", name: "회장님",          from: 531,  to: 650, banner: "🎊 그룹 회장님 취임!" },
   { key: "world_hero",  emoji: "🌏", name: "세계 영웅",       from: 651,  to: 800 },
@@ -2728,9 +2729,34 @@ const LEVEL_UNI_CHOICES = {
   khu: { emoji: "🦁", name: "경희대" },
   skku: { emoji: "🌿", name: "성균관대" }
 };
+const LEVEL_DAYCARE_CHOICES = {
+  hyerim: { emoji: "🧸", name: "혜림 어린이집" },
+  deungchon: { emoji: "🧸", name: "등촌 어린이집" },
+  haengbok: { emoji: "🧸", name: "행복한나무 어린이집" }
+};
+const LEVEL_KINDER_CHOICES = {
+  inhye: { emoji: "🎒", name: "인혜 유치원" },
+  english: { emoji: "🔤", name: "영어유치원" }
+};
+const LEVEL_JOB_CHOICES = {
+  photo: { emoji: "📸", name: "사진가" },
+  teacher: { emoji: "🧑‍🏫", name: "선생님" },
+  painter: { emoji: "🎨", name: "화가" },
+  police: { emoji: "🚓", name: "경찰" },
+  soldier: { emoji: "🪖", name: "군인" },
+  soccer: { emoji: "⚽", name: "축구선수" },
+  pharmacist: { emoji: "💊", name: "약사" },
+  doctor: { emoji: "🩺", name: "의사" },
+  scientist: { emoji: "🔬", name: "과학자" },
+  cs: { emoji: "💻", name: "컴퓨터공학자" },
+  cardev: { emoji: "🚗", name: "자동차개발자" }
+};
 
 function levelValidHs(v) { return !!(v && LEVEL_HS_CHOICES[String(v)]); }
 function levelValidUni(v) { return !!(v && LEVEL_UNI_CHOICES[String(v)]); }
+function levelValidDaycare(v) { return !!(v && LEVEL_DAYCARE_CHOICES[String(v)]); }
+function levelValidKinder(v) { return !!(v && LEVEL_KINDER_CHOICES[String(v)]); }
+function levelValidJob(v) { return !!(v && LEVEL_JOB_CHOICES[String(v)]); }
 
 // ── XP 곡선: step(lv) = 70 + (lv-1)×11 (Lv.1→2 = 70 XP · Lv.10→11 = 169 XP) ──
 function xpStep(lv) {
@@ -2769,6 +2795,21 @@ function levelTierState(tierIdx, lv, st) {
   const s = st || {};
   const t = LEVEL_TIERS[tierIdx];
   if (!t) return { emoji: "🌟", name: "", pending: false, banner: "" };
+  if (t.dynamic === "daycare") {
+    const dc = String(s.lv_daycare || "");
+    if (LEVEL_DAYCARE_CHOICES[dc]) return { emoji: LEVEL_DAYCARE_CHOICES[dc].emoji, name: LEVEL_DAYCARE_CHOICES[dc].name, pending: false, banner: "" };
+    return { emoji: t.emoji, name: t.name, pending: false, banner: "" };
+  }
+  if (t.dynamic === "kinder") {
+    const kd = String(s.lv_kinder || "");
+    if (LEVEL_KINDER_CHOICES[kd]) return { emoji: LEVEL_KINDER_CHOICES[kd].emoji, name: LEVEL_KINDER_CHOICES[kd].name, pending: false, banner: "" };
+    return { emoji: t.emoji, name: t.name, pending: false, banner: "" };
+  }
+  if (t.dynamic === "job") {
+    const jb = String(s.lv_job || "");
+    if (LEVEL_JOB_CHOICES[jb]) return { emoji: LEVEL_JOB_CHOICES[jb].emoji, name: LEVEL_JOB_CHOICES[jb].name, pending: false, banner: "" };
+    return { emoji: t.emoji, name: t.name, pending: false, banner: "" };
+  }
   if (t.dynamic === "hs") {
     const hs = String(s.lv_hs || "");
     if (LEVEL_HS_CHOICES[hs]) return { emoji: LEVEL_HS_CHOICES[hs].emoji, name: LEVEL_HS_CHOICES[hs].name, pending: false, banner: "" };
@@ -2863,13 +2904,16 @@ function calcStudyXp(stateMap) {
   const diaBonusXp = Math.max(0, diaCount * LEVEL_DIA_XP);
   return { xp: studyPts + diaBonusXp, studyPts: studyPts, diaBonusXp: diaBonusXp, diaCount: diaCount };
 }
-// 아직 안 고른 진학 선택 (없으면 "")
+// 아직 안 고른 선택 (없으면 "") — v3.7: 어린이집(11~25)·유치원(26~40)·직업(351~430)은 그 구간에 있는 동안만
 function levelPendingChoice(lv, st) {
   const s = st || {};
   const L = Math.max(1, Math.floor(Number(lv) || 1));
+  if (L >= 11 && L <= 25 && !levelValidDaycare(s.lv_daycare)) return "daycare";
+  if (L >= 26 && L <= 40 && !levelValidKinder(s.lv_kinder)) return "kinder";
   if (L >= 121 && !levelValidHs(s.lv_hs)) return "hs";
   if (L >= 171 && !levelValidUni(s.lv_uni)) return "uni";
   if (L >= 206 && String(s.lv_uni || "") !== "snu" && !String(s.lv_tr || "")) return "tr";
+  if (L >= 351 && L <= 430 && !levelValidJob(s.lv_job)) return "job";
   return "";
 }
 // 스포일러 방지 성장 지도: 완료 티어 + 현재 티어 + 앞으로 올 딱 3개 티어 + 비밀 잠금
@@ -4160,7 +4204,7 @@ function levelChoiceBtn(key, val, label, cur) {
   return el("button", {
     class: "level-mini-btn" + (cur === val ? " active" : ""),
     "data-lv-key": key, "data-lv-val": val, text: label,
-    onclick: function () { setVal(key, val); render(); showToast("진학 선택을 바꿨어요!", "ok"); }
+    onclick: function () { setVal(key, val); render(); showToast("선택을 바꿨어요!", "ok"); }
   });
 }
 function buildLevelCard(st) {
@@ -4170,14 +4214,23 @@ function buildLevelCard(st) {
   const hs = String(st.lv_hs || "");
   const uni = String(st.lv_uni || "");
   const tr = String(st.lv_tr || "");
+  const dc = String(st.lv_daycare || "");
+  const kd = String(st.lv_kinder || "");
+  const jb = String(st.lv_job || "");
   const hsTxt = LEVEL_HS_CHOICES[hs] ? (LEVEL_HS_CHOICES[hs].emoji + " " + LEVEL_HS_CHOICES[hs].name) : "미선택";
   const uniTxt = LEVEL_UNI_CHOICES[uni] ? (LEVEL_UNI_CHOICES[uni].emoji + " " + LEVEL_UNI_CHOICES[uni].name) : "미선택";
   const trTxt = tr === "snu" ? "🦅 서울대 편입 도전" : tr === "yonsei" ? "💙 연세대 편입" : tr === "korea" ? "🐯 고려대 편입" : tr === "stay" ? "그대로 다니기" : "미선택";
+  const dcTxt = LEVEL_DAYCARE_CHOICES[dc] ? (LEVEL_DAYCARE_CHOICES[dc].emoji + " " + LEVEL_DAYCARE_CHOICES[dc].name) : "미선택";
+  const kdTxt = LEVEL_KINDER_CHOICES[kd] ? (LEVEL_KINDER_CHOICES[kd].emoji + " " + LEVEL_KINDER_CHOICES[kd].name) : "미선택";
+  const jbTxt = LEVEL_JOB_CHOICES[jb] ? (LEVEL_JOB_CHOICES[jb].emoji + " " + LEVEL_JOB_CHOICES[jb].name) : "미선택";
   const nextLvLabel = levelInfo(xpForLevel(info.lv + 1), st).label;
   const upTxt = gm.upcoming.map(function (u) { return u.spoilEmoji + " " + u.spoilName + " (Lv." + u.from + "~" + (u.to > 0 ? u.to : "∞") + ")"; }).join(" → ");
   const previewTxt = "다음 단계 미리보기 (엄마만 몰래 보기): " + (upTxt || "없음 (최고 단계!)") + (gm.mysteryCount > 0 ? (" · 그 뒤 " + gm.mysteryCount + "단계 더!") : "");
   const hsBtns = Object.keys(LEVEL_HS_CHOICES).map(function (k) { return levelChoiceBtn("lv_hs", k, LEVEL_HS_CHOICES[k].emoji + " " + LEVEL_HS_CHOICES[k].name, hs); });
   const uniBtns = Object.keys(LEVEL_UNI_CHOICES).map(function (k) { return levelChoiceBtn("lv_uni", k, LEVEL_UNI_CHOICES[k].emoji + " " + LEVEL_UNI_CHOICES[k].name, uni); });
+  const dcBtns = Object.keys(LEVEL_DAYCARE_CHOICES).map(function (k) { return levelChoiceBtn("lv_daycare", k, LEVEL_DAYCARE_CHOICES[k].emoji + " " + LEVEL_DAYCARE_CHOICES[k].name, dc); });
+  const kdBtns = Object.keys(LEVEL_KINDER_CHOICES).map(function (k) { return levelChoiceBtn("lv_kinder", k, LEVEL_KINDER_CHOICES[k].emoji + " " + LEVEL_KINDER_CHOICES[k].name, kd); });
+  const jbBtns = Object.keys(LEVEL_JOB_CHOICES).map(function (k) { return levelChoiceBtn("lv_job", k, LEVEL_JOB_CHOICES[k].emoji + " " + LEVEL_JOB_CHOICES[k].name, jb); });
   const trOpts = [{ v: "snu", t: "🦅 서울대" }, { v: "yonsei", t: "💙 연세대" }, { v: "korea", t: "🐯 고려대" }, { v: "stay", t: "그대로 다니기" }];
   const trBtns = trOpts.map(function (o) { return levelChoiceBtn("lv_tr", o.v, o.t, tr); });
   return el("div", { class: "level-card", id: "levelCard" }, [
@@ -4193,10 +4246,13 @@ function buildLevelCard(st) {
       el("span", { class: "stat-chip ok", text: "다이아 보너스 " + sx.diaBonusXp + " XP" }),
       el("span", { class: "stat-chip", text: "💎 " + sx.diaCount + "개 × 300" })
     ]),
-    el("div", { class: "muted", id: "levelChoicesTxt", text: "고등학교: " + hsTxt + " · 대학교: " + uniTxt + " · 편입: " + trTxt }),
+    el("div", { class: "muted", id: "levelChoicesTxt", text: "어린이집: " + dcTxt + " · 유치원: " + kdTxt + " · 직업: " + jbTxt + " · 고등학교: " + hsTxt + " · 대학교: " + uniTxt + " · 편입: " + trTxt }),
     el("div", { class: "level-preview", id: "levelPreview", text: "🔮 " + previewTxt }),
     el("details", { class: "level-edit", id: "levelEdit" }, [
-      el("summary", { text: "✏️ 진학 선택 바꾸기 (엄마가 언제든)" }),
+      el("summary", { text: "✏️ 진학 선택 바꾸기 (어린이집·유치원·직업도 엄마가 언제든)" }),
+      el("div", { class: "level-edit-row" }, [el("span", { class: "level-edit-label", text: "어린이집" })].concat(dcBtns)),
+      el("div", { class: "level-edit-row" }, [el("span", { class: "level-edit-label", text: "유치원" })].concat(kdBtns)),
+      el("div", { class: "level-edit-row" }, [el("span", { class: "level-edit-label", text: "직업" })].concat(jbBtns)),
       el("div", { class: "level-edit-row" }, [el("span", { class: "level-edit-label", text: "고등학교" })].concat(hsBtns)),
       el("div", { class: "level-edit-row" }, [el("span", { class: "level-edit-label", text: "대학교" })].concat(uniBtns)),
       el("div", { class: "level-edit-row" }, [el("span", { class: "level-edit-label", text: "편입" })].concat(trBtns))
