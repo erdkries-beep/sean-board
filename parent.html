@@ -3094,7 +3094,7 @@ function addCustomCoupon() {
 function couponConsecSelect(id, allowConsec) {
   return el("select", { id: id, class: "cc-select" }, [
     el("option", { value: "1", selected: allowConsec === 1 }, "허용 (언제든)"),
-    el("option", { value: "0", selected: allowConsec === 0 }, "차단 (직전 요청 후 과제 1개 더)")
+    el("option", { value: "0", selected: allowConsec === 0 }, "차단 (과제 1개 더)")
   ]);
 }
 function buildCouponRuleCard(st, today) {
