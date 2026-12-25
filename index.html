@@ -583,8 +583,8 @@ html, body {
 .math-mode-row { flex-shrink: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
 .math-mode-btn { min-height: 34px; padding: 2px 6px; border: 2px solid var(--line); border-bottom-width: 3px; border-radius: 11px; background: var(--card-soft); color: var(--ink); font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 13px; cursor: pointer; white-space: nowrap; }
 .math-mode-btn.active { background: #E7F5FF; border-color: #339AF0; color: #0B4A8F; box-shadow: 0 2px 0 #A5D8FF; }
-.wp-story { flex-shrink: 0; padding: 9px 11px; border-radius: 14px; background: #F7FBFF; border: 2px solid #C5DCF7; font-family: "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(14px, 3.9vw, 16.5px); font-weight: 800; line-height: 1.48; color: var(--ink); word-break: keep-all; }
-.wp-story-tag { display: inline-block; margin-bottom: 3px; padding: 1px 8px; border-radius: 999px; background: #E7F5FF; color: #1B4F9C; font-size: 10.5px; font-weight: 800; }
+.wp-story { flex-shrink: 0; padding: 7px 10px; border-radius: 14px; background: #F7FBFF; border: 2px solid #C5DCF7; font-family: "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(14px, 3.9vw, 16.5px); font-weight: 800; line-height: 1.38; color: var(--ink); word-break: keep-all; }
+.wp-story-tag { display: inline-block; margin-bottom: 2px; padding: 1px 8px; border-radius: 999px; background: #E7F5FF; color: #1B4F9C; font-size: 10.5px; font-weight: 800; }
 .wp-hint-row { flex-shrink: 0; display: flex; align-items: center; gap: 6px; min-height: 28px; }
 .wp-hint-btn { flex-shrink: 0; min-height: 28px; padding: 2px 10px; border-radius: 999px; border: 1.5px solid #E0A800; background: #FFF9DB; color: #7A5200; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 12px; cursor: pointer; white-space: nowrap; }
 .wp-hint-btn.on { background: #FFE066; }
@@ -670,8 +670,13 @@ html, body {
 
 .gen-canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
 .gen-placeholder { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); padding: 0 12px; text-align: center; font-size: 12.5px; font-weight: 700; color: var(--ink-muted); opacity: 0.5; pointer-events: none; }
+/* v3.7.1: 문장제 도전! 아래 연습장 확대 — 카드는 필요할 때 세로 스크롤, 연습장은 항상 넉넉한 높이 보장 */
+#wordMathCard { overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+#wordMathCard .gen-canvas-wrap { flex: 1 0 clamp(300px, 50dvh, 440px); min-height: 300px; }
 @media (max-height: 700px) {
   .gen-canvas-wrap { min-height: 0; }
+  /* v3.7.1: 짧은 화면(안드로이드 폰·120% 글자)에서도 문장제 연습장은 280px 이상 유지 */
+  #wordMathCard .gen-canvas-wrap { flex-basis: 280px; min-height: 280px; }
   .gen-level { min-height: 26px; }
   .gen-tool { height: 25px; }
   .gen-expr { font-size: clamp(22px, 6.5vw, 30px); }
@@ -4909,7 +4914,7 @@ const state = {
   mixQueue: [], mixPos: 0, mixMode: "", mixItem: null, mixAllDone: false, mixCardFlip: false, mixAnswered: 0, mixCorrect: 0,
   comboFlash: "",
   engAutoTimer: null,  // v3.3.1: 영어 정답 후 2.3초 자동 다음 문제 타이머 (하나만 유지 · 탭/뷰/문제 이동 시 취소)
-  // v3.5: 🔥 올클리어 열공 보너스 타임 (진행 mod 3 은 로컬 seanboard_bc_<날짜> · bp_<날짜> 만 동기화)
+  // v3.5 / v3.7.1: 🔥 올클리어 열공 보너스 타임 (1개(1문제)마다 +1P · 진행 카운터는 로컬 seanboard_bc_<날짜> · bp_<날짜> 만 동기화)
   cardShownAt: 0, cardShownKey: "",
   mixLoadSeq: 0, cardsLoadSeq: 0,
   lastBonusCardId: "", lastBonusCardIdDay: "",
@@ -5523,10 +5528,10 @@ function mathRemainingToday(stateMap, today) {
 }
 function navRemainLabel(rem) { return rem > 0 ? (rem + "P 남음") : "완료 ✓"; }
 
-// ===== v3.5: 🔥 올클리어 열공 보너스 타임 — 3탭 모두 '완료 ✓'(0P 남음)면 단어카드·영어·연산 3개마다 +1P 무한 적립 =====
+// ===== v3.5 / v3.7.1: 🔥 올클리어 열공 보너스 타임 — 3탭 모두 '완료 ✓'(0P 남음)면 단어카드·영어·연산 1개(1문제)마다 +1P 무한 적립 =====
 //   · 조건: 오늘 과제 0P + 영어 상한 달성 + 연산·문장제 상한 달성 (자율 보너스·영어 리뷰는 빼요)
-//   · 동기화 키: bp_<YYYY-MM-DD> (FLAG_PREFIXES 등록 · Sheets 안전) — 진행도 mod 3 은 로컬 seanboard_bc_<날짜> 로만 저장
-const BONUS_ALL_EVERY = 3;
+//   · 동기화 키: bp_<YYYY-MM-DD> (FLAG_PREFIXES 등록 · Sheets 안전) — 진행 카운터는 로컬 seanboard_bc_<날짜> 로만 저장 (BONUS_ALL_EVERY = 1 → 매번 0 유지)
+const BONUS_ALL_EVERY = 1;
 const BONUS_CARD_MIN_MS = 1500;
 function isAllClearToday(stateMap, today) {
   const s = stateMap || {};
@@ -5537,7 +5542,7 @@ function bonusProgressKey(today) { return "seanboard_bc_" + today; }
 function bonusProgressToday(today) {
   const day = today || todayKey();
   const n = _intVal(storeGet(bonusProgressKey(day)));
-  return (n === 1 || n === 2) ? n : 0;
+  return (n > 0 && n < BONUS_ALL_EVERY) ? n : 0;
 }
 function bonusPointsToday(stateMap, today) {
   const s = stateMap || {};
@@ -5545,7 +5550,8 @@ function bonusPointsToday(stateMap, today) {
   return Math.max(0, _intVal(s["bp_" + day]));
 }
 function bonusLastCardKey(today) { return "seanboard_bonus_card_" + today; }
-// 유효한 열공 완료 1개 기록 → 3개마다 +1P (bp_<날짜>). allClearBefore 를 넘기면 그 시점 판정을 그대로 써요.
+// 유효한 열공 완료 1개 기록 → 1개(1문제)마다 +1P (bp_<날짜>). allClearBefore 를 넘기면 그 시점 판정을 그대로 써요.
+//   · BONUS_ALL_EVERY = 1: next = 0 + 1 >= 1 → 진행 키는 "0" 으로 리셋 · bp_<날짜> +1 · showPointPop(1, "🔥 열공 보너스") · bonusFlash = "pop"
 function recordBonusAll(today, allClearBefore) {
   const day = today || todayKey();
   const allClear = (typeof allClearBefore === "boolean") ? allClearBefore : isAllClearToday(readLocalFlags(), day);
@@ -5604,7 +5610,7 @@ function showBonusOpenBanner() {
     const card = el("div", { class: "att-greet-card bonus-open-card", role: "dialog", "aria-modal": "true", "aria-label": "올클리어 열공 보너스 타임" }, [
       el("div", { class: "bonus-open-emoji", text: "🔥" }),
       el("div", { class: "att-greet-title", id: "bonusOpenTitle", text: "🔥 올클리어! 열공 보너스 타임 OPEN!" }),
-      el("div", { class: "att-greet-sub", id: "bonusOpenSub", text: "단어카드 · 영어 · 연산 3개마다 +1P 계속 벌 수 있어요!" }),
+      el("div", { class: "att-greet-sub", id: "bonusOpenSub", text: "단어카드 · 영어 · 연산 1개마다 +1P 계속 벌 수 있어요!" }),
       el("div", { class: "att-greet-close", text: "탭해서 닫기" })
     ]);
     const wrap = el("div", { class: "att-greet bonus-open-overlay", id: "bonusOpenModal", onclick: closeBonusOpenModal }, [card]);
@@ -5629,18 +5635,17 @@ function maybeBonusOpenPopup() {
 function renderBonusBar() {
   const today = todayKey();
   if (!isAllClearToday(readLocalFlags(), today)) return null;
-  const prog = bonusProgressToday(today);
   const got = bonusPointsToday(readLocalFlags(), today);
   const flash = state.bonusFlash === "pop";
   if (state.tab === "check") {
     return el("div", { class: "bonus-bar" + (flash ? " pop" : ""), id: "bonusTodayBar" }, [
       el("span", { class: "bonus-bar-title", id: "bonusBarTitle", text: "🔥 올클리어! 열공 보너스 타임" }),
-      el("span", { class: "bonus-bar-sub", id: "bonusBarSub", text: "오늘 +" + got + "P · 진행 " + prog + "/3" })
+      el("span", { class: "bonus-bar-sub", id: "bonusBarSub", text: "오늘 +" + got + "P · 1개마다 +1P" })
     ]);
   }
   if (state.tab === "eng" || state.tab === "math") {
     return el("div", { class: "bonus-chip-row" }, [
-      el("span", { class: "bonus-chip" + (flash ? " pop" : ""), id: "bonusChip", text: flash ? "🔥 보너스 팡! +1P!" : ("🔥 보너스 " + prog + "/3 (+1P)") })
+      el("span", { class: "bonus-chip" + (flash ? " pop" : ""), id: "bonusChip", text: flash ? "🔥 보너스 팡! +1P!" : ("🔥 보너스 +1P (오늘 +" + got + "P)") })
     ]);
   }
   return null;
