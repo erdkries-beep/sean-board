@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Sean Board">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4C9BE8"/>
+      <stop offset="1" stop-color="#2D7DD2"/>
+    </linearGradient>
+    <pattern id="dots" width="46" height="46" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="3.2" fill="#FFFFFF" fill-opacity="0.16"/>
+      <circle cx="33" cy="33" r="3.2" fill="#FFFFFF" fill-opacity="0.16"/>
+    </pattern>
+  </defs>
+  <rect width="512" height="512" fill="url(#sky)"/>
+  <rect width="512" height="512" fill="url(#dots)"/>
+  <g transform="rotate(-3 256 256)">
+    <rect x="117" y="113" width="280" height="308" rx="44" fill="#0B3B6E" opacity="0.25"/>
+    <rect x="116" y="104" width="280" height="308" rx="44" fill="#FFFFFF"/>
+    <path d="M256.0,133.0 L280.1,189.8 L341.6,195.2 L295.0,235.7 L308.9,295.8 L256.0,264.0 L203.1,295.8 L217.0,235.7 L170.4,195.2 L231.9,189.8 Z" fill="#D9A400" stroke="#D9A400" stroke-width="12" stroke-linejoin="round"/>
+    <path d="M256.0,124.0 L280.1,180.8 L341.6,186.2 L295.0,226.7 L308.9,286.8 L256.0,255.0 L203.1,286.8 L217.0,226.7 L170.4,186.2 L231.9,180.8 Z" fill="#FFD43B" stroke="#FFD43B" stroke-width="12" stroke-linejoin="round"/>
+    <path d="M256.0,166.0 L268.9,196.2 L301.7,199.2 L276.9,220.8 L284.2,252.8 L256.0,236.0 L227.8,252.8 L235.1,220.8 L210.3,199.2 L243.1,196.2 Z" fill="#FFF3B0" opacity="0.9"/>
+    <rect x="140" y="350" width="56" height="42" rx="12" fill="#087F5B"/>
+    <rect x="140" y="344" width="56" height="42" rx="12" fill="#0CA678"/>
+    <rect x="228" y="350" width="56" height="42" rx="12" fill="#C23B32"/>
+    <rect x="228" y="344" width="56" height="42" rx="12" fill="#E8594F"/>
+    <rect x="316" y="350" width="56" height="42" rx="12" fill="#174B84"/>
+    <rect x="316" y="344" width="56" height="42" rx="12" fill="#2266B0"/>
+  </g>
+  <circle cx="422" cy="118" r="6" fill="#FFFFFF" opacity="0.9"/>
+  <circle cx="86" cy="410" r="5" fill="#FFFFFF" opacity="0.85"/>
+  <circle cx="430" cy="420" r="3.5" fill="#FFFFFF" opacity="0.7"/>
+</svg>
