@@ -1158,6 +1158,7 @@ html, body {
 .mix-mode-badge.gram { background: #EFE9FF; color: #4B32A8; }
 .mix-mode-badge.card { background: #FFE3EC; color: #A61E4D; }
 .mix-menu-btn { flex-shrink: 0; min-height: 28px; padding: 2px 9px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--card-soft); color: var(--ink); font-family: "Pretendard Variable", "Pretendard", sans-serif; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.mix-review-note { flex-basis: 100%; }   /* v3.7.4: 전부 마스터 → 복습 모드 안내 (혼합 상단 바) */
 .mix-prog { flex-shrink: 0; width: 100%; height: 6px; border-radius: 999px; background: var(--card-soft); border: 1px solid var(--line); overflow: hidden; }
 .mix-prog-fill { height: 100%; background: var(--mint); }
 .mix-combo { flex-shrink: 0; align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; background: #FFF3BF; border: 1.5px solid #E0A800; color: #7A5200; font-size: 11px; font-weight: 800; }
@@ -4953,7 +4954,9 @@ const state = {
   // v3.7.2: 🔥 무한모드 — 영어(5종) + 수학(2종) 섞어 무한 출제 (과목 선택 없이 바로 시작 · 1개마다 +1P → bp_<날짜>)
   infBag: [], infLastType: "", infCatLast: "", infCatRun: 0,
   infType: "", infItem: null, infSeq: 0, infCounted: false, infAward: null,
-  infLastCardId: "", infLastWordId: "", infLastSentId: "", infLastGramId: "", infWpLastKey: ""
+  infLastCardId: "", infLastWordId: "", infLastSentId: "", infLastGramId: "", infWpLastKey: "",
+  // v3.7.4: 오답/패스 시 em_ 마스터 -1 (문제 인스턴스당 1번만) · 미마스터/낮은 점수 우선 출제
+  emDropped: false
 };
 
 // v3.1: 아이 화면은 항상 6권 전체("__all")에서 고르게 출제
@@ -5181,6 +5184,71 @@ function bumpMastery(id) {
   if (nv !== String(cur)) setVal("em_" + id, nv);   // 0→1→2→3… 계속 쌓임 (cfg_em_goal 를 바꿔도 진행 유지)
   return parseInt(nv, 10);
 }
+// v3.7.4: 틀리거나 패스하면 마스터 점수 1점 깎기 (0 밑으로는 절대 안 내려감)
+function dropMastery(id) {
+  const cur = emCountOf(readLocalFlags(), id);
+  if (cur <= 0) return 0;
+  const nv = Math.max(0, cur - 1);
+  setVal("em_" + id, String(nv));
+  return nv;
+}
+// v3.7.4: 같은 문제 인스턴스에서 오답/패스를 여러 번 해도 마스터 점수는 딱 1번만 깎음 (prepare* 에서 리셋)
+function dropMasteryOnce(id) {
+  if (state.emDropped) return 0;
+  state.emDropped = true;
+  return dropMastery(id);
+}
+// v3.7.4: 마스터 진도(em_) 기반 출제 — 미마스터 먼저, 전부 마스터면 전체 풀(복습) · 그 안에서 em_ 낮은 순
+function infFilterPool(arr) {
+  const st = readLocalFlags();   // 한 번만 읽어서 193개 항목마다 전체 스캔하지 않게
+  const rem = (arr || []).filter(x => !emMastered(st, x.id));
+  return rem.length ? rem : (arr || []).slice();
+}
+function sortByMasteryAsc(arr) {
+  const st = readLocalFlags();
+  return (arr || []).slice().sort((a, b) => emCountOf(st, a.id) - emCountOf(st, b.id));
+}
+function pickLowestMasteryPool(arr) {
+  const st = readLocalFlags();
+  const all = (arr || []).slice();
+  const rem = all.filter(x => !emMastered(st, x.id));
+  const base = rem.length ? rem : all;   // 전부 마스터면 전체 풀(복습)
+  if (!base.length) return base;
+  let min = 6;
+  for (let i = 0; i < base.length; i++) { const c = emCountOf(st, base[i].id); if (c < min) min = c; }
+  return base.filter(x => emCountOf(st, x.id) === min);   // 가장 낮은 em_ 티어만
+}
+function englishTabPool(kind, stateMap) {
+  // kind: "words" | "sentences" | "grammar" — 미마스터 라운드 로빈 → 전부 마스터면 전체 풀(복습) → em_ 낮은 순
+  const st = stateMap || readLocalFlags();
+  let base;
+  if (kind === "words") base = bookRoundRobinWords(st);
+  else if (kind === "sentences") base = bookRoundRobinSentences(st);
+  else base = bookRoundRobinGrammar(st);
+  if (!base.length) {
+    if (kind === "words") base = bookRoundRobinAllWords(st);
+    else if (kind === "sentences") base = shuffle(bookSentencesOf("__all"));
+    else base = shuffle(bookGrammarOf("__all"));
+  }
+  return pickLowestMasteryPool(base);
+}
+function englishReviewInfo(stateMap) {
+  const st = stateMap || readLocalFlags();
+  const remW = bookWordsOf("__all").filter(w => !emMastered(st, w.id)).length;
+  const remS = bookSentencesOf("__all").filter(s => !emMastered(st, s.id)).length;
+  const remG = bookGrammarOf("__all").filter(g => !emMastered(st, g.id)).length;
+  const allMastered = remW === 0 && remS === 0 && remG === 0;
+  const anyReview = remW === 0 || remS === 0 || remG === 0;
+  const parts = [];
+  if (remW === 0) parts.push("단어");
+  if (remS === 0) parts.push("문장");
+  if (remG === 0) parts.push("문법");
+  return {
+    remW: remW, remS: remS, remG: remG, allMastered: allMastered, anyReview: anyReview,
+    note: allMastered ? "🎉 6권 모두 마스터! 지금은 복습 모드로 계속 나와요"
+      : (anyReview ? ("🎉 " + parts.join("·") + " 마스터! 지금은 복습 모드로 계속 나와요") : "")
+  };
+}
 function renderMasteredCard(modeLabel) {
   const goal = getMasteryGoal(readLocalFlags());
   return el("div", { class: "board-card" }, [
@@ -5198,6 +5266,7 @@ function renderMasteredCard(modeLabel) {
 function prepareSpell(w) {
   clearEngAutoTimer();
   state.bonusQuizSeq = (state.bonusQuizSeq || 0) + 1;   // v3.5: 문제 인스턴스 구분 토큰
+  state.emDropped = false;   // v3.7.4: 새 문제 인스턴스 — 오답/패스 마스터 -1 한 번만 허용
   state.spellTarget = Array.from(w.en, ch => ({ ch, isSpace: ch === " " }));
   state.spellSlots = state.spellTarget.map(l => (l.isSpace ? { isSpace: true } : null));
   const pool = state.spellTarget.filter(l => !l.isSpace).map(l => l.ch);
@@ -5210,6 +5279,7 @@ function prepareSpell(w) {
 function prepareQuiz(w) {
   clearEngAutoTimer();
   state.bonusQuizSeq = (state.bonusQuizSeq || 0) + 1;   // v3.5: 문제 인스턴스 구분 토큰
+  state.emDropped = false;   // v3.7.4: 새 문제 인스턴스
   const seen = new Set([w.id]);
   const others = [];
   BOOKS.forEach(b => b.words.forEach(x => { if (!seen.has(x.id)) { seen.add(x.id); others.push(x); } }));
@@ -5220,6 +5290,7 @@ function prepareQuiz(w) {
 function prepareSentence(s) {
   clearEngAutoTimer();
   state.bonusQuizSeq = (state.bonusQuizSeq || 0) + 1;   // v3.5: 문제 인스턴스 구분 토큰
+  state.emDropped = false;   // v3.7.4: 새 문제 인스턴스
   state.sentPicked = [];
   state.sentTiles = shuffle(s.words).map((text, i) => ({ id: i, text, used: false }));
   state.sentState = "idle";
@@ -5228,6 +5299,7 @@ function prepareSentence(s) {
 function prepareGrammar(g) {
   clearEngAutoTimer();
   state.bonusQuizSeq = (state.bonusQuizSeq || 0) + 1;   // v3.5: 문제 인스턴스 구분 토큰
+  state.emDropped = false;   // v3.7.4: 새 문제 인스턴스
   state.gramChoices = shuffle(g.choices.map((text, i) => ({ text, ok: i === g.ans })));
   state.gramPicked = null;
   state.engAward = null;
@@ -5241,7 +5313,7 @@ function loadGrammar() { prepareGrammar(state.items[state.idx]); }
 function startSpell() {
   clearEngAutoTimer();
   state.engView = "spell";
-  const pool = bookRoundRobinWords(readLocalFlags());
+  const pool = englishTabPool("words");   // v3.7.4: 미마스터 → 전부 마스터면 복습(전체 풀) · em_ 낮은 순
   state.items = pool.slice(0, Math.min(8, pool.length));
   state.idx = 0; state.score = 0; state.engAward = null;
   if (state.items.length) loadSpell();
@@ -5250,7 +5322,7 @@ function startSpell() {
 function startQuiz() {
   clearEngAutoTimer();
   state.engView = "quiz";
-  const pool = bookRoundRobinWords(readLocalFlags());
+  const pool = englishTabPool("words");   // v3.7.4: 미마스터 → 전부 마스터면 복습(전체 풀) · em_ 낮은 순
   state.items = pool.slice(0, Math.min(8, pool.length));
   state.idx = 0; state.score = 0; state.engAward = null;
   if (state.items.length) loadQuiz();
@@ -5258,7 +5330,7 @@ function startQuiz() {
 }
 function startSentence() {
   clearEngAutoTimer();
-  const pool = bookRoundRobinSentences(readLocalFlags());
+  const pool = englishTabPool("sentences");   // v3.7.4: 미마스터 → 전부 마스터면 복습(전체 풀) · em_ 낮은 순
   state.engView = "sentence";
   state.items = pool;
   state.idx = 0; state.score = 0; state.engAward = null;
@@ -5278,7 +5350,7 @@ function startCards() {
 function startGrammar() {
   clearEngAutoTimer();
   state.engView = "gram";
-  const pool = bookRoundRobinGrammar(readLocalFlags());
+  const pool = englishTabPool("grammar");   // v3.7.4: 미마스터 → 전부 마스터면 복습(전체 풀) · em_ 낮은 순
   state.items = pool;
   state.idx = 0; state.score = 0; state.engAward = null;
   if (state.items.length) loadGrammar();
@@ -5387,12 +5459,8 @@ function startMixed(keepIfActive) {
   const st = readLocalFlags();
   state.engView = "mixed";
   state.engAward = null; state.comboFlash = ""; state.mixCardFlip = false;
-  const prog = bookProgress(st, "__all");
-  if (prog.total > 0 && prog.done >= prog.total) {
-    state.mixAllDone = true; state.mixQueue = []; state.mixItem = null; state.mixMode = "";
-    render(); return;
-  }
-  const pool = buildMixedQuestions(st);
+  // v3.7.4: 전부 마스터해도 막히지 않고 전체 풀(복습)로 계속 — em_ 낮은 순 우선
+  const pool = buildMixedQuestionsV374(st);
   state.mixQueue = pool;
   state.mixAllDone = !pool.length;
   state.mixItem = null; state.mixMode = "";
@@ -5400,18 +5468,41 @@ function startMixed(keepIfActive) {
   if (pool.length) loadMixedAt(0);
   render();
 }
+// v3.7.4: 즉석 혼합 영어 — 마스터 진도 반영(미마스터 → 전체 풀 복습 · em_ 낮은 순) + 6권 라운드 로빈
+function buildMixedQuestionsV374(stateMap) {
+  const st = stateMap || readLocalFlags();
+  const pools = {
+    card: pickLowestMasteryPool(bookRoundRobinAllWords(st)),
+    quiz: englishTabPool("words", st),
+    spell: englishTabPool("words", st),
+    sent: englishTabPool("sentences", st),
+    gram: englishTabPool("grammar", st)
+  };
+  const active = [];
+  for (let i = 0; i < MIXED_MODES.length; i++) if (pools[MIXED_MODES[i]].length) active.push(MIXED_MODES[i]);
+  if (!active.length) return [];
+  const start = Math.floor(Math.random() * active.length);
+  const order = [];
+  for (let i = 0; i < active.length; i++) order.push(active[(start + i) % active.length]);
+  const idx = {};
+  for (let i = 0; i < order.length; i++) idx[order[i]] = 0;
+  const out = [];
+  let any = true;
+  while (any) {
+    any = false;
+    for (let k = 0; k < order.length; k++) {
+      const m = order[k];
+      if (idx[m] < pools[m].length) { out.push({ mode: m, item: pools[m][idx[m]++] }); any = true; }
+    }
+  }
+  return out;
+}
 function mixedNext() {
   const st = readLocalFlags();
-  const prog = bookProgress(st, "__all");
-  if (prog.total > 0 && prog.done >= prog.total) {
-    state.mixAllDone = true; state.mixItem = null; state.mixQueue = [];
-    playTone("ok");
-    render();
-    return;
-  }
   if (state.mixPos + 1 < state.mixQueue.length) { loadMixedAt(state.mixPos + 1); render(); return; }
-  const pool = buildMixedQuestions(st);
+  const pool = buildMixedQuestionsV374(st);
   if (!pool.length) { state.mixAllDone = true; state.mixItem = null; state.mixQueue = []; render(); return; }
+  state.mixAllDone = false;
   state.mixQueue = pool;
   loadMixedAt(0);
   render();
@@ -5430,13 +5521,15 @@ function renderMixedTop(mode) {
   const label = mode === "quiz" ? "뜻 퀴즈" : mode === "spell" ? "스펠링 블록" : mode === "sent" ? "문장 순서" : mode === "gram" ? "문법 퀴즈" : "단어 카드";
   const cls = mode === "quiz" ? "quiz" : mode === "spell" ? "spell" : mode === "sent" ? "sent" : mode === "gram" ? "gram" : "card";
   const ptsTxt = (mode === "card" || mode === "quiz") ? "+1P(2개당)" : ("+" + englishQuizPts(st, mode) + "P");
+  const rvi = englishReviewInfo(st);   // v3.7.4: 전부 마스터 → 복습 모드 안내
   return el("div", { class: "mix-top", id: "mixTop" }, [
     el("div", { class: "mix-top-left" }, [
       el("span", { class: "mix-master", id: "mixMasterTxt", text: "전체 마스터 " + prog.done + "/" + prog.total }),
       el("span", { class: "book-mode-pill" + (goal === 1 ? " fast" : ""), text: goal === 1 ? "⚡ 1회 통과" : ("🔍 " + goal + "회") }),
       el("span", { class: "mix-mode-badge " + cls, id: "mixModeBadge", text: label + " " + ptsTxt })
     ]),
-    el("button", { class: "mix-menu-btn", id: "mixMenuBtn", title: "모드 고르기 · 단어 카드", text: "단어 카드 ▾", onclick: function () { clearEngAutoTimer(); state.engView = "menu"; render(); } })
+    el("button", { class: "mix-menu-btn", id: "mixMenuBtn", title: "모드 고르기 · 단어 카드", text: "단어 카드 ▾", onclick: function () { clearEngAutoTimer(); state.engView = "menu"; render(); } }),
+    rvi.note ? el("div", { class: "eg-cap-note mix-review-note", id: "mixReviewNote", text: rvi.note }) : null
   ]);
 }
 function renderMixedCard() {
@@ -5876,7 +5969,7 @@ function pickNextInfiniteItem() {
   state.bonusQuizSeq = (state.bonusQuizSeq || 0) + 1;   // 문제 인스턴스 토큰 (recordEnglishBonusOnce 가드용)
   let item = null;
   if (type === "card" || type === "quiz" || type === "spell") {
-    const words = bookWordsOf("__all");
+    const words = pickLowestMasteryPool(infFilterPool(bookWordsOf("__all")));   // v3.7.4: 미마스터 → 전부 마스터면 전체 풀(복습) · em_ 낮은 순
     let w = null;
     for (let i = 0; i < 30; i++) {
       const cand = words[Math.floor(Math.random() * words.length)];
@@ -5890,7 +5983,7 @@ function pickNextInfiniteItem() {
     else if (type === "quiz") { state.infLastWordId = w.id; prepareQuiz(w); }
     else { state.infLastWordId = w.id; prepareSpell(w); }
   } else if (type === "sent") {
-    const pool = bookSentencesOf("__all");
+    const pool = pickLowestMasteryPool(infFilterPool(bookSentencesOf("__all")));   // v3.7.4: 미마스터 → 복습 · em_ 낮은 순
     let s = null;
     for (let i = 0; i < 30; i++) { const c = pool[Math.floor(Math.random() * pool.length)]; if (c.id !== state.infLastSentId) { s = c; break; } }
     if (!s) s = pool[Math.floor(Math.random() * pool.length)];
@@ -5898,7 +5991,7 @@ function pickNextInfiniteItem() {
     item = s;
     prepareSentence(s);
   } else if (type === "gram") {
-    const pool = bookGrammarOf("__all");
+    const pool = pickLowestMasteryPool(infFilterPool(bookGrammarOf("__all")));   // v3.7.4: 미마스터 → 복습 · em_ 낮은 순
     let g = null;
     for (let i = 0; i < 30; i++) { const c = pool[Math.floor(Math.random() * pool.length)]; if (c.id !== state.infLastGramId) { g = c; break; } }
     if (!g) g = pool[Math.floor(Math.random() * pool.length)];
@@ -6130,9 +6223,10 @@ function renderEngMenu() {
   const prog = bookProgress(st, "__all");
   const pct = prog.total ? Math.round((prog.done / prog.total) * 100) : 0;
   const allDone = prog.total > 0 && prog.done >= prog.total;
-  const remW = bookWordsOf("__all").filter(w => !isMastered(w.id)).length;
-  const remS = bookSentencesOf("__all").filter(s => !isMastered(s.id)).length;
-  const remG = bookGrammarOf("__all").filter(g => !isMastered(g.id)).length;
+  const rvi = englishReviewInfo(st);   // v3.7.4: 마스터 진도(em_) 기반 복습 모드 안내
+  const remW = rvi.remW;
+  const remS = rvi.remS;
+  const remG = rvi.remG;
   return el("div", { class: "board-card eng-menu-card" }, [
     el("div", { class: "book-head" }, [
       el("div", { class: "book-title-row" }, [
@@ -6164,7 +6258,7 @@ function renderEngMenu() {
         el("div", { class: "mode-desc", text: "틀리면 친절한 설명 💡\n남은 문법 " + remG + "개" })
       ])
     ]),
-    allDone ? el("div", { class: "eg-cap-note", text: "🎉 모두 마스터했어요! 6권 324개를 다 맞혀서 퀴즈에서 빠져요 (단어 카드에서는 계속 볼 수 있어요)" }) : null,
+    rvi.note ? el("div", { class: "eg-cap-note", id: "engReviewNote", text: rvi.note }) : null,
     egpToday >= eCap ? el("div", { class: "eg-cap-note", text: "오늘 영어 포인트 " + eCap + "/" + eCap + "P 완료! 퀴즈·별 스티커는 계속 돼요" }) : null,
     el("div", { class: "mini-summary" }, [
       el("span", {}, ["오늘 루틴: ", el("strong", { text: `${dailyDoneCount()}/${taskIdsForDay(st, todayKey()).length}` }), ` · 남은 숙제: `, el("strong", { text: `영어 리뷰 ${ENG_CHECKS.length - engDoneCount()}곳` })]),
@@ -6215,6 +6309,7 @@ function renderGrammar() {
   const pass = () => {
     if (answered) return;
     clearEngAutoTimer();
+    dropMasteryOnce(g.id);   // v3.7.4: 패스 = 마스터 -1 (문제당 1번만)
     state.gramPicked = "__pass__"; state.engAward = null; playTone("tap");
     speakEn(correctText);
     render();
@@ -6243,15 +6338,16 @@ function renderGrammar() {
             const isOk = !!c.ok;
             if (isOk) {
               const allClearBefore = isAllClearToday(readLocalFlags(), todayKey());
-              if (inf) {   // v3.7.2 🔥 무한모드: 정답 1문제 = bp_<날짜> +1P (egp_/em_ 미터치)
+              if (inf) {   // v3.7.4 🔥 무한모드: 정답 1문제 = bp_<날짜> +1P + em_ 마스터 +1 (영어 포인트·별 스티커 미터치)
                 state.score++; playTone("ok"); state.engAward = null;
                 state.infAward = infAwardOk("gram", g.id, allClearBefore);
+                bumpMastery(g.id);
               } else {
                 state.score++; playTone("ok"); state.engAward = awardModePoint("gram", g.id); bumpMastery(g.id);
                 recordEnglishBonusOnce("gram", g.id, allClearBefore);
               }
             }
-            else { state.engAward = null; playTone("bad"); }
+            else { state.engAward = null; playTone("bad"); dropMasteryOnce(g.id); }
             speakEn(correctText);
             render();
             if (isOk) scheduleEngAutoNext(next);   // v3.3.1: 정답 2.3초 리뷰 후 자동 다음 문제
@@ -6293,9 +6389,10 @@ function renderSpell() {
     const attempt = state.spellSlots.map(s => (s.isSpace ? " " : s.ch)).join("");
     if (attempt === w.en) {
       const allClearBefore = isAllClearToday(readLocalFlags(), todayKey());
-      if (inf) {   // v3.7.2 🔥 무한모드: 정답 1문제 = bp_<날짜> +1P (egp_/em_/star_ 미터치)
+      if (inf) {   // v3.7.4 🔥 무한모드: 정답 1문제 = bp_<날짜> +1P + em_ 마스터 +1 (영어 포인트·별 스티커 미터치)
         state.spellState = "ok"; state.score++; playTone("ok"); state.engAward = null;
         state.infAward = infAwardOk("spell", w.id, allClearBefore);
+        bumpMastery(w.id);
         speakEn(w.en);
       } else {
         state.spellState = "ok"; state.score++; setFlag("star_" + w.id, true); playTone("ok");
@@ -6308,7 +6405,7 @@ function renderSpell() {
       scheduleEngAutoNext(next);   // v3.3.1: 정답 2.3초 리뷰 후 자동 다음 문제
       return;
     }
-    else { state.spellState = "bad"; state.engAward = null; playTone("bad"); }
+    else { state.spellState = "bad"; state.engAward = null; playTone("bad"); dropMasteryOnce(w.id); }
     render();
   };
   const hint = () => {
@@ -6337,6 +6434,7 @@ function renderSpell() {
   const pass = () => {
     if (locked) return;
     clearEngAutoTimer();
+    dropMasteryOnce(w.id);   // v3.7.4: 패스 = 마스터 -1 (문제당 1번만)
     state.spellState = "pass"; state.engAward = null; playTone("tap"); render();
   };
   const next = () => {
@@ -6407,6 +6505,7 @@ function renderQuiz() {
   const pass = () => {
     if (ans) return;
     clearEngAutoTimer();
+    dropMasteryOnce(w.id);   // v3.7.4: 패스 = 마스터 -1 (문제당 1번만)
     state.quizPicked = "__pass__"; state.engAward = null; state.comboFlash = ""; playTone("tap"); render();
   };
   const next = () => {
@@ -6435,9 +6534,10 @@ function renderQuiz() {
             const allClearBefore = (c.id === w.id) ? isAllClearToday(readLocalFlags(), todayKey()) : false;
             state.quizPicked = c.id;
             if (c.id === w.id) {
-              if (inf) {   // v3.7.2 🔥 무한모드: 정답 1문제 = bp_<날짜> +1P (egp_/em_/star_ 미터치)
+              if (inf) {   // v3.7.4 🔥 무한모드: 정답 1문제 = bp_<날짜> +1P + em_ 마스터 +1 (영어 포인트·별 스티커 미터치)
                 state.score++; playTone("ok"); state.engAward = null;
                 state.infAward = infAwardOk("quiz", w.id, allClearBefore);
+                bumpMastery(w.id);
               } else {
                 state.score++; setFlag("star_" + w.id, true); playTone("ok");
                 state.engAward = awardModePoint("quiz", w.id);
@@ -6449,7 +6549,7 @@ function renderQuiz() {
               scheduleEngAutoNext(next);   // v3.3.1: 정답 2.3초 리뷰 후 자동 다음 문제
               return;
             }
-            else { state.engAward = null; state.comboFlash = ""; playTone("bad"); }
+            else { state.engAward = null; state.comboFlash = ""; playTone("bad"); dropMasteryOnce(w.id); }
             render();
           }
         });
@@ -6480,6 +6580,7 @@ function renderSentence() {
   const pass = () => {
     if (locked) return;
     clearEngAutoTimer();
+    dropMasteryOnce(s.id);   // v3.7.4: 패스 = 마스터 -1 (문제당 1번만)
     state.sentState = "pass"; state.engAward = null; playTone("tap"); render();
   };
   const next = () => {
@@ -6518,9 +6619,10 @@ function renderSentence() {
           if (state.sentPicked.length === s.words.length) {
             if (state.sentPicked.map(x => x.text).join(" ") === s.words.join(" ")) {
               const allClearBefore = isAllClearToday(readLocalFlags(), todayKey());
-              if (inf) {   // v3.7.2 🔥 무한모드: 정답 1문제 = bp_<날짜> +1P (egp_/em_ 미터치)
+              if (inf) {   // v3.7.4 🔥 무한모드: 정답 1문제 = bp_<날짜> +1P + em_ 마스터 +1 (영어 포인트·별 스티커 미터치)
                 state.sentState = "ok"; state.score++; playTone("ok"); state.engAward = null;
                 state.infAward = infAwardOk("sentence", s.id, allClearBefore);
+                bumpMastery(s.id);
                 speakEn(sentenceTxt);
               } else {
                 state.sentState = "ok"; state.score++; playTone("ok");
@@ -6533,7 +6635,7 @@ function renderSentence() {
               scheduleEngAutoNext(next);   // v3.3.1: 정답 2.3초 리뷰 후 자동 다음 문제
               return;
             }
-            else { state.sentState = "bad"; state.engAward = null; playTone("bad"); }
+            else { state.sentState = "bad"; state.engAward = null; playTone("bad"); dropMasteryOnce(s.id); }
           }
           render();
         }

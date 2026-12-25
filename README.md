@@ -3,6 +3,13 @@
 맑은 하늘색 교실 자석 보드 스타일의 **한 화면 공부판** 웹앱입니다.
 피클 앱 없이 아이 폰 · 엄마 폰의 브라우저에서 똑같이 쓸 수 있고, Google 스프레드시트와 선택적으로 동기화됩니다.
 
+> **v3.7.4 (2026-12-25)** — 🎓 무한모드 영어 정답 → `em_` 마스터 연결 + 오답/패스 마스터 -1 + 마스터 진도 반영 출제 (사용자 요청: "아 연결하자ㅜ 너무 자주 업데이트하네" · "무한모드도 진도랑 맞춰주고" · "다 마스터 하면 전체풀에서 나오게 해줘 틀린문제 있으면 마스터 1점 깎아서 낮은 점수 문제 위주로 내주고"):
+> - **무한모드 정답 = `em_` 마스터 +1**: `if (inf)` 정답(`ok`) 4종(뜻 `quiz` · 스펠링 `spell` · 문장 순서 `sentence` · 문법 `gram`)에서 `bumpMastery(id)` 로 `em_<id>` +1 (일반 영어 탭과 동일 · 최대 5). 점수는 그대로 `bp_<날짜>` 만 +1P · `egp_`/`mgp_`/`wgp_`/`mgc_`/`wgc_`/`star_`/`eg_done_`/`wp_done_` 는 미터치 (별 스티커 `star_` 없음) · `card`/`wrong`/`pass`/`showAnswer` 는 마스터 +0.
+> - **오답/패스 = `dropMastery(id)` 마스터 -1**: 영어 퀴즈 4종(`gram`·`quiz`·`spell`·`sent`)의 오답(`bad`)과 `패스`에서 `em_<id>` 를 1점 깎아요 (0 밑으로는 안 내려감 · `em=0` 이면 키 생성 X). 같은 문제 인스턴스에서는 여러 번 틀려도 딱 1번만 (`state.emDropped` · `dropMasteryOnce` · `prepareSpell/Quiz/Sentence/Grammar` 에서 리셋). 단어카드 `패스` 는 마스터 -1 없음. 영어 탭(일반·혼합)과 무한모드 모두 적용.
+> - **마스터 진도 반영 출제 `pickLowestMasteryPool(arr)`**: 미마스터(`em_ < goal`) 먼저 → 전부 마스터되면 **전체 풀(복습)** 로 폴백 → 그 안에서 `em_` 가장 낮은 티어만 우선 출제 (`sortByMasteryAsc` · `infFilterPool` · `englishTabPool`). 무한모드 `pickNextInfiniteItem()` 의 `card`·`quiz`·`spell`·`sent`·`gram` 풀과 영어 탭 `startQuiz`·`startSpell`·`startSentence`·`startGrammar`·`startMixed`(`buildMixedQuestionsV374`) 모두 적용 · 바로 전과 같은 항목 반복 금지 가드 유지(풀이 1개면 그 항목 반복).
+> - **영어 탭 dead-end 제거**: 6권(단어·문장·문법)을 전부 마스터해도 `영어` 탭 `startMixed`·`startQuiz`·`startSpell`·`startSentence`·`startGrammar` 이 막히지 않고 전체 풀 복습으로 계속 출제 (영어 30P · 올클리어 → 무한모드 가능). 전부 마스터한 상태에서는 메뉴 `#engReviewNote` · 혼합 상단 바 `#mixReviewNote` 에 **`🎉 6권 모두 마스터! 지금은 복습 모드로 계속 나와요`** 안내 표시 (단어/문장/문법 중 일부만 마스터면 그 항목만 안내).
+> - `parent.html` · `apps-script/Code.gs` · `manifest.json` · `quotes.js` 변경 0 · 공유 블록 9종 바이트 동일 · `FLAG_PREFIXES` 변경 0 · light-mode only.
+>
 > **v3.7.3 (2026-12-25)** — ⏱ 수학(식 연산 · 문장제) 정답 후 자동 다음 문제 (사용자 요청: "수학문제도 정답 후 자동 전환돼야겠다..ㅋ" → "수학도 동일하게"):
 > - 영어 자동 전환과 **똑같이 `2300ms`**: 정답(`ok`)을 맞히면 `state.mathAutoTimer` 타이머 하나만 유지(`clearMathAutoTimer()` · `scheduleMathAutoNext()`)하고 2.3초 뒤 다음 문제로 넘어가요 — 일반 `연산도전!` 탭 `식 연산` 정답 → `genNext()`, `문장제` 정답 → `wpNext()`, `무한모드`(`state.tab === "inf"`) `math`/`word` 정답 → `infNext()` (7종류 가방의 다음 섞인 문제로).
 > - **정답(`ok`)일 때만**: 오답(`bad`) · `정답 보기`(`shown`) 는 타이머를 예약하지 않아요. 문제 토큰 `mathQuestionToken()`(탭 · `infSeq` · 종류 · 문제 key/text)과 `ok` 상태를 콜백에서 다시 확인해 문제가 바뀌었으면 조용히 취소.
