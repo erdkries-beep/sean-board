@@ -290,6 +290,42 @@ function shiftDateKey(key, delta) {
   const mm = d.getUTCMonth() + 1, dd = d.getUTCDate();
   return d.getUTCFullYear() + "-" + (mm < 10 ? "0" : "") + mm + "-" + (dd < 10 ? "0" : "") + dd;
 }
+// Google Sheets 자동 형변환 방어: "2026-12-25" / "Fri Dec 25 2026 00:00:00 GMT+0900 (...)" → "YYYY-MM-DD"
+function normalizeDateStr(v) {
+  const raw = String(v === null || v === undefined ? "" : v).trim();
+  if (!raw) return "";
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+  let m = raw.match(/^(\d{4})-(\d{2})-(\d{2})[T\s]/);
+  if (m) return m[1] + "-" + m[2] + "-" + m[3];
+  const MONTHS = { Jan: "01", Feb: "02", Mar: "03", Apr: "04", May: "05", Jun: "06", Jul: "07", Aug: "08", Sep: "09", Oct: "10", Nov: "11", Dec: "12" };
+  m = raw.match(/^[A-Za-z]{3}\s+([A-Za-z]{3})\s+(\d{1,2})\s+(\d{4})/);
+  if (m && MONTHS[m[1]]) {
+    const y = parseInt(m[3], 10);
+    if (y < 1970) return "";
+    const dd = parseInt(m[2], 10);
+    return y + "-" + MONTHS[m[1]] + "-" + (dd < 10 ? "0" + dd : "" + dd);
+  }
+  const d = new Date(raw);
+  if (isNaN(d.getTime())) return "";
+  const k = new Date(d.getTime() + 9 * 3600000);   // KST(+9h) 기준 날짜
+  const y2 = k.getUTCFullYear();
+  if (y2 < 1970) return "";
+  const mm = k.getUTCMonth() + 1, dd2 = k.getUTCDate();
+  return y2 + "-" + (mm < 10 ? "0" : "") + mm + "-" + (dd2 < 10 ? "0" : "") + dd2;
+}
+// mgc_YYYY-MM-DD: 새 형식 "s<맞힘>c<정답수>" (예: s19c14) · 기존 "19:14" 호환 · 1899 Date 문자열은 무시
+function parseMgcValue(v) {
+  const raw = String(v === null || v === undefined ? "" : v).trim();
+  if (!raw) return { solved: 0, correct: 0 };
+  let m = raw.match(/^s(\d+)c(\d+)$/i);
+  if (m) return { solved: parseInt(m[1], 10) || 0, correct: parseInt(m[2], 10) || 0 };
+  m = raw.match(/^(\d+)\s*[:\/]\s*(\d+)$/);
+  if (m) return { solved: parseInt(m[1], 10) || 0, correct: parseInt(m[2], 10) || 0 };
+  return { solved: 0, correct: 0 };
+}
+function formatMgcValue(solved, correct) {
+  return "s" + Math.max(0, _intVal(solved)) + "c" + Math.max(0, _intVal(correct));
+}
 function parseCpnValue(v) {
   const parts = String(v === null || v === undefined ? "" : v).split(":");
   if (parts.length < 4) return null;
@@ -457,7 +493,8 @@ function canRollBox(stateMap, dateKey) {
 function reconcileRollover(stateMap, today, maxDays) {
   const s = {};
   Object.keys(stateMap || {}).forEach(function (k) { s[k] = String(stateMap[k]); });
-  let start = /^\d{4}-\d{2}-\d{2}$/.test(String(s["rstart"] || "")) ? s["rstart"] : today;
+  const rs = normalizeDateStr(s["rstart"]);
+  let start = /^\d{4}-\d{2}-\d{2}$/.test(rs) ? rs : today;
   if (start > today) start = today;
   const days = [];
   let d = start, guard = 0;
@@ -1029,7 +1066,7 @@ function applyRollover(today) {
 function ensureDefaultsAndRollover() {
   const today = todayKey();
   if (lsGet("rstart") === null) setVal("rstart", today);
-  if (lsGet("padj_start") === null) setVal("padj_start", makePadjValue(300, lsGet("rstart") || today, "시작 기본 포인트"));
+  if (lsGet("padj_start") === null) setVal("padj_start", makePadjValue(300, normalizeDateStr(lsGet("rstart")) || today, "시작 기본 포인트"));
   if (lsGet("padj_att_" + ATT_DATE) === null) setVal("padj_att_" + ATT_DATE, makePadjValue(10, ATT_DATE, "오늘 출석 포인트"));
   const seeds = seedScaleDefaults(readLocalFlags());
   Object.keys(seeds).forEach(function (k) { setVal(k, seeds[k]); });
@@ -1265,14 +1302,7 @@ function buildManage() {
   const today = todayKey();
   const st = readLocalFlags();
   const p = calcPoints(st);
-  const tally = (function () {
-    const raw = st["mgc_" + today];
-    if (raw) {
-      const parts = String(raw).split(":");
-      return { solved: parseInt(parts[0], 10) || 0, correct: parseInt(parts[1], 10) || 0 };
-    }
-    return { solved: 0, correct: 0 };
-  })();
+  const tally = parseMgcValue(st["mgc_" + today]);
   const mgpToday = _intVal(st["mgp_" + today]);
   const doneToday = ROUTINES.filter(function (r) { return st["daily_" + today + "_" + r.id] === "1"; }).length;
   const boxToday = st["box_" + today];
@@ -1408,7 +1438,7 @@ function buildManage() {
   ]);
 
   const carryCard = el("section", { class: "card" }, [
-    el("h2", { class: "card-title" }, ["오늘 누적 이월 현황", el("small", { text: "rstart " + (st["rstart"] || "-") })]),
+    el("h2", { class: "card-title" }, ["오늘 누적 이월 현황", el("small", { text: "rstart " + (normalizeDateStr(st["rstart"]) || "-") })]),
     el("div", { class: "carry-grid" }, todayCarry),
     el("p", { class: "muted", text: "자정(12시) 전까지 못 하면 면제값 1/2 자동 차감 & 내일 누적 이월! 미룬 날은 오늘 루틴 포인트가 없고, 면제권(req/used)을 쓴 날은 이월 0개예요." })
   ]);
@@ -1565,7 +1595,7 @@ function buildManage() {
   const rstartCard = el("section", { class: "card" }, [
     el("h2", { class: "card-title", text: "누적 이월 시작일 (rstart)" }),
     el("div", { class: "row" }, [
-      el("input", { id: "rstartDate", type: "date", value: /^\d{4}-\d{2}-\d{2}$/.test(st["rstart"] || "") ? st["rstart"] : today, style: "flex:1" }),
+      el("input", { id: "rstartDate", type: "date", value: normalizeDateStr(st["rstart"]) || today, style: "flex:1" }),
       el("button", { class: "btn btn-primary", text: "저장", onclick: function () { const i = document.getElementById("rstartDate"); saveRstart(i ? i.value : ""); } }),
       el("button", { class: "btn btn-secondary", text: "오늘로", onclick: function () { saveRstart(today); } })
     ]),

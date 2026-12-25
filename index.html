@@ -1240,6 +1240,42 @@ function shiftDateKey(key, delta) {
   const mm = d.getUTCMonth() + 1, dd = d.getUTCDate();
   return d.getUTCFullYear() + "-" + (mm < 10 ? "0" : "") + mm + "-" + (dd < 10 ? "0" : "") + dd;
 }
+// Google Sheets 자동 형변환 방어: "2026-12-25" / "Fri Dec 25 2026 00:00:00 GMT+0900 (...)" → "YYYY-MM-DD"
+function normalizeDateStr(v) {
+  const raw = String(v === null || v === undefined ? "" : v).trim();
+  if (!raw) return "";
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+  let m = raw.match(/^(\d{4})-(\d{2})-(\d{2})[T\s]/);
+  if (m) return m[1] + "-" + m[2] + "-" + m[3];
+  const MONTHS = { Jan: "01", Feb: "02", Mar: "03", Apr: "04", May: "05", Jun: "06", Jul: "07", Aug: "08", Sep: "09", Oct: "10", Nov: "11", Dec: "12" };
+  m = raw.match(/^[A-Za-z]{3}\s+([A-Za-z]{3})\s+(\d{1,2})\s+(\d{4})/);
+  if (m && MONTHS[m[1]]) {
+    const y = parseInt(m[3], 10);
+    if (y < 1970) return "";
+    const dd = parseInt(m[2], 10);
+    return y + "-" + MONTHS[m[1]] + "-" + (dd < 10 ? "0" + dd : "" + dd);
+  }
+  const d = new Date(raw);
+  if (isNaN(d.getTime())) return "";
+  const k = new Date(d.getTime() + 9 * 3600000);   // KST(+9h) 기준 날짜
+  const y2 = k.getUTCFullYear();
+  if (y2 < 1970) return "";
+  const mm = k.getUTCMonth() + 1, dd2 = k.getUTCDate();
+  return y2 + "-" + (mm < 10 ? "0" : "") + mm + "-" + (dd2 < 10 ? "0" : "") + dd2;
+}
+// mgc_YYYY-MM-DD: 새 형식 "s<맞힘>c<정답수>" (예: s19c14) · 기존 "19:14" 호환 · 1899 Date 문자열은 무시
+function parseMgcValue(v) {
+  const raw = String(v === null || v === undefined ? "" : v).trim();
+  if (!raw) return { solved: 0, correct: 0 };
+  let m = raw.match(/^s(\d+)c(\d+)$/i);
+  if (m) return { solved: parseInt(m[1], 10) || 0, correct: parseInt(m[2], 10) || 0 };
+  m = raw.match(/^(\d+)\s*[:\/]\s*(\d+)$/);
+  if (m) return { solved: parseInt(m[1], 10) || 0, correct: parseInt(m[2], 10) || 0 };
+  return { solved: 0, correct: 0 };
+}
+function formatMgcValue(solved, correct) {
+  return "s" + Math.max(0, _intVal(solved)) + "c" + Math.max(0, _intVal(correct));
+}
 function parseCpnValue(v) {
   const parts = String(v === null || v === undefined ? "" : v).split(":");
   if (parts.length < 4) return null;
@@ -1407,7 +1443,8 @@ function canRollBox(stateMap, dateKey) {
 function reconcileRollover(stateMap, today, maxDays) {
   const s = {};
   Object.keys(stateMap || {}).forEach(function (k) { s[k] = String(stateMap[k]); });
-  let start = /^\d{4}-\d{2}-\d{2}$/.test(String(s["rstart"] || "")) ? s["rstart"] : today;
+  const rs = normalizeDateStr(s["rstart"]);
+  let start = /^\d{4}-\d{2}-\d{2}$/.test(rs) ? rs : today;
   if (start > today) start = today;
   const days = [];
   let d = start, guard = 0;
@@ -2825,19 +2862,14 @@ function renderChecklist() {
 
 /* ----- 연산도전! ----- */
 function readMgc(dateKey) {
-  const raw = getVal("mgc_" + dateKey);
-  if (raw) {
-    const p = String(raw).split(":");
-    return { solved: parseInt(p[0], 10) || 0, correct: parseInt(p[1], 10) || 0 };
-  }
-  return { solved: 0, correct: 0 };
+  return parseMgcValue(getVal("mgc_" + dateKey));
 }
 function bumpMathTally(correctInc, points) {
   const d = todayKey();
   const cur = readMgc(d);
   cur.solved += 1;
   cur.correct += correctInc;
-  setVal("mgc_" + d, cur.solved + ":" + cur.correct);
+  setVal("mgc_" + d, formatMgcValue(cur.solved, cur.correct));
   let awarded = 0;
   if (points > 0) {
     const curP = _intVal(getVal("mgp_" + d));
@@ -3567,7 +3599,7 @@ function applyRollover(today) {
 function ensureDefaultsAndRollover() {
   const today = todayKey();
   if (storeGet("rstart") === null) setVal("rstart", today);
-  if (storeGet("padj_start") === null) setVal("padj_start", makePadjValue(300, storeGet("rstart") || today, "시작 기본 포인트"));
+  if (storeGet("padj_start") === null) setVal("padj_start", makePadjValue(300, normalizeDateStr(storeGet("rstart")) || today, "시작 기본 포인트"));
   if (storeGet("padj_att_" + ATT_DATE) === null) setVal("padj_att_" + ATT_DATE, makePadjValue(10, ATT_DATE, "오늘 출석 포인트"));
   const seeds = seedScaleDefaults(readLocalFlags());
   Object.keys(seeds).forEach(function (k) { setVal(k, seeds[k]); });
