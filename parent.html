@@ -187,6 +187,21 @@ input:focus { border-color: var(--blue-btn); background: var(--card); }
 .wallet-spend-row.canceled { opacity: 0.55; }
 .gt-form-parent { display: flex; flex-direction: column; gap: 6px; padding: 8px 9px; border-radius: 12px; background: var(--card-soft); border: 2px solid var(--line); }
 .week td.off { color: #B6C4D4; }
+/* ===== v3.2.1: 🎁 쿠폰 규칙 · 커스텀 쿠폰 관리 ===== */
+.cc-list { display: flex; flex-direction: column; gap: 7px; }
+.crule-row { display: flex; flex-direction: column; gap: 6px; padding: 8px 9px; border-radius: 12px; background: var(--card-soft); border: 2px solid var(--line); }
+.crule-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12.5px; font-weight: 800; color: var(--ink); }
+.crule-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.cc-row { display: flex; flex-direction: column; gap: 6px; padding: 8px 9px; border-radius: 12px; background: #F7FBFF; border: 2px solid #C5DCF7; }
+.cc-row.off { opacity: 0.68; background: #F7F9FC; }
+.cc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.cc-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.cc-actions { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+.cc-on { flex-shrink: 0; min-height: 30px; padding: 2px 11px; border: none; border-radius: 999px; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 12px; cursor: pointer; }
+.cc-on.on { background: var(--mint); color: #fff; }
+.cc-on.off { background: var(--tile-used); color: var(--tile-used-ink); }
+.cc-del { flex-shrink: 0; min-height: 34px; padding: 2px 10px; border: none; border-radius: 9px; background: var(--coral-soft); color: var(--coral-edge); font-size: 11.5px; font-weight: 800; cursor: pointer; }
+.field select, select.cc-select { width: 100%; min-height: 38px; padding: 6px 7px; border: 2px solid var(--line); border-radius: 10px; background: var(--card-soft); color: var(--ink); font-family: inherit; font-size: 12.5px; font-weight: 600; outline: none; }
 </style>
 </head>
 <body>
@@ -200,7 +215,7 @@ const CFG = {
   last: "seanboard_last_sync",
   hanjaStart: "seanboard_hanja_start"
 };
-const FLAG_PREFIXES = ["daily_", "chk_eng_", "star_", "box_", "mgp_", "mgc_", "wgp_", "wgc_", "egp_", "cpn_", "cpnp_", "padj_", "def_", "ad_", "cd_", "carry_", "bonus_", "cfg_", "wk_", "dia_", "dia_sp_", "gt_", "gt_auto_", "em_", "eng_book", "eng_off_", "note_", "ytgate_", "rstart"];
+const FLAG_PREFIXES = ["daily_", "chk_eng_", "star_", "box_", "mgp_", "mgc_", "wgp_", "wgc_", "egp_", "cpn_", "cpnp_", "padj_", "def_", "ad_", "cd_", "carry_", "bonus_", "cfg_", "wk_", "dia_", "dia_sp_", "gt_", "gt_auto_", "em_", "eng_book", "eng_off_", "note_", "ytgate_", "ccgate_", "rstart"];
 const ROUTINES = [
   { id: "epic1", label: "Epic1" },
   { id: "epic2", label: "Epic2" },
@@ -299,7 +314,7 @@ const ROUTINE_IDS = ["epic1", "epic2", "epic3", "hanja", "guk", "math", "eng"];
 // ×5 스케일 확정 기본값 (한자·에픽 5P, 윤선생 25P, 국어·수학 10P) — parent.html 밸런스 설정에서 언제든 수정
 const ROUTINE_DEFAULTS = { epic1: 5, epic2: 5, epic3: 5, hanja: 5, guk: 10, math: 10, eng: 25 };
 // ⚠️ seedScaleDefaults 는 '값이 없는 키만' 채웁니다 — 이미 저장된 값(예: 엄마가 바꾼 cfg_e_cap=50)은 절대 덮지 않습니다.
-const SCALE_DEFAULTS = { cfg_r_epic1: "5", cfg_r_epic2: "5", cfg_r_epic3: "5", cfg_r_hanja: "5", cfg_r_guk: "10", cfg_r_math: "10", cfg_r_eng: "25", cfg_e_quiz: "1", cfg_e_spell: "2", cfg_e_sent: "2", cfg_e_gram: "2", cfg_eng_chk: "1", cfg_m_cap: "30", cfg_wp_pts: "5", cfg_wp_max: "4", cfg_e_cap: "30", cfg_em_goal: "1", cfg_att: "10", cfg_neg_dia_step: "500", cfg_book_max: "5", cfg_comic_max: "1", cfg_love: "5", cfg_love_max: "2", cfg_dad: "5", cfg_dad_max: "2", cpnp_yt30: "80", cpnp_game30: "100", cpnp_hanja_skip: "60", cpnp_epic_skip: "60", cpnp_eng_skip: "200", cpnp_all_skip: "50" };
+const SCALE_DEFAULTS = { cfg_r_epic1: "5", cfg_r_epic2: "5", cfg_r_epic3: "5", cfg_r_hanja: "5", cfg_r_guk: "10", cfg_r_math: "10", cfg_r_eng: "25", cfg_e_quiz: "1", cfg_e_spell: "2", cfg_e_sent: "2", cfg_e_gram: "2", cfg_eng_chk: "1", cfg_m_cap: "30", cfg_wp_pts: "5", cfg_wp_max: "4", cfg_e_cap: "30", cfg_em_goal: "1", cfg_att: "10", cfg_neg_dia_step: "500", cfg_book_max: "5", cfg_comic_max: "1", cfg_love: "5", cfg_love_max: "2", cfg_dad: "5", cfg_dad_max: "2", cpnp_yt30: "80", cpnp_game30: "100", cpnp_hanja_skip: "60", cpnp_epic_skip: "60", cpnp_eng_skip: "200", cpnp_all_skip: "50", cfg_cc_mallang: "on|🍡|말랑꾹 10분|25|0|1|0" };
 function routineDefPts(taskId) {
   return Object.prototype.hasOwnProperty.call(ROUTINE_DEFAULTS, taskId) ? ROUTINE_DEFAULTS[taskId] : 10;
 }
@@ -468,18 +483,145 @@ function couponBase(id) {
   for (let i = 0; i < COUPONS.length; i++) if (COUPONS[i].id === id) return COUPONS[i].price;
   return 0;
 }
-function couponName(id) {
-  for (let i = 0; i < COUPONS.length; i++) if (COUPONS[i].id === id) return COUPONS[i].name;
-  return id;
+function couponName(id, stateMap) {
+  const s = stateMap || {};
+  const sid = String(id === null || id === undefined ? "" : id);
+  if (sid.indexOf("cc_") === 0) {
+    const cc = customCouponById(s, sid.slice(3));
+    if (cc) return cc.name;
+  }
+  for (let i = 0; i < COUPONS.length; i++) if (COUPONS[i].id === sid) return COUPONS[i].name;
+  return sid;
 }
-// 유튜브 30분(yt30)은 하루 3회까지만 구매/요청 가능 (req/used만 집계, cancel 제외)
+function couponEmoji(id, stateMap) {
+  const s = stateMap || {};
+  const sid = String(id === null || id === undefined ? "" : id);
+  if (sid.indexOf("cc_") === 0) {
+    const cc = customCouponById(s, sid.slice(3));
+    if (cc) return cc.emoji;
+  }
+  for (let i = 0; i < COUPONS.length; i++) if (COUPONS[i].id === sid) return COUPONS[i].emoji;
+  return "🎁";
+}
+// ===== v3.2.1: 커스텀 쿠폰(cfg_cc_<id>) + 보상 쿠폰 규칙(cfg_crule_<id>) — '|' 구분(시트 안전 · ':' 없음) =====
+// cfg_cc_<id>      = "<on|off>|<이모지>|<이름>|<가격 P>|<일일한도 0=무제한>|<연속허용 0/1>|<해금% 0-100>"
+// cfg_crule_<id>   = "<일일한도>|<연속허용 0/1>|<해금% 0-100>" (yt30 기본 3|0|0 · game30 기본 2|1|50)
+// 삭제한 커스텀 쿠폰은 cfg_cc_<id> = "del" 센티널로 남겨 기본값(말랑꾹)이 다시 살아나지 않게 해요.
+const COUPON_RULE_DEFAULTS = { yt30: { limit: 3, allowConsec: 0, pct: 0 }, game30: { limit: 2, allowConsec: 1, pct: 50 } };
+function _ccSanitize(v, max) {
+  return String(v === null || v === undefined ? "" : v).replace(/[|:\r\n]/g, " ").replace(/\s+/g, " ").trim().slice(0, max || 40);
+}
+function parseCustomCouponValue(v) {
+  const raw = String(v === null || v === undefined ? "" : v).trim();
+  if (!raw || raw === "del") return null;
+  const p = raw.split("|");
+  if (p.length < 7) return null;
+  return {
+    on: p[0] !== "off",
+    emoji: _ccSanitize(p[1], 8) || "🎁",
+    name: _ccSanitize(p[2], 40) || "커스텀 쿠폰",
+    price: Math.max(0, Math.min(99999, _intVal(p[3]))),
+    limit: Math.max(0, Math.min(99, _intVal(p[4]))),
+    allowConsec: String(p[5]).trim() === "1" ? 1 : 0,
+    pct: Math.max(0, Math.min(100, _intVal(p[6])))
+  };
+}
+function encodeCustomCouponValue(on, emoji, name, price, limit, allowConsec, pct) {
+  return (on ? "on" : "off") + "|" + (_ccSanitize(emoji, 8) || "🎁") + "|" + (_ccSanitize(name, 40) || "커스텀 쿠폰") + "|" + Math.max(0, Math.min(99999, _intVal(price))) + "|" + Math.max(0, Math.min(99, _intVal(limit))) + "|" + (String(allowConsec) === "1" ? "1" : "0") + "|" + Math.max(0, Math.min(100, _intVal(pct)));
+}
+function getCustomCouponList(stateMap) {
+  const s = stateMap || {};
+  const out = [];
+  Object.keys(s).forEach(function (k) {
+    if (k.indexOf("cfg_cc_") !== 0) return;
+    const id = k.slice(7);
+    if (!/^[A-Za-z0-9_\-]+$/.test(id)) return;
+    const c = parseCustomCouponValue(s[k]);
+    if (!c) return;
+    out.push({ id: id, key: k, couponId: "cc_" + id, on: c.on, emoji: c.emoji, name: c.name, price: c.price, limit: c.limit, allowConsec: c.allowConsec, pct: c.pct });
+  });
+  out.sort(function (a, b) { return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; });
+  return out;
+}
+function customCouponById(stateMap, id) {
+  const sid = String(id === null || id === undefined ? "" : id).replace(/^cc_/, "");
+  if (!/^[A-Za-z0-9_\-]+$/.test(sid)) return null;
+  const c = parseCustomCouponValue((stateMap || {})["cfg_cc_" + sid]);
+  if (!c) return null;
+  return { id: sid, key: "cfg_cc_" + sid, couponId: "cc_" + sid, on: c.on, emoji: c.emoji, name: c.name, price: c.price, limit: c.limit, allowConsec: c.allowConsec, pct: c.pct };
+}
+function parseCouponRuleValue(v) {
+  const raw = String(v === null || v === undefined ? "" : v).trim();
+  if (!raw) return null;
+  const p = raw.split("|");
+  if (p.length < 3) return null;
+  return { limit: Math.max(0, Math.min(99, _intVal(p[0]))), allowConsec: String(p[1]).trim() === "1" ? 1 : 0, pct: Math.max(0, Math.min(100, _intVal(p[2]))) };
+}
+function encodeCouponRuleValue(limit, allowConsec, pct) {
+  return Math.max(0, Math.min(99, _intVal(limit))) + "|" + (String(allowConsec) === "1" ? "1" : "0") + "|" + Math.max(0, Math.min(100, _intVal(pct)));
+}
+function couponRuleOf(stateMap, couponId) {
+  const s = stateMap || {};
+  const id = String(couponId === null || couponId === undefined ? "" : couponId);
+  if (id.indexOf("cc_") === 0) {
+    const cc = customCouponById(s, id.slice(3));
+    if (cc) return { limit: cc.limit, allowConsec: cc.allowConsec, pct: cc.pct };
+    return { limit: 0, allowConsec: 1, pct: 0 };
+  }
+  const def = COUPON_RULE_DEFAULTS[id];
+  if (def) {
+    const r = parseCouponRuleValue(s["cfg_crule_" + id]);
+    return r || { limit: def.limit, allowConsec: def.allowConsec, pct: def.pct };
+  }
+  return { limit: couponDailyLimit(id, s), allowConsec: 1, pct: 0 };
+}
+function couponGate(stateMap, couponId, day) {
+  const s = stateMap || {};
+  const id = String(couponId === null || couponId === undefined ? "" : couponId);
+  const rule = couponRuleOf(s, id);
+  const lim = couponDailyLimit(id, s);
+  const used = couponUsedCountOn(s, id, day);
+  const ids = (typeof taskIdsForDay === "function") ? taskIdsForDay(s, day) : ROUTINE_IDS;
+  const activeTotal = ids.length;
+  const actualDone = activeTasksActualDone(s, day);
+  const allSkipped = (typeof isAllSkipped === "function") && isAllSkipped(s, day);
+  const allActiveDone = activeTotal > 0 && actualDone >= activeTotal;
+  const allClear = !!allSkipped || allActiveDone;
+  const pct = rule.pct;
+  const need = pct > 0 ? Math.ceil(activeTotal * pct / 100) : 0;
+  const pctLocked = pct > 0 && !(allSkipped || (activeTotal > 0 && actualDone >= need));
+  const gateKey = id === "yt30" ? ("ytgate_" + day) : ("ccgate_" + day + "_" + id);
+  const gateDone = _intVal(s[gateKey]);
+  let consecLocked = false;
+  if (rule.allowConsec === 0 && used > 0 && !allClear) consecLocked = !(actualDone > gateDone);
+  const limitReached = lim > 0 && used >= lim;
+  const unlocked = !pctLocked && !consecLocked;
+  const reason = pctLocked ? "pct" : (consecLocked ? "consec" : "");
+  return { unlocked: unlocked, reason: reason, limit: lim, limitReached: limitReached, used: used, activeTotal: activeTotal, actualDone: actualDone, pct: pct, need: need, allowConsec: rule.allowConsec, allSkipped: !!allSkipped, allActiveDone: allActiveDone, allClear: allClear, gateDone: gateDone, gateKey: gateKey, needMore: consecLocked ? 1 : 0 };
+}
+function couponGateText(g) {
+  if (!g) return "";
+  if (g.reason === "pct") return "과제 " + g.pct + "% (" + g.actualDone + "/" + g.need + ") 하면 열려요!";
+  if (g.reason === "consec") return "과제 1개 더 하면 열려요!";
+  return "";
+}
+// 유튜브 30분(yt30)은 하루 3회까지만 구매/요청 가능 (req/used만 집계, cancel 제외) — cfg_crule_yt30 으로 엄마가 변경 가능
 // 에픽 1권 면제(epic_skip)는 하루 한도를 '에픽 권수'(cfg_epic_count, 기본 2)와 같게 맞춤 · 전체 면제(all_skip)는 하루 1회
 function couponDailyLimit(id, stateMap) {
-  if (id === "yt30") return 3;
-  if (id === "game30") return 2;
-  if (id === "epic_skip") return (typeof getEpicCount === "function") ? getEpicCount(stateMap || {}) : 2;
-  if (id === "hanja_skip" || id === "eng_skip") return 1;
-  if (id === "all_skip") return 1;
+  const s = stateMap || {};
+  const sid = String(id === null || id === undefined ? "" : id);
+  if (sid === "yt30" || sid === "game30") {
+    const r = parseCouponRuleValue(s["cfg_crule_" + sid]);
+    if (r) return r.limit;
+    return sid === "yt30" ? 3 : 2;
+  }
+  if (sid.indexOf("cc_") === 0) {
+    const cc = customCouponById(s, sid.slice(3));
+    return cc ? cc.limit : 0;
+  }
+  if (sid === "epic_skip") return (typeof getEpicCount === "function") ? getEpicCount(s) : 2;
+  if (sid === "hanja_skip" || sid === "eng_skip") return 1;
+  if (sid === "all_skip") return 1;
   return 0;
 }
 function couponUsedCountOn(stateMap, id, dateKey) {
@@ -510,33 +652,13 @@ function activeTasksActualDone(s, day) {
   return n;
 }
 function yt30Gate(stateMap, day) {
-  const s = stateMap || {};
-  const used = couponUsedCountOn(s, "yt30", day);
-  const ids = (typeof taskIdsForDay === "function") ? taskIdsForDay(s, day) : ROUTINE_IDS;
-  const activeTotal = ids.length;
-  const actualDone = activeTasksActualDone(s, day);
-  const gateDone = _intVal(s["ytgate_" + day]);
-  const allSkipped = (typeof isAllSkipped === "function") && isAllSkipped(s, day);
-  const allActiveDone = activeTotal > 0 && actualDone >= activeTotal;
-  const allClear = !!allSkipped || allActiveDone;
-  let unlocked;
-  if (used === 0) unlocked = true;
-  else if (allClear) unlocked = true;
-  else unlocked = actualDone > gateDone;
-  const needMore = unlocked ? 0 : 1;
-  return { used: used, activeTotal: activeTotal, actualDone: actualDone, gateDone: gateDone, allSkipped: !!allSkipped, allActiveDone: allActiveDone, allClear: allClear, unlocked: unlocked, needMore: needMore, limit: couponDailyLimit("yt30", s) };
+  const g = couponGate(stateMap, "yt30", day);
+  return { used: g.used, activeTotal: g.activeTotal, actualDone: g.actualDone, gateDone: g.gateDone, allSkipped: g.allSkipped, allActiveDone: g.allActiveDone, allClear: g.allClear, unlocked: g.unlocked, needMore: g.needMore, limit: g.limit, reason: g.reason, pct: g.pct, need: g.need };
 }
-// 🎮 게임하기 30분(game30, 하루 2회) 게이팅 (v3.2): 오늘 활성 할 일의 '절반 이상'을 실제로 완료해야 열림!
-// need = Math.ceil(activeTotal / 2) · 면제/미루기(건너뜀)는 actualDone 에 미포함 · all_skip 승인일은 예외 통과
+// 🎮 게임하기 30분(game30) 게이팅 (v3.2.1: cfg_crule_game30 기본 2|1|50 = 하루 2회 · 할 일 절반 이상 · 연속 요청 허용)
 function game30Gate(stateMap, day) {
-  const s = stateMap || {};
-  const ids = (typeof taskIdsForDay === "function") ? taskIdsForDay(s, day) : ROUTINE_IDS;
-  const activeTotal = ids.length;
-  const actualDone = activeTasksActualDone(s, day);
-  const need = Math.ceil(activeTotal / 2);
-  const allSkipped = (typeof isAllSkipped === "function") && isAllSkipped(s, day);
-  const unlocked = !!allSkipped || (activeTotal > 0 && actualDone >= need);
-  return { unlocked: unlocked, activeTotal: activeTotal, actualDone: actualDone, need: need, allSkipped: !!allSkipped, limit: couponDailyLimit("game30", s) };
+  const g = couponGate(stateMap, "game30", day);
+  return { unlocked: g.unlocked, activeTotal: g.activeTotal, actualDone: g.actualDone, need: g.need, allSkipped: g.allSkipped, limit: g.limit, pct: g.pct, allowConsec: g.allowConsec, reason: g.reason, used: g.used, allClear: g.allClear };
 }
 // --- 에픽 1권씩 면제 (epic_skip: 하루 epicCount회 · 1권 기본 30P · 1권 미루기 = 면제값 1/2 = 15P) ---
 function epicSkipCountOn(s, day) {
@@ -590,11 +712,16 @@ function subjName(subj) {
   return subj;
 }
 function couponPrice(stateMap, id) {
-  const raw = stateMap ? stateMap["cpnp_" + id] : undefined;
+  const sid = String(id === null || id === undefined ? "" : id);
+  if (sid.indexOf("cc_") === 0) {
+    const cc = customCouponById(stateMap || {}, sid.slice(3));
+    return cc ? cc.price : 0;
+  }
+  const raw = stateMap ? stateMap["cpnp_" + sid] : undefined;
   const has = raw !== undefined && raw !== null && String(raw) !== "";
   const v = _intVal(raw);
-  if (id === "all_skip") return (has && v >= 0) ? v : couponBase(id);   // 전체 면제는 0P(무료) 설정도 허용
-  return v > 0 ? v : couponBase(id);
+  if (sid === "all_skip") return (has && v >= 0) ? v : couponBase(sid);   // 전체 면제는 0P(무료) 설정도 허용
+  return v > 0 ? v : couponBase(sid);
 }
 function deferralCost(stateMap, subOrSkipId) {
   const skipId = (subOrSkipId === "hanja" || subOrSkipId === "epic" || subOrSkipId === "eng") ? (subOrSkipId + "_skip") : subOrSkipId;
@@ -966,7 +1093,7 @@ function pointsLedger(stateMap) {
       let label, kind;
       if (c.id.indexOf("auto_") === 0) { label = "자동 이월 차감 · " + subjName(c.id.slice(5)); kind = "auto"; }
       else if (c.id.indexOf("def_") === 0) { label = "내일로 미루기 · " + subjName(c.id.slice(4)); kind = "defer"; }
-      else { label = "쿠폰 · " + couponName(c.id); kind = "coupon"; }
+      else { label = "쿠폰 · " + couponName(c.id, s); kind = "coupon"; }
       if (c.state === "cancel") label += " (취소/환불)";
       const amount = c.state === "cancel" ? 0 : -c.cost;
       out.push({ ts: ts, date: c.date, label: label, amount: amount, kind: kind, state: c.state, key: k });
@@ -2741,7 +2868,7 @@ function parentSetCoupon(key, newState) {
   const c = parseCpnValue(cur);
   if (!c) return;
   const label = c.id.indexOf("auto_") === 0 ? "자동 이월 차감" : (c.id.indexOf("def_") === 0 ? "내일로 미루기" : "쿠폰");
-  const name = c.id.indexOf("auto_") === 0 ? subjName(c.id.slice(5)) : (c.id.indexOf("def_") === 0 ? subjName(c.id.slice(4)) : couponName(c.id));
+  const name = c.id.indexOf("auto_") === 0 ? subjName(c.id.slice(5)) : (c.id.indexOf("def_") === 0 ? subjName(c.id.slice(4)) : couponName(c.id, st));
   let msg;
   if (newState === "used") msg = "사용 완료로 처리할까요?\n" + label + " · " + name + " (" + c.cost + "P)" + (c.id === "all_skip" ? "\n→ 오늘 모든 과제가 면제 처리되고 주간 다이아도 인정돼요!" : "");
   else msg = "취소/환불할까요?\n" + label + " · " + name + " — " + c.cost + "P가 돌아와요" + (c.id.indexOf("def_") === 0 ? "\n(내일로 미뤘던 이월도 해제돼요)" : "");
@@ -2750,9 +2877,10 @@ function parentSetCoupon(key, newState) {
   if (newState === "cancel" && c.id.indexOf("def_") === 0) {
     setVal("def_" + c.date + "_" + c.id.slice(4), "0");
   }
-  if (c.id === "yt30" && newState === "cancel") {
-    // 유튜브 요청 취소/환불 → 게이트 스냅샷 초기화 (used=0 이면 어차피 자동으로 다시 열려요)
-    setVal("ytgate_" + c.date, "0");
+  if (newState === "cancel") {
+    // 유튜브/게임/커스텀 요청 취소/환불 → 게이트 스냅샷 초기화 (used=0 이면 어차피 자동으로 다시 열려요)
+    if (c.id === "yt30") setVal("ytgate_" + c.date, "0");
+    else if (c.id === "game30" || c.id.indexOf("cc_") === 0) setVal("ccgate_" + c.date + "_" + c.id, "0");
   }
   syncNow(false);
   render();
@@ -2885,6 +3013,154 @@ function savePrices() {
   });
   showToast(n ? "쿠폰 가격을 저장했어요" : "바뀐 가격이 없어요", n ? "ok" : "warn");
   render();
+}
+/* ----- v3.2.1: 🎁 쿠폰 규칙 · 커스텀 쿠폰 관리 (cfg_crule_* · cfg_cc_*) ----- */
+function saveCouponRule(id) {
+  const limEl = document.getElementById("crule_limit_" + id);
+  const consecEl = document.getElementById("crule_consec_" + id);
+  const pctEl = document.getElementById("crule_pct_" + id);
+  let lim = parseInt(limEl ? limEl.value : "", 10);
+  if (!isFinite(lim) || lim < 0) lim = 0;
+  lim = Math.min(99, lim);
+  let pct = parseInt(pctEl ? pctEl.value : "", 10);
+  if (!isFinite(pct) || pct < 0) pct = 0;
+  pct = Math.min(100, pct);
+  const consec = String(consecEl ? consecEl.value : "1") === "1" ? 1 : 0;
+  const val = encodeCouponRuleValue(lim, consec, pct);
+  if (lsGet("cfg_crule_" + id) === val) { showToast("바뀐 규칙이 없어요", "warn"); return; }
+  setVal("cfg_crule_" + id, val);
+  syncNow(false);
+  render();
+  showToast((id === "yt30" ? "유튜브 30분" : "게임하기 30분") + " 규칙을 저장했어요", "ok");
+}
+function saveCustomCoupon(id) {
+  const cur = customCouponById(readLocalFlags(), id);
+  if (!cur) { showToast("쿠폰을 찾을 수 없어요", "warn"); return; }
+  const gv = function (k) { const e = document.getElementById("cc_" + k + "_" + id); return e ? e.value : ""; };
+  const emoji = gv("emoji") || cur.emoji;
+  const name = String(gv("name") || "").trim();
+  if (!name) { showToast("쿠폰 이름을 넣어 주세요", "warn"); return; }
+  const price = Math.max(0, Math.min(99999, _intVal(gv("price"))));
+  const limit = Math.max(0, Math.min(99, _intVal(gv("limit"))));
+  const consec = String(gv("consec")) === "1" ? 1 : 0;
+  const pct = Math.max(0, Math.min(100, _intVal(gv("pct"))));
+  const enc = encodeCustomCouponValue(cur.on, emoji, name, price, limit, consec, pct);
+  if (lsGet("cfg_cc_" + id) === enc) { showToast("바뀐 내용이 없어요", "warn"); return; }
+  setVal("cfg_cc_" + id, enc);
+  syncNow(false);
+  render();
+  showToast("'" + name + "' 쿠폰을 저장했어요", "ok");
+}
+function toggleCustomCoupon(id) {
+  const cc = customCouponById(readLocalFlags(), id);
+  if (!cc) return;
+  setVal("cfg_cc_" + id, encodeCustomCouponValue(!cc.on, cc.emoji, cc.name, cc.price, cc.limit, cc.allowConsec, cc.pct));
+  syncNow(false);
+  render();
+  showToast(cc.name + " 쿠폰을 " + (!cc.on ? "켰어요 (상점에 보여요)" : "껐어요 (상점에서 숨김)"), "ok");
+}
+function deleteCustomCoupon(id) {
+  const cc = customCouponById(readLocalFlags(), id);
+  if (!cc) return;
+  if (!window.confirm("'" + cc.name + "' 쿠폰을 삭제할까요?\n(이미 요청된 쿠폰 내역은 그대로 남아요)")) return;
+  setVal("cfg_cc_" + id, "del");   // 삭제 센티널 — 기본값(말랑꾹)이 다시 살아나지 않게
+  syncNow(false);
+  render();
+  showToast("'" + cc.name + "' 쿠폰을 삭제했어요", "ok");
+}
+function newCustomCouponId() {
+  let id = "";
+  for (let i = 0; i < 8; i++) {
+    id = "c" + Math.floor(Date.now() / 1000).toString(36) + ("000" + Math.floor(Math.random() * 46656).toString(36)).slice(-3);
+    if (lsGet("cfg_cc_" + id) === null) return id;
+  }
+  return id;
+}
+function addCustomCoupon() {
+  const g = function (k) { const e = document.getElementById("newcc_" + k); return e ? e.value : ""; };
+  const name = String(g("name") || "").trim();
+  if (!name) { showToast("새 쿠폰 이름을 먼저 넣어 주세요", "warn"); return; }
+  const emoji = g("emoji") || "🎁";
+  const price = Math.max(0, Math.min(99999, _intVal(g("price"))));
+  const limit = Math.max(0, Math.min(99, _intVal(g("limit"))));
+  const consec = String(g("consec")) === "1" ? 1 : 0;
+  const pct = Math.max(0, Math.min(100, _intVal(g("pct"))));
+  const id = newCustomCouponId();
+  setVal("cfg_cc_" + id, encodeCustomCouponValue(true, emoji, name, price, limit, consec, pct));
+  syncNow(false);
+  render();
+  showToast("'" + name + "' 쿠폰을 추가했어요! ⭐ 쿠폰 상점에 바로 보여요", "ok");
+}
+function couponConsecSelect(id, allowConsec) {
+  return el("select", { id: id, class: "cc-select" }, [
+    el("option", { value: "1", selected: allowConsec === 1 }, "허용 (언제든)"),
+    el("option", { value: "0", selected: allowConsec === 0 }, "차단 (직전 요청 후 과제 1개 더)")
+  ]);
+}
+function buildCouponRuleCard(st, today) {
+  const ruleRows = ["yt30", "game30"].map(function (cid) {
+    const rule = couponRuleOf(st, cid);
+    const c = COUPONS.filter(function (x) { return x.id === cid; })[0] || { emoji: "🎁", name: cid };
+    const usedToday = couponUsedCountOn(st, cid, today);
+    return el("div", { class: "crule-row", "data-crule": cid }, [
+      el("div", { class: "crule-head" }, [
+        el("span", { text: c.emoji + " " + c.name }),
+        el("span", { class: "badge used", text: "오늘 " + usedToday + "/" + (rule.limit || "무제한") + "회" })
+      ]),
+      el("div", { class: "crule-grid" }, [
+        el("label", { class: "field" }, [el("span", { text: "하루 한도 (0=무제한)" }), el("input", { id: "crule_limit_" + cid, type: "number", inputmode: "numeric", min: "0", max: "99", value: String(rule.limit) })]),
+        el("label", { class: "field" }, [el("span", { text: "연속 요청" }), couponConsecSelect("crule_consec_" + cid, rule.allowConsec)]),
+        el("label", { class: "field" }, [el("span", { text: "해금 조건 % (0=언제든)" }), el("input", { id: "crule_pct_" + cid, type: "number", inputmode: "numeric", min: "0", max: "100", value: String(rule.pct) })])
+      ]),
+      el("button", { class: "btn btn-primary", style: "min-height:34px;font-size:13px", id: "crule_save_" + cid, text: "규칙 저장", onclick: (function (id) { return function () { saveCouponRule(id); }; })(cid) })
+    ]);
+  });
+  const ccList = getCustomCouponList(st);
+  const ccRows = ccList.map(function (cc) {
+    const usedToday = couponUsedCountOn(st, cc.couponId, today);
+    return el("div", { class: "cc-row" + (cc.on ? "" : " off"), "data-cc": cc.id }, [
+      el("div", { class: "crule-head" }, [
+        el("span", { text: cc.emoji + " " + cc.name + " · " + cc.price + "P · 오늘 " + (cc.limit ? (usedToday + "/" + cc.limit + "회") : "무제한") }),
+        el("button", { class: "cc-on " + (cc.on ? "on" : "off"), id: "cc_toggle_" + cc.id, text: cc.on ? "ON" : "OFF", title: "상점에 보이기 ON/OFF", onclick: (function (id) { return function () { toggleCustomCoupon(id); }; })(cc.id) })
+      ]),
+      el("div", { class: "cc-grid" }, [
+        el("label", { class: "field" }, [el("span", { text: "이모지" }), el("input", { id: "cc_emoji_" + cc.id, type: "text", maxlength: "8", value: cc.emoji })]),
+        el("label", { class: "field" }, [el("span", { text: "이름" }), el("input", { id: "cc_name_" + cc.id, type: "text", maxlength: "40", value: cc.name })])
+      ]),
+      el("div", { class: "cc-grid3" }, [
+        el("label", { class: "field" }, [el("span", { text: "가격 P" }), el("input", { id: "cc_price_" + cc.id, type: "number", inputmode: "numeric", min: "0", max: "99999", value: String(cc.price) })]),
+        el("label", { class: "field" }, [el("span", { text: "하루 한도 (0=무제한)" }), el("input", { id: "cc_limit_" + cc.id, type: "number", inputmode: "numeric", min: "0", max: "99", value: String(cc.limit) })]),
+        el("label", { class: "field" }, [el("span", { text: "해금 %" }), el("input", { id: "cc_pct_" + cc.id, type: "number", inputmode: "numeric", min: "0", max: "100", value: String(cc.pct) })])
+      ]),
+      el("label", { class: "field" }, [el("span", { text: "연속 요청" }), couponConsecSelect("cc_consec_" + cc.id, cc.allowConsec)]),
+      el("div", { class: "cc-actions" }, [
+        el("button", { class: "btn btn-primary", style: "flex:1;min-height:34px;font-size:13px", id: "cc_save_" + cc.id, text: "저장", onclick: (function (id) { return function () { saveCustomCoupon(id); }; })(cc.id) }),
+        el("button", { class: "cc-del", id: "cc_del_" + cc.id, text: "삭제", onclick: (function (id) { return function () { deleteCustomCoupon(id); }; })(cc.id) })
+      ])
+    ]);
+  });
+  const addForm = el("div", { class: "cc-row", id: "newCouponForm" }, [
+    el("div", { class: "crule-head" }, [el("span", { text: "➕ 새 쿠폰 추가" })]),
+    el("div", { class: "cc-grid" }, [
+      el("label", { class: "field" }, [el("span", { text: "이모지" }), el("input", { id: "newcc_emoji", type: "text", maxlength: "8", placeholder: "🎁" })]),
+      el("label", { class: "field" }, [el("span", { text: "이름" }), el("input", { id: "newcc_name", type: "text", maxlength: "40", placeholder: "예: 말랑꾹 10분" })])
+    ]),
+    el("div", { class: "cc-grid3" }, [
+      el("label", { class: "field" }, [el("span", { text: "가격 P" }), el("input", { id: "newcc_price", type: "number", inputmode: "numeric", min: "0", max: "99999", value: "20" })]),
+      el("label", { class: "field" }, [el("span", { text: "하루 한도 (0=무제한)" }), el("input", { id: "newcc_limit", type: "number", inputmode: "numeric", min: "0", max: "99", value: "0" })]),
+      el("label", { class: "field" }, [el("span", { text: "해금 %" }), el("input", { id: "newcc_pct", type: "number", inputmode: "numeric", min: "0", max: "100", value: "0" })])
+    ]),
+    el("label", { class: "field" }, [el("span", { text: "연속 요청" }), couponConsecSelect("newcc_consec", 1)]),
+    el("button", { class: "btn btn-warn", id: "addCustomCouponBtn", text: "＋ 새 쿠폰 추가", onclick: addCustomCoupon })
+  ]);
+  return el("section", { class: "card", id: "couponRuleCard" }, [
+    el("h2", { class: "card-title" }, ["🎁 쿠폰 규칙 · 커스텀 쿠폰 관리", el("small", { text: "유튜브·게임 규칙 + 내 쿠폰" })]),
+    el("p", { class: "muted", text: "유튜브 30분 · 게임하기 30분의 하루 한도 / 연속 요청 / 해금 조건(%)을 바꾸고, 원하는 보상 쿠폰을 직접 추가·편집·ON/OFF·삭제해요. 해금 조건 N% = 오늘 할 일의 N% 이상을 실제로 완료해야 열려요(0 = 언제든, 100 = 올클리어). 연속 요청 차단 = 직전 요청 이후 실제 완료 과제가 1개 더 있어야 다음 요청이 열려요(첫 요청은 자유, 올클리어·전체 면제일은 예외). 여기서 만든 쿠폰은 ⭐ 쿠폰 상점에 바로 보이고, 요청하면 엄마 확인(사용 완료/취소·환불)으로 처리돼요." }),
+    el("div", { class: "cc-list" }, ruleRows),
+    el("h3", { class: "dia-subtitle", text: "커스텀 쿠폰 (" + ccList.length + "개)" }),
+    ccList.length ? el("div", { class: "cc-list" }, ccRows) : el("p", { class: "empty", text: "아직 커스텀 쿠폰이 없어요. 아래에서 추가해 보세요." }),
+    addForm
+  ]);
 }
 function saveBalanceSettings() {
   const map = {
@@ -3158,7 +3434,7 @@ function ledgerRowNode(en) {
 function cpnTypeInfo(c) {
   if (c.id.indexOf("auto_") === 0) return { kind: "auto", label: "자동 이월 차감", name: subjName(c.id.slice(5)) };
   if (c.id.indexOf("def_") === 0) return { kind: "def", label: "내일로 미루기", name: subjName(c.id.slice(4)) };
-  return { kind: "coupon", label: "쿠폰", name: couponName(c.id) };
+  return { kind: "coupon", label: "쿠폰", name: couponName(c.id, readLocalFlags()) };
 }
 function negAlertNode(suffix) {
   const st = readLocalFlags();
@@ -3754,7 +4030,10 @@ function buildManage() {
       ]);
     })),
     el("p", { class: "muted", text: "내일로 미루기 가격은 면제권 가격의 1/2로 자동 계산돼요(미루기 = 완료 × 3 · 면제 = 완료 × 6): 한자 " + deferralCost(st, "hanja_skip") + "P · 에픽(과목 자체를 미루기 — 남은 권수와 상관없이 1회 " + deferralCost(st, "epic_skip") + "P, 다 읽거나 면제되면 0P) · 윤선생 " + deferralCost(st, "eng_skip") + "P" }),
-    el("p", { class: "muted", text: "🎬 유튜브 30분 쿠폰은 하루 3회(오늘 " + couponUsedCountOn(st, "yt30", today) + "/3회) — 1회 자유, 다음 요청은 그 사이에 과제 1개 더 완료해야 열려요! · 🎮 게임하기 30분은 하루 2회(오늘 " + couponUsedCountOn(st, "game30", today) + "/2회, 기본 100P) — 오늘 할 일의 절반 이상을 실제로 완료해야 열려요(전체 면제 승인일은 예외)! · 에픽 1권 면제는 하루 " + getEpicCount(st) + "회(오늘 " + couponUsedCountOn(st, "epic_skip", today) + "/" + getEpicCount(st) + " — 권수와 같음, 기본 60P) · 한자·윤선생 면제는 각 하루 1회 · 🌴 오늘 전체 면제는 하루 1회(기본 50P, 0P도 가능 · 엄마 승인 필요). 취소/환불하면 다시 카운트에서 빠져요." }),
+    el("p", { class: "muted", text: (function () {
+      const rY = couponRuleOf(st, "yt30"), rG = couponRuleOf(st, "game30");
+      return "🎬 유튜브 30분: 하루 " + (rY.limit || "무제한") + "회(오늘 " + couponUsedCountOn(st, "yt30", today) + "/" + (rY.limit || "∞") + "회)" + (rY.allowConsec === 0 ? " · 연속 차단(요청 사이에 과제 1개 더)" : " · 연속 허용") + (rY.pct > 0 ? " · 과제 " + rY.pct + "% 해금" : "") + " · 🎮 게임하기 30분: 하루 " + (rG.limit || "무제한") + "회(오늘 " + couponUsedCountOn(st, "game30", today) + "/" + (rG.limit || "∞") + "회, 기본 100P)" + (rG.pct > 0 ? " · 과제 " + rG.pct + "% 해금" : "") + (rG.allowConsec === 0 ? " · 연속 차단" : " · 연속 허용") + " (전체 면제 승인일은 예외)! · 에픽 1권 면제는 하루 " + getEpicCount(st) + "회(오늘 " + couponUsedCountOn(st, "epic_skip", today) + "/" + getEpicCount(st) + " — 권수와 같음, 기본 60P) · 한자·윤선생 면제는 각 하루 1회 · 🌴 오늘 전체 면제는 하루 1회(기본 50P, 0P도 가능 · 엄마 승인 필요). 취소/환불하면 다시 카운트에서 빠져요.";
+    })() }),
     el("button", { class: "btn btn-primary", text: "가격 저장", onclick: savePrices })
   ]);
 
@@ -3889,7 +4168,7 @@ function buildManage() {
   let cards;
   if (tab === "progress") cards = [gtCard, taskEditCard, engBookCard, emCard];
   else if (tab === "rewards") cards = [couponCard, noteCard, diaCard, bonusCard, adjCard, ledgerCard];
-  else if (tab === "settings") cards = [balanceCard, hanjaCard, priceCard, rstartCard, syncCard];
+  else if (tab === "settings") cards = [balanceCard, hanjaCard, priceCard, buildCouponRuleCard(st, today), rstartCard, syncCard];
   else cards = [negSummary, summary, achievementCard, weekCard, carryCard];
   return el("div", { style: "display:flex;flex-direction:column;gap:10px" }, cards.filter(function (c) { return !!c; }));
 }
