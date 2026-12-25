@@ -3692,14 +3692,18 @@ const WP_NAMES = [
 ];
 const WP_PEOPLE2 = [["민지", "지훈"], ["서연", "도윤"], ["하은", "수호"], ["예린", "준우"], ["아린", "시온"], ["유나", "하준"]];
 const WP_ITEMS = [
-  { n: "사과", u: "개", j: "가", t: "는" }, { n: "귤", u: "개", j: "이", t: "은" }, { n: "딸기", u: "개", j: "가", t: "는" }, { n: "연필", u: "자루", j: "이", t: "은" },
-  { n: "공책", u: "권", j: "이", t: "은" }, { n: "색종이", u: "장", j: "가", t: "는" }, { n: "구슬", u: "개", j: "이", t: "은" }, { n: "스티커", u: "장", j: "가", t: "는" },
-  { n: "빵", u: "개", j: "이", t: "은" }, { n: "장난감 자동차", u: "대", j: "가", t: "는" }
+  { n: "사과", u: "개", j: "가", t: "는", r: "를" }, { n: "귤", u: "개", j: "이", t: "은", r: "를" }, { n: "딸기", u: "개", j: "가", t: "는", r: "를" }, { n: "연필", u: "자루", j: "이", t: "은", r: "를" },
+  { n: "공책", u: "권", j: "이", t: "은", r: "을" }, { n: "색종이", u: "장", j: "가", t: "는", r: "을" }, { n: "구슬", u: "개", j: "이", t: "은", r: "를" }, { n: "스티커", u: "장", j: "가", t: "는", r: "을" },
+  { n: "빵", u: "개", j: "이", t: "은", r: "를" }, { n: "장난감 자동차", u: "대", j: "가", t: "는", r: "를" }
 ];
 const WP_MONEY_ITEMS = ["연필", "공책", "지우개", "색종이", "사탕", "빵", "음료수", "스티커"];
 function wpNumParticle(n) {
   const d = Math.abs(_intVal(n)) % 10;
   return (d === 0 || d === 1 || d === 3 || d === 6 || d === 7 || d === 8) ? "이" : "가";
+}
+function wpNumObjParticle(n) {
+  const d = Math.abs(_intVal(n)) % 10;
+  return (d === 0 || d === 1 || d === 3 || d === 6 || d === 7 || d === 8) ? "을" : "를";
 }
 function wpMul() {
   const nm = genPick(WP_NAMES), it = genPick(WP_ITEMS);
@@ -3716,7 +3720,7 @@ function wpDiv() {
   const total = per * people;
   return {
     type: "word", template: "div", a: per, b: people, total: total, answer: per,
-    text: nm.n + nm.j + " " + it.n + " " + total + it.u + "를 " + people + "명의 친구에게 똑같이 나누어 주었어요. 한 명은 몇 " + it.u + "씩 받았을까요?",
+    text: nm.n + nm.j + " " + it.n + " " + total + it.u + it.r + " " + people + "명의 친구에게 똑같이 나누어 주었어요. 한 명은 몇 " + it.u + "씩 받았을까요?",
     hint: total + " ÷ " + people + " = ?", key: "wp:div:" + total + "/" + people
   };
 }
@@ -3729,7 +3733,7 @@ function wpTwoStep() {
   const answer = a - b + c;
   return {
     type: "word", template: "twoStep", a: a, b: b, c: c, answer: answer,
-    text: nm.n + nm.j + " 상자에 " + it.n + it.j + " " + a + it.u + " 있었어요. 그중 " + b + it.u + "를 친구에게 주고, " + c + it.u + "를 새로 받았어요. 지금 상자에는 " + it.n + it.j + " 몇 " + it.u + " 있을까요?",
+    text: nm.n + nm.j + " 상자에 " + it.n + it.j + " " + a + it.u + " 있었어요. 그중 " + b + it.u + it.r + " 친구에게 주고, " + c + it.u + it.r + " 새로 받았어요. 지금 상자에는 " + it.n + it.j + " 몇 " + it.u + " 있을까요?",
     hint: a + " − " + b + " + " + c + " = ?", key: "wp:two:" + a + "-" + b + "+" + c
   };
 }
@@ -3738,14 +3742,14 @@ function wpReverse() {
     const x = genRint(5, 40), ans = genRint(10, 80), sum = x + ans;
     return {
       type: "word", template: "reverse", subType: "add", x: x, sum: sum, answer: ans,
-      text: "어떤 수에 " + x + "를 더했더니 " + sum + wpNumParticle(sum) + " 되었어요. 어떤 수는 얼마일까요?",
+      text: "어떤 수에 " + x + wpNumObjParticle(x) + " 더했더니 " + sum + wpNumParticle(sum) + " 되었어요. 어떤 수는 얼마일까요?",
       hint: sum + " − " + x + " = ?", key: "wp:rev:add:" + sum + "-" + x
     };
   }
   const x = genRint(5, 25), ans = genRint(x + 5, 90), diff = ans - x;
   return {
     type: "word", template: "reverse", subType: "sub", x: x, diff: diff, answer: ans,
-    text: "어떤 수에서 " + x + "를 뺐더니 " + diff + wpNumParticle(diff) + " 되었어요. 어떤 수는 얼마일까요?",
+    text: "어떤 수에서 " + x + wpNumObjParticle(x) + " 뺐더니 " + diff + wpNumParticle(diff) + " 되었어요. 어떤 수는 얼마일까요?",
     hint: diff + " + " + x + " = ?", key: "wp:rev:sub:" + diff + "+" + x
   };
 }
