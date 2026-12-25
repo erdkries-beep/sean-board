@@ -1310,6 +1310,18 @@ html, body {
 .levelup-lv { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(19px, 5.6vw, 24px); color: #12335C; line-height: 1.25; word-break: keep-all; overflow-wrap: anywhere; }
 .levelup-banner { padding: 8px 12px; border-radius: 14px; background: #FFF3BF; border: 2px solid #E0A800; color: #7A5200; font-size: clamp(13px, 4vw, 16px); font-weight: 900; line-height: 1.35; word-break: keep-all; }
 .levelup-next { font-size: 12.5px; font-weight: 800; color: #1B4F9C; }
+/* ===== v3.5: 🔥 올클리어 열공 보너스 타임 — 슬림 바 · 보너스 칩 · OPEN 팝업 ===== */
+.bonus-bar { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; padding: 6px 10px; border-radius: 12px; border: 2px solid #FFD43B; background: linear-gradient(135deg, #FFF9E6 0%, #FFE8CC 100%); color: #7A3E00; box-shadow: 0 2px 0 #E0A800; min-width: 0; }
+.bonus-bar-title { flex: 1 1 auto; min-width: 0; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(12.5px, 3.6vw, 15px); font-weight: 800; line-height: 1.22; word-break: keep-all; overflow-wrap: anywhere; }
+.bonus-bar-sub { flex: 0 1 auto; min-width: 0; font-size: clamp(10.5px, 3vw, 12px); font-weight: 800; color: #A85B00; white-space: nowrap; }
+.bonus-chip-row { flex-shrink: 0; display: flex; justify-content: flex-end; min-width: 0; }
+.bonus-chip { display: inline-block; max-width: 100%; min-width: 0; padding: 3px 10px; border-radius: 999px; border: 2px solid #FFD43B; background: #FFF3BF; color: #7A3E00; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(11.5px, 3.2vw, 13px); font-weight: 800; line-height: 1.22; white-space: nowrap; word-break: keep-all; box-shadow: 0 2px 0 #E0A800; }
+.bonus-chip.pop, .bonus-bar.pop { animation: bonusPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes bonusPop { 0% { transform: scale(0.92); } 50% { transform: scale(1.06); } 100% { transform: scale(1); } }
+.bonus-hint { flex-shrink: 0; padding: 4px 9px; border-radius: 10px; background: var(--card-soft); border: 1.5px dashed #E0A800; color: #8A6410; font-size: clamp(10.5px, 3vw, 12px); font-weight: 700; line-height: 1.25; text-align: center; word-break: keep-all; overflow-wrap: anywhere; }
+.bonus-open-card { cursor: pointer; }
+.bonus-open-emoji { font-size: 52px; line-height: 1.05; }
+@media (prefers-reduced-motion: reduce) { .bonus-chip.pop, .bonus-bar.pop { animation: none; } }
 </style>
 </head>
 <body>
@@ -1917,7 +1929,7 @@ function calcPoints(stateMap) {
   const cp = bonusPts(s, "comic");
   const lp = bonusPts(s, "love");
   const dp = bonusPts(s, "dad");
-  let daily = 0, bookN = 0, comicN = 0, loveN = 0, dadN = 0, box = 0, mgp = 0, egp = 0, wgp = 0, engChkN = 0, padj = 0;
+  let daily = 0, bookN = 0, comicN = 0, loveN = 0, dadN = 0, box = 0, mgp = 0, egp = 0, wgp = 0, bpall = 0, engChkN = 0, padj = 0;
   Object.keys(s).forEach(function (k) {
     const v = String(s[k]);
     if (k.indexOf("daily_") === 0 && v === "1" && /^daily_\d{4}-\d{2}-\d{2}_/.test(k)) {
@@ -1941,14 +1953,15 @@ function calcPoints(stateMap) {
     if (/^mgp_\d{4}-\d{2}-\d{2}$/.test(k)) { mgp += _intVal(v); return; }
     if (/^egp_\d{4}-\d{2}-\d{2}$/.test(k)) { egp += _intVal(v); return; }
     if (/^wgp_\d{4}-\d{2}-\d{2}$/.test(k)) { wgp += _intVal(v); return; }
+    if (/^bp_\d{4}-\d{2}-\d{2}$/.test(k)) { bpall += _intVal(v); return; }   // v3.5 🔥 열공 보너스(무한)
     if (k.indexOf("padj_") === 0) { padj += _intVal(String(v).split(":")[0]); return; }
   });
   const bonus = bookN * bp + comicN * cp + loveN * lp + dadN * dp;
   const engReview = engChkN * engReviewPts(s);
-  const total = daily + bonus + box + mgp + egp + wgp + engReview + padj;
+  const total = daily + bonus + box + mgp + egp + wgp + bpall + engReview + padj;
   let spent = 0;
   cpnList(s).forEach(function (c) { if (c.state === "req" || c.state === "used") spent += c.cost; });
-  return { daily: daily, bonus: bonus, box: box, mgp: mgp, egp: egp, wgp: wgp, engReview: engReview, padj: padj, total: total, spent: spent, available: total - spent };
+  return { daily: daily, bonus: bonus, box: box, mgp: mgp, egp: egp, wgp: wgp, bonusAll: bpall, engReview: engReview, padj: padj, total: total, spent: spent, available: total - spent };
 }
 function subjectDayDone(s, sub, day) {
   const st = s || {};
@@ -2161,6 +2174,13 @@ function pointsLedger(stateMap) {
       if (!m) return;
       const amt = _intVal(v);
       if (amt) out.push({ ts: dateKeyTs(m[1]) + 3, date: m[1], label: "문장제 도전!", amount: amt, kind: "word" });
+      return;
+    }
+    if (k.indexOf("bp_") === 0) {   // v3.5 🔥 올클리어 열공 보너스
+      const m = k.match(/^bp_(\d{4}-\d{2}-\d{2})$/);
+      if (!m) return;
+      const amt = _intVal(v);
+      if (amt) out.push({ ts: dateKeyTs(m[1]) + 3, date: m[1], label: "🔥 열공 보너스", amount: amt, kind: "bonus_all" });
       return;
     }
     if (k.indexOf("padj_") === 0) {
@@ -3827,7 +3847,7 @@ function calcStudyXp(stateMap) {
   const s = stateMap || {};
   const bp = bonusPts(s, "book");
   const cp = bonusPts(s, "comic");
-  let routine = 0, bookN = 0, comicN = 0, box = 0, mgp = 0, egp = 0, wgp = 0, engChkN = 0, diaCount = 0;
+  let routine = 0, bookN = 0, comicN = 0, box = 0, mgp = 0, egp = 0, wgp = 0, bpall = 0, engChkN = 0, diaCount = 0;
   Object.keys(s).forEach(function (k) {
     const v = String(s[k]);
     if (k.indexOf("daily_") === 0 && v === "1" && /^daily_\d{4}-\d{2}-\d{2}_/.test(k)) {
@@ -3849,9 +3869,10 @@ function calcStudyXp(stateMap) {
     if (/^mgp_\d{4}-\d{2}-\d{2}$/.test(k)) { mgp += _intVal(v); return; }
     if (/^egp_\d{4}-\d{2}-\d{2}$/.test(k)) { egp += _intVal(v); return; }
     if (/^wgp_\d{4}-\d{2}-\d{2}$/.test(k)) { wgp += _intVal(v); return; }
+    if (/^bp_\d{4}-\d{2}-\d{2}$/.test(k)) { bpall += _intVal(v); return; }   // v3.5 🔥 열공 보너스 = 순수 공부 노력 → XP 포함
     if (k.indexOf("dia_w_") === 0) { const wk = k.slice(6); if (/^\d{8}$/.test(wk) && v === "1") diaCount++; return; }
   });
-  const studyPts = Math.max(0, routine + bookN * bp + comicN * cp + box + mgp + egp + wgp + engChkN * engReviewPts(s));
+  const studyPts = Math.max(0, routine + bookN * bp + comicN * cp + box + mgp + egp + wgp + bpall + engChkN * engReviewPts(s));
   const diaBonusXp = Math.max(0, diaCount * LEVEL_DIA_XP);
   return { xp: studyPts + diaBonusXp, studyPts: studyPts, diaBonusXp: diaBonusXp, diaCount: diaCount };
 }
@@ -4537,7 +4558,7 @@ const CFG = {
   last: "seanboard_last_sync",
   hanjaStart: "seanboard_hanja_start"   // 이 기기 전용 표시 설정 (동기화 대상 아님)
 };
-const FLAG_PREFIXES = ["daily_", "chk_eng_", "star_", "box_", "mgp_", "mgc_", "wgp_", "wgc_", "egp_", "cpn_", "cpnp_", "padj_", "def_", "ad_", "cd_", "carry_", "bonus_", "cfg_", "wk_", "dia_", "dia_sp_", "gt_", "gt_auto_", "em_", "eng_book", "eng_off_", "note_", "ytgate_", "ccgate_", "lv_", "draw_", "rstart"];
+const FLAG_PREFIXES = ["daily_", "chk_eng_", "star_", "box_", "mgp_", "mgc_", "wgp_", "wgc_", "egp_", "bp_", "cpn_", "cpnp_", "padj_", "def_", "ad_", "cd_", "carry_", "bonus_", "cfg_", "wk_", "dia_", "dia_sp_", "gt_", "gt_auto_", "em_", "eng_book", "eng_off_", "note_", "ytgate_", "ccgate_", "lv_", "draw_", "rstart"];
 
 function isFlagKey(k) {
   for (let i = 0; i < FLAG_PREFIXES.length; i++) {
@@ -4757,7 +4778,14 @@ const state = {
   // v3.1 즉석 혼합 영어 (card · quiz · spell · sent · gram)
   mixQueue: [], mixPos: 0, mixMode: "", mixItem: null, mixAllDone: false, mixCardFlip: false, mixAnswered: 0, mixCorrect: 0,
   comboFlash: "",
-  engAutoTimer: null   // v3.3.1: 영어 정답 후 2.3초 자동 다음 문제 타이머 (하나만 유지 · 탭/뷰/문제 이동 시 취소)
+  engAutoTimer: null,  // v3.3.1: 영어 정답 후 2.3초 자동 다음 문제 타이머 (하나만 유지 · 탭/뷰/문제 이동 시 취소)
+  // v3.5: 🔥 올클리어 열공 보너스 타임 (진행 mod 3 은 로컬 seanboard_bc_<날짜> · bp_<날짜> 만 동기화)
+  cardShownAt: 0, cardShownKey: "",
+  mixLoadSeq: 0, cardsLoadSeq: 0,
+  lastBonusCardId: "", lastBonusCardIdDay: "",
+  bonusQuizSeq: 0, lastBonusQuizSeq: -1,
+  bonusFlash: "", bonusFlashSeq: 0,
+  bonusOpenPreviewShown: false
 };
 
 // v3.1: 아이 화면은 항상 6권 전체("__all")에서 고르게 출제
@@ -5001,6 +5029,7 @@ function renderMasteredCard(modeLabel) {
 }
 function prepareSpell(w) {
   clearEngAutoTimer();
+  state.bonusQuizSeq = (state.bonusQuizSeq || 0) + 1;   // v3.5: 문제 인스턴스 구분 토큰
   state.spellTarget = Array.from(w.en, ch => ({ ch, isSpace: ch === " " }));
   state.spellSlots = state.spellTarget.map(l => (l.isSpace ? { isSpace: true } : null));
   const pool = state.spellTarget.filter(l => !l.isSpace).map(l => l.ch);
@@ -5012,6 +5041,7 @@ function prepareSpell(w) {
 }
 function prepareQuiz(w) {
   clearEngAutoTimer();
+  state.bonusQuizSeq = (state.bonusQuizSeq || 0) + 1;   // v3.5: 문제 인스턴스 구분 토큰
   const seen = new Set([w.id]);
   const others = [];
   BOOKS.forEach(b => b.words.forEach(x => { if (!seen.has(x.id)) { seen.add(x.id); others.push(x); } }));
@@ -5021,6 +5051,7 @@ function prepareQuiz(w) {
 }
 function prepareSentence(s) {
   clearEngAutoTimer();
+  state.bonusQuizSeq = (state.bonusQuizSeq || 0) + 1;   // v3.5: 문제 인스턴스 구분 토큰
   state.sentPicked = [];
   state.sentTiles = shuffle(s.words).map((text, i) => ({ id: i, text, used: false }));
   state.sentState = "idle";
@@ -5028,6 +5059,7 @@ function prepareSentence(s) {
 }
 function prepareGrammar(g) {
   clearEngAutoTimer();
+  state.bonusQuizSeq = (state.bonusQuizSeq || 0) + 1;   // v3.5: 문제 인스턴스 구분 토큰
   state.gramChoices = shuffle(g.choices.map((text, i) => ({ text, ok: i === g.ans })));
   state.gramPicked = null;
   state.engAward = null;
@@ -5071,6 +5103,7 @@ function startCards() {
   state.items = bookRoundRobinAllWords(readLocalFlags());
   state.idx = 0;
   state.cardFlip = false;
+  state.cardsLoadSeq = (state.cardsLoadSeq || 0) + 1;
   render();
 }
 /* ----- 문법 퀴즈 (v3) ----- */
@@ -5140,6 +5173,7 @@ function loadMixedAt(pos) {
   const q = state.mixQueue[pos];
   if (!q) { state.mixItem = null; return; }
   state.mixPos = pos;
+  state.mixLoadSeq = (state.mixLoadSeq || 0) + 1;
   state.mixMode = q.mode;
   state.mixItem = q.item;
   state.mixCardFlip = false;
@@ -5212,13 +5246,18 @@ function renderMixedCard() {
   const w = state.mixItem;
   const st = readLocalFlags();
   const today = todayKey();
+  const allClear = isAllClearToday(st, today);
+  const cardKey = "mixed:" + (state.mixLoadSeq || 0) + ":" + w.id;
+  if (state.cardShownKey !== cardKey) { state.cardShownKey = cardKey; state.cardShownAt = Date.now(); }   // v3.5: 카드 보여준 시각 (1.5초 가드)
   const flipped = !!state.mixCardFlip;
   const doneToday = storeGet(engDoneKey("card", w.id)) === "1";
   let ackLocked = false;   // v3.3.1 P0: '알겠어요! 다음 →' 연타해도 한 장은 한 번만 처리 (다음 카드로 넘어가고 중복 채점 X)
   const ack = () => {
     if (ackLocked || state.mixItem !== w) return;
     ackLocked = true;
+    const allClearBefore = isAllClearToday(readLocalFlags(), today);
     const res = awardEasy("card", w.id);
+    tryBonusCard(w, allClearBefore);   // v3.5: 🔥 보너스 타임 — 1.5초 이상 봤고 바로 전 카드와 다른 단어만 +1 진행
     state.mixAnswered++; state.mixCorrect++;
     playTone("ok");
     mixedNext();            // v3.3.1 P0: 실제로 다음 카드로 넘어가도록 render() → mixedNext()
@@ -5244,7 +5283,7 @@ function renderMixedCard() {
       flipped ? el("div", { class: "mix-card-ko", text: w.ko }) : null,
       w.tip ? el("span", { class: "badge-note", text: w.tip }) : null
     ]),
-    el("div", { class: "feedback " + (doneToday ? "pass" : "ok"), text: doneToday ? "오늘 이미 본 단어예요 · 콤보는 새 단어일 때만 올라가요" : "뜻을 떠올렸다면 알겠어요! 콤보 +1" }),
+    el("div", { class: "feedback " + ((doneToday && !allClear) ? "pass" : "ok"), text: allClear ? ((doneToday ? "이미 본 단어도 🔥 보너스 타임엔 OK! " : "") + "1.5초 이상 보고 누르면 보너스 진행 +1") : (doneToday ? "오늘 이미 본 단어예요 · 콤보는 새 단어일 때만 올라가요" : "뜻을 떠올렸다면 알겠어요! 콤보 +1") }),
     el("div", { class: "action-row" }, [
       el("button", { class: "btn btn-primary", id: "mixCardNextBtn", text: "알겠어요! 다음 →", onclick: ack }),
       el("button", { class: "btn btn-secondary", id: "engPassBtn", text: "패스 →", title: "모르는 단어는 넘어가요 (0P)", onclick: pass })
@@ -5354,6 +5393,129 @@ function mathRemainingToday(stateMap, today) {
 }
 function navRemainLabel(rem) { return rem > 0 ? (rem + "P 남음") : "완료 ✓"; }
 
+// ===== v3.5: 🔥 올클리어 열공 보너스 타임 — 3탭 모두 '완료 ✓'(0P 남음)면 단어카드·영어·연산 3개마다 +1P 무한 적립 =====
+//   · 조건: 오늘 과제 0P + 영어 상한 달성 + 연산·문장제 상한 달성 (자율 보너스·영어 리뷰는 빼요)
+//   · 동기화 키: bp_<YYYY-MM-DD> (FLAG_PREFIXES 등록 · Sheets 안전) — 진행도 mod 3 은 로컬 seanboard_bc_<날짜> 로만 저장
+const BONUS_ALL_EVERY = 3;
+const BONUS_CARD_MIN_MS = 1500;
+function isAllClearToday(stateMap, today) {
+  const s = stateMap || {};
+  const day = (today && /^\d{4}-\d{2}-\d{2}$/.test(String(today))) ? String(today) : todayKey();
+  return todayRemainingPoints(s, day) === 0 && englishRemainingToday(s, day) === 0 && mathRemainingToday(s, day) === 0;
+}
+function bonusProgressKey(today) { return "seanboard_bc_" + today; }
+function bonusProgressToday(today) {
+  const day = today || todayKey();
+  const n = _intVal(storeGet(bonusProgressKey(day)));
+  return (n === 1 || n === 2) ? n : 0;
+}
+function bonusPointsToday(stateMap, today) {
+  const s = stateMap || {};
+  const day = today || todayKey();
+  return Math.max(0, _intVal(s["bp_" + day]));
+}
+function bonusLastCardKey(today) { return "seanboard_bonus_card_" + today; }
+// 유효한 열공 완료 1개 기록 → 3개마다 +1P (bp_<날짜>). allClearBefore 를 넘기면 그 시점 판정을 그대로 써요.
+function recordBonusAll(today, allClearBefore) {
+  const day = today || todayKey();
+  const allClear = (typeof allClearBefore === "boolean") ? allClearBefore : isAllClearToday(readLocalFlags(), day);
+  if (!allClear) return { counted: false, progress: bonusProgressToday(day), awarded: 0 };
+  const next = bonusProgressToday(day) + 1;
+  if (next >= BONUS_ALL_EVERY) {
+    storeSet(bonusProgressKey(day), "0");
+    const st = readLocalFlags();
+    const total = Math.max(0, _intVal(st["bp_" + day])) + 1;
+    setVal("bp_" + day, String(total));
+    state.bonusFlash = "pop";
+    state.bonusFlashSeq = (state.bonusFlashSeq || 0) + 1;
+    const seq = state.bonusFlashSeq;
+    if (typeof showPointPop === "function") showPointPop(1, "🔥 열공 보너스", true);
+    setTimeout(function () {
+      if (state.bonusFlash === "pop" && state.bonusFlashSeq === seq) { state.bonusFlash = ""; render(); }
+    }, 1400);
+    return { counted: true, progress: 0, awarded: 1, total: total };
+  }
+  storeSet(bonusProgressKey(day), String(next));
+  return { counted: true, progress: next, awarded: 0 };
+}
+// 단어 카드 1장 보너스 판정 — 1.5초 이상 봤고 · 바로 전 보너스 카드와 다른 단어일 때만 (이미 본 단어도 보너스 타임엔 OK)
+function tryBonusCard(w, allClearBefore) {
+  const today = todayKey();
+  const allClear = (typeof allClearBefore === "boolean") ? allClearBefore : isAllClearToday(readLocalFlags(), today);
+  if (!allClear) return { counted: false, reason: "not_all_clear", progress: bonusProgressToday(today), awarded: 0 };
+  const id = (w && w.id) ? String(w.id) : "";
+  if (!id) return { counted: false, reason: "no_id", progress: bonusProgressToday(today), awarded: 0 };
+  if (Date.now() - (Number(state.cardShownAt) || 0) < BONUS_CARD_MIN_MS) {
+    showToast("천천히 1.5초 이상 보고 눌러요!", "warn");
+    return { counted: false, reason: "too_fast", progress: bonusProgressToday(today), awarded: 0 };
+  }
+  const lastId = state.lastBonusCardId || storeGet(bonusLastCardKey(today)) || "";
+  if (lastId && lastId === id) return { counted: false, reason: "same_card", progress: bonusProgressToday(today), awarded: 0 };
+  state.lastBonusCardId = id;
+  state.lastBonusCardIdDay = today;
+  storeSet(bonusLastCardKey(today), id);
+  return recordBonusAll(today, true);
+}
+// 영어 퀴즈(뜻/스펠링/문장/문법) 정답 1문제당 1회 — 같은 문제 인스턴스 중복 카운트 방지
+function recordEnglishBonusOnce(mode, itemId, allClearBefore) {
+  const tok = state.bonusQuizSeq || 0;
+  if (state.lastBonusQuizSeq === tok) return { counted: false, reason: "same_instance", progress: bonusProgressToday(todayKey()), awarded: 0 };
+  state.lastBonusQuizSeq = tok;
+  return recordBonusAll(todayKey(), allClearBefore);
+}
+function closeBonusOpenModal() {
+  const m = document.getElementById("bonusOpenModal");
+  if (m && m.parentNode) m.parentNode.removeChild(m);
+  render();
+}
+function showBonusOpenBanner() {
+  try {
+    if (document.getElementById("bonusOpenModal")) return;
+    const card = el("div", { class: "att-greet-card bonus-open-card", role: "dialog", "aria-modal": "true", "aria-label": "올클리어 열공 보너스 타임" }, [
+      el("div", { class: "bonus-open-emoji", text: "🔥" }),
+      el("div", { class: "att-greet-title", id: "bonusOpenTitle", text: "🔥 올클리어! 열공 보너스 타임 OPEN!" }),
+      el("div", { class: "att-greet-sub", id: "bonusOpenSub", text: "단어카드 · 영어 · 연산 3개마다 +1P 계속 벌 수 있어요!" }),
+      el("div", { class: "att-greet-close", text: "탭해서 닫기" })
+    ]);
+    const wrap = el("div", { class: "att-greet bonus-open-overlay", id: "bonusOpenModal", onclick: closeBonusOpenModal }, [card]);
+    document.body.appendChild(wrap);
+  } catch (e) {}
+}
+// 하루 1번만 OPEN 축하 팝업 (localStorage["seanboard_bonus_open_<날짜>"] — 동기화 키 아님 · PREVIEW 는 메모리만)
+function maybeBonusOpenPopup() {
+  const today = todayKey();
+  if (!isAllClearToday(readLocalFlags(), today)) return false;
+  if (PREVIEW) {
+    if (state.bonusOpenPreviewShown) return false;
+    state.bonusOpenPreviewShown = true;
+  } else {
+    const key = "seanboard_bonus_open_" + today;
+    if (storeGet(key) === "1") return false;
+    storeSet(key, "1");
+  }
+  showBonusOpenBanner();
+  return true;
+}
+function renderBonusBar() {
+  const today = todayKey();
+  if (!isAllClearToday(readLocalFlags(), today)) return null;
+  const prog = bonusProgressToday(today);
+  const got = bonusPointsToday(readLocalFlags(), today);
+  const flash = state.bonusFlash === "pop";
+  if (state.tab === "check") {
+    return el("div", { class: "bonus-bar" + (flash ? " pop" : ""), id: "bonusTodayBar" }, [
+      el("span", { class: "bonus-bar-title", id: "bonusBarTitle", text: "🔥 올클리어! 열공 보너스 타임" }),
+      el("span", { class: "bonus-bar-sub", id: "bonusBarSub", text: "오늘 +" + got + "P · 진행 " + prog + "/3" })
+    ]);
+  }
+  if (state.tab === "eng" || state.tab === "math") {
+    return el("div", { class: "bonus-chip-row" }, [
+      el("span", { class: "bonus-chip" + (flash ? " pop" : ""), id: "bonusChip", text: flash ? "🔥 보너스 팡! +1P!" : ("🔥 보너스 " + prog + "/3 (+1P)") })
+    ]);
+  }
+  return null;
+}
+
 function renderTabs() {
   const st = readLocalFlags();
   const today = todayKey();
@@ -5365,6 +5527,7 @@ function renderTabs() {
   const remToday = todayRemainingPoints(st, today);
   const remEng = englishRemainingToday(st, today);
   const remMath = mathRemainingToday(st, today);
+  const bonusTitle = isAllClearToday(st, today) ? " · 🔥 열공 보너스 타임 진행 중!" : "";
   const tabs = [
     { id: "check", main: "오늘", sub: navRemainLabel(remToday), title: "오늘 남은 과제 포인트 (보너스·영어 리뷰 별도)" },
     { id: "eng", main: "영어", sub: navRemainLabel(remEng), title: "오늘 영어 남은 포인트 (하루 최대 " + englishDailyCap(st) + "P)" },
@@ -5372,7 +5535,7 @@ function renderTabs() {
   ];
   return el("div", { class: "nav-tabs" }, tabs.map(t => el("button", {
     class: "nav-tab" + (state.tab === t.id ? " active" : ""),
-    title: t.title,
+    title: t.title + bonusTitle,
     onclick: () => {
       clearEngAutoTimer();   // v3.3.1: 탭 이동 시 예약된 자동 다음 문제 취소
       const wasSame = state.tab === t.id;
@@ -5525,7 +5688,11 @@ function renderGrammar() {
             if (answered) return;
             state.gramPicked = i;
             const isOk = !!c.ok;
-            if (isOk) { state.score++; playTone("ok"); state.engAward = awardModePoint("gram", g.id); bumpMastery(g.id); }
+            if (isOk) {
+              const allClearBefore = isAllClearToday(readLocalFlags(), todayKey());
+              state.score++; playTone("ok"); state.engAward = awardModePoint("gram", g.id); bumpMastery(g.id);
+              recordEnglishBonusOnce("gram", g.id, allClearBefore);
+            }
             else { state.engAward = null; playTone("bad"); }
             speakEn(correctText);
             render();
@@ -5565,8 +5732,10 @@ function renderSpell() {
   const check = () => {
     const attempt = state.spellSlots.map(s => (s.isSpace ? " " : s.ch)).join("");
     if (attempt === w.en) {
+      const allClearBefore = isAllClearToday(readLocalFlags(), todayKey());
       state.spellState = "ok"; state.score++; setFlag("star_" + w.id, true); playTone("ok");
       state.engAward = awardModePoint("spell", w.id, spellPenalty, spellHintCount);
+      recordEnglishBonusOnce("spell", w.id, allClearBefore);
       bumpMastery(w.id);
       speakEn(w.en);
       render();
@@ -5693,10 +5862,12 @@ function renderQuiz() {
           class: cls, text: c.en, disabled: ans,
           onclick: () => {
             if (ans) return;
+            const allClearBefore = (c.id === w.id) ? isAllClearToday(readLocalFlags(), todayKey()) : false;
             state.quizPicked = c.id;
             if (c.id === w.id) {
               state.score++; setFlag("star_" + w.id, true); playTone("ok");
               state.engAward = awardModePoint("quiz", w.id);
+              recordEnglishBonusOnce("quiz", w.id, allClearBefore);
               if (mixed && state.engAward && state.engAward.pts > 0) state.comboFlash = "pop";
               bumpMastery(w.id);
               render();
@@ -5768,8 +5939,10 @@ function renderSentence() {
           t.used = true; state.sentPicked.push({ text: t.text, tileId: t.id }); state.sentState = "idle"; playTone("tap");
           if (state.sentPicked.length === s.words.length) {
             if (state.sentPicked.map(x => x.text).join(" ") === s.words.join(" ")) {
+              const allClearBefore = isAllClearToday(readLocalFlags(), todayKey());
               state.sentState = "ok"; state.score++; playTone("ok");
               state.engAward = awardModePoint("sentence", s.id);
+              recordEnglishBonusOnce("sentence", s.id, allClearBefore);
               bumpMastery(s.id);
               speakEn(sentenceTxt);
               render();
@@ -5797,6 +5970,8 @@ function renderSentence() {
 function renderCards() {
   if (!state.items.length) return renderMasteredCard("단어 카드");
   const w = state.items[state.idx];
+  const cardKey = "cards:" + (state.cardsLoadSeq || 0) + ":" + w.id;
+  if (state.cardShownKey !== cardKey) { state.cardShownKey = cardKey; state.cardShownAt = Date.now(); }   // v3.5: 카드 보여준 시각 (1.5초 가드)
   const mCnt = emCount(w.id);
   const goal = getMasteryGoal(readLocalFlags());
   const mastered = mCnt >= goal;
@@ -5814,8 +5989,8 @@ function renderCards() {
         : el("div", { class: "flash-sub", text: "눌러서 뜻 보기" })
     ]),
     el("div", { class: "action-row" }, [
-      el("button", { class: "btn btn-secondary", text: "← 이전", onclick: () => { state.idx = (state.idx - 1 + state.items.length) % state.items.length; state.cardFlip = false; render(); } }),
-      el("button", { class: "btn btn-secondary", text: "다음 →", onclick: () => { state.idx = (state.idx + 1) % state.items.length; state.cardFlip = false; render(); } })
+      el("button", { class: "btn btn-secondary", text: "← 이전", onclick: () => { state.idx = (state.idx - 1 + state.items.length) % state.items.length; state.cardFlip = false; state.cardsLoadSeq = (state.cardsLoadSeq || 0) + 1; render(); } }),
+      el("button", { class: "btn btn-secondary", text: "다음 →", onclick: () => { tryBonusCard(w); state.idx = (state.idx + 1) % state.items.length; state.cardFlip = false; state.cardsLoadSeq = (state.cardsLoadSeq || 0) + 1; render(); } })
     ])
   ]);
 }
@@ -6335,6 +6510,7 @@ function renderChecklist() {
   const engNoteNode = el("div", { class: "eng-note-row", text: "교재 복습 · 마감 " + due.dueLabel + "까지 · 완료할 때마다 +" + engPts + "P" });
   const engBlockNodes = [engHeader, engNoteNode, engList];
   const nodes = [];
+  if (!isAllClearToday(st, today)) nodes.push(el("div", { class: "bonus-hint", id: "bonusHint", text: "3탭 모두 완료하면 🔥 무한 보너스 타임!" }));
   if (gitanFormMode && !mathCatDone) {
     nodes.push(el("div", { class: "gt-wrap", id: "gitanTopCard" }, gitanSectionNodes));
   }
@@ -6736,10 +6912,12 @@ function wpCheck(keepFocus) {
     const already = state.wpCounted || getVal(wordDoneKey()) === q.key;   // wp_done: 같은 문제 중복 채점 방지
     if (!already) {
       state.wpCounted = true;
+      const allClearBefore = isAllClearToday(readLocalFlags(), todayKey());
       const want = wordProblemPts(readLocalFlags());
       pts = bumpWordTally(1, want);
       setVal(wordDoneKey(), q.key);
       setGenStreak(getGenStreak() + 1);
+      recordBonusAll(todayKey(), allClearBefore);   // v3.5: 🔥 보너스 타임 — 새로운 문장제 정답 1개
     }
     state.wpLastPts = pts;
     playTone("ok");
@@ -6812,9 +6990,11 @@ function genCheck(keepFocus) {
     state.genPraise = genPick(GEN_PRAISES);
     if (!state.genCounted) {
       state.genCounted = true;
+      const allClearBefore = isAllClearToday(readLocalFlags(), todayKey());
       const want = mathPointsForLevel(state.mathLevel, readLocalFlags());
       pts = bumpMathTally(1, want);
       setGenStreak(getGenStreak() + 1);
+      recordBonusAll(todayKey(), allClearBefore);   // v3.5: 🔥 보너스 타임 — 새로운 연산 정답 1개
     }
     state.genLastPts = pts;
     playTone("ok");
@@ -8372,6 +8552,8 @@ function render() {
   if (PREVIEW) root.appendChild(el("div", { class: "preview-bar", text: "👀 미리보기 (풀어 봐도 저장·동기화 안 돼요)" }));
   root.appendChild(renderTop());
   root.appendChild(renderTabs());
+  const bonusBarNode = renderBonusBar();   // v3.5: 🔥 올클리어 열공 보너스 타임 (3탭 모두 완료 ✓ 일 때만)
+  if (bonusBarNode) root.appendChild(bonusBarNode);
 
   const stage = el("div", { class: "stage" });
   if (state.tab === "check") stage.appendChild(renderChecklist());
@@ -8395,6 +8577,7 @@ function render() {
   lastRenderSig = sig;
   if (!PREVIEW) requestGiftPopup();
   if (!PREVIEW) levelAfterRender();
+  maybeBonusOpenPopup();   // v3.5: 하루 1번 올클리어 OPEN 축하 팝업 (PREVIEW 는 메모리 1회)
 }
 
 const urlCfgApplied = applyUrlConfig();
