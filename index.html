@@ -5067,7 +5067,7 @@ function mathRemainingToday(stateMap, today) {
   const day = (today && /^\d{4}-\d{2}-\d{2}$/.test(String(today))) ? String(today) : todayKey();
   return Math.max(0, mathTabTotalPts(s) - (_intVal(s["mgp_" + day]) + _intVal(s["wgp_" + day])));
 }
-function navRemainLabel(rem) { return rem > 0 ? ("남은 " + rem + "P") : "완료 ✓"; }
+function navRemainLabel(rem) { return rem > 0 ? (rem + "P 남음") : "완료 ✓"; }
 
 function renderTabs() {
   const st = readLocalFlags();
