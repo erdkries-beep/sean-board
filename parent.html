@@ -106,6 +106,21 @@ input:focus { border-color: var(--blue-btn); background: var(--card); }
 .toast.ok { background: #0B7A5E; }
 .toast.bad { background: #B3392F; }
 .toast.warn { background: #8A6410; }
+
+/* ===== v2: 주간 다이아 관리 ===== */
+.dia-top { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.dia-cell { display: flex; flex-direction: column; gap: 2px; padding: 8px 9px; border-radius: 12px; background: var(--card-soft); border: 2px solid var(--line); }
+.dia-big { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 21px; color: #1B4F9C; line-height: 1.15; }
+.dia-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.dia-day { padding: 4px 0; border-radius: 9px; background: var(--card-soft); border: 1.5px solid var(--line); text-align: center; font-size: 10.5px; font-weight: 800; color: var(--ink-muted); line-height: 1.25; }
+.dia-day.ok { background: var(--mint-soft); border-color: var(--mint); color: #0B7A5E; }
+.dia-day.today { box-shadow: 0 0 0 2px var(--tile); }
+.dia-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 9px; border-radius: 11px; background: var(--card-soft); border: 2px solid var(--line); }
+.dia-item.cancel { opacity: 0.55; }
+.dia-item-main { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.dia-item-name { font-size: 12px; font-weight: 800; color: var(--ink); }
+.dia-item-sub { font-size: 10.5px; font-weight: 600; color: var(--ink-muted); }
+.dia-subtitle { margin: 2px 0 0; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 13.5px; color: var(--ink); }
 </style>
 </head>
 <body>
@@ -118,7 +133,7 @@ const CFG = {
   pending: "seanboard_pending",
   last: "seanboard_last_sync"
 };
-const FLAG_PREFIXES = ["daily_", "chk_eng_", "chk_math_", "star_", "box_", "mgp_", "mgc_", "cpn_", "cpnp_", "padj_", "def_", "ad_", "cd_", "carry_", "bonus_", "cfg_", "rstart"];
+const FLAG_PREFIXES = ["daily_", "chk_eng_", "chk_math_", "star_", "box_", "mgp_", "mgc_", "egp_", "cpn_", "cpnp_", "padj_", "def_", "ad_", "cd_", "carry_", "bonus_", "cfg_", "wk_", "dia_", "rstart"];
 const ROUTINES = [
   { id: "epic1", label: "Epic1" },
   { id: "epic2", label: "Epic2" },
@@ -176,8 +191,8 @@ function todayLabel() {
    ===================================================================== */
 const COUPONS = [
   { id: "yt30", name: "유튜브 30분", price: 80, emoji: "📺" },
-  { id: "hanja_skip", name: "오늘 한자 면제", price: 100, emoji: "✏️" },
-  { id: "epic_skip", name: "오늘 에픽 면제", price: 120, emoji: "📚" },
+  { id: "hanja_skip", name: "오늘 한자 면제", price: 30, emoji: "✏️" },
+  { id: "epic_skip", name: "오늘 에픽 면제", price: 60, emoji: "📚" },
   { id: "eng_skip", name: "오늘 윤선생 면제", price: 150, emoji: "🔤" }
 ];
 const SUBJECTS = [
@@ -198,6 +213,58 @@ function cfgNum(stateMap, key, def) {
   return isFinite(n) && n >= 0 ? n : def;
 }
 function routinePts(stateMap) { return cfgNum(stateMap, "cfg_routine", 10); }
+const ROUTINE_IDS = ["epic1", "epic2", "hanja", "guk", "math", "eng"];
+// ×5 스케일 확정 기본값 (한자·에픽 5P, 윤선생 25P, 국어·수학 10P) — parent.html 밸런스 설정에서 언제든 수정
+const ROUTINE_DEFAULTS = { epic1: 5, epic2: 5, hanja: 5, guk: 10, math: 10, eng: 25 };
+const SCALE_DEFAULTS = { cfg_r_epic1: "5", cfg_r_epic2: "5", cfg_r_hanja: "5", cfg_r_guk: "10", cfg_r_math: "10", cfg_r_eng: "25", cpnp_yt30: "80", cpnp_hanja_skip: "30", cpnp_epic_skip: "60", cpnp_eng_skip: "150" };
+function routineDefPts(taskId) {
+  return Object.prototype.hasOwnProperty.call(ROUTINE_DEFAULTS, taskId) ? ROUTINE_DEFAULTS[taskId] : 10;
+}
+function _nonNegIntOrNull(v) {
+  if (v === undefined || v === null || String(v) === "") return null;
+  const n = parseInt(String(v), 10);
+  return (isFinite(n) && n >= 0) ? n : null;
+}
+function routinePtsFor(stateMap, taskId) {
+  const s = stateMap || {};
+  const own = _nonNegIntOrNull(s["cfg_r_" + taskId]);
+  if (own !== null) return own;
+  const legacy = _nonNegIntOrNull(s["cfg_routine"]);
+  if (legacy !== null) return legacy;
+  return routineDefPts(taskId);
+}
+function carryRoutinePts(stateMap, subj) {
+  const s = stateMap || {};
+  if (subj === "epic") {
+    const e2 = _nonNegIntOrNull(s["cfg_r_epic2"]);
+    if (e2 !== null) return e2;
+    return routinePtsFor(s, "epic1");
+  }
+  if (subj === "hanja") return routinePtsFor(s, "hanja");
+  if (subj === "eng") return routinePtsFor(s, "eng");
+  return routinePts(s);
+}
+function dailyTaskPts(stateMap, task) {
+  const t = String(task || "");
+  if (t.indexOf("carry_") === 0) return carryRoutinePts(stateMap, t.slice(6).split("_")[0]);
+  if (ROUTINE_IDS.indexOf(t) !== -1) return routinePtsFor(stateMap, t);
+  return routinePts(stateMap);
+}
+function englishQuizPts(stateMap, mode) {
+  if (mode === "spell") return cfgNum(stateMap, "cfg_e_spell", 2);
+  if (mode === "sentence") return cfgNum(stateMap, "cfg_e_sent", 2);
+  return cfgNum(stateMap, "cfg_e_quiz", 1);
+}
+function seedScaleDefaults(stateMap) {
+  // 아직 값이 없는 키만 ×5 스케일 기본값으로 채움 (이미 저장한 값은 건드리지 않음)
+  const s = stateMap || {};
+  const out = {};
+  Object.keys(SCALE_DEFAULTS).forEach(function (k) {
+    const cur = s[k];
+    if (cur === undefined || cur === null || String(cur) === "") out[k] = SCALE_DEFAULTS[k];
+  });
+  return out;
+}
 function bonusPts(stateMap, kind) {
   return kind === "book" ? cfgNum(stateMap, "cfg_book", 20) : cfgNum(stateMap, "cfg_comic", 5);
 }
@@ -254,7 +321,7 @@ function couponPrice(stateMap, id) {
 }
 function deferralCost(stateMap, subOrSkipId) {
   const skipId = (subOrSkipId === "hanja" || subOrSkipId === "epic" || subOrSkipId === "eng") ? (subOrSkipId + "_skip") : subOrSkipId;
-  return Math.round(couponPrice(stateMap, skipId) / 3);
+  return Math.round(couponPrice(stateMap, skipId) / 2);
 }
 function parsePadjValue(v) {
   const parts = String(v === null || v === undefined ? "" : v).split(":");
@@ -282,13 +349,16 @@ function mathPointsForLevel(level, stateMap) {
 }
 function calcPoints(stateMap) {
   const s = stateMap || {};
-  const rp = routinePts(s);
   const bp = bonusPts(s, "book");
   const cp = bonusPts(s, "comic");
-  let dailyN = 0, bookN = 0, comicN = 0, box = 0, mgp = 0, padj = 0;
+  let daily = 0, bookN = 0, comicN = 0, box = 0, mgp = 0, egp = 0, padj = 0;
   Object.keys(s).forEach(function (k) {
     const v = String(s[k]);
-    if (k.indexOf("daily_") === 0 && v === "1" && /^daily_\d{4}-\d{2}-\d{2}_/.test(k)) { dailyN++; return; }
+    if (k.indexOf("daily_") === 0 && v === "1" && /^daily_\d{4}-\d{2}-\d{2}_/.test(k)) {
+      const m = k.match(/^daily_(\d{4}-\d{2}-\d{2})_(.+)$/);
+      if (m) daily += dailyTaskPts(s, m[2]);
+      return;
+    }
     if (k.indexOf("bonus_") === 0 && v === "1") {
       if (/^bonus_\d{4}-\d{2}-\d{2}_book$/.test(k)) bookN++;
       else if (/^bonus_\d{4}-\d{2}-\d{2}_comic$/.test(k)) comicN++;
@@ -296,14 +366,14 @@ function calcPoints(stateMap) {
     }
     if (/^box_\d{4}-\d{2}-\d{2}$/.test(k)) { box += _intVal(v); return; }
     if (/^mgp_\d{4}-\d{2}-\d{2}$/.test(k)) { mgp += _intVal(v); return; }
+    if (/^egp_\d{4}-\d{2}-\d{2}$/.test(k)) { egp += _intVal(v); return; }
     if (k.indexOf("padj_") === 0) { padj += _intVal(String(v).split(":")[0]); return; }
   });
-  const daily = dailyN * rp;
   const bonus = bookN * bp + comicN * cp;
-  const total = daily + bonus + box + mgp + padj;
+  const total = daily + bonus + box + mgp + egp + padj;
   let spent = 0;
   cpnList(s).forEach(function (c) { if (c.state === "req" || c.state === "used") spent += c.cost; });
-  return { daily: daily, bonus: bonus, box: box, mgp: mgp, padj: padj, total: total, spent: spent, available: total - spent };
+  return { daily: daily, bonus: bonus, box: box, mgp: mgp, egp: egp, padj: padj, total: total, spent: spent, available: total - spent };
 }
 function subjectDayDone(s, sub, day) {
   if (sub.dailyIds) {
@@ -404,7 +474,6 @@ function reconcileRollover(stateMap, today, maxDays) {
 }
 function pointsLedger(stateMap) {
   const s = stateMap || {};
-  const rp = routinePts(s);
   const bp = bonusPts(s, "book");
   const cp = bonusPts(s, "comic");
   const taskNames = { epic1: "Epic 1권", epic2: "Epic 2권", hanja: "한자", guk: "기탄국어", math: "기탄수학", eng: "윤선생 영어" };
@@ -419,7 +488,7 @@ function pointsLedger(stateMap) {
         const parts = m[2].slice(6).split("_");
         nm = "이월 완료 · " + subjName(parts[0]);
       }
-      out.push({ ts: dateKeyTs(m[1]) + 1, date: m[1], label: nm || m[2], amount: rp, kind: "routine" });
+      out.push({ ts: dateKeyTs(m[1]) + 1, date: m[1], label: nm || m[2], amount: dailyTaskPts(s, m[2]), kind: "routine" });
       return;
     }
     if (k.indexOf("bonus_") === 0 && v === "1") {
@@ -440,6 +509,13 @@ function pointsLedger(stateMap) {
       if (!m) return;
       const amt = _intVal(v);
       if (amt) out.push({ ts: dateKeyTs(m[1]) + 3, date: m[1], label: "연산도전! 정답 보너스", amount: amt, kind: "math" });
+      return;
+    }
+    if (k.indexOf("egp_") === 0) {
+      const m = k.match(/^egp_(\d{4}-\d{2}-\d{2})$/);
+      if (!m) return;
+      const amt = _intVal(v);
+      if (amt) out.push({ ts: dateKeyTs(m[1]) + 3, date: m[1], label: "영어 퀴즈", amount: amt, kind: "eng" });
       return;
     }
     if (k.indexOf("padj_") === 0) {
@@ -475,6 +551,160 @@ function pointsLedger(stateMap) {
   return out;
 }
 // [POINTS-END]
+/* [DIAMOND-START] 주간 다이아(💎) 누적 보상 — index.html 과 parent.html 이 완전히 같은 함수를 사용합니다. */
+const DIAMOND_UNIT = 5;
+const DIAMOND_UNIT_WON = 10000;
+const DIAMOND_WEEK_NEED = 5;
+
+function _pad2(n) { return n < 10 ? "0" + n : "" + n; }
+function fmtWon(n) { return String(_intVal(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+function weekStartKey(dateKey) {
+  const p = String(dateKey || "").split("-");
+  if (p.length !== 3) return "";
+  const d = new Date(Date.UTC(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10)));
+  const back = (d.getUTCDay() + 6) % 7;   // 월요일 = 0
+  const m = new Date(d.getTime() - back * 86400000);
+  return "" + m.getUTCFullYear() + _pad2(m.getUTCMonth() + 1) + _pad2(m.getUTCDate());
+}
+function weekStartDateKey(ws) {
+  const t = String(ws || "");
+  if (!/^\d{8}$/.test(t)) return "";
+  return t.slice(0, 4) + "-" + t.slice(4, 6) + "-" + t.slice(6, 8);
+}
+function weekDateKeys(ws) {
+  const base = weekStartDateKey(ws);
+  const out = [];
+  if (!base) return out;
+  for (let i = 0; i < 7; i++) out.push(shiftDateKey(base, i));
+  return out;
+}
+function dailyTaskSubj(taskId) {
+  if (taskId === "epic1" || taskId === "epic2") return "epic";
+  if (taskId === "hanja") return "hanja";
+  if (taskId === "eng") return "eng";
+  return null;
+}
+function subjectBySubj(subj) {
+  for (let i = 0; i < SUBJECTS.length; i++) if (SUBJECTS[i].subj === subj) return SUBJECTS[i];
+  return null;
+}
+function dayQualifiesForWeek(s, day) {
+  for (let i = 0; i < ROUTINE_IDS.length; i++) {
+    const id = ROUTINE_IDS[i];
+    if (String(s["daily_" + day + "_" + id]) === "1") continue;
+    const subj = dailyTaskSubj(id);
+    const sub = subj ? subjectBySubj(subj) : null;
+    if (sub && subjectSkippedOn(s, sub, day)) continue;   // 면제권(req/used) 사용한 날
+    return false;
+  }
+  return true;
+}
+function weekQualifiedDays(s, ws) {
+  const days = weekDateKeys(ws);
+  const out = [];
+  for (let i = 0; i < days.length; i++) if (dayQualifiesForWeek(s, days[i])) out.push(days[i]);
+  return out;
+}
+function parseDiaAdjValue(v) {
+  const parts = String(v === null || v === undefined ? "" : v).split(":");
+  const last = parts.length >= 4 ? parts[parts.length - 1] : "";
+  const canceled = last === "cancel";
+  const end = canceled ? parts.length - 1 : parts.length;
+  return { delta: _intVal(parts[0]), date: parts[1] || "", memo: parts.slice(2, end).join(":") || "", canceled: canceled };
+}
+function makeDiaAdjValue(delta, dateKey, memo) {
+  const m = String(memo === null || memo === undefined ? "" : memo).replace(/[|:\r\n]/g, " ").trim().slice(0, 60);
+  return String(delta) + ":" + dateKey + ":" + (m || "-");
+}
+function setDiaAdjCancelValue(v) {
+  const a = parseDiaAdjValue(v);
+  return String(a.delta) + ":" + a.date + ":" + (a.memo || "-") + ":cancel";
+}
+function parseDiaUseValue(v) {
+  const parts = String(v === null || v === undefined ? "" : v).split(":");
+  const n = _intVal(parts[0]);
+  if (n <= 0) return null;
+  const won = (parts.length >= 3 && String(parts[2]) !== "") ? _intVal(parts[2]) : (Math.floor(n / DIAMOND_UNIT) * DIAMOND_UNIT_WON);
+  return { used: n, date: parts[1] || "", won: won, canceled: parts[3] === "cancel" };
+}
+function makeDiaUseValue(n, dateKey) {
+  return String(n) + ":" + dateKey + ":" + (Math.floor(n / DIAMOND_UNIT) * DIAMOND_UNIT_WON);
+}
+function setDiaUseCancelValue(v) {
+  const u = parseDiaUseValue(v);
+  if (!u) return null;
+  return String(u.used) + ":" + u.date + ":" + u.won + ":cancel";
+}
+function calcDiamonds(flags, today) {
+  const s = flags || {};
+  const day = (today && /^\d{4}-\d{2}-\d{2}$/.test(String(today))) ? String(today) : todayKey();
+  const ws = weekStartKey(day);
+  let weekly = 0, adj = 0, used = 0;
+  const weekKeys = [], adjList = [], useList = [];
+  Object.keys(s).forEach(function (k) {
+    const v = String(s[k]);
+    if (k.indexOf("dia_w_") === 0) {
+      const wk = k.slice(6);
+      if (/^\d{8}$/.test(wk) && v === "1") { weekly += 1; weekKeys.push(wk); }
+      return;
+    }
+    if (k.indexOf("dia_adj_") === 0) {
+      const a = parseDiaAdjValue(v);
+      const m = k.match(/^dia_adj_(\d+)_/);
+      const ts = m ? parseInt(m[1], 10) : (dateKeyTs(a.date) + 6);
+      if (!a.canceled) adj += a.delta;
+      adjList.push({ key: k, ts: ts, delta: a.delta, date: a.date, memo: a.memo, canceled: a.canceled });
+      return;
+    }
+    if (k.indexOf("dia_use_") === 0) {
+      const u = parseDiaUseValue(v);
+      if (!u) return;
+      const m = k.match(/^dia_use_(\d+)_/);
+      const ts = m ? parseInt(m[1], 10) : (dateKeyTs(u.date) + 7);
+      if (!u.canceled) used += u.used;
+      useList.push({ key: k, ts: ts, used: u.used, date: u.date, won: u.won, canceled: u.canceled });
+      return;
+    }
+  });
+  const held = weekly + adj - used;
+  const heldPos = Math.max(0, held);
+  const shoppingWon = Math.floor(heldPos / DIAMOND_UNIT) * DIAMOND_UNIT_WON;
+  const nextNeed = DIAMOND_UNIT - (heldPos % DIAMOND_UNIT);
+  const weekDays = weekDateKeys(ws);
+  const qualified = weekQualifiedDays(s, ws);
+  const gitan = String(s["wk_gitan_" + ws]) === "1";
+  const weekAwarded = String(s["dia_w_" + ws]) === "1";
+  return {
+    today: day, weekStart: ws, weekDays: weekDays, weekQualified: qualified,
+    weekDone: qualified.length, weekNeed: DIAMOND_WEEK_NEED, gitan: gitan, weekAwarded: weekAwarded,
+    weekly: weekly, adj: adj, used: used, held: held, heldPos: heldPos,
+    shoppingWon: shoppingWon, nextNeed: nextNeed,
+    weeks: weekKeys.slice().sort(),
+    adjusts: adjList.sort(function (a, b) { return (b.ts - a.ts) || (a.key < b.key ? 1 : -1); }),
+    uses: useList.sort(function (a, b) { return (b.ts - a.ts) || (a.key < b.key ? 1 : -1); })
+  };
+}
+function reconcileDiamonds(stateMap, today) {
+  const s = stateMap || {};
+  const day = (today && /^\d{4}-\d{2}-\d{2}$/.test(String(today))) ? String(today) : todayKey();
+  const curWs = weekStartKey(day);
+  const weeks = {};
+  Object.keys(s).forEach(function (k) {
+    if (k.indexOf("wk_gitan_") === 0 && String(s[k]) === "1") {
+      const wk = k.slice(9);
+      if (/^\d{8}$/.test(wk)) weeks[wk] = true;
+    }
+  });
+  const writes = {};
+  Object.keys(weeks).forEach(function (ws) {
+    if (String(s["dia_w_" + ws]) === "1") return;
+    if (weekQualifiedDays(s, ws).length >= DIAMOND_WEEK_NEED) writes["dia_w_" + ws] = "1";
+  });
+  return { writes: writes, weekStart: curWs };
+}
+// [DIAMOND-END]
+
+
 
 /* [MERGE-START] 동기화 병합: "1"/"0" 불리언 키와 문자열 값(cpn_/padj_ 등)을 모두 보존 */
 function mergeSyncState(remote, pending, localFlags) {
@@ -761,7 +991,10 @@ function ensureDefaultsAndRollover() {
   if (lsGet("rstart") === null) setVal("rstart", today);
   if (lsGet("padj_start") === null) setVal("padj_start", makePadjValue(300, lsGet("rstart") || today, "시작 기본 포인트"));
   if (lsGet("padj_att_" + ATT_DATE) === null) setVal("padj_att_" + ATT_DATE, makePadjValue(10, ATT_DATE, "오늘 출석 포인트"));
+  const seeds = seedScaleDefaults(readLocalFlags());
+  Object.keys(seeds).forEach(function (k) { setVal(k, seeds[k]); });
   applyRollover(today);
+  applyDiamondAward(today);
   bootDone = true;
 }
 
@@ -777,6 +1010,74 @@ function newPadjKey() {
     if (lsGet(k) === null) return k;
   }
   return k;
+}
+function newDiaKey(prefix) {
+  let k = "";
+  for (let i = 0; i < 6; i++) {
+    k = prefix + Math.floor(Date.now() / 1000) + "_" + rand4();
+    if (lsGet(k) === null) return k;
+  }
+  return k;
+}
+function applyDiamondAward(today) {
+  const st = readLocalFlags();
+  const res = reconcileDiamonds(st, today || todayKey());
+  const keys = Object.keys(res.writes);
+  for (let i = 0; i < keys.length; i++) setVal(keys[i], res.writes[keys[i]]);
+  return keys.length;
+}
+function toggleGitan() {
+  const today = todayKey();
+  const ws = weekStartKey(today);
+  const key = "wk_gitan_" + ws;
+  const on = lsGet(key) !== "1";
+  setVal(key, on ? "1" : "0");
+  const gain = on ? applyDiamondAward(today) : 0;
+  syncNow(false);
+  render();
+  showToast(on ? (gain > 0 ? "기탄숙제 완료! 💎 +1 획득했어요" : "기탄숙제 완료로 체크했어요") : "기탄숙제 완료를 해제했어요", on ? "ok" : "warn");
+}
+function useDiamonds(n) {
+  const today = todayKey();
+  const dia = calcDiamonds(readLocalFlags(), today);
+  if (n <= 0 || n % DIAMOND_UNIT !== 0) return;
+  if (dia.held < n) { showToast("보유 다이아가 " + n + "개보다 적어요", "warn"); return; }
+  const won = Math.floor(n / DIAMOND_UNIT) * DIAMOND_UNIT_WON;
+  if (!window.confirm("💎 " + n + "개를 사용해 " + fmtWon(won) + "원 무한쇼핑권으로 바꿀까요?")) return;
+  setVal(newDiaKey("dia_use_"), makeDiaUseValue(n, today));
+  syncNow(false);
+  render();
+  showToast("무한쇼핑권 " + fmtWon(won) + "원 사용 처리했어요", "ok");
+}
+function adjustDiamonds(sign) {
+  const amtEl = document.getElementById("diaAmt");
+  const memoEl = document.getElementById("diaMemo");
+  let amt = parseInt(amtEl ? amtEl.value : "", 10);
+  const memo = memoEl ? memoEl.value : "";
+  if (!isFinite(amt) || amt <= 0 || amt > 999) { showToast("1~999 사이의 숫자를 넣어 주세요", "warn"); return; }
+  const delta = sign < 0 ? -amt : amt;
+  const today = todayKey();
+  if (delta < 0) {
+    const dia = calcDiamonds(readLocalFlags(), today);
+    if (amt > dia.held) { showToast("보유 다이아(" + dia.held + "개)보다 많이 뺄 수 없어요", "warn"); return; }
+  }
+  const msg = "💎 " + (delta > 0 ? "+" : "") + delta + "개를 " + (delta > 0 ? "줄까요?" : "뺄까요?") + (memo ? "\n메모: " + memo : "");
+  if (!window.confirm(msg)) return;
+  setVal(newDiaKey("dia_adj_"), makeDiaAdjValue(delta, today, memo));
+  syncNow(false);
+  render();
+  showToast("💎 " + (delta > 0 ? "+" : "") + delta + "개 반영했어요", "ok");
+}
+function cancelDiamond(key, kind) {
+  const cur = lsGet(key);
+  if (cur === null) return;
+  if (!window.confirm("이 내역을 취소/환불할까요?\n다이아가 원래대로 돌아와요.")) return;
+  const nv = kind === "use" ? setDiaUseCancelValue(cur) : setDiaAdjCancelValue(cur);
+  if (!nv) return;
+  setVal(key, nv);
+  syncNow(false);
+  render();
+  showToast("취소/환불했어요 — 다이아가 돌아왔어요", "ok");
 }
 
 /* ----- 관리 액션 ----- */
@@ -833,7 +1134,7 @@ function savePrices() {
   render();
 }
 function saveBalanceSettings() {
-  const map = { cfg_routine: 10, cfg_book: 20, cfg_comic: 5, cfg_m_easy: 1, cfg_m_mid: 2, cfg_m_hard: 3 };
+  const map = { cfg_r_epic1: 5, cfg_r_epic2: 5, cfg_r_hanja: 5, cfg_r_guk: 10, cfg_r_math: 10, cfg_r_eng: 25, cfg_e_quiz: 1, cfg_e_spell: 2, cfg_e_sent: 2, cfg_book: 20, cfg_comic: 5, cfg_m_easy: 1, cfg_m_mid: 2, cfg_m_hard: 3 };
   let n = 0;
   Object.keys(map).forEach(function (key) {
     const inp = document.getElementById("cfg_" + key);
@@ -943,6 +1244,7 @@ function buildManage() {
       el("span", { class: "stat-chip ok", text: "루틴 +" + p.daily + "P" }),
       el("span", { class: "stat-chip ok", text: "독서 +" + p.bonus + "P" }),
       el("span", { class: "stat-chip ok", text: "연산 +" + p.mgp + "P" }),
+      el("span", { class: "stat-chip ok", text: "영어 퀴즈 +" + p.egp + "P" }),
       el("span", { class: "stat-chip", text: "상자 " + p.box + "P" }),
       el("span", { class: "stat-chip", text: "조정 " + (p.padj >= 0 ? "+" : "") + p.padj + "P" }),
       el("span", { class: "stat-chip bad", text: "쿠폰/차감 −" + p.spent + "P" })
@@ -951,10 +1253,90 @@ function buildManage() {
     el("div", { class: "muted", text: "독서 보너스: 줄글책 20분 +" + bonusPts(st, "book") + "P · 만화책 20분 +" + bonusPts(st, "comic") + "P · 오늘 상자 " + (boxToday ? "+" + _intVal(boxToday) + "P" : "미오픈") })
   ]);
 
+  const dia = calcDiamonds(st, today);
+  const diaDayLabels = ["월", "화", "수", "목", "금", "토", "일"];
+  const diaDays = el("div", { class: "dia-days" }, dia.weekDays.map(function (d, i) {
+    const okDay = dia.weekQualified.indexOf(d) !== -1;
+    return el("div", { class: "dia-day" + (okDay ? " ok" : "") + (d === today ? " today" : ""), title: d }, [
+      el("span", { text: diaDayLabels[i] }),
+      el("span", { style: "display:block", text: okDay ? "O" : "-" })
+    ]);
+  }));
+  const diaUseBtns = [];
+  for (let dn = DIAMOND_UNIT; dn <= dia.heldPos; dn += DIAMOND_UNIT) {
+    const dWon = Math.floor(dn / DIAMOND_UNIT) * DIAMOND_UNIT_WON;
+    diaUseBtns.push(el("button", {
+      class: "mini-btn ok", style: "flex:1 1 46%", text: (dWon / 10000) + "만원권 (" + dn + "개) 사용",
+      onclick: (function (n2) { return function () { useDiamonds(n2); }; })(dn)
+    }));
+  }
+  const diaHistory = [];
+  dia.uses.forEach(function (u) {
+    diaHistory.push({ key: u.key, ts: u.ts, kind: "use", date: u.date, canceled: u.canceled,
+      main: (u.canceled ? "취소됨 · " : "") + "무한쇼핑권 " + fmtWon(u.won) + "원 사용 (💎 " + u.used + "개)",
+      sub: u.date + " · " + u.key });
+  });
+  dia.adjusts.forEach(function (a) {
+    diaHistory.push({ key: a.key, ts: a.ts, kind: "adj", date: a.date, canceled: a.canceled,
+      main: (a.canceled ? "취소됨 · " : "") + "다이아 조정 " + (a.delta > 0 ? "+" : "") + a.delta + "개" + (a.memo && a.memo !== "-" ? " · " + a.memo : ""),
+      sub: a.date + " · " + a.key });
+  });
+  diaHistory.sort(function (a, b) { return b.ts - a.ts; });
+  const diaRows = diaHistory.slice(0, 30).map(function (h) {
+    const actions = [];
+    if (!h.canceled) actions.push(el("button", { class: "mini-btn warn", text: "취소/환불", onclick: function () { cancelDiamond(h.key, h.kind); } }));
+    const badges = h.canceled ? [el("span", { class: "badge cancel", text: "취소/환불" })] : [];
+    return el("div", { class: "dia-item" + (h.canceled ? " cancel" : "") }, [
+      el("div", { class: "dia-item-main" }, [
+        el("span", { class: "dia-item-name", text: h.main }),
+        el("span", { class: "dia-item-sub", text: h.sub })
+      ]),
+      el("div", { class: "cpn-actions" }, badges.concat(actions))
+    ]);
+  });
+  const diaCard = el("section", { class: "card", id: "diaManage" }, [
+    el("h2", { class: "card-title" }, ["💎 주간 다이아 관리", el("small", { text: "이번 주 " + weekStartDateKey(dia.weekStart) + " (월~일)" })]),
+    el("div", { class: "dia-top" }, [
+      el("div", { class: "dia-cell" }, [
+        el("span", { class: "muted", text: "보유 다이아" }),
+        el("span", { class: "dia-big", text: "💎 " + dia.held + "개" }),
+        el("span", { class: "muted", text: "주간 " + dia.weekly + " + 조정 " + (dia.adj >= 0 ? "+" : "") + dia.adj + " − 사용 " + dia.used })
+      ]),
+      el("div", { class: "dia-cell" }, [
+        el("span", { class: "muted", text: "누적 무한쇼핑권" }),
+        el("span", { class: "dia-big", text: fmtWon(dia.shoppingWon) + "원" }),
+        el("span", { class: "muted", text: "5개마다 +1만원 · 다음 1만원까지 " + dia.nextNeed + "개" })
+      ])
+    ]),
+    diaDays,
+    el("div", { class: "stat-line" }, [
+      el("span", { class: "stat-chip " + (dia.weekDone >= DIAMOND_WEEK_NEED ? "ok" : "warn"), text: "이번 주 과제 " + dia.weekDone + "/" + DIAMOND_WEEK_NEED + "일" }),
+      el("span", { class: "stat-chip " + (dia.gitan ? "ok" : ""), text: "기탄숙제 " + (dia.gitan ? "완료 ✓" : "대기") }),
+      el("span", { class: "stat-chip " + (dia.weekAwarded ? "ok" : ""), text: dia.weekAwarded ? "💎 +1 획득 완료!" : "💎 +1 미획득" })
+    ]),
+    el("button", {
+      class: "btn " + (dia.gitan ? "btn-secondary" : "btn-warn"), id: "gitanBtn",
+      text: dia.gitan ? "기탄숙제 주말 완료 ✓ (눌러서 해제)" : "기탄숙제 주말까지 완료 체크",
+      onclick: toggleGitan
+    }),
+    el("p", { class: "muted", text: "규칙: 한 주(월~일)에 과제 6개를 다 한 날이 5일 이상 + 기탄숙제 완료 → 💎 1개. 이미 획득한 다이아는 체크를 해제해도 유지돼요. 5개마다 1만원 무한쇼핑권, 쓰지 않으면 2만원·3만원으로 누적!" }),
+    el("div", { class: "row" }, diaUseBtns.length ? diaUseBtns : [el("span", { class: "muted", text: "💎 5개부터 1만원 무한쇼핑권으로 바꿀 수 있어요." })]),
+    el("div", { class: "grid2" }, [
+      el("label", { class: "field" }, [el("span", { text: "다이아 조정 수 (±)" }), el("input", { id: "diaAmt", type: "number", inputmode: "numeric", min: "1", max: "999", value: "1" })]),
+      el("label", { class: "field" }, [el("span", { text: "사유 메모 (최대 60자)" }), el("input", { id: "diaMemo", type: "text", maxlength: "60", placeholder: "예: 독서 감사 보너스" })])
+    ]),
+    el("div", { class: "row" }, [
+      el("button", { class: "btn btn-primary", style: "flex:1", text: "💎 + 주기", onclick: function () { adjustDiamonds(1); } }),
+      el("button", { class: "btn btn-secondary", style: "flex:1", text: "💎 − 빼기", onclick: function () { adjustDiamonds(-1); } })
+    ]),
+    el("h3", { class: "dia-subtitle", text: "다이아 내역 (취소/환불 가능)" }),
+    diaRows.length ? el("div", { class: "row", style: "flex-direction:column;align-items:stretch" }, diaRows) : el("p", { class: "empty", text: "아직 다이아 내역이 없어요." })
+  ]);
+
   const carryCard = el("section", { class: "card" }, [
     el("h2", { class: "card-title" }, ["오늘 누적 이월 현황", el("small", { text: "rstart " + (st["rstart"] || "-") })]),
     el("div", { class: "carry-grid" }, todayCarry),
-    el("p", { class: "muted", text: "자정(12시) 전까지 못 하면 면제값 1/3 자동 차감 & 내일 누적 이월! 미룬 날은 오늘 +10P가 없고, 면제권(req/used)을 쓴 날은 이월 0개예요." })
+    el("p", { class: "muted", text: "자정(12시) 전까지 못 하면 면제값 1/2 자동 차감 & 내일 누적 이월! 미룬 날은 오늘 루틴 포인트가 없고, 면제권(req/used)을 쓴 날은 이월 0개예요." })
   ]);
 
   // 최근 7일 표
@@ -1068,13 +1450,22 @@ function buildManage() {
         el("input", { id: "price_" + c.id, type: "number", inputmode: "numeric", min: "1", max: "99999", value: String(couponPrice(st, c.id)) })
       ]);
     })),
-    el("p", { class: "muted", text: "내일로 미루기 가격은 면제권 가격의 1/3로 자동 계산돼요: 한자 " + deferralCost(st, "hanja_skip") + "P · 에픽 " + deferralCost(st, "epic_skip") + "P · 윤선생 " + deferralCost(st, "eng_skip") + "P" }),
+    el("p", { class: "muted", text: "내일로 미루기 가격은 면제권 가격의 1/2로 자동 계산돼요(미루기 = 완료 × 3 · 면제 = 완료 × 6): 한자 " + deferralCost(st, "hanja_skip") + "P · 에픽 " + deferralCost(st, "epic_skip") + "P · 윤선생 " + deferralCost(st, "eng_skip") + "P" }),
     el("button", { class: "btn btn-primary", text: "가격 저장", onclick: savePrices })
   ]);
 
   // 밸런스 설정
+  const rpDefault = routinePts(st);
   const cfgDefs = [
-    { key: "cfg_routine", label: "루틴 1개 완료", def: 10 },
+    { key: "cfg_r_epic1", label: "Epic! 영어책 1권", def: routineDefPts("epic1") },
+    { key: "cfg_r_epic2", label: "Epic! 영어책 2권", def: routineDefPts("epic2") },
+    { key: "cfg_r_hanja", label: "기탄한자 B2 5호 · 1장", def: routineDefPts("hanja") },
+    { key: "cfg_r_guk", label: "기탄국어 F-1 · 2장", def: routineDefPts("guk") },
+    { key: "cfg_r_math", label: "기탄수학 H-1 풀기", def: routineDefPts("math") },
+    { key: "cfg_r_eng", label: "윤선생 영어 복습", def: routineDefPts("eng") },
+    { key: "cfg_e_quiz", label: "영어 뜻 퀴즈 정답", def: 1 },
+    { key: "cfg_e_spell", label: "영어 스펠링 블록 정답", def: 2 },
+    { key: "cfg_e_sent", label: "영어 문장 순서 정답", def: 2 },
     { key: "cfg_book", label: "줄글책 20분", def: 20 },
     { key: "cfg_comic", label: "만화책 20분", def: 5 },
     { key: "cfg_m_easy", label: "연산 쉬움", def: 1 },
@@ -1082,7 +1473,8 @@ function buildManage() {
     { key: "cfg_m_hard", label: "연산 도전", def: 3 }
   ];
   const balanceCard = el("section", { class: "card" }, [
-    el("h2", { class: "card-title", text: "밸런스 설정 (적립 포인트)" }),
+    el("h2", { class: "card-title" }, ["밸런스 설정 (적립 포인트)", el("small", { text: "×5 스케일 · 바로 수정 가능" })]),
+    el("p", { class: "muted", text: "루틴 6개는 과목별로 따로 정해요. ×5 기본값: 한자·에픽 5P, 윤선생 25P, 국어·수학 10P · 면제 = 완료×6, 미루기 = 면제÷2(완료×3). 칸을 비우고 저장하면 예전 통합 루틴 값(" + rpDefault + "P)이나 기본값을 써요." }),
     el("div", { class: "grid3" }, cfgDefs.map(function (d) {
       return el("label", { class: "field" }, [
         el("span", { text: d.label }),
@@ -1127,7 +1519,7 @@ function buildManage() {
   ]);
 
   return el("div", { style: "display:flex;flex-direction:column;gap:10px" }, [
-    summary, carryCard, weekCard, couponCard, adjCard, priceCard, balanceCard, rstartCard, syncCard, ledgerCard
+    summary, diaCard, carryCard, weekCard, couponCard, adjCard, priceCard, balanceCard, rstartCard, syncCard, ledgerCard
   ]);
 }
 function buildPreviewPane() {
@@ -1150,6 +1542,7 @@ function buildPreviewPane() {
   return pane;
 }
 function render() {
+  applyDiamondAward(todayKey());
   const root = document.getElementById("app");
   root.replaceChildren();
   root.appendChild(renderHeader());
