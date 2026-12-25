@@ -1336,6 +1336,34 @@ html, body {
 .bonus-open-card { cursor: pointer; }
 .bonus-open-emoji { font-size: 52px; line-height: 1.05; }
 @media (prefers-reduced-motion: reduce) { .bonus-chip.pop, .bonus-bar.pop { animation: none; } }
+/* ===== v3.7.2: 🔥 무한모드(영어+수학 섞어 무한 출제) — 메인 시작 버튼 · 상단 바 · 연습장 ===== */
+.bonus-bar-main { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.bonus-start-btn { flex: 1 1 150px; min-width: 0; min-height: 36px; padding: 5px 12px; border: none; border-radius: 999px; background: linear-gradient(135deg, #FF922B 0%, #F76707 100%); color: #FFFFFF; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(12.5px, 3.7vw, 14.5px); font-weight: 800; line-height: 1.22; word-break: keep-all; white-space: nowrap; box-shadow: 0 3px 0 #C2410C; cursor: pointer; }
+.bonus-start-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #C2410C; }
+.bonus-open-start { flex: 0 1 auto; width: 100%; max-width: 100%; min-height: 40px; font-size: clamp(14px, 4.2vw, 16.5px); white-space: normal; }
+button.bonus-chip { cursor: pointer; min-height: 32px; }
+.inf-top { flex-shrink: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
+.inf-exit { flex-shrink: 0; min-height: 30px; padding: 2px 9px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--card-soft); color: var(--ink); font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(11.5px, 3.2vw, 13px); font-weight: 800; line-height: 1.22; white-space: nowrap; cursor: pointer; }
+.inf-exit:active { transform: scale(0.96); }
+.inf-type-pill { flex: 1 1 auto; min-width: 0; display: inline-block; padding: 3px 10px; border-radius: 999px; background: #FFE8CC; color: #7A3E00; border: 2px solid #FFD43B; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(11.5px, 3.2vw, 13px); font-weight: 800; line-height: 1.22; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; text-align: center; }
+.inf-type-pill.math { background: #E7F1FF; color: #1B4F9C; border-color: #9CC5F5; }
+.inf-pts { flex-shrink: 0; padding: 3px 9px; border-radius: 999px; background: #FFF3BF; border: 2px solid #FFD43B; color: #7A3E00; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(11.5px, 3.2vw, 13px); font-weight: 800; line-height: 1.22; white-space: nowrap; box-shadow: 0 2px 0 #E0A800; }
+.inf-pts.pop, .inf-type-pill.pop { animation: bonusPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.infinite-card { background: linear-gradient(170deg, #FFFDF4 0%, #FFFFFF 32%, #EDF6FF 100%); }
+#infiniteCard { overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+#infiniteCard .gen-canvas-wrap { flex: 1 0 clamp(300px, 50dvh, 440px); min-height: 300px; }
+@media (max-width: 360px) {
+  .inf-top { gap: 4px; }
+  .inf-exit { padding: 2px 7px; }
+  .inf-type-pill { padding: 3px 7px; }
+  .inf-pts { padding: 3px 7px; }
+  .bonus-bar { padding: 6px 8px; }
+  .bonus-start-btn { padding: 5px 9px; }
+}
+@media (max-height: 700px) {
+  #infiniteCard .gen-canvas-wrap { flex-basis: 280px; min-height: 280px; }
+}
+@media (prefers-reduced-motion: reduce) { .inf-pts.pop, .inf-type-pill.pop { animation: none; } }
 /* ===== v3.6: ⏭ 다음 과제 미리하기 — 오늘 과제 0P 일 때만 보이는 접이식 (파란-청록 틴트) ===== */
 .preload-box { flex-shrink: 0; min-width: 0; border: 2px solid #9FD9D0; border-radius: 14px; background: linear-gradient(160deg, #F1FBF9 0%, #EAF5FF 100%); padding: 0 10px 8px; }
 .preload-box > summary { cursor: pointer; padding: 9px 2px; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(13.5px, 3.7vw, 15px); color: #0B5A63; list-style: none; text-align: center; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; }
@@ -4873,7 +4901,7 @@ function starSvg() {
 }
 
 const state = {
-  tab: "check",    // eng | check | math
+  tab: "check",    // eng | check | math | inf(v3.7.2 🔥 무한모드)
   engView: "menu", // menu | spell | quiz | sentence | cards | gram
   bookId: "",      // "" = eng_book(이번 주 책) 따라가기 · "__all" = 전체
   unitId: "review",
@@ -4920,7 +4948,11 @@ const state = {
   lastBonusCardId: "", lastBonusCardIdDay: "",
   bonusQuizSeq: 0, lastBonusQuizSeq: -1,
   bonusFlash: "", bonusFlashSeq: 0,
-  bonusOpenPreviewShown: false
+  bonusOpenPreviewShown: false,
+  // v3.7.2: 🔥 무한모드 — 영어(5종) + 수학(2종) 섞어 무한 출제 (과목 선택 없이 바로 시작 · 1개마다 +1P → bp_<날짜>)
+  infBag: [], infLastType: "", infCatLast: "", infCatRun: 0,
+  infType: "", infItem: null, infSeq: 0, infCounted: false, infAward: null,
+  infLastCardId: "", infLastWordId: "", infLastSentId: "", infLastGramId: "", infWpLastKey: ""
 };
 
 // v3.1: 아이 화면은 항상 6권 전체("__all")에서 고르게 출제
@@ -5255,6 +5287,7 @@ function startGrammar() {
 /* ----- v3.1: Instant Mixed 영어 (card · quiz · spell · sent · gram · 6권 라운드 로빈) ----- */
 // v3.3.1: 영어 정답 후 2.3초 자동 다음 문제 — 타이머는 state.engAutoTimer 하나만 유지하고 탭/뷰/문제 이동·수동 클릭 시 취소
 function engQuestionToken() {
+  if (state.tab === "inf") return "inf|" + (state.infSeq || 0) + "|" + state.infType + "|" + (state.infItem ? (state.infItem.id || state.infItem.en || state.infItem.key || "") : "");   // v3.7.2: 무한모드 자동 다음 토큰
   if (state.tab !== "eng") return "";
   if (state.engView === "mixed") return "mixed|" + state.mixPos + "|" + (state.mixItem ? (state.mixItem.id || state.mixItem.en || "") : "") + "|" + state.mixMode;
   const it = state.items[state.idx];
@@ -5378,19 +5411,30 @@ function renderMixedTop(mode) {
   ]);
 }
 function renderMixedCard() {
-  const w = state.mixItem;
+  const inf = isInfinite();   // v3.7.2: 🔥 무한모드(영어+수학 섞어 무한 출제)에서는 같은 카드 렌더러를 상단바만 바꿔 재사용
+  const w = inf ? state.infItem : state.mixItem;
+  if (!w) return inf ? renderInfiniteGuard() : renderMixedStage();
   const st = readLocalFlags();
   const today = todayKey();
   const allClear = isAllClearToday(st, today);
-  const cardKey = "mixed:" + (state.mixLoadSeq || 0) + ":" + w.id;
+  const cardKey = (inf ? ("inf:" + (state.infSeq || 0)) : ("mixed:" + (state.mixLoadSeq || 0))) + ":" + w.id;
   if (state.cardShownKey !== cardKey) { state.cardShownKey = cardKey; state.cardShownAt = Date.now(); }   // v3.5: 카드 보여준 시각 (1.5초 가드)
   const flipped = !!state.mixCardFlip;
   const doneToday = storeGet(engDoneKey("card", w.id)) === "1";
   let ackLocked = false;   // v3.3.1 P0: '알겠어요! 다음 →' 연타해도 한 장은 한 번만 처리 (다음 카드로 넘어가고 중복 채점 X)
   const ack = () => {
-    if (ackLocked || state.mixItem !== w) return;
+    if (ackLocked) return;
+    if (inf ? (state.infItem !== w) : (state.mixItem !== w)) return;
     ackLocked = true;
     const allClearBefore = isAllClearToday(readLocalFlags(), today);
+    if (inf) {   // v3.7.2 🔥 무한모드 단어카드 — 1.5초 가드 · 바로 전 카드와 다른 단어 · bp_<날짜> +1P
+      const res = tryBonusCard(w, allClearBefore);
+      state.infAward = { pts: res.counted ? (res.awarded || 1) : 0, reason: res.reason || "" };
+      if (!res.counted && res.reason === "too_fast") { ackLocked = false; render(); return; }   // 카드에 머무름 (toast 는 tryBonusCard 가 띄움)
+      playTone(res.counted ? "ok" : "tap");
+      infNext();
+      return;
+    }
     const res = awardEasy("card", w.id);
     tryBonusCard(w, allClearBefore);   // v3.5: 🔥 보너스 타임 — 1.5초 이상 봤고 바로 전 카드와 다른 단어만 +1 진행
     state.mixAnswered++; state.mixCorrect++;
@@ -5406,23 +5450,33 @@ function renderMixedCard() {
       }, 1300);
     }
   };
-  const pass = () => { playTone("tap"); mixedNext(); };
+  const pass = () => { playTone("tap"); if (inf) infNext(); else mixedNext(); };
+  const flashBox = el("div", { class: "mix-flash" + (flipped ? " flipped" : ""), id: "mixCardBox", role: "button", tabindex: "0", onclick: function () { state.mixCardFlip = !state.mixCardFlip; render(); } }, [
+    el("div", { class: "mix-flash-hint", text: flipped ? "뜻 · 눌러서 단어 보기" : "영어 단어 · 눌러서 뜻 보기" }),
+    el("div", { class: "mix-card-word", text: w.en }),
+    speakBtn(w.en),
+    flipped ? el("div", { class: "mix-card-ko", text: w.ko }) : null,
+    w.tip ? el("span", { class: "badge-note", text: w.tip }) : null
+  ]);
+  const actionRow = el("div", { class: "action-row" }, [
+    el("button", { class: "btn btn-primary", id: "mixCardNextBtn", text: "알겠어요! 다음 →", onclick: ack }),
+    el("button", { class: "btn btn-secondary", id: "engPassBtn", text: "패스 →", title: "모르는 단어는 넘어가요 (0P)", onclick: pass })
+  ]);
+  if (inf) {
+    return el("div", { class: "board-card eng-quiz-card infinite-card", id: "infiniteCard" }, [
+      infTopBar("card"),
+      flashBox,
+      el("div", { class: "feedback ok", id: "infCardFeedback", text: (state.infAward && state.infAward.reason === "same_card") ? "같은 단어가 이어 나와서 0P · 다음 단어로 넘어가요!" : "1.5초 이상 보고 누르면 🔥 +1P!" }),
+      actionRow
+    ]);
+  }
   return el("div", { class: "board-card eng-quiz-card" }, [
     renderMixedTop("card"),
     el("div", { class: "mix-prog" }, [el("div", { class: "mix-prog-fill", style: "width:" + (progPctAll(st)) + "%" })]),
     el("div", { class: "row-between" }, [ mixedComboBadge(), el("span", { class: "eg-note", text: "단어 카드는 마스터 안 올라가요" }) ]),
-    el("div", { class: "mix-flash" + (flipped ? " flipped" : ""), id: "mixCardBox", role: "button", tabindex: "0", onclick: function () { state.mixCardFlip = !state.mixCardFlip; render(); } }, [
-      el("div", { class: "mix-flash-hint", text: flipped ? "뜻 · 눌러서 단어 보기" : "영어 단어 · 눌러서 뜻 보기" }),
-      el("div", { class: "mix-card-word", text: w.en }),
-      speakBtn(w.en),
-      flipped ? el("div", { class: "mix-card-ko", text: w.ko }) : null,
-      w.tip ? el("span", { class: "badge-note", text: w.tip }) : null
-    ]),
+    flashBox,
     el("div", { class: "feedback " + ((doneToday && !allClear) ? "pass" : "ok"), text: allClear ? ((doneToday ? "이미 본 단어도 🔥 보너스 타임엔 OK! " : "") + "1.5초 이상 보고 누르면 보너스 진행 +1") : (doneToday ? "오늘 이미 본 단어예요 · 콤보는 새 단어일 때만 올라가요" : "뜻을 떠올렸다면 알겠어요! 콤보 +1") }),
-    el("div", { class: "action-row" }, [
-      el("button", { class: "btn btn-primary", id: "mixCardNextBtn", text: "알겠어요! 다음 →", onclick: ack }),
-      el("button", { class: "btn btn-secondary", id: "engPassBtn", text: "패스 →", title: "모르는 단어는 넘어가요 (0P)", onclick: pass })
-    ])
+    actionRow
   ]);
 }
 function renderMixedCelebration() {
@@ -5611,6 +5665,16 @@ function showBonusOpenBanner() {
       el("div", { class: "bonus-open-emoji", text: "🔥" }),
       el("div", { class: "att-greet-title", id: "bonusOpenTitle", text: "🔥 올클리어! 열공 보너스 타임 OPEN!" }),
       el("div", { class: "att-greet-sub", id: "bonusOpenSub", text: "단어카드 · 영어 · 연산 1개마다 +1P 계속 벌 수 있어요!" }),
+      el("button", {
+        type: "button", class: "bonus-start-btn bonus-open-start", id: "bonusOpenStartBtn", text: "🔥 무한모드 바로 시작!",
+        title: "영어·수학 섞어 무한으로 풀기 (1개마다 +1P)",
+        onclick: function (ev) {
+          if (ev && ev.stopPropagation) ev.stopPropagation();
+          const m = document.getElementById("bonusOpenModal");
+          if (m && m.parentNode) m.parentNode.removeChild(m);
+          startInfinite();
+        }
+      }),
       el("div", { class: "att-greet-close", text: "탭해서 닫기" })
     ]);
     const wrap = el("div", { class: "att-greet bonus-open-overlay", id: "bonusOpenModal", onclick: closeBonusOpenModal }, [card]);
@@ -5639,16 +5703,330 @@ function renderBonusBar() {
   const flash = state.bonusFlash === "pop";
   if (state.tab === "check") {
     return el("div", { class: "bonus-bar" + (flash ? " pop" : ""), id: "bonusTodayBar" }, [
-      el("span", { class: "bonus-bar-title", id: "bonusBarTitle", text: "🔥 올클리어! 열공 보너스 타임" }),
-      el("span", { class: "bonus-bar-sub", id: "bonusBarSub", text: "오늘 +" + got + "P · 1개마다 +1P" })
+      el("div", { class: "bonus-bar-main" }, [
+        el("span", { class: "bonus-bar-title", id: "bonusBarTitle", text: "🔥 올클리어! 열공 보너스 타임" }),
+        el("span", { class: "bonus-bar-sub", id: "bonusBarSub", text: "오늘 +" + got + "P · 1개마다 +1P" })
+      ]),
+      el("button", {
+        type: "button", class: "bonus-start-btn", id: "startInfiniteBtn", text: "🔥 무한모드 시작 →",
+        title: "영어·수학 섞어 무한으로 풀기 (1개마다 +1P)",
+        onclick: startInfinite
+      })
     ]);
   }
   if (state.tab === "eng" || state.tab === "math") {
     return el("div", { class: "bonus-chip-row" }, [
-      el("span", { class: "bonus-chip" + (flash ? " pop" : ""), id: "bonusChip", text: flash ? "🔥 보너스 팡! +1P!" : ("🔥 보너스 +1P (오늘 +" + got + "P)") })
+      el("button", {
+        type: "button", class: "bonus-chip" + (flash ? " pop" : ""), id: "bonusChip",
+        text: flash ? "🔥 보너스 팡! +1P!" : ("🔥 무한모드 · 오늘 +" + got + "P →"),
+        title: "영어·수학 섞어 무한모드 시작",
+        onclick: startInfinite
+      })
     ]);
   }
   return null;
+}
+
+// ===== v3.7.2: 🔥 무한모드 — 영어(5종) + 수학(2종) 섞어 무한 출제 (과목 선택 없이 바로 시작 · 1개마다 +1P → bp_<날짜>) =====
+//   · 7종류 가방(bag)을 섞되 같은 종류 연속 금지 · 같은 과목(영어/수학) 3연속 금지 → 영어·수학이 자연스럽게 섞여 나와요
+//   · 점수: recordBonusAll / tryBonusCard / recordEnglishBonusOnce 를 그대로 재사용 (새 동기화 키 0 · bp_<날짜> 만 +1P · egp_/mgp_/wgp_ 미터치)
+const INF_TYPES = ["card", "quiz", "spell", "sent", "gram", "math", "word"];
+const INF_CAT = { card: "eng", quiz: "eng", spell: "eng", sent: "eng", gram: "eng", math: "math", word: "math" };
+const INF_TYPE_LABEL = {
+  card: "🃏 단어카드", quiz: "🇺🇸 영어 뜻", spell: "🔤 스펠링", sent: "🧩 문장 순서",
+  gram: "📏 문법", math: "🔢 식 연산", word: "📝 문장제"
+};
+function isInfinite() { return state.tab === "inf"; }
+function infRefillBag() { state.infBag = shuffle(INF_TYPES.slice()); }
+function infPickType() {
+  if (!state.infBag || !state.infBag.length) infRefillBag();
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const bag = state.infBag;
+    const okIdx = [];
+    for (let i = 0; i < bag.length; i++) {
+      const t = bag[i];
+      if (t === state.infLastType) continue;                                          // 같은 종류 2연속 금지
+      const cat = INF_CAT[t];
+      if ((state.infCatRun || 0) >= 2 && cat === state.infCatLast) continue;          // 같은 과목 3연속 금지
+      okIdx.push(i);
+    }
+    if (okIdx.length) {
+      const pickIdx = okIdx[Math.floor(Math.random() * okIdx.length)];
+      const t = bag.splice(pickIdx, 1)[0];
+      const cat = INF_CAT[t];
+      state.infCatRun = (cat === state.infCatLast) ? ((state.infCatRun || 0) + 1) : 1;
+      state.infCatLast = cat;
+      state.infLastType = t;
+      return t;
+    }
+    infRefillBag();   // 남은 가방에서 조건에 맞는 게 없으면 새 가방으로 (3연속·연속 중복 방지 유지)
+  }
+  // 마지막 안전장치 (여기까지 올 일은 없음)
+  const t = INF_TYPES[Math.floor(Math.random() * INF_TYPES.length)];
+  state.infLastType = t; state.infCatLast = INF_CAT[t]; state.infCatRun = 1;
+  return t;
+}
+function infTopBar(type) {
+  const today = todayKey();
+  const got = bonusPointsToday(readLocalFlags(), today);
+  const flash = state.bonusFlash === "pop";
+  const cat = INF_CAT[type] === "math" ? " math" : " eng";
+  return el("div", { class: "inf-top", id: "infTopBar" }, [
+    el("button", { type: "button", class: "inf-exit", id: "infExitBtn", text: "← 나가기", title: "무한모드 나가기 (오늘 탭으로)", onclick: infExit }),
+    el("span", { class: "inf-type-pill" + cat, id: "infTypePill", text: "🔥 무한모드 · " + (INF_TYPE_LABEL[type] || "") }),
+    el("span", { class: "inf-pts" + (flash ? " pop" : ""), id: "infPtsBadge", text: "오늘 +" + got + "P" })
+  ]);
+}
+function infAwardNote(info) {
+  if (!info) return null;
+  if (info.pts > 0) return el("span", { class: "eg-gain", text: " · 🔥 +1P!" });
+  if (info.reason === "same_instance") return el("span", { class: "eg-note", text: " · 이미 받은 문제예요" });
+  if (info.reason === "not_all_clear") return el("span", { class: "eg-note", text: " · 지금은 보너스 시간이 아니에요" });
+  return el("span", { class: "eg-note", text: " · 0P" });
+}
+// 무한모드 영어 퀴즈(뜻/스펠링/문장/문법) 정답 1문제 = recordEnglishBonusOnce 로 bp_<날짜> +1P (한 문제당 1회)
+function infAwardOk(mode, itemId, allClearBefore) {
+  const today = todayKey();
+  const allClear = (typeof allClearBefore === "boolean") ? allClearBefore : isAllClearToday(readLocalFlags(), today);
+  if (!allClear) return { pts: 0, reason: "not_all_clear" };
+  if (state.infCounted) return { pts: 0, reason: "same_instance" };
+  state.infCounted = true;
+  const res = recordEnglishBonusOnce(mode, itemId, true);
+  if (!res.counted) return { pts: 0, reason: res.reason || "not_counted" };
+  return { pts: (res.awarded || 1), total: res.total };
+}
+// 무한모드 식 연산 문제 — 종류(덧셈/뺄셈/곱셈/나눗셈/빈칸)와 난이도(쉬움/보통/도전)를 매번 무작위로 (normal 탭의 mathType/mathLevel 설정은 건드리지 않음)
+function infNewMathQuestion() {
+  const types = ["add", "sub", "mul", "div", "blank"];
+  const levels = ["easy", "normal", "hard"];
+  let q = makeQuestion(types[Math.floor(Math.random() * types.length)], levels[Math.floor(Math.random() * levels.length)]);
+  for (let i = 0; i < 40 && q.key === state.genLastKey; i++) {
+    q = makeQuestion(types[Math.floor(Math.random() * types.length)], levels[Math.floor(Math.random() * levels.length)]);
+  }
+  state.genQ = q;
+  state.genLastKey = q.key;
+  state.genInput = "";
+  state.genStatus = "idle";
+  state.genHint = "";
+  state.genPraise = "";
+  state.genLastPts = 0;
+  state.genCounted = false;
+  state.genStrokes = [];
+  state.genDrawing = false;
+  state.genPointerId = null;
+  storeSet("math_gen_last_key", q.key);
+}
+// 무한모드 문장제 문제 — normal 탭의 wp_done_ 키는 건드리지 않음
+function infNewWordProblem() {
+  let q = makeWordProblem(null);
+  for (let i = 0; i < 40 && (q.key === state.wpLastKey || q.key === state.infWpLastKey); i++) q = makeWordProblem(null);
+  state.wpQ = q;
+  state.wpLastKey = q.key;
+  state.infWpLastKey = q.key;
+  state.wpInput = "";
+  state.wpStatus = "idle";
+  state.wpHintShown = false;
+  state.wpPraise = "";
+  state.wpLastPts = 0;
+  state.wpCounted = false;
+  state.genStrokes = [];
+  state.genDrawing = false;
+  state.genPointerId = null;
+  storeSet("wp_last_key", q.key);
+}
+function pickNextInfiniteItem() {
+  const type = infPickType();
+  clearEngAutoTimer();
+  state.infType = type;
+  state.infSeq = (state.infSeq || 0) + 1;
+  state.infCounted = false;
+  state.infAward = null;
+  state.bonusQuizSeq = (state.bonusQuizSeq || 0) + 1;   // 문제 인스턴스 토큰 (recordEnglishBonusOnce 가드용)
+  let item = null;
+  if (type === "card" || type === "quiz" || type === "spell") {
+    const words = bookWordsOf("__all");
+    let w = null;
+    for (let i = 0; i < 30; i++) {
+      const cand = words[Math.floor(Math.random() * words.length)];
+      if (type === "card" && (cand.id === state.infLastCardId || cand.id === (state.lastBonusCardId || ""))) continue;   // 바로 전 카드와 같은 단어 금지
+      if (type !== "card" && cand.id === state.infLastWordId) continue;
+      w = cand; break;
+    }
+    if (!w) w = words[Math.floor(Math.random() * words.length)];
+    item = w;
+    if (type === "card") { state.infLastCardId = w.id; state.mixCardFlip = false; }
+    else if (type === "quiz") { state.infLastWordId = w.id; prepareQuiz(w); }
+    else { state.infLastWordId = w.id; prepareSpell(w); }
+  } else if (type === "sent") {
+    const pool = bookSentencesOf("__all");
+    let s = null;
+    for (let i = 0; i < 30; i++) { const c = pool[Math.floor(Math.random() * pool.length)]; if (c.id !== state.infLastSentId) { s = c; break; } }
+    if (!s) s = pool[Math.floor(Math.random() * pool.length)];
+    state.infLastSentId = s.id;
+    item = s;
+    prepareSentence(s);
+  } else if (type === "gram") {
+    const pool = bookGrammarOf("__all");
+    let g = null;
+    for (let i = 0; i < 30; i++) { const c = pool[Math.floor(Math.random() * pool.length)]; if (c.id !== state.infLastGramId) { g = c; break; } }
+    if (!g) g = pool[Math.floor(Math.random() * pool.length)];
+    state.infLastGramId = g.id;
+    item = g;
+    prepareGrammar(g);
+  } else if (type === "math") {
+    infNewMathQuestion();
+    item = state.genQ;
+  } else if (type === "word") {
+    infNewWordProblem();
+    item = state.wpQ;
+  }
+  state.infItem = item;
+  return { type: type, item: item };
+}
+// 메인(오늘) 탭의 🔥 무한모드 시작 → · OPEN 팝업 🔥 무한모드 바로 시작! · 영어/연산 칩 → 바로 무한모드(과목 선택 없이 첫 문제부터)
+function startInfinite() {
+  clearEngAutoTimer();
+  state.tab = "inf";
+  state.infBag = []; state.infLastType = ""; state.infCatLast = ""; state.infCatRun = 0;
+  state.infType = ""; state.infItem = null; state.infSeq = 0;
+  state.infCounted = false; state.infAward = null;
+  state.infLastCardId = ""; state.infLastWordId = ""; state.infLastSentId = ""; state.infLastGramId = "";
+  state.cardShownKey = ""; state.cardShownAt = 0;   // 첫 카드도 1.5초 타이머를 새로 시작
+  if (!isAllClearToday(readLocalFlags(), todayKey())) { render(); return; }
+  pickNextInfiniteItem();
+  render();
+}
+function infNext() {
+  clearEngAutoTimer();
+  if (!isAllClearToday(readLocalFlags(), todayKey())) { state.infType = ""; state.infItem = null; render(); return; }
+  pickNextInfiniteItem();
+  render();
+}
+function infExit() {
+  clearEngAutoTimer();
+  state.tab = "check";
+  state.infType = ""; state.infItem = null; state.infCounted = false; state.infAward = null;
+  render();
+}
+function renderInfiniteGuard() {
+  return el("div", { class: "board-card infinite-card", id: "infiniteCard" }, [
+    el("div", { class: "done-box" }, [
+      el("div", { style: "font-size:54px;line-height:1", text: "🔒" }),
+      el("h2", { class: "done-title", text: "아직 무한모드를 열 수 없어요" }),
+      el("p", { class: "done-sub", text: "오늘 3탭(오늘 · 영어 · 연산도전!)을 모두 완료하면 🔥 무한모드가 열려요!" }),
+      el("div", { class: "action-row", style: "width:100%" }, [
+        el("button", { class: "btn btn-primary", id: "infGuardBackBtn", text: "← 오늘로", onclick: infExit })
+      ])
+    ])
+  ]);
+}
+function infFeedbackNode(kind) {
+  const word = kind === "word";
+  const status = word ? state.wpStatus : state.genStatus;
+  const q = word ? state.wpQ : state.genQ;
+  if (status === "ok") {
+    const praise = word ? state.wpPraise : state.genPraise;
+    const got = state.infAward && state.infAward.pts > 0;
+    return el("div", { class: "gen-feedback ok", id: "infFeedback", text: "⭕ 정답! " + (praise || "") + (got ? " · 🔥 +1P!" : " · 0P") });
+  }
+  if (status === "shown") {
+    return el("div", { class: "gen-feedback", id: "infFeedback", text: "정답은 " + (q ? q.answer : "") + " · 정답 보기는 0P예요" });
+  }
+  if (status === "bad") {
+    const hintTxt = word ? "식 힌트를 보고 다시 해 볼까요?" : (state.genHint ? ("💡 " + state.genHint) : "다시 해 볼까요?");
+    return el("div", { class: "gen-feedback bad", id: "infFeedback" }, [
+      el("span", { text: "❌ 아쉬워요! " + hintTxt }),
+      el("button", { class: "gen-show", id: word ? "wpShowAnswerBtn" : "infShowAnswerBtn", text: "정답 보기", onclick: word ? wpShowAnswer : genShowAnswer })
+    ]);
+  }
+  return el("div", { class: "gen-feedback", id: "infFeedback", text: "답을 쓰고 정답 확인을 눌러요 · 정답이면 🔥 +1P!" });
+}
+function renderInfMath() {
+  if (!state.genQ) infNewMathQuestion();
+  const q = state.genQ;
+  const status = state.genStatus;
+  const locked = status === "ok" || status === "shown";
+  const inputAttrs = {
+    id: "genInput", class: "gen-input" + (locked ? " ok" : status === "bad" ? " bad" : ""),
+    type: "text", inputmode: "numeric", pattern: "[0-9]*", maxlength: "5", autocomplete: "off",
+    placeholder: "?", "aria-label": "답 입력",
+    oninput: genInputEvent, onkeydown: genInputKeyEvent
+  };
+  if (locked) inputAttrs.disabled = "disabled";
+  const input = el("input", inputAttrs);
+  input.value = status === "shown" ? String(q.answer) : (state.genInput || "");
+  const checkAttrs = {
+    class: "gen-btn gen-check", id: "infCheckBtn", text: locked ? "✓ 완료" : "정답 확인",
+    onclick: function () { genCheck(true); }
+  };
+  if (locked) checkAttrs.disabled = "disabled";
+  const bar = el("div", { class: "gen-bar" }, [
+    q.type === "blank" ? el("span", { class: "gen-blanktag", text: "□ =" }) : null,
+    input,
+    el("button", checkAttrs),
+    el("button", { class: "gen-btn gen-next" + (locked ? " primary" : ""), id: "infNextBtn", text: "다음 문제 →", onclick: function () { infNext(); } })
+  ]);
+  return el("div", { class: "board-card gen-card infinite-card", id: "infiniteCard" }, [
+    infTopBar("math"),
+    el("div", { class: "gen-expr", id: "infGenExpr" }, genExprNodes(q.text)),
+    bar,
+    infFeedbackNode("gen"),
+    genToolsNode(),
+    genCanvasNode("여기에 손가락으로 세로셈을 써 보세요")
+  ]);
+}
+function renderInfWord() {
+  if (!state.wpQ) infNewWordProblem();
+  const q = state.wpQ;
+  const status = state.wpStatus;
+  const locked = status === "ok" || status === "shown";
+  const subLbl = q.template === "money" ? (q.subType === "length" ? " · 길이" : " · 거스름돈") : (q.template === "reverse" ? (q.subType === "add" ? " · 덧셈" : " · 뺄셈") : "");
+  const story = el("div", { class: "wp-story", id: "wpStory" }, [
+    el("span", { class: "wp-story-tag", text: "문장제 도전! · " + (WP_TPL_LABEL[q.template] || "") + subLbl }),
+    el("div", { id: "wpStoryText", text: q.text })
+  ]);
+  const hintRow = el("div", { class: "wp-hint-row" }, [
+    el("button", { class: "wp-hint-btn" + (state.wpHintShown ? " on" : ""), id: "wpHintBtn", title: "0P · 답은 안 알려주고 식만 알려줘요", text: state.wpHintShown ? "💡 식 힌트 숨기기" : "💡 식 힌트 보기", onclick: function () { state.wpHintShown = !state.wpHintShown; render(); } }),
+    state.wpHintShown ? el("span", { class: "wp-hint-text", id: "wpHintText", text: q.hint }) : null
+  ]);
+  const inputAttrs = {
+    id: "wpInput", class: "gen-input" + (locked ? " ok" : status === "bad" ? " bad" : ""),
+    type: "text", inputmode: "numeric", pattern: "[0-9]*", maxlength: "5", autocomplete: "off",
+    placeholder: "답", "aria-label": "문장제 답 입력",
+    oninput: wpInputEvent, onkeydown: wpInputKeyEvent
+  };
+  if (locked) inputAttrs.disabled = "disabled";
+  const input = el("input", inputAttrs);
+  input.value = status === "shown" ? String(q.answer) : (state.wpInput || "");
+  const checkAttrs = {
+    class: "gen-btn gen-check", id: "wpCheckBtn", text: locked ? "✓ 완료" : "정답 확인",
+    onclick: function () { wpCheck(true); }
+  };
+  if (locked) checkAttrs.disabled = "disabled";
+  const bar = el("div", { class: "gen-bar" }, [
+    el("span", { class: "wp-legend", text: "답:" }),
+    input,
+    el("button", checkAttrs),
+    el("button", { class: "gen-btn gen-next" + (locked ? " primary" : ""), id: "wpNextBtn", text: "다음 문제 →", onclick: function () { infNext(); } })
+  ]);
+  return el("div", { class: "board-card gen-card infinite-card", id: "infiniteCard" }, [
+    infTopBar("word"),
+    story, hintRow, bar, infFeedbackNode("word"), genToolsNode(),
+    genCanvasNode("여기에 손가락으로 식과 풀이를 써 보세요")
+  ]);
+}
+function renderInfinite() {
+  const today = todayKey();
+  if (!isAllClearToday(readLocalFlags(), today)) return renderInfiniteGuard();
+  if (!state.infType || !state.infItem) pickNextInfiniteItem();
+  if (state.infType === "card") return renderMixedCard();
+  if (state.infType === "quiz") return renderQuiz();
+  if (state.infType === "spell") return renderSpell();
+  if (state.infType === "sent") return renderSentence();
+  if (state.infType === "gram") return renderGrammar();
+  if (state.infType === "math") return renderInfMath();
+  if (state.infType === "word") return renderInfWord();
+  return renderInfiniteGuard();
 }
 
 function renderTabs() {
@@ -5668,8 +6046,9 @@ function renderTabs() {
     { id: "eng", main: "영어", sub: navRemainLabel(remEng), title: "오늘 영어 남은 포인트 (하루 최대 " + englishDailyCap(st) + "P)" },
     { id: "math", main: "연산도전!", sub: navRemainLabel(remMath), title: "오늘 연산·문장제 남은 포인트 (하루 최대 " + mathTabTotalPts(st) + "P)" }
   ];
+  const activeTab = state.tab === "inf" ? "check" : state.tab;   // v3.7.2: 무한모드에서도 오늘 탭이 활성 표시
   return el("div", { class: "nav-tabs" }, tabs.map(t => el("button", {
-    class: "nav-tab" + (state.tab === t.id ? " active" : ""),
+    class: "nav-tab" + (activeTab === t.id ? " active" : ""),
     title: t.title + bonusTitle,
     onclick: () => {
       clearEngAutoTimer();   // v3.3.1: 탭 이동 시 예약된 자동 다음 문제 취소
@@ -5783,12 +6162,14 @@ function awardModePoint(mode, itemId, penalty, hintCount) {
 
 function renderGrammar() {
   const mixed = isMixed();
-  if (!mixed) {
+  const inf = isInfinite();   // v3.7.2: 🔥 무한모드
+  const mixLike = mixed || inf;
+  if (!mixLike) {
     if (!state.items.length) return renderMasteredCard("문법 퀴즈");
     if (state.idx >= state.items.length) return renderDone("문법 퀴즈 완료!", startGrammar);
   }
-  const g = mixed ? state.mixItem : state.items[state.idx];
-  if (!g) return renderMixedStage();
+  const g = inf ? state.infItem : (mixed ? state.mixItem : state.items[state.idx]);
+  if (!g) return inf ? renderInfiniteGuard() : renderMixedStage();
   const picked = state.gramPicked;
   const answered = picked !== null;
   const passed = picked === "__pass__";
@@ -5804,13 +6185,14 @@ function renderGrammar() {
   };
   const next = () => {
     clearEngAutoTimer();
+    if (inf) { infNext(); return; }
     if (mixed) { mixedNext(); return; }
     state.idx++;
     if (state.idx < state.items.length) loadGrammar();
     render();
   };
-  const top = mixed ? mixedTopChrome("gram") : [renderProgHeader("← 영어", () => { clearEngAutoTimer(); state.engView = "menu"; render(); })];
-  return el("div", { class: "board-card eng-quiz-card" }, top.concat([
+  const top = inf ? [infTopBar("gram")] : (mixed ? mixedTopChrome("gram") : [renderProgHeader("← 영어", () => { clearEngAutoTimer(); state.engView = "menu"; render(); })]);
+  return el("div", { class: "board-card eng-quiz-card" + (inf ? " infinite-card" : ""), id: inf ? "infiniteCard" : undefined }, top.concat([
     el("div", { class: "quiz-body gram-body" }, [
       el("span", { class: "gram-tag", text: g.tag }),
       el("div", { class: "gram-q", text: g.q }),
@@ -5825,8 +6207,13 @@ function renderGrammar() {
             const isOk = !!c.ok;
             if (isOk) {
               const allClearBefore = isAllClearToday(readLocalFlags(), todayKey());
-              state.score++; playTone("ok"); state.engAward = awardModePoint("gram", g.id); bumpMastery(g.id);
-              recordEnglishBonusOnce("gram", g.id, allClearBefore);
+              if (inf) {   // v3.7.2 🔥 무한모드: 정답 1문제 = bp_<날짜> +1P (egp_/em_ 미터치)
+                state.score++; playTone("ok"); state.engAward = null;
+                state.infAward = infAwardOk("gram", g.id, allClearBefore);
+              } else {
+                state.score++; playTone("ok"); state.engAward = awardModePoint("gram", g.id); bumpMastery(g.id);
+                recordEnglishBonusOnce("gram", g.id, allClearBefore);
+              }
             }
             else { state.engAward = null; playTone("bad"); }
             speakEn(correctText);
@@ -5839,26 +6226,28 @@ function renderGrammar() {
     answered && ok ? el("div", { class: "gram-exp ok" }, [
       el("span", { class: "gram-exp-title" }, ["🎉 정답! " + correctText + " ", speakBtn(correctText)]),
       el("span", { class: "gram-exp-text", text: g.exp }),
-      engAwardNote(state.engAward)
+      inf ? infAwardNote(state.infAward) : engAwardNote(state.engAward)
     ]) : null,
     answered && ok === false ? el("div", { class: "gram-exp " + (passed ? "pass" : "wrong") }, [
       el("span", { class: "gram-exp-title" }, [passed ? ("💡 정답은 「" + correctText + "」 (패스 · 0P) ") : "💡 괜찮아요! 이렇게 기억해요 ", speakBtn(correctText)]),
       el("span", { class: "gram-exp-text", text: g.exp })
     ]) : null,
     answered
-      ? el("div", { class: "action-row" }, [el("button", { class: "btn btn-primary", id: "gramNextBtn", text: (mixed ? "다음 문제 →" : (state.idx + 1 >= state.items.length ? "결과 보기" : "다음 문제 →")) + (ok ? " (잠시 후 자동)" : ""), onclick: next })])
+      ? el("div", { class: "action-row" }, [el("button", { class: "btn btn-primary", id: "gramNextBtn", text: (mixLike ? "다음 문제 →" : (state.idx + 1 >= state.items.length ? "결과 보기" : "다음 문제 →")) + (ok ? " (잠시 후 자동)" : ""), onclick: next })])
       : el("div", { class: "action-row" }, [el("button", { class: "btn btn-secondary", id: "engPassBtn", text: "모르겠어요 · 패스 →", title: "정답을 알려 주고 넘어가요 (0P)", onclick: pass })])
   ]));
 }
 
 function renderSpell() {
   const mixed = isMixed();
-  if (!mixed) {
+  const inf = isInfinite();   // v3.7.2: 🔥 무한모드
+  const mixLike = mixed || inf;
+  if (!mixLike) {
     if (!state.items.length) return renderMasteredCard("스펠링 블록");
     if (state.idx >= state.items.length) return renderDone("스펠링 완성!", startSpell);
   }
-  const w = mixed ? state.mixItem : state.items[state.idx];
-  if (!w) return renderMixedStage();
+  const w = inf ? state.infItem : (mixed ? state.mixItem : state.items[state.idx]);
+  if (!w) return inf ? renderInfiniteGuard() : renderMixedStage();
   const locked = state.spellState === "ok" || state.spellState === "pass";
   const totalLetters = state.spellTarget.filter(l => !l.isSpace).length;
   const spellHintCount = state.spellHintCount || 0;
@@ -5868,11 +6257,17 @@ function renderSpell() {
     const attempt = state.spellSlots.map(s => (s.isSpace ? " " : s.ch)).join("");
     if (attempt === w.en) {
       const allClearBefore = isAllClearToday(readLocalFlags(), todayKey());
-      state.spellState = "ok"; state.score++; setFlag("star_" + w.id, true); playTone("ok");
-      state.engAward = awardModePoint("spell", w.id, spellPenalty, spellHintCount);
-      recordEnglishBonusOnce("spell", w.id, allClearBefore);
-      bumpMastery(w.id);
-      speakEn(w.en);
+      if (inf) {   // v3.7.2 🔥 무한모드: 정답 1문제 = bp_<날짜> +1P (egp_/em_/star_ 미터치)
+        state.spellState = "ok"; state.score++; playTone("ok"); state.engAward = null;
+        state.infAward = infAwardOk("spell", w.id, allClearBefore);
+        speakEn(w.en);
+      } else {
+        state.spellState = "ok"; state.score++; setFlag("star_" + w.id, true); playTone("ok");
+        state.engAward = awardModePoint("spell", w.id, spellPenalty, spellHintCount);
+        recordEnglishBonusOnce("spell", w.id, allClearBefore);
+        bumpMastery(w.id);
+        speakEn(w.en);
+      }
       render();
       scheduleEngAutoNext(next);   // v3.3.1: 정답 2.3초 리뷰 후 자동 다음 문제
       return;
@@ -5910,13 +6305,14 @@ function renderSpell() {
   };
   const next = () => {
     clearEngAutoTimer();
+    if (inf) { infNext(); return; }
     if (mixed) { mixedNext(); return; }
     state.idx++;
     if (state.idx < state.items.length) loadSpell();
     render();
   };
-  const top = mixed ? mixedTopChrome("spell") : [renderProgHeader("← 영어", () => { clearEngAutoTimer(); state.engView = "menu"; render(); })];
-  return el("div", { class: "board-card eng-quiz-card" }, top.concat([
+  const top = inf ? [infTopBar("spell")] : (mixed ? mixedTopChrome("spell") : [renderProgHeader("← 영어", () => { clearEngAutoTimer(); state.engView = "menu"; render(); })]);
+  return el("div", { class: "board-card eng-quiz-card" + (inf ? " infinite-card" : ""), id: inf ? "infiniteCard" : undefined }, top.concat([
     el("div", { class: "quiz-body" }, [
       w.tip ? el("span", { class: "badge-note", text: w.tip }) : null,
       el("div", { class: "prompt-row" }, [
@@ -5946,13 +6342,13 @@ function renderSpell() {
         }
       })))
     ]),
-    state.spellState === "ok" ? el("div", { class: "feedback ok" }, [`정답! ${w.en} ⭐ `, speakBtn(w.en), engAwardNote(state.engAward)])
+    state.spellState === "ok" ? el("div", { class: "feedback ok" }, [`정답! ${w.en} ⭐ `, speakBtn(w.en), inf ? infAwardNote(state.infAward) : engAwardNote(state.engAward)])
       : state.spellState === "pass" ? el("div", { class: "feedback pass" }, [`정답: ${w.en} (패스 · 0P) `, speakBtn(w.en)])
       : state.spellState === "bad" ? el("div", { class: "feedback bad", text: "칸을 눌러 빼거나 힌트를 써 봐요!" }) : null,
     locked
-      ? el("div", { class: "action-row" }, [el("button", { class: "btn btn-primary", id: "spellNextBtn", text: (mixed ? "다음 문제 →" : (state.idx + 1 >= state.items.length ? "결과 보기" : "다음 →")) + (state.spellState === "ok" ? " (잠시 후 자동)" : ""), onclick: next })])
+      ? el("div", { class: "action-row" }, [el("button", { class: "btn btn-primary", id: "spellNextBtn", text: (mixLike ? "다음 문제 →" : (state.idx + 1 >= state.items.length ? "결과 보기" : "다음 →")) + (state.spellState === "ok" ? " (잠시 후 자동)" : ""), onclick: next })])
       : el("div", { class: "action-row" }, [
-          el("button", { class: "btn btn-secondary", id: "spellHintBtn", text: spellHintCount === 0 ? "힌트 1글자 (-1P)" : ("힌트 1글자 (" + spellHintCount + "개 · -" + spellPenalty + "P)"), title: "힌트를 쓸수록 포인트가 깎여요 (반절 이상 쓰면 -2P)", onclick: hint }),
+          el("button", { class: "btn btn-secondary", id: "spellHintBtn", text: spellHintCount === 0 ? (inf ? "힌트 1글자" : "힌트 1글자 (-1P)") : (inf ? ("힌트 1글자 (" + spellHintCount + "개)") : ("힌트 1글자 (" + spellHintCount + "개 · -" + spellPenalty + "P)")), title: inf ? "한 글자 힌트를 보여줘요" : "힌트를 쓸수록 포인트가 깎여요 (반절 이상 쓰면 -2P)", onclick: hint }),
           el("button", { class: "btn btn-secondary", text: "다시 놓기", onclick: () => { clearEngAutoTimer(); state.spellSlots = state.spellTarget.map(l => (l.isSpace ? { isSpace: true } : null)); state.spellTiles.forEach(t => t.used = false); state.spellState = "idle"; render(); } }),
           el("button", { class: "btn btn-secondary", id: "engPassBtn", text: "패스 →", title: "모르겠어요 · 정답을 알려 주고 넘어가요 (0P)", onclick: pass })
         ])
@@ -5961,12 +6357,14 @@ function renderSpell() {
 
 function renderQuiz() {
   const mixed = isMixed();
-  if (!mixed) {
+  const inf = isInfinite();   // v3.7.2: 🔥 무한모드
+  const mixLike = mixed || inf;
+  if (!mixLike) {
     if (!state.items.length) return renderMasteredCard("뜻 퀴즈");
     if (state.idx >= state.items.length) return renderDone("퀴즈 완료!", startQuiz);
   }
-  const w = mixed ? state.mixItem : state.items[state.idx];
-  if (!w) return renderMixedStage();
+  const w = inf ? state.infItem : (mixed ? state.mixItem : state.items[state.idx]);
+  if (!w) return inf ? renderInfiniteGuard() : renderMixedStage();
   const passed = state.quizPicked === "__pass__";
   const ans = state.quizPicked !== null;
   const ok = ans && state.quizPicked === w.id;
@@ -5977,13 +6375,14 @@ function renderQuiz() {
   };
   const next = () => {
     clearEngAutoTimer();
+    if (inf) { infNext(); return; }
     if (mixed) { mixedNext(); return; }
     state.idx++;
     if (state.idx < state.items.length) loadQuiz();
     render();
   };
-  const top = mixed ? mixedTopChrome("quiz") : [renderProgHeader("← 영어", () => { clearEngAutoTimer(); state.engView = "menu"; render(); })];
-  return el("div", { class: "board-card eng-quiz-card" }, top.concat([
+  const top = inf ? [infTopBar("quiz")] : (mixed ? mixedTopChrome("quiz") : [renderProgHeader("← 영어", () => { clearEngAutoTimer(); state.engView = "menu"; render(); })]);
+  return el("div", { class: "board-card eng-quiz-card" + (inf ? " infinite-card" : ""), id: inf ? "infiniteCard" : undefined }, top.concat([
     el("div", { class: "quiz-body" }, [
       el("div", { class: "prompt-row" }, [
         el("div", { class: "prompt-ko", text: w.ko }),
@@ -6000,11 +6399,16 @@ function renderQuiz() {
             const allClearBefore = (c.id === w.id) ? isAllClearToday(readLocalFlags(), todayKey()) : false;
             state.quizPicked = c.id;
             if (c.id === w.id) {
-              state.score++; setFlag("star_" + w.id, true); playTone("ok");
-              state.engAward = awardModePoint("quiz", w.id);
-              recordEnglishBonusOnce("quiz", w.id, allClearBefore);
-              if (mixed && state.engAward && state.engAward.pts > 0) state.comboFlash = "pop";
-              bumpMastery(w.id);
+              if (inf) {   // v3.7.2 🔥 무한모드: 정답 1문제 = bp_<날짜> +1P (egp_/em_/star_ 미터치)
+                state.score++; playTone("ok"); state.engAward = null;
+                state.infAward = infAwardOk("quiz", w.id, allClearBefore);
+              } else {
+                state.score++; setFlag("star_" + w.id, true); playTone("ok");
+                state.engAward = awardModePoint("quiz", w.id);
+                recordEnglishBonusOnce("quiz", w.id, allClearBefore);
+                if (mixed && state.engAward && state.engAward.pts > 0) state.comboFlash = "pop";
+                bumpMastery(w.id);
+              }
               render();
               scheduleEngAutoNext(next);   // v3.3.1: 정답 2.3초 리뷰 후 자동 다음 문제
               return;
@@ -6018,21 +6422,23 @@ function renderQuiz() {
     ans ? el("div", { class: "feedback " + (ok ? "ok" : passed ? "pass" : "bad") }, [
       el("span", { text: (ok ? "정답! " : "정답: ") + w.en + (passed ? " (패스 · 0P) " : " ") }),
       speakBtn(w.en),
-      ok ? engAwardNote(state.engAward) : null
+      ok ? (inf ? infAwardNote(state.infAward) : engAwardNote(state.engAward)) : null
     ]) : null,
-    ans ? el("div", { class: "action-row" }, [el("button", { class: "btn btn-primary", id: "quizNextBtn", text: (mixed ? "다음 문제 →" : (state.idx + 1 >= state.items.length ? "결과 보기" : "다음 →")) + (ok ? " (잠시 후 자동)" : ""), onclick: next })])
+    ans ? el("div", { class: "action-row" }, [el("button", { class: "btn btn-primary", id: "quizNextBtn", text: (mixLike ? "다음 문제 →" : (state.idx + 1 >= state.items.length ? "결과 보기" : "다음 →")) + (ok ? " (잠시 후 자동)" : ""), onclick: next })])
       : el("div", { class: "action-row" }, [el("button", { class: "btn btn-secondary", id: "engPassBtn", text: "모르겠어요 · 패스 →", title: "정답을 알려 주고 넘어가요 (0P)", onclick: pass })])
   ]));
 }
 
 function renderSentence() {
   const mixed = isMixed();
-  if (!mixed) {
+  const inf = isInfinite();   // v3.7.2: 🔥 무한모드
+  const mixLike = mixed || inf;
+  if (!mixLike) {
     if (!state.items.length) return renderMasteredCard("문장 순서");
     if (state.idx >= state.items.length) return renderDone("문장 조립 성공!", startSentence);
   }
-  const s = mixed ? state.mixItem : state.items[state.idx];
-  if (!s) return renderMixedStage();
+  const s = inf ? state.infItem : (mixed ? state.mixItem : state.items[state.idx]);
+  if (!s) return inf ? renderInfiniteGuard() : renderMixedStage();
   const locked = state.sentState === "ok" || state.sentState === "pass";
   const sentenceTxt = s.words.join(" ");
   const pass = () => {
@@ -6042,13 +6448,14 @@ function renderSentence() {
   };
   const next = () => {
     clearEngAutoTimer();
+    if (inf) { infNext(); return; }
     if (mixed) { mixedNext(); return; }
     state.idx++;
     if (state.idx < state.items.length) loadSentence();
     render();
   };
-  const top = mixed ? mixedTopChrome("sent") : [renderProgHeader("← 영어", () => { clearEngAutoTimer(); state.engView = "menu"; render(); })];
-  return el("div", { class: "board-card eng-quiz-card" }, top.concat([
+  const top = inf ? [infTopBar("sent")] : (mixed ? mixedTopChrome("sent") : [renderProgHeader("← 영어", () => { clearEngAutoTimer(); state.engView = "menu"; render(); })]);
+  return el("div", { class: "board-card eng-quiz-card" + (inf ? " infinite-card" : ""), id: inf ? "infiniteCard" : undefined }, top.concat([
     el("div", { class: "quiz-body" }, [
       el("span", { class: "badge-note", text: s.tip }),
       el("div", { class: "prompt-row" }, [
@@ -6075,11 +6482,17 @@ function renderSentence() {
           if (state.sentPicked.length === s.words.length) {
             if (state.sentPicked.map(x => x.text).join(" ") === s.words.join(" ")) {
               const allClearBefore = isAllClearToday(readLocalFlags(), todayKey());
-              state.sentState = "ok"; state.score++; playTone("ok");
-              state.engAward = awardModePoint("sentence", s.id);
-              recordEnglishBonusOnce("sentence", s.id, allClearBefore);
-              bumpMastery(s.id);
-              speakEn(sentenceTxt);
+              if (inf) {   // v3.7.2 🔥 무한모드: 정답 1문제 = bp_<날짜> +1P (egp_/em_ 미터치)
+                state.sentState = "ok"; state.score++; playTone("ok"); state.engAward = null;
+                state.infAward = infAwardOk("sentence", s.id, allClearBefore);
+                speakEn(sentenceTxt);
+              } else {
+                state.sentState = "ok"; state.score++; playTone("ok");
+                state.engAward = awardModePoint("sentence", s.id);
+                recordEnglishBonusOnce("sentence", s.id, allClearBefore);
+                bumpMastery(s.id);
+                speakEn(sentenceTxt);
+              }
               render();
               scheduleEngAutoNext(next);   // v3.3.1: 정답 2.3초 리뷰 후 자동 다음 문제
               return;
@@ -6090,11 +6503,11 @@ function renderSentence() {
         }
       })))
     ]),
-    state.sentState === "ok" ? el("div", { class: "feedback ok" }, [`완벽해요! "${sentenceTxt}" `, speakBtn(sentenceTxt), engAwardNote(state.engAward)])
+    state.sentState === "ok" ? el("div", { class: "feedback ok" }, [`완벽해요! "${sentenceTxt}" `, speakBtn(sentenceTxt), inf ? infAwardNote(state.infAward) : engAwardNote(state.engAward)])
       : state.sentState === "pass" ? el("div", { class: "feedback pass" }, [`정답: ${sentenceTxt} (패스 · 0P) `, speakBtn(sentenceTxt)])
       : state.sentState === "bad" ? el("div", { class: "feedback bad", text: `힌트: ${s.tip}` }) : null,
     locked
-      ? el("div", { class: "action-row" }, [el("button", { class: "btn btn-primary", id: "sentNextBtn", text: (mixed ? "다음 문제 →" : (state.idx + 1 >= state.items.length ? "결과 보기" : "다음 →")) + (state.sentState === "ok" ? " (잠시 후 자동)" : ""), onclick: next })])
+      ? el("div", { class: "action-row" }, [el("button", { class: "btn btn-primary", id: "sentNextBtn", text: (mixLike ? "다음 문제 →" : (state.idx + 1 >= state.items.length ? "결과 보기" : "다음 →")) + (state.sentState === "ok" ? " (잠시 후 자동)" : ""), onclick: next })])
       : el("div", { class: "action-row" }, [
           el("button", { class: "btn btn-secondary", text: "다시 놓기", onclick: () => { clearEngAutoTimer(); state.sentPicked = []; state.sentTiles.forEach(t => t.used = false); state.sentState = "idle"; render(); } }),
           el("button", { class: "btn btn-secondary", id: "engPassBtn", text: "패스 →", title: "모르겠어요 · 정답을 알려 주고 넘어가요 (0P)", onclick: pass })
@@ -7106,12 +7519,12 @@ function wpInputEvent(e) { wpSetInput(e.target.value); if (e.target.value !== st
 function wpInputKeyEvent(e) {
   if (e.key === "Enter") {
     e.preventDefault();
-    if (state.wpStatus === "ok" || state.wpStatus === "shown") wpNext(); else wpCheck(true);
+    if (state.wpStatus === "ok" || state.wpStatus === "shown") { if (isInfinite()) infNext(); else wpNext(); } else wpCheck(true);
   }
 }
 function wpCheck(keepFocus) {
   if (!state.wpQ) return;
-  if (state.wpStatus === "ok" || state.wpStatus === "shown") { wpNext(); return; }
+  if (state.wpStatus === "ok" || state.wpStatus === "shown") { if (isInfinite()) infNext(); else wpNext(); return; }
   const inp = document.getElementById("wpInput");
   if (inp) wpSetInput(inp.value);
   const raw = state.wpInput || "";
@@ -7126,23 +7539,36 @@ function wpCheck(keepFocus) {
     let pts = 0;
     state.wpStatus = "ok";
     state.wpPraise = genPick(GEN_PRAISES);
-    const already = state.wpCounted || getVal(wordDoneKey()) === q.key;   // wp_done: 같은 문제 중복 채점 방지
-    if (!already) {
-      state.wpCounted = true;
-      const allClearBefore = isAllClearToday(readLocalFlags(), todayKey());
-      const want = wordProblemPts(readLocalFlags());
-      pts = bumpWordTally(1, want);
-      setVal(wordDoneKey(), q.key);
-      setGenStreak(getGenStreak() + 1);
-      recordBonusAll(todayKey(), allClearBefore);   // v3.5: 🔥 보너스 타임 — 새로운 문장제 정답 1개
+    if (isInfinite()) {   // v3.7.2 🔥 무한모드: 정답 1문제 = bp_<날짜> +1P (wgp_/wgc_/wp_done_ 미터치)
+      if (!state.wpCounted) {
+        state.wpCounted = true;
+        const allClearBefore = isAllClearToday(readLocalFlags(), todayKey());
+        const rb = recordBonusAll(todayKey(), allClearBefore);
+        pts = rb.counted ? (rb.awarded || 1) : 0;
+        state.infCounted = true;
+        state.infAward = { pts: pts };
+      }
+      state.wpLastPts = pts;
+      playTone("ok");
+    } else {
+      const already = state.wpCounted || getVal(wordDoneKey()) === q.key;   // wp_done: 같은 문제 중복 채점 방지
+      if (!already) {
+        state.wpCounted = true;
+        const allClearBefore = isAllClearToday(readLocalFlags(), todayKey());
+        const want = wordProblemPts(readLocalFlags());
+        pts = bumpWordTally(1, want);
+        setVal(wordDoneKey(), q.key);
+        setGenStreak(getGenStreak() + 1);
+        recordBonusAll(todayKey(), allClearBefore);   // v3.5: 🔥 보너스 타임 — 새로운 문장제 정답 1개
+      }
+      state.wpLastPts = pts;
+      playTone("ok");
+      if (pts > 0) showPointPop(pts, "문장제 정답");
     }
-    state.wpLastPts = pts;
-    playTone("ok");
-    if (pts > 0) showPointPop(pts, "문장제 정답");
   } else {
     state.wpStatus = "bad";
     state.wpLastPts = 0;
-    setGenStreak(0);
+    if (!isInfinite()) setGenStreak(0);
     playTone("bad");
   }
   render();
@@ -7156,12 +7582,16 @@ function wpShowAnswer() {
   if (state.wpStatus === "ok" || state.wpStatus === "shown") return;
   state.wpStatus = "shown";
   state.wpLastPts = 0;
-  if (!state.wpCounted && getVal(wordDoneKey()) !== state.wpQ.key) {
+  if (isInfinite()) {
+    state.wpCounted = true;   // v3.7.2 🔥 무한모드: 정답 보기 = 0P · wgc_/wp_done_ 미터치
+    state.infCounted = true;
+    state.infAward = { pts: 0 };
+  } else if (!state.wpCounted && getVal(wordDoneKey()) !== state.wpQ.key) {
     state.wpCounted = true;
     bumpWordTally(0, 0);
     setVal(wordDoneKey(), state.wpQ.key);
   }
-  setGenStreak(0);
+  if (!isInfinite()) setGenStreak(0);
   playTone("tap");
   render();
 }
@@ -7185,12 +7615,12 @@ function genInputEvent(e) { genSetInput(e.target.value); if (e.target.value !== 
 function genInputKeyEvent(e) {
   if (e.key === "Enter") {
     e.preventDefault();
-    if (state.genStatus === "ok" || state.genStatus === "shown") genNext(); else genCheck(true);
+    if (state.genStatus === "ok" || state.genStatus === "shown") { if (isInfinite()) infNext(); else genNext(); } else genCheck(true);
   }
 }
 function genCheck(keepFocus) {
   if (!state.genQ) return;
-  if (state.genStatus === "ok" || state.genStatus === "shown") { genNext(); return; }
+  if (state.genStatus === "ok" || state.genStatus === "shown") { if (isInfinite()) infNext(); else genNext(); return; }
   const inp = document.getElementById("genInput");
   if (inp) genSetInput(inp.value);
   const raw = state.genInput || "";
@@ -7208,19 +7638,26 @@ function genCheck(keepFocus) {
     if (!state.genCounted) {
       state.genCounted = true;
       const allClearBefore = isAllClearToday(readLocalFlags(), todayKey());
-      const want = mathPointsForLevel(state.mathLevel, readLocalFlags());
-      pts = bumpMathTally(1, want);
-      setGenStreak(getGenStreak() + 1);
-      recordBonusAll(todayKey(), allClearBefore);   // v3.5: 🔥 보너스 타임 — 새로운 연산 정답 1개
+      if (isInfinite()) {   // v3.7.2 🔥 무한모드: 정답 1문제 = bp_<날짜> +1P (mgp_/mgc_/gen_streak 미터치)
+        const rb = recordBonusAll(todayKey(), allClearBefore);
+        pts = rb.counted ? (rb.awarded || 1) : 0;
+        state.infCounted = true;
+        state.infAward = { pts: pts };
+      } else {
+        const want = mathPointsForLevel(state.mathLevel, readLocalFlags());
+        pts = bumpMathTally(1, want);
+        setGenStreak(getGenStreak() + 1);
+        recordBonusAll(todayKey(), allClearBefore);   // v3.5: 🔥 보너스 타임 — 새로운 연산 정답 1개
+      }
     }
     state.genLastPts = pts;
     playTone("ok");
-    if (pts > 0) showPointPop(pts, "연산 정답");
+    if (pts > 0 && !isInfinite()) showPointPop(pts, "연산 정답");
   } else {
     state.genStatus = "bad";
     state.genHint = q.hint;
     state.genLastPts = 0;
-    setGenStreak(0);
+    if (!isInfinite()) setGenStreak(0);
     playTone("bad");
   }
   render();
@@ -7237,9 +7674,10 @@ function genShowAnswer() {
   state.genHint = "";
   if (!state.genCounted) {
     state.genCounted = true;
-    bumpMathTally(0, 0);
+    if (isInfinite()) { state.infCounted = true; state.infAward = { pts: 0 }; }   // v3.7.2 🔥 무한모드: 정답 보기 = 0P · mgc_ 미터치
+    else bumpMathTally(0, 0);
   }
-  setGenStreak(0);
+  if (!isInfinite()) setGenStreak(0);
   playTone("tap");
   render();
 }
@@ -8804,7 +9242,7 @@ function render() {
   applyDiamondAward(todayKey());
   const autoBox = autoBoxCheck(todayKey());
   const root = document.getElementById("app");
-  const sig = state.tab + "|" + (state.tab === "eng" ? state.engView : "");
+  const sig = state.tab + "|" + (state.tab === "eng" ? state.engView : (state.tab === "inf" ? (state.infType + ":" + (state.infSeq || 0)) : ""));
   const sameView = sig === lastRenderSig;
   const prevCard = root.querySelector(".board-card");
   const prevCardTop = (sameView && prevCard) ? prevCard.scrollTop : 0;
@@ -8819,6 +9257,7 @@ function render() {
   const stage = el("div", { class: "stage" });
   if (state.tab === "check") stage.appendChild(renderChecklist());
   else if (state.tab === "math") stage.appendChild(renderMath());
+  else if (state.tab === "inf") stage.appendChild(renderInfinite());   // v3.7.2: 🔥 무한모드 (영어+수학 섞어 무한 출제)
   else if (state.engView === "mixed") stage.appendChild(renderMixedStage());
   else if (state.engView === "spell") stage.appendChild(renderSpell());
   else if (state.engView === "quiz") stage.appendChild(renderQuiz());
@@ -8827,7 +9266,7 @@ function render() {
   else if (state.engView === "gram") stage.appendChild(renderGrammar());
   else stage.appendChild(renderEngMenu());
   root.appendChild(stage);
-  if (state.tab === "math") attachGenCanvas();
+  if (state.tab === "math" || state.tab === "inf") attachGenCanvas();
   if (autoBox > 0) showBoxCelebration(autoBox);
   // 체크/상태 갱신 시 보던 스크롤 위치 유지 (탭 전환은 0으로 시작)
   if (sameView) {
