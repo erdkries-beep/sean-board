@@ -133,7 +133,7 @@ const CFG = {
   pending: "seanboard_pending",
   last: "seanboard_last_sync"
 };
-const FLAG_PREFIXES = ["daily_", "chk_eng_", "chk_math_", "star_", "box_", "mgp_", "mgc_", "egp_", "cpn_", "cpnp_", "padj_", "def_", "ad_", "cd_", "carry_", "bonus_", "cfg_", "wk_", "dia_", "rstart"];
+const FLAG_PREFIXES = ["daily_", "chk_eng_", "chk_math_", "star_", "box_", "mgp_", "mgc_", "egp_", "cpn_", "cpnp_", "padj_", "def_", "ad_", "cd_", "carry_", "bonus_", "cfg_", "wk_", "dia_", "gt_", "em_", "rstart"];
 const ROUTINES = [
   { id: "epic1", label: "Epic1" },
   { id: "epic2", label: "Epic2" },
@@ -257,6 +257,14 @@ function englishQuizPts(stateMap, mode) {
 }
 // 이번 주 영어 리뷰 (chk_eng_* 완료 항목당, 체크 해제 시 자동 차감)
 function engReviewPts(stateMap) { return cfgNum(stateMap, "cfg_eng_chk", 1); }
+// 영어 마스터: 3번 맞히면 퀴즈 출제에서 제외 — em_<itemId> "0"~"3" (숫자 문자열만 저장)
+function emCountOf(stateMap, id) {
+  const n = _intVal(stateMap ? stateMap["em_" + id] : "");
+  if (!isFinite(n) || n <= 0) return 0;
+  return n > 3 ? 3 : n;
+}
+function emMastered(stateMap, id) { return emCountOf(stateMap, id) >= 3; }
+function emBumpedValue(stateMap, id) { return String(Math.min(3, emCountOf(stateMap, id) + 1)); }
 function seedScaleDefaults(stateMap) {
   // 아직 값이 없는 키만 ×5 스케일 기본값으로 채움 (이미 저장한 값은 건드리지 않음)
   const s = stateMap || {};
@@ -361,7 +369,7 @@ function couponName(id) {
   return id;
 }
 // 유튜브 30분(yt30)은 하루 3회까지만 구매/요청 가능 (req/used만 집계, cancel 제외)
-function couponDailyLimit(id) { return id === "yt30" ? 3 : 0; }
+function couponDailyLimit(id) { if (id === "yt30") return 3; if (id === "hanja_skip" || id === "epic_skip" || id === "eng_skip") return 1; return 0; }
 function couponUsedCountOn(stateMap, id, dateKey) {
   let n = 0;
   cpnList(stateMap || {}).forEach(function (c) {
@@ -638,6 +646,53 @@ function pointsLedger(stateMap) {
   return out;
 }
 // [POINTS-END]
+/* [GITAN-START] 기탄숙제 목표 (남은 날수로 자동 배분) — gt_goal "t<총쪽>d<마감YYYYMMDD>s<시작YYYYMMDD>" · gt_done "<정수>" */
+function parseGtGoalValue(v) {
+  const raw = String(v === null || v === undefined ? "" : v).trim();
+  const m = raw.match(/^t(\d+)d(\d{8})s(\d{8})$/);
+  if (!m) return null;
+  const total = parseInt(m[1], 10);
+  if (!isFinite(total) || total <= 0) return null;
+  const dueDate = weekStartDateKey(m[2]), startDate = weekStartDateKey(m[3]);
+  if (!dueDate || !startDate) return null;
+  return { total: total, due: m[2], start: m[3], dueDate: dueDate, startDate: startDate };
+}
+function makeGtGoalValue(total, dueDateKey, startDateKey) {
+  const d = normalizeDateStr(dueDateKey).replace(/-/g, "");
+  const s = normalizeDateStr(startDateKey).replace(/-/g, "");
+  return "t" + Math.max(1, _intVal(total)) + "d" + d + "s" + s;
+}
+function gtDoneCount(stateMap) { return Math.max(0, _intVal(stateMap ? stateMap["gt_done"] : "")); }
+function diffDateDays(fromKey, toKey) {
+  const a = dateKeyTs(fromKey), b = dateKeyTs(toKey);
+  if (!a && !b) return 0;
+  return Math.round((b - a) / 86400);
+}
+function calcGitanGoal(stateMap, today) {
+  const s = stateMap || {};
+  const day = (today && /^\d{4}-\d{2}-\d{2}$/.test(String(today))) ? String(today) : todayKey();
+  const g = parseGtGoalValue(s["gt_goal"]);
+  if (!g) return null;
+  const done = Math.min(g.total, gtDoneCount(s));
+  const remainingPages = Math.max(0, g.total - done);
+  const daysLeftRaw = diffDateDays(day, g.dueDate) + 1;    // 오늘 포함
+  const overdue = daysLeftRaw <= 0;
+  const remainDays = Math.max(1, daysLeftRaw);
+  const todayGoal = Math.ceil(remainingPages / remainDays);
+  return {
+    total: g.total, due: g.due, start: g.start, dueDate: g.dueDate, startDate: g.startDate,
+    done: done, remainingPages: remainingPages, daysLeft: daysLeftRaw, remainDays: remainDays,
+    overdue: overdue, todayGoal: todayGoal, complete: done >= g.total,
+    dueLabel: g.dueDate.slice(5).replace("-", "/")
+  };
+}
+function gitanSundayKey(today) {
+  const ws = weekStartKey((today && /^\d{4}-\d{2}-\d{2}$/.test(String(today))) ? String(today) : todayKey());
+  const days = weekDateKeys(ws);
+  return days.length ? days[6] : "";
+}
+// [GITAN-END]
+
 /* [DIAMOND-START] 주간 다이아(💎) 누적 보상 — index.html 과 parent.html 이 완전히 같은 함수를 사용합니다. */
 const DIAMOND_UNIT = 5;
 const DIAMOND_UNIT_WON = 10000;
@@ -1187,6 +1242,33 @@ function parentSetCoupon(key, newState) {
   render();
   showToast(newState === "used" ? "사용 완료로 처리했어요" : "취소/환불했어요 — 포인트가 돌아왔어요", "ok");
 }
+function emReset(id) {
+  setVal("em_" + id, "0");
+  syncNow(false);
+  render();
+  showToast("'" + id + "' 다시 출제(0)로 초기화했어요", "ok");
+}
+function gtAdjust(delta) {
+  const today = todayKey();
+  const st = readLocalFlags();
+  const gt = calcGitanGoal(st, today);
+  if (!gt) { showToast("아이 화면에서 기탄숙제 목표를 먼저 정해 주세요", "warn"); return; }
+  const cur = gtDoneCount(st);
+  const next = Math.max(0, Math.min(gt.total, cur + delta));
+  if (next === cur) { showToast(delta > 0 ? ("이미 " + gt.total + "쪽 완주했어요") : "이미 0쪽이에요", "warn"); return; }
+  setVal("gt_done", String(next));
+  syncNow(false);
+  render();
+  showToast("기탄숙제 " + next + "/" + gt.total + "쪽으로 바꿨어요", "ok");
+}
+function gtResetGoal() {
+  if (!window.confirm("기탄숙제 목표를 지우고 다시 정할까요?")) return;
+  setVal("gt_goal", null);
+  setVal("gt_done", null);
+  syncNow(false);
+  render();
+  showToast("기탄숙제 목표를 초기화했어요", "ok");
+}
 function adjustBonusCount(kind, delta) {
   const today = todayKey();
   const st = readLocalFlags();
@@ -1449,6 +1531,42 @@ function buildManage() {
     el("p", { class: "muted", text: "아이가 알약 버튼을 누를 때마다 +1씩 쌓여요. 실수로 눌렀으면 여기서 −1 로 고쳐요." })
   ]);
 
+  const gt = calcGitanGoal(st, today);
+  const gtCard = el("section", { class: "card", id: "gtManage" }, [
+    el("h2", { class: "card-title" }, ["📘 기탄숙제 목표", el("small", { text: gt ? ("총 " + gt.total + "쪽 · " + gt.dueLabel + " 마감") : "목표 없음" })]),
+    gt ? el("div", { class: "stat-line" }, [
+      el("span", { class: "stat-chip " + (gt.complete ? "ok" : (gt.overdue ? "bad" : "warn")), text: gt.done + "/" + gt.total + "쪽" }),
+      el("span", { class: "stat-chip ok", text: "오늘 목표 " + gt.todayGoal + "쪽" }),
+      el("span", { class: "stat-chip " + (gt.overdue ? "bad" : ""), text: gt.overdue ? "마감 지남!" : ("남은 " + gt.daysLeft + "일 · " + gt.dueLabel + "까지") }),
+      el("span", { class: "stat-chip", text: "남은 쪽 " + gt.remainingPages })
+    ]) : el("p", { class: "empty", text: "아직 목표가 없어요. 아이 화면 오늘 탭의 「기탄숙제」에서 몇 쪽인지·언제까지인지 넣어 주세요." }),
+    gt ? el("div", { class: "row" }, [
+      el("button", { class: "btn btn-primary", style: "flex:1", text: "＋1쪽", onclick: function () { gtAdjust(1); } }),
+      el("button", { class: "btn btn-secondary", style: "flex:1", text: "−1쪽", onclick: function () { gtAdjust(-1); } }),
+      el("button", { class: "btn btn-secondary", style: "flex:1", text: "초기화", onclick: gtResetGoal })
+    ]) : null,
+    el("p", { class: "muted", text: "오늘 목표 = 남은 쪽수를 남은 날수(오늘 포함)로 나눈 올림 값. 아이 화면에서 목표를 정하면 여기에 바로 보여요." })
+  ]);
+
+  const emAll = Object.keys(st).filter(function (k) { return k.indexOf("em_") === 0; })
+    .map(function (k) { const id = k.slice(3); return { key: k, id: id, n: emCountOf(st, id) }; })
+    .sort(function (a, b) { return b.n - a.n || (a.id < b.id ? -1 : 1); });
+  const emMasteredList = emAll.filter(function (x) { return x.n >= 3; });
+  const emProgressList = emAll.filter(function (x) { return x.n > 0 && x.n < 3; });
+  const emCard = el("section", { class: "card", id: "emManage" }, [
+    el("h2", { class: "card-title" }, ["🎓 영어 마스터 (3번 맞히면 퀴즈 제외)", el("small", { text: "제외 " + emMasteredList.length + "개" })]),
+    emMasteredList.length ? el("div", { class: "row", style: "flex-direction:column;align-items:stretch" }, emMasteredList.map(function (x) {
+      return el("div", { class: "dia-item" }, [
+        el("div", { class: "dia-item-main" }, [
+          el("span", { class: "dia-item-name", text: (/^s\d+$/.test(x.id) ? "문장 " : "단어 ") + x.id }),
+          el("span", { class: "dia-item-sub", text: "em_" + x.id + " = " + x.n + "/3 · 퀴즈 출제 제외됨" })
+        ]),
+        el("button", { class: "mini-btn warn", "data-em": x.id, text: "다시 출제", onclick: function () { emReset(x.id); } })
+      ]);
+    })) : el("p", { class: "empty", text: "아직 마스터(제외)된 영어 항목이 없어요. 3번 맞히면 뜻 퀴즈·스펠링·문장 순서에서 빠져요." }),
+    el("p", { class: "muted", text: "진행 중(1~2번): " + (emProgressList.length ? emProgressList.map(function (x) { return x.id + " " + x.n + "/3"; }).join(" · ") : "없음") + " · 「다시 출제」를 누르면 em_ 값이 0이 되어 퀴즈에 다시 나와요." })
+  ]);
+
   const carryCard = el("section", { class: "card" }, [
     el("h2", { class: "card-title" }, ["오늘 누적 이월 현황", el("small", { text: "rstart " + (normalizeDateStr(st["rstart"]) || "-") })]),
     el("div", { class: "carry-grid" }, todayCarry),
@@ -1567,7 +1685,7 @@ function buildManage() {
       ]);
     })),
     el("p", { class: "muted", text: "내일로 미루기 가격은 면제권 가격의 1/2로 자동 계산돼요(미루기 = 완료 × 3 · 면제 = 완료 × 6): 한자 " + deferralCost(st, "hanja_skip") + "P · 에픽 " + deferralCost(st, "epic_skip") + "P · 윤선생 " + deferralCost(st, "eng_skip") + "P" }),
-    el("p", { class: "muted", text: "🎬 유튜브 30분 쿠폰은 하루 3번까지만 구매·요청할 수 있어요(오늘 " + couponUsedCountOn(st, "yt30", today) + "/3회 · 취소/환불하면 다시 카운트에서 빠져요)." }),
+    el("p", { class: "muted", text: "🎬 유튜브 30분 쿠폰은 하루 3회(오늘 " + couponUsedCountOn(st, "yt30", today) + "/3회) · 면제권 3종(한자·에픽·윤선생)은 각 하루 1회(오늘 " + couponUsedCountOn(st, "hanja_skip", today) + "/1 · " + couponUsedCountOn(st, "epic_skip", today) + "/1 · " + couponUsedCountOn(st, "eng_skip", today) + "/1)까지만 구매·요청할 수 있어요. 취소/환불하면 다시 카운트에서 빠져요." }),
     el("button", { class: "btn btn-primary", text: "가격 저장", onclick: savePrices })
   ]);
 
@@ -1639,7 +1757,7 @@ function buildManage() {
   ]);
 
   return el("div", { style: "display:flex;flex-direction:column;gap:10px" }, [
-    summary, diaCard, bonusCard, carryCard, weekCard, couponCard, adjCard, priceCard, balanceCard, rstartCard, syncCard, ledgerCard
+    summary, diaCard, bonusCard, gtCard, emCard, carryCard, weekCard, couponCard, adjCard, priceCard, balanceCard, rstartCard, syncCard, ledgerCard
   ]);
 }
 function buildPreviewPane() {
