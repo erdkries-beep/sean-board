@@ -1239,6 +1239,46 @@ html, body {
 .done-cat-block { display: flex; flex-direction: column; gap: 8px; }
 .done-cat-block + .done-cat-block { border-top: 1px dashed var(--line); padding-top: 8px; }
 .shop-card.custom-coupon { border-color: #C5B3F5; }
+/* ===== v3.3: 인생 성장 RPG — 슬림 XP 바 · 스포일러 방지 성장 지도 · 레벨업/진학 팝업 ===== */
+.xp-bar-btn { flex-shrink: 0; width: 100%; min-width: 0; display: flex; flex-direction: column; gap: 5px; padding: 7px 10px 8px; border: 2px solid #FFD43B; border-radius: 14px; background: linear-gradient(135deg, #FFF9E6 0%, #EAF5FF 100%); color: #12335C; font-family: inherit; text-align: left; cursor: pointer; box-shadow: 0 2px 0 #E0A800; }
+.xp-bar-top { display: flex; align-items: center; justify-content: space-between; gap: 4px 6px; width: 100%; min-width: 0; flex-wrap: wrap; }
+.xp-bar-label { flex: 1 1 auto; min-width: 0; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(12px, 3.4vw, 14.5px); font-weight: 800; line-height: 1.22; color: #12335C; word-break: keep-all; overflow-wrap: anywhere; }
+.xp-bar-next { flex: 0 1 auto; min-width: 0; font-size: clamp(10.5px, 3vw, 12.5px); font-weight: 800; color: #1B4F9C; white-space: nowrap; }
+.xp-bar-track { width: 100%; min-width: 0; height: 8px; border-radius: 999px; background: #DCE9F8; overflow: hidden; }
+.xp-bar-fill { height: 100%; min-height: 8px; border-radius: 999px; background: linear-gradient(90deg, #FFD43B 0%, #7FD3FF 55%, #4DABF7 100%); }
+.xp-bar-pick { align-self: flex-start; max-width: 100%; min-height: 26px; padding: 2px 10px; border: 1.5px solid #E0A800; border-radius: 999px; background: #FFF3BF; color: #7A5200; font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; word-break: keep-all; }
+.growth-modal { gap: 8px; }
+.growth-sub { font-size: 12px; font-weight: 800; color: #0B7A5E; text-align: center; background: #E6FCF5; border: 1.5px solid #96E6C8; border-radius: 999px; padding: 4px 8px; word-break: keep-all; }
+.growth-hero { display: flex; flex-direction: column; gap: 5px; padding: 9px 10px; border-radius: 14px; background: linear-gradient(135deg, #FFF9E6 0%, #EAF5FF 100%); border: 2px solid #FFD43B; min-width: 0; }
+.growth-hero-label { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(17px, 5vw, 21px); color: #12335C; line-height: 1.2; word-break: keep-all; overflow-wrap: anywhere; }
+.growth-track { width: 100%; min-width: 0; height: 10px; border-radius: 999px; background: #DCE9F8; overflow: hidden; }
+.growth-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #FFD43B 0%, #7FD3FF 55%, #4DABF7 100%); }
+.growth-hero-next { font-size: 11.5px; font-weight: 800; color: #1B4F9C; word-break: keep-all; }
+.growth-sec-title { margin-top: 2px; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 13px; color: var(--ink-muted); }
+.growth-list { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.growth-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 7px 10px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--card-soft); font-size: 12.5px; font-weight: 800; color: var(--ink); min-width: 0; }
+.growth-row-name { min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
+.growth-row-meta { flex-shrink: 0; font-size: 11px; font-weight: 800; color: var(--ink-muted); white-space: nowrap; }
+.growth-row.done { opacity: 0.78; background: #F3F8F5; border-color: #BFE6D4; }
+.growth-row.done .growth-row-meta { color: #0B7A5E; }
+.growth-row.up { border-color: #C5DCF7; background: #F7FBFF; }
+.growth-row.mystery { justify-content: center; text-align: center; border-style: dashed; border-color: #C5B3F5; background: #F6F1FF; color: #4B32A8; word-break: keep-all; }
+.growth-current { display: flex; flex-direction: column; gap: 4px; padding: 9px 10px; border-radius: 14px; border: 2px solid #4DABF7; background: #EAF5FF; min-width: 0; }
+.growth-current-tag { font-size: 11.5px; font-weight: 900; color: #1B4F9C; word-break: keep-all; }
+.growth-current-name { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(15px, 4.4vw, 18px); color: #12335C; word-break: keep-all; overflow-wrap: anywhere; }
+.growth-xp { text-align: center; font-size: 11.5px; font-weight: 800; color: var(--ink-muted); background: var(--card-soft); border-radius: 10px; padding: 6px 8px; word-break: keep-all; }
+.level-choice-list { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.level-choice-btn { width: 100%; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 9px 12px; border: 2px solid #C5DCF7; border-radius: 13px; background: #F7FBFF; color: var(--ink); font-family: inherit; text-align: left; cursor: pointer; }
+.level-choice-name { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 16px; color: #12335C; word-break: keep-all; overflow-wrap: anywhere; }
+.level-choice-hint { font-size: 11.5px; font-weight: 700; color: var(--ink-muted); word-break: keep-all; }
+.level-choice-foot { font-size: 11px; font-weight: 700; color: var(--ink-muted); text-align: center; word-break: keep-all; }
+.level-choice-modal .modal-desc { text-align: center; }
+.levelup-card { width: min(92vw, 420px); max-height: 86dvh; overflow-y: auto; background: linear-gradient(160deg, #FFFDF5, #EAF5FF); border: 3px solid #FFD43B; border-radius: 24px; padding: 18px 16px 14px; box-shadow: 0 16px 44px rgba(13, 44, 82, 0.4), 0 0 0 4px rgba(127, 211, 255, 0.45); display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; cursor: pointer; }
+.levelup-kicker { font-size: 24px; letter-spacing: 4px; }
+.levelup-title { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(26px, 8vw, 34px); color: #C77800; line-height: 1.1; text-shadow: 0 2px 0 #FFE08A; }
+.levelup-lv { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(19px, 5.6vw, 24px); color: #12335C; line-height: 1.25; word-break: keep-all; overflow-wrap: anywhere; }
+.levelup-banner { padding: 8px 12px; border-radius: 14px; background: #FFF3BF; border: 2px solid #E0A800; color: #7A5200; font-size: clamp(13px, 4vw, 16px); font-weight: 900; line-height: 1.35; word-break: keep-all; }
+.levelup-next { font-size: 12.5px; font-weight: 800; color: #1B4F9C; }
 </style>
 </head>
 <body>
@@ -3334,6 +3374,248 @@ function reconcileDiamonds(stateMap, today) {
 // [DIAMOND-END]
 
 /* =====================================================================
+   [LEVEL-START] 인생 성장 RPG — 무한 레벨업 (v3.3) — index.html · parent.html 공통
+   - XP 재료(순수 공부 노력): 루틴(daily_*) + 독서(줄글책·만화책) + 연산(mgp_) + 문장제(wgp_)
+     + 영어 퀴즈(egp_) + 영어 리뷰(chk_eng_) + 행운 상자(box_* 활성) + 주간 다이아 보너스(dia_w_* 1개당 300 XP)
+   - XP 제외: padj_start(시작 300P) · padj_att_(출석) · 엄마/아빠 사랑 보너스 · 쿠폰 사용(cpn_*) · 회수된 상자(box |hold)
+     → 쿠폰을 써도 레벨은 절대 내려가지 않음! (순수 노력만 쌓임)
+   - 레벨 곡선: step(lv) = 70 + (lv-1)×11  →  xpForLevel(lv) = 70·n + 11·n(n-1)/2  (n = lv-1)
+     Lv.1=0 · Lv.10=1,026 · Lv.70=30,636 · Lv.121=86,940 · Lv.171=169,915 · Lv.1501=12,471,750 XP
+   - 19단계 사다리: 아기 → 어린이집 → 유치원 → 초등학교 → 영재초등학교 → 중학교 → 고등학교(진학 선택)
+     → 대학교(삼수·재수 이스터에그) → 편입 도전 → 하버드 석사 → 하버드 박사 → 사회인 → 사장님 → 회장님
+     → 세계 영웅 → 우주 영웅 → 우주 개척자 → 은하 영웅 → 은하 전설(∞)
+   - 동기화 선택 키(Sheets 안전 · 영숫자만): lv_hs(gifted|sci|lang) · lv_uni(snu|yonsei|korea|cau|sogang|khu|skku) · lv_tr(snu|yonsei|korea|stay)
+   ===================================================================== */
+const LEVEL_DIA_XP = 300;
+const LEVEL_XP_BASE = 70;
+const LEVEL_XP_STEP = 11;
+
+const LEVEL_TIERS = [
+  { key: "baby",        emoji: "👶", name: "아기",            from: 1,    to: 10 },
+  { key: "daycare",     emoji: "🧸", name: "어린이집",        from: 11,   to: 25 },
+  { key: "kinder",      emoji: "🎨", name: "유치원",          from: 26,   to: 40 },
+  { key: "elem",        emoji: "🏫", name: "초등학교",        from: 41,   to: 55 },
+  { key: "giftelem",    emoji: "🌟", name: "영재초등학교",    from: 56,   to: 70,  banner: "🎊 영재초등학교로 전학 갔습니다!" },
+  { key: "middle",      emoji: "📚", name: "중학교",          from: 71,   to: 120 },
+  { key: "high",        emoji: "🎓", name: "고등학교",        from: 121,  to: 170, dynamic: "hs", banner: "🎓 고등학교 진학 선택!" },
+  { key: "univ",        emoji: "🎓", name: "대학교",          from: 171,  to: 205, dynamic: "uni" },
+  { key: "transfer",    emoji: "🎓", name: "편입 도전",       from: 206,  to: 240, dynamic: "tr" },
+  { key: "harvard_ms",  emoji: "🎓", name: "하버드 석사과정", from: 241,  to: 290, banner: "🎉 하버드 석사과정 입학!" },
+  { key: "harvard_phd", emoji: "👨‍🔬", name: "하버드 박사과정", from: 291, to: 350, banner: "🏅 하버드 박사과정 진입!" },
+  { key: "worker",      emoji: "💼", name: "사회인",          from: 351,  to: 430 },
+  { key: "boss",        emoji: "🏆", name: "사장님",          from: 431,  to: 530 },
+  { key: "chairman",    emoji: "👑", name: "회장님",          from: 531,  to: 650, banner: "🎊 그룹 회장님 취임!" },
+  { key: "world_hero",  emoji: "🌏", name: "세계 영웅",       from: 651,  to: 800 },
+  { key: "space_hero",  emoji: "🛸", name: "우주 영웅",       from: 801,  to: 980 },
+  { key: "pioneer",     emoji: "🚀", name: "우주 개척자",     from: 981,  to: 1200 },
+  { key: "galaxy_hero", emoji: "🌠", name: "은하 영웅",       from: 1201, to: 1500 },
+  { key: "legend",      emoji: "🌌", name: "은하 전설",       from: 1501, to: 0 }
+];
+
+const LEVEL_HS_CHOICES = {
+  gifted: { emoji: "🔬", name: "영재고" },
+  sci: { emoji: "🧪", name: "과학고" },
+  lang: { emoji: "🌍", name: "외고" }
+};
+const LEVEL_UNI_CHOICES = {
+  snu: { emoji: "🦅", name: "서울대" },
+  yonsei: { emoji: "💙", name: "연세대" },
+  korea: { emoji: "🐯", name: "고려대" },
+  cau: { emoji: "🐉", name: "중앙대" },
+  sogang: { emoji: "🔴", name: "서강대" },
+  khu: { emoji: "🦁", name: "경희대" },
+  skku: { emoji: "🌿", name: "성균관대" }
+};
+
+function levelValidHs(v) { return !!(v && LEVEL_HS_CHOICES[String(v)]); }
+function levelValidUni(v) { return !!(v && LEVEL_UNI_CHOICES[String(v)]); }
+
+// ── XP 곡선: step(lv) = 70 + (lv-1)×11 (Lv.1→2 = 70 XP · Lv.10→11 = 169 XP) ──
+function xpStep(lv) {
+  const L = Math.max(1, Math.floor(Number(lv) || 1));
+  return Math.round(LEVEL_XP_BASE + (L - 1) * LEVEL_XP_STEP);
+}
+// Lv.N 에 도달하는 데 필요한 누적 XP: 70·n + 11·n(n-1)/2  (n = N-1)
+function xpForLevel(lv) {
+  const n = Math.max(0, Math.floor(Number(lv) || 1) - 1);
+  return LEVEL_XP_BASE * n + (LEVEL_XP_STEP * n * (n - 1)) / 2;
+}
+// O(1) 이차방정식 역함수 (5.5n² + 64.5n = xp) + 정수 보정 — xp 50,000,000 도 즉시
+function levelFromXp(xp) {
+  const x = Math.max(0, Math.floor(Number(xp) || 0));
+  const hb = LEVEL_XP_BASE - LEVEL_XP_STEP / 2;   // 64.5
+  let n = Math.floor((Math.sqrt(hb * hb + 2 * LEVEL_XP_STEP * x) - hb) / LEVEL_XP_STEP);
+  if (!isFinite(n) || n < 0) n = 0;
+  let lv = n + 1;
+  let guard = 0;
+  while (lv > 1 && xpForLevel(lv) > x && guard++ < 16) lv--;
+  guard = 0;
+  while (xpForLevel(lv + 1) <= x && guard++ < 16) lv++;
+  return lv;
+}
+function levelTierIndexOf(lv) {
+  const L = Math.max(1, Math.floor(Number(lv) || 1));
+  for (let i = 0; i < LEVEL_TIERS.length; i++) {
+    const t = LEVEL_TIERS[i];
+    const to = t.to > 0 ? t.to : Infinity;
+    if (L >= t.from && L <= to) return i;
+  }
+  return LEVEL_TIERS.length - 1;
+}
+// 동적 진학 티어(고등학교·대학교·편입)까지 반영한 그 레벨의 표시 상태
+function levelTierState(tierIdx, lv, st) {
+  const s = st || {};
+  const t = LEVEL_TIERS[tierIdx];
+  if (!t) return { emoji: "🌟", name: "", pending: false, banner: "" };
+  if (t.dynamic === "hs") {
+    const hs = String(s.lv_hs || "");
+    if (LEVEL_HS_CHOICES[hs]) return { emoji: LEVEL_HS_CHOICES[hs].emoji, name: LEVEL_HS_CHOICES[hs].name, pending: false, banner: "" };
+    return { emoji: "🎓", name: "고등학교 (선택 대기!)", pending: true, banner: "" };
+  }
+  if (t.dynamic === "uni") {
+    const u = String(s.lv_uni || "");
+    if (!LEVEL_UNI_CHOICES[u]) return { emoji: "🎓", name: "대학교 (진학 선택 대기!)", pending: true, banner: "" };
+    if (u === "snu") {
+      if (lv <= 178) return { emoji: "📚", name: "재수생", pending: false, banner: "😅 아깝다! 1점 차 재수 당첨!" };
+      if (lv <= 186) return { emoji: "📚", name: "삼수생", pending: false, banner: "😅 아깝다! 한 번 더! 삼수 도전!" };
+      return { emoji: "🦅", name: "서울대", pending: false, banner: "🎊 삼수 성공! 서울대 합격!" };
+    }
+    if (u === "yonsei" || u === "korea") {
+      if (lv <= 178) return { emoji: "📚", name: "재수생", pending: false, banner: "😅 아깝다! 재수 당첨!" };
+      return { emoji: LEVEL_UNI_CHOICES[u].emoji, name: LEVEL_UNI_CHOICES[u].name, pending: false, banner: "🎊 재수 성공! 합격!" };
+    }
+    return { emoji: LEVEL_UNI_CHOICES[u].emoji, name: LEVEL_UNI_CHOICES[u].name, pending: false, banner: "🎉 현역 바로 합격!" };
+  }
+  if (t.dynamic === "tr") {
+    const u = String(s.lv_uni || "");
+    const tr = String(s.lv_tr || "");
+    if (u === "snu") return { emoji: "🦅", name: "서울대", pending: false, banner: "" };
+    if (tr === "snu") {
+      if (lv <= 213) return { emoji: "📚", name: "편입 재수생", pending: false, banner: "😅 아깝다! 편입 재수 당첨!" };
+      return { emoji: "🦅", name: "서울대", pending: false, banner: "🎊 재수 끝에 서울대 편입 성공!" };
+    }
+    if (tr === "yonsei") return { emoji: "💙", name: "연세대", pending: false, banner: "🎉 바로 편입 성공!" };
+    if (tr === "korea") return { emoji: "🐯", name: "고려대", pending: false, banner: "🎉 바로 편입 성공!" };
+    if (tr === "stay" && LEVEL_UNI_CHOICES[u]) return { emoji: LEVEL_UNI_CHOICES[u].emoji, name: LEVEL_UNI_CHOICES[u].name, pending: false, banner: "" };
+    if (u === "yonsei" || u === "korea") return { emoji: LEVEL_UNI_CHOICES[u].emoji, name: LEVEL_UNI_CHOICES[u].name, pending: false, banner: "" };
+    return { emoji: "🎓", name: "편입 선택 대기!", pending: true, banner: "" };
+  }
+  return { emoji: t.emoji, name: t.name, pending: false, banner: t.banner || "" };
+}
+function levelInfo(xp, st) {
+  const s = st || {};
+  const x = Math.max(0, Math.floor(Number(xp) || 0));
+  const lv = levelFromXp(x);
+  const idx = levelTierIndexOf(lv);
+  const t = LEVEL_TIERS[idx];
+  const ts = levelTierState(idx, lv, s);
+  const to = t.to > 0 ? t.to : 0;
+  const totalStages = to > 0 ? (to - t.from + 1) : 0;
+  const stage = lv - t.from + 1;
+  const startXp = xpForLevel(lv);
+  const nextXp = xpForLevel(lv + 1);
+  const need = nextXp - startXp;
+  const inLv = x - startXp;
+  const stageTxt = ts.pending ? "" : (" " + stage + "단계");
+  return {
+    xp: x, lv: lv, tierIndex: idx, tierCount: LEVEL_TIERS.length, tierKey: t.key,
+    emoji: ts.emoji, name: ts.name, pending: ts.pending, banner: ts.banner || "",
+    from: t.from, to: to, stage: stage, totalStages: totalStages,
+    label: "Lv." + lv + " · " + ts.emoji + " " + ts.name + stageTxt,
+    startXp: startXp, nextXp: nextXp, need: need, inLv: inLv,
+    toNext: nextXp - x,
+    pct: need > 0 ? Math.max(0, Math.min(100, Math.round((inLv / need) * 100))) : 100
+  };
+}
+// 순수 공부 노력만 XP! (쿠폰 사용·시작 기본·출석·사랑 보너스는 제외 → 레벨이 절대 내려가지 않음)
+function calcStudyXp(stateMap) {
+  const s = stateMap || {};
+  const bp = bonusPts(s, "book");
+  const cp = bonusPts(s, "comic");
+  let routine = 0, bookN = 0, comicN = 0, box = 0, mgp = 0, egp = 0, wgp = 0, engChkN = 0, diaCount = 0;
+  Object.keys(s).forEach(function (k) {
+    const v = String(s[k]);
+    if (k.indexOf("daily_") === 0 && v === "1" && /^daily_\d{4}-\d{2}-\d{2}_/.test(k)) {
+      const m = k.match(/^daily_(\d{4}-\d{2}-\d{2})_(.+)$/);
+      if (m) routine += dailyTaskPts(s, m[2]);
+      return;
+    }
+    if (k.indexOf("chk_eng_") === 0 && v === "1") { engChkN++; return; }
+    if (k.indexOf("bonus_") === 0) {
+      const mb = k.match(/^bonus_(\d{4}-\d{2}-\d{2})_(book|comic|love|dad)$/);
+      if (mb) {
+        const cnt = bonusCount(s, mb[2], mb[1]);
+        if (mb[2] === "book") bookN += cnt;
+        else if (mb[2] === "comic") comicN += cnt;
+      }
+      return;
+    }
+    if (/^box_\d{4}-\d{2}-\d{2}$/.test(k)) { const bv = parseBoxVal(v); if (bv && bv.active) box += bv.amt; return; }
+    if (/^mgp_\d{4}-\d{2}-\d{2}$/.test(k)) { mgp += _intVal(v); return; }
+    if (/^egp_\d{4}-\d{2}-\d{2}$/.test(k)) { egp += _intVal(v); return; }
+    if (/^wgp_\d{4}-\d{2}-\d{2}$/.test(k)) { wgp += _intVal(v); return; }
+    if (k.indexOf("dia_w_") === 0) { const wk = k.slice(6); if (/^\d{8}$/.test(wk) && v === "1") diaCount++; return; }
+  });
+  const studyPts = Math.max(0, routine + bookN * bp + comicN * cp + box + mgp + egp + wgp + engChkN * engReviewPts(s));
+  const diaBonusXp = Math.max(0, diaCount * LEVEL_DIA_XP);
+  return { xp: studyPts + diaBonusXp, studyPts: studyPts, diaBonusXp: diaBonusXp, diaCount: diaCount };
+}
+// 아직 안 고른 진학 선택 (없으면 "")
+function levelPendingChoice(lv, st) {
+  const s = st || {};
+  const L = Math.max(1, Math.floor(Number(lv) || 1));
+  if (L >= 121 && !levelValidHs(s.lv_hs)) return "hs";
+  if (L >= 171 && !levelValidUni(s.lv_uni)) return "uni";
+  if (L >= 206 && String(s.lv_uni || "") !== "snu" && !String(s.lv_tr || "")) return "tr";
+  return "";
+}
+// 스포일러 방지 성장 지도: 완료 티어 + 현재 티어 + 앞으로 올 딱 3개 티어 + 비밀 잠금
+function levelGrowthMap(xp, st) {
+  const s = st || {};
+  const info = levelInfo(xp, s);
+  const completed = [];
+  for (let i = 0; i < info.tierIndex; i++) {
+    const t = LEVEL_TIERS[i];
+    const ts = levelTierState(i, t.to > 0 ? t.to : info.lv, s);
+    completed.push({ idx: i, emoji: ts.emoji, name: ts.name, from: t.from, to: t.to, stageCount: t.to > 0 ? (t.to - t.from + 1) : 0 });
+  }
+  const upcoming = [];
+  for (let k = 1; k <= 3; k++) {
+    const i = info.tierIndex + k;
+    if (i >= LEVEL_TIERS.length) break;
+    const t = LEVEL_TIERS[i];
+    const ts = levelTierState(i, t.from, s);
+    upcoming.push({
+      idx: i, from: t.from, to: t.to, stageCount: t.to > 0 ? (t.to - t.from + 1) : 0,
+      emoji: t.emoji, name: t.name,
+      spoilEmoji: ts.pending ? t.emoji : ts.emoji, spoilName: ts.pending ? t.name : ts.name
+    });
+  }
+  const mysteryCount = Math.max(0, LEVEL_TIERS.length - (info.tierIndex + 1 + upcoming.length));
+  return { info: info, completed: completed, upcoming: upcoming, mysteryCount: mysteryCount };
+}
+// 레벨이 오를 때 경계·이름 변화 배너 ("🎊 영재초등학교로 전학 갔습니다!" · "🎊 삼수 성공! 서울대 합격!" 등)
+function levelTransitionBanner(fromLv, toLv, st) {
+  const s = st || {};
+  const a = Math.max(1, Math.floor(Number(fromLv) || 1));
+  const b = Math.max(a, Math.floor(Number(toLv) || a));
+  const ia = levelTierIndexOf(b);
+  const tb = LEVEL_TIERS[ia];
+  if (levelTierIndexOf(a) !== ia) {
+    const sb = levelTierState(ia, b, s);
+    if (tb.dynamic) return sb.banner || tb.banner || "";
+    return tb.banner || "";
+  }
+  if (tb.dynamic) {
+    const sa = levelTierState(ia, a, s);
+    const sb = levelTierState(ia, b, s);
+    if (sa.name !== sb.name) return sb.banner || "";
+  }
+  return "";
+}
+// [LEVEL-END]
+
+/* =====================================================================
    [ACHIEVE-START] 성취도 통계 · 오늘 최대 포인트 · 엄마 쪽지/선물 감지 (v3.1)
    - index.html · parent.html 이 완전히 같은 함수를 사용합니다.
    ===================================================================== */
@@ -3960,7 +4242,7 @@ const CFG = {
   last: "seanboard_last_sync",
   hanjaStart: "seanboard_hanja_start"   // 이 기기 전용 표시 설정 (동기화 대상 아님)
 };
-const FLAG_PREFIXES = ["daily_", "chk_eng_", "star_", "box_", "mgp_", "mgc_", "wgp_", "wgc_", "egp_", "cpn_", "cpnp_", "padj_", "def_", "ad_", "cd_", "carry_", "bonus_", "cfg_", "wk_", "dia_", "dia_sp_", "gt_", "gt_auto_", "em_", "eng_book", "eng_off_", "note_", "ytgate_", "ccgate_", "rstart"];
+const FLAG_PREFIXES = ["daily_", "chk_eng_", "star_", "box_", "mgp_", "mgc_", "wgp_", "wgc_", "egp_", "cpn_", "cpnp_", "padj_", "def_", "ad_", "cd_", "carry_", "bonus_", "cfg_", "wk_", "dia_", "dia_sp_", "gt_", "gt_auto_", "em_", "eng_book", "eng_off_", "note_", "ytgate_", "ccgate_", "lv_", "rstart"];
 
 function isFlagKey(k) {
   for (let i = 0; i < FLAG_PREFIXES.length; i++) {
@@ -4176,6 +4458,7 @@ const state = {
   gtEdit: false,
   gtDuePick: "",
   doneCatsOpen: false,   // v3.2.1: ✅ 완료한 과제 보기 접이식 열림 상태 유지
+  lvChoiceDismissed: {},  // v3.3: 닫은 진학 선택 모달은 다시 안 띄움 (성장 바의 「진학 선택하기」로 재오픈)
   // v3.1 즉석 혼합 영어 (card · quiz · spell · sent · gram)
   mixQueue: [], mixPos: 0, mixMode: "", mixItem: null, mixAllDone: false, mixCardFlip: false, mixAnswered: 0, mixCorrect: 0,
   comboFlash: ""
@@ -4268,6 +4551,8 @@ function ensureDailyAttendance(today) {
 function closeGreetModal() {
   const m = document.getElementById("greetModal");
   if (m && m.parentNode) m.parentNode.removeChild(m);
+  // v3.3: 인사 팝업/선물 팝업을 닫은 뒤 레벨업·진학 선택 팝업이 밀려 있으면 이어서
+  if (typeof levelAfterRender === "function") setTimeout(function () { try { levelAfterRender(); } catch (e) {} }, 40);
 }
 function showAttGreetModal(att, dateKey) {
   closeGreetModal();
@@ -5657,6 +5942,24 @@ function renderChecklist() {
   if (!gitanFormMode && !mathCatDone) nodes.push(el("div", { class: "gt-wrap", id: "gitanBelowCard" }, gitanSectionNodes));
   if (allSkipSt === "used") nodes.push(el("div", { class: "allskip-banner used", text: "🌴 오늘 전체 면제 적용됨! 푹 쉬세요" }));
   else if (allSkipSt === "req") nodes.push(el("div", { class: "allskip-banner", text: "🌴 전체 면제 요청됨 · 엄마 확인 대기" }));
+  // v3.3: 인생 성장 RPG 슬림 XP 바 — 💎 칩 바 바로 위 (탭하면 스포일러 방지 성장 지도)
+  const studyXp = calcStudyXp(st);
+  const lvInfo = levelInfo(studyXp.xp, st);
+  const lvPending = levelPendingChoice(lvInfo.lv, st);
+  const xpBarKids = [
+    el("div", { class: "xp-bar-top" }, [
+      el("span", { class: "xp-bar-label", id: "xpBarLabel", text: lvInfo.label }),
+      el("span", { class: "xp-bar-next", id: "xpBarNext", text: "다음까지 " + lvInfo.toNext + " XP" })
+    ]),
+    el("div", { class: "xp-bar-track" }, [el("div", { class: "xp-bar-fill", style: "width:" + lvInfo.pct + "%" })])
+  ];
+  if (lvPending) {
+    xpBarKids.push(el("button", {
+      class: "xp-bar-pick", id: "xpPickBtn", type: "button", text: "🎓 진학 선택하기",
+      onclick: function (ev) { if (ev && ev.stopPropagation) ev.stopPropagation(); openLevelChoiceModal(lvPending); }
+    }));
+  }
+  nodes.push(el("div", { class: "xp-bar-btn", id: "xpBarBtn", role: "button", tabindex: "0", "aria-label": "인생 성장 지도 열기", onclick: openGrowthMap }, xpBarKids));
   nodes.push(el("div", { class: "dia-chip-row" }, [
     el("button", {
       class: "dia-chip", id: "diaChip", title: "다이아 & 무한쇼핑권 (눌러서 쿠폰 상점 열기)", onclick: openShop
@@ -6692,6 +6995,238 @@ function closeModal() {
   if (root) root.replaceChildren();
   modalOpen = false;
 }
+/* ----- v3.3 인생 성장 RPG: 슬림 XP 바 · 스포일러 방지 성장 지도 · 레벨업/진학 팝업 ----- */
+function openModalNode(node) {
+  let root = document.getElementById("modal-root");
+  if (!root) {
+    root = document.createElement("div");
+    root.id = "modal-root";
+    document.body.appendChild(root);
+  }
+  modalOpen = true;
+  root.replaceChildren();
+  root.appendChild(node);
+}
+// 스포일러 방지 성장 지도: 완료 티어 ✓ + 지금 여기 📍 + 앞으로 올 딱 3개 티어 + 🔒 ??? 비밀 단계
+function buildGrowthMapModal() {
+  const st = readLocalFlags();
+  const sx = calcStudyXp(st);
+  const gm = levelGrowthMap(sx.xp, st);
+  const info = gm.info;
+  const kids = [];
+  kids.push(el("div", { class: "shop-head" }, [
+    el("h2", { class: "sec-title", id: "growth-title", text: "🌱 인생 성장 지도" }),
+    el("button", { class: "modal-x", "aria-label": "닫기", text: "✕", onclick: closeModal })
+  ]));
+  kids.push(el("div", { class: "growth-sub", id: "growthSub", text: "레벨업하면 다음 단계가 공개돼요!" }));
+  kids.push(el("div", { class: "growth-hero" }, [
+    el("div", { class: "growth-hero-label", id: "growthLabel", text: info.label }),
+    el("div", { class: "growth-track" }, [el("div", { class: "growth-fill", style: "width:" + info.pct + "%" })]),
+    el("div", { class: "growth-hero-next", text: "다음까지 " + info.toNext + " XP · 총 " + info.xp + " XP" })
+  ]));
+  if (gm.completed.length) {
+    kids.push(el("div", { class: "growth-sec-title", text: "✓ 졸업 완료" }));
+    kids.push(el("div", { class: "growth-list", id: "growthCompleted" }, gm.completed.map(function (c) {
+      return el("div", { class: "growth-row done", "data-tier": "done" }, [
+        el("span", { class: "growth-row-name", text: c.emoji + " " + c.name }),
+        el("span", { class: "growth-row-meta", text: "✓ 졸업 완료" })
+      ]);
+    })));
+  }
+  const stageTxt = info.totalStages > 0 ? (info.stage + "/" + info.totalStages + "단계") : (info.stage + "단계 · 끝 없음!");
+  kids.push(el("div", { class: "growth-current", id: "growthCurrent" }, [
+    el("div", { class: "growth-current-tag", text: "📍 지금 여기! · " + stageTxt }),
+    el("div", { class: "growth-current-name", text: info.label })
+  ]));
+  // v3.3 steering: 앞으로 올 단계(바로 다음 티어까지도!)는 전부 비밀 — 단 하나의 잠금 줄만!
+  if (gm.upcoming.length > 0 || gm.mysteryCount > 0) {
+    kids.push(el("div", { class: "growth-row mystery", id: "growthMystery", text: "🔒 다음 단계는 비밀! 레벨업하면 공개돼요!" }));
+  }
+  kids.push(el("div", { class: "growth-xp", id: "growthXp", text: "공부 적립 " + sx.studyPts + " XP + 다이아 보너스 " + sx.diaBonusXp + " XP" }));
+  return el("div", { class: "modal-card growth-modal", id: "growthModal", role: "dialog", "aria-modal": "true", "aria-labelledby": "growth-title" }, kids);
+}
+function openGrowthMap() {
+  const back = el("div", { class: "modal-backdrop" }, [buildGrowthMapModal()]);
+  back.addEventListener("click", function (ev) { if (ev.target === back) closeModal(); });
+  openModalNode(back);
+  playTone("tap");
+}
+// 골드·스카이블루 별 폭죽 (LEVEL UP!)
+function spawnLevelBurst() {
+  try {
+    const old = document.getElementById("levelBurst");
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    const wrap = document.createElement("div");
+    wrap.className = "gift-burst level-burst";
+    wrap.id = "levelBurst";
+    wrap.setAttribute("aria-hidden", "true");
+    const stars = ["★", "✦", "⭐", "✨", "🌟"];
+    const colors = ["#FFD43B", "#FFE066", "#7FD3FF", "#4DABF7", "#FFFFFF", "#FFF3BF"];
+    const total = 48;
+    for (let i = 0; i < total; i++) {
+      const bit = document.createElement("span");
+      bit.className = "gift-burst-bit";
+      const ang = (Math.PI * 2 * i) / total + Math.random() * 0.35;
+      const dist = 130 + Math.random() * 230;
+      bit.style.setProperty("--dx", Math.round(Math.cos(ang) * dist) + "px");
+      bit.style.setProperty("--dy", Math.round(Math.sin(ang) * dist * 0.9 - 30) + "px");
+      bit.style.setProperty("--rot", Math.round(Math.random() * 720 - 360) + "deg");
+      bit.style.setProperty("--d", (Math.random() * 0.18).toFixed(2) + "s");
+      if (i % 2 === 0) {
+        bit.textContent = stars[i % stars.length];
+        bit.style.color = colors[i % colors.length];
+        bit.style.fontSize = Math.round(14 + Math.random() * 16) + "px";
+      } else {
+        const sz = Math.round(7 + Math.random() * 8);
+        bit.style.width = sz + "px";
+        bit.style.height = sz + "px";
+        bit.style.background = colors[i % colors.length];
+        bit.style.borderRadius = i % 3 === 0 ? "2px" : "50%";
+      }
+      wrap.appendChild(bit);
+    }
+    document.body.appendChild(wrap);
+    setTimeout(function () { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }, 1900);
+  } catch (e) {}
+}
+function showLevelUpModal(info, banner) {
+  const kids = [
+    el("div", { class: "levelup-kicker", text: "✨⭐✨" }),
+    el("div", { class: "levelup-title", id: "levelUpTitle", text: "🎉 LEVEL UP!" }),
+    el("div", { class: "levelup-lv", id: "levelUpLv", text: info.label }),
+    banner ? el("div", { class: "levelup-banner", id: "levelUpBanner", text: banner }) : null,
+    el("div", { class: "levelup-next", text: "다음까지 " + info.toNext + " XP" }),
+    el("div", { class: "att-greet-close", text: "탭해서 닫기" })
+  ];
+  const card = el("div", { class: "levelup-card gift-card-pop", role: "dialog", "aria-modal": "true", "aria-label": "LEVEL UP" }, kids);
+  const wrap = el("div", { class: "att-greet levelup-overlay", id: "levelUpModal", onclick: closeLevelUpModal }, [card]);
+  document.body.appendChild(wrap);
+  spawnLevelBurst();
+  playTone("ok");
+}
+function closeLevelUpModal() {
+  const m = document.getElementById("levelUpModal");
+  if (m) {
+    if (m.parentNode) m.parentNode.removeChild(m);
+    else { try { document.body.removeChild(m); } catch (e) {} }
+  }
+  const st = readLocalFlags();
+  levelChoiceAfterRender(levelInfo(calcStudyXp(st).xp, st), st);
+}
+function levelChoiceOptions(kind, st) {
+  if (kind === "hs") {
+    return {
+      title: "고등학교 어디로 진학할까?",
+      sub: "Lv.121 도달! 진학 선택 — 엄마 관리 페이지에서 언제든 바꿀 수 있어요",
+      opts: [
+        { value: "gifted", emoji: "🔬", name: "영재고", hint: "이과 천재들의 성지" },
+        { value: "sci", emoji: "🧪", name: "과학고", hint: "실험실이 놀이터" },
+        { value: "lang", emoji: "🌍", name: "외고", hint: "외국어는 기본!" }
+      ]
+    };
+  }
+  if (kind === "uni") {
+    return {
+      title: "어느 대학교에 가고 싶어?",
+      sub: "Lv.171 도달! 대학 진학 선택 — 대학마다 운명이 달라요 😏",
+      opts: [
+        { value: "snu", emoji: "🦅", name: "서울대", hint: "아깝다! 1점 차 재수?" },
+        { value: "yonsei", emoji: "💙", name: "연세대", hint: "재수 각오!" },
+        { value: "korea", emoji: "🐯", name: "고려대", hint: "재수 각오!" },
+        { value: "cau", emoji: "🐉", name: "중앙대", hint: "현역 바로 합격!" },
+        { value: "sogang", emoji: "🔴", name: "서강대", hint: "현역 바로 합격!" },
+        { value: "khu", emoji: "🦁", name: "경희대", hint: "현역 바로 합격!" },
+        { value: "skku", emoji: "🌿", name: "성균관대", hint: "현역 바로 합격!" }
+      ]
+    };
+  }
+  const u = String((st || {}).lv_uni || "");
+  if (u === "yonsei" || u === "korea") {
+    const uc = LEVEL_UNI_CHOICES[u];
+    return {
+      title: "🦅 서울대 편입에 도전할까?",
+      sub: "Lv.206 도달! 지금 다니는 학교를 계속 다녀도 돼요",
+      opts: [
+        { value: "snu", emoji: "🦅", name: "서울대 편입 도전", hint: "아깝다! 편입 재수?" },
+        { value: "stay", emoji: uc.emoji, name: uc.name + " 그대로 다니기", hint: "안정적인 선택" }
+      ]
+    };
+  }
+  return {
+    title: "편입 어디로 갈까?",
+    sub: "Lv.206 도달! 편입 도전 선택",
+    opts: [
+      { value: "snu", emoji: "🦅", name: "서울대", hint: "아깝다! 편입 재수?" },
+      { value: "yonsei", emoji: "💙", name: "연세대", hint: "🎉 바로 편입 성공!" },
+      { value: "korea", emoji: "🐯", name: "고려대", hint: "🎉 바로 편입 성공!" }
+    ]
+  };
+}
+function openLevelChoiceModal(kind) {
+  if (PREVIEW) return;
+  if (!state.lvChoiceDismissed) state.lvChoiceDismissed = {};
+  state.lvChoiceDismissed[kind] = true;
+  const st = readLocalFlags();
+  const spec = levelChoiceOptions(kind, st);
+  const card = el("div", { class: "modal-card level-choice-modal", id: "levelChoiceModal", role: "dialog", "aria-modal": "true", "aria-labelledby": "levelChoiceTitle" }, [
+    el("div", { class: "shop-head" }, [
+      el("h2", { class: "sec-title", id: "levelChoiceTitle", text: spec.title }),
+      el("button", { class: "modal-x", "aria-label": "닫기", text: "✕", onclick: closeModal })
+    ]),
+    el("p", { class: "modal-desc", text: spec.sub }),
+    el("div", { class: "level-choice-list" }, spec.opts.map(function (o) {
+      return el("button", {
+        class: "level-choice-btn", "data-lv-choice": kind + ":" + o.value,
+        onclick: function () { chooseLevelOption(kind, o.value); }
+      }, [
+        el("span", { class: "level-choice-name", text: o.emoji + " " + o.name }),
+        el("span", { class: "level-choice-hint", text: o.hint })
+      ]);
+    })),
+    el("div", { class: "level-choice-foot", text: "나중에 정하려면 ✕ 를 눌러도 돼요 · 성장 바의 「진학 선택하기」에서 다시 열 수 있어요" })
+  ]);
+  const back = el("div", { class: "modal-backdrop" }, [card]);
+  back.addEventListener("click", function (ev) { if (ev.target === back) closeModal(); });
+  openModalNode(back);
+  playTone("ok");
+}
+function chooseLevelOption(kind, value) {
+  const key = kind === "hs" ? "lv_hs" : kind === "uni" ? "lv_uni" : "lv_tr";
+  setVal(key, value);
+  if (state.lvChoiceDismissed) delete state.lvChoiceDismissed[kind];
+  closeModal();
+  playTone("ok");
+  render();
+}
+function levelChoiceAfterRender(info, st) {
+  if (PREVIEW) return;
+  if (document.getElementById("greetModal") || document.getElementById("levelUpModal") || document.getElementById("levelChoiceModal")) return;
+  const kind = levelPendingChoice(info.lv, st);
+  if (!kind) return;
+  if (!state.lvChoiceDismissed) state.lvChoiceDismissed = {};
+  if (state.lvChoiceDismissed[kind]) return;
+  openLevelChoiceModal(kind);
+}
+// 렌더 끝에 호출: 레벨업 팝업(seanboard_last_lv) → 진학 선택 모달 순서로
+function levelAfterRender() {
+  if (PREVIEW) return;
+  if (document.getElementById("greetModal") || document.getElementById("levelUpModal")) return;
+  const st = readLocalFlags();
+  const sx = calcStudyXp(st);
+  const info = levelInfo(sx.xp, st);
+  const raw = storeGet("seanboard_last_lv");
+  let lastLv = parseInt(raw, 10);
+  if (raw === null || raw === "" || !isFinite(lastLv) || lastLv < 1) {
+    storeSet("seanboard_last_lv", String(info.lv));   // 첫 방문: 조용히 기록만 (기존 상태 스팸 금지!)
+    lastLv = info.lv;
+  }
+  if (info.lv > lastLv) {
+    storeSet("seanboard_last_lv", String(info.lv));
+    showLevelUpModal(info, levelTransitionBanner(lastLv, info.lv, st));
+    return;
+  }
+  levelChoiceAfterRender(info, st);
+}
 function buyCoupon(id) {
   const sid = String(id || "");
   const isCustom = sid.indexOf("cc_") === 0;
@@ -7338,6 +7873,7 @@ function render() {
   }
   lastRenderSig = sig;
   if (!PREVIEW) requestGiftPopup();
+  if (!PREVIEW) levelAfterRender();
 }
 
 const urlCfgApplied = applyUrlConfig();
