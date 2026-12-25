@@ -6503,9 +6503,12 @@ function genCanvasNode(placeholderText) {
 }
 function mathModeRow(st) {
   const mode = state.mathMode === "word" ? "word" : "gen";
+  const today = todayKey();
+  const genRem = Math.max(0, mathDailyCap(st) - _intVal(st["mgp_" + today]));
+  const wpRem = Math.max(0, wordProblemDailyCap(st) - _intVal(st["wgp_" + today]));
   return el("div", { class: "math-mode-row", id: "mathModeRow" }, [
-    el("button", { class: "math-mode-btn" + (mode === "gen" ? " active" : ""), "data-math-mode": "gen", text: "식 연산 (" + mathDailyCap(st) + "P)", onclick: function () { if (state.mathMode === "gen") return; state.mathMode = "gen"; newGenQuestion(); render(); } }),
-    el("button", { class: "math-mode-btn" + (mode === "word" ? " active" : ""), "data-math-mode": "word", text: "문장제 도전! (" + wordProblemDailyCap(st) + "P)", onclick: function () { if (state.mathMode === "word") return; state.mathMode = "word"; ensureWordProblem(); render(); } })
+    el("button", { class: "math-mode-btn" + (mode === "gen" ? " active" : ""), "data-math-mode": "gen", text: "식 연산 (" + (genRem > 0 ? genRem + "P 남음" : "완료 ✓") + ")", onclick: function () { if (state.mathMode === "gen") return; state.mathMode = "gen"; newGenQuestion(); render(); } }),
+    el("button", { class: "math-mode-btn" + (mode === "word" ? " active" : ""), "data-math-mode": "word", text: "문장제 도전! (" + (wpRem > 0 ? wpRem + "P 남음" : "완료 ✓") + ")", onclick: function () { if (state.mathMode === "word") return; state.mathMode = "word"; ensureWordProblem(); render(); } })
   ]);
 }
 function renderMath() {
@@ -6518,6 +6521,7 @@ function renderMath() {
   const streak = getGenStreak();
   const lvl = state.mathLevel;
   const pts = mathPointsForLevel(lvl, st);
+  const genRem = Math.max(0, mathDailyCap(st) - _intVal(st["mgp_" + today]));
   const status = state.genStatus;
   const locked = status === "ok" || status === "shown";
 
@@ -6551,7 +6555,7 @@ function renderMath() {
 
   const statRow = el("div", { class: "gen-statrow" }, [
     el("span", { class: "gen-stat", text: "오늘 " + tally.solved + "문제 · 맞힘 " + tally.correct + " · 연속 " + streak }),
-    el("span", { class: "gen-badge", text: genLevelLabel(lvl) + " · 정답 +" + pts + "P" })
+    el("span", { class: "gen-badge", text: genLevelLabel(lvl) + " · 정답 +" + pts + "P (" + (genRem > 0 ? genRem + "P 남음" : "완료 ✓") + ")" })
   ]);
 
   const expr = el("div", { class: "gen-expr" }, genExprNodes(q.text));
@@ -6655,12 +6659,12 @@ function renderWordMath(modeRow) {
   const tally = readWgc(today);
   const streak = getGenStreak();
   const wpPts = wordProblemPts(st), wpCap = wordProblemDailyCap(st);
-  const curP = Math.min(wpCap, _intVal(getVal("wgp_" + today)));
+  const wpRem = Math.max(0, wpCap - _intVal(getVal("wgp_" + today)));
   const status = state.wpStatus;
   const locked = status === "ok" || status === "shown";
   const statRow = el("div", { class: "gen-statrow" }, [
     el("span", { class: "gen-stat", text: "오늘 문장 " + tally.solved + "문제 · 맞힘 " + tally.correct + " · 연속 " + streak }),
-    el("span", { class: "gen-badge", text: "문장제 · 정답 +" + wpPts + "P (" + curP + "/" + wpCap + "P)" })
+    el("span", { class: "gen-badge", text: "문장제 · 정답 +" + wpPts + "P (" + (wpRem > 0 ? wpRem + "P 남음" : "완료 ✓") + ")" })
   ]);
   const subLbl = q.template === "money" ? (q.subType === "length" ? " · 길이" : " · 거스름돈") : (q.template === "reverse" ? (q.subType === "add" ? " · 덧셈" : " · 뺄셈") : "");
   const story = el("div", { class: "wp-story", id: "wpStory" }, [
