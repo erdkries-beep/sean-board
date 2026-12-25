@@ -1322,6 +1322,18 @@ html, body {
 .bonus-open-card { cursor: pointer; }
 .bonus-open-emoji { font-size: 52px; line-height: 1.05; }
 @media (prefers-reduced-motion: reduce) { .bonus-chip.pop, .bonus-bar.pop { animation: none; } }
+/* ===== v3.6: ⏭ 다음 과제 미리하기 — 오늘 과제 0P 일 때만 보이는 접이식 (파란-청록 틴트) ===== */
+.preload-box { flex-shrink: 0; min-width: 0; border: 2px solid #9FD9D0; border-radius: 14px; background: linear-gradient(160deg, #F1FBF9 0%, #EAF5FF 100%); padding: 0 10px 8px; }
+.preload-box > summary { cursor: pointer; padding: 9px 2px; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(13.5px, 3.7vw, 15px); color: #0B5A63; list-style: none; text-align: center; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; }
+.preload-box > summary::-webkit-details-marker { display: none; }
+.preload-box[open] > summary { border-bottom: 1px dashed #9FD9D0; margin-bottom: 6px; }
+.preload-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.preload-note { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 6px; font-size: clamp(10.5px, 3vw, 12px); font-weight: 700; color: #1B5E66; text-align: center; word-break: keep-all; overflow-wrap: anywhere; }
+.preload-badge { display: inline-block; flex-shrink: 0; padding: 1px 8px; border-radius: 999px; background: #D3F4EF; border: 1.5px solid #66C7BC; color: #0B5A63; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(10px, 2.9vw, 11.5px); font-weight: 800; white-space: nowrap; }
+.preload-body .chk-item { flex: none; height: auto; max-height: none; min-width: 0; background: #F7FDFC; border-color: #9FD9D0; }
+.preload-body .chk-item.done { background: var(--mint-soft); border-color: var(--mint); }
+.preload-body .chk-item .chk-sub { color: #1B5E66; word-break: keep-all; overflow-wrap: anywhere; }
+.preload-body .chk-item .chk-title { word-break: keep-all; overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
@@ -2735,6 +2747,65 @@ function allSkipStateOn(stateMap, day) {
 }
 function isAllSkipped(stateMap, day) { return allSkipStateOn(stateMap, day) === "used"; }
 function isAllSkipPending(stateMap, day) { return allSkipStateOn(stateMap, day) === "req"; }
+// ===== v3.6: ⏭ 다음 과제 미리하기 — 오늘 과제를 다 끝냈을 때 다음에 과제가 있는 날을 찾아 미리 체크 =====
+//   · 체크는 그 날짜의 기존 키 daily_<다음날>_<과제> = "1" 을 그대로 쓴다 (새 동기화 키 0 · Code.gs 변경 0)
+//   · 포인트·XP 는 같은 키라서 체크 즉시 1번만 지급되고, 그 날이 오면 이미 완료 ✓ (이중 지급 0)
+//   · 수학 숙제(math)는 gt_goal 이 살아 있고 남은 쪽이 있을 때만 넣어요 (gt_auto_<다음날> 스냅샷으로 gt_done 연동)
+function preloadTaskIdsForDay(stateMap, dateKey) {
+  const s = stateMap || {};
+  const all = taskIdsForDay(s, dateKey);
+  const out = [];
+  for (let i = 0; i < all.length; i++) {
+    const id = all[i];
+    if (id === "math") {
+      const gt = (typeof calcGitanGoal === "function") ? calcGitanGoal(s, dateKey) : null;
+      const doneFlag = String(s["daily_" + dateKey + "_math"]) === "1";
+      // 목표가 끝났거나 없으면 숨김 — 단, 이미 미리 체크해 둔 칸은 해제할 수 있게 계속 보여요
+      if ((!gt || gt.complete || gt.remainingPages <= 0) && !doneFlag) continue;
+    }
+    out.push(id);
+  }
+  return out;
+}
+// 다음 과제 날 = 오늘+1 .. 오늘+7 중 '체크 과제(수학 제외)'가 일정에 있는 첫 날.
+// (수학 숙제만 있는 주말·쉬는 날은 건너뛰고, 수학 숙제 목표의 마감일이면 그 날을 고른다)
+function findNextTaskDay(stateMap, today) {
+  const s = stateMap || {};
+  const base = (today && /^\d{4}-\d{2}-\d{2}$/.test(String(today))) ? String(today) : todayKey();
+  for (let i = 1; i <= 7; i++) {
+    const d = shiftDateKey(base, i);
+    const ids = preloadTaskIdsForDay(s, d);
+    let hasCore = false;
+    for (let j = 0; j < ids.length; j++) if (ids[j] !== "math") { hasCore = true; break; }
+    if (hasCore) return d;
+    if (ids.indexOf("math") !== -1) {
+      const gt = (typeof calcGitanGoal === "function") ? calcGitanGoal(s, d) : null;
+      if (gt && gt.dueDate === d) return d;
+    }
+  }
+  return "";
+}
+function preloadDateLabel(dateKey) {
+  const p = String(dateKey || "").split("-");
+  if (p.length !== 3) return String(dateKey || "");
+  const dn = taskDayNum(dateKey);
+  const dow = ["일", "월", "화", "수", "목", "금", "토"][dn] || "";
+  return parseInt(p[1], 10) + "/" + parseInt(p[2], 10) + "(" + dow + ")";
+}
+// 오늘 이후 날짜에 미리 체크된 과제 수 (부모 요약 '⏭ 미리 완료: N건' 표시용) — daily_<미래>_<과제> = "1"
+function preloadFutureDoneCount(stateMap, today) {
+  const s = stateMap || {};
+  const day = (today && /^\d{4}-\d{2}-\d{2}$/.test(String(today))) ? String(today) : todayKey();
+  let n = 0;
+  Object.keys(s).forEach(function (k) {
+    if (String(s[k]) !== "1") return;
+    const m = k.match(/^daily_(\d{4}-\d{2}-\d{2})_(.+)$/);
+    if (!m || m[1] <= day) return;
+    if (m[2].indexOf("carry_") === 0) return;
+    n++;
+  });
+  return n;
+}
 // [TASKS-END]
 
 /* =====================================================================
@@ -3522,10 +3593,15 @@ function dayQualifiesForWeek(s, day) {
   }
   return true;
 }
-function weekQualifiedDays(s, ws) {
+// v3.6: cutoffDay(YYYY-MM-DD) 를 넘기면 그 날까지만 센다 — ⏭ 미리 체크한 미래 날이 오늘 주간 다이아 카운트에 미리 잡히지 않게!
+function weekQualifiedDays(s, ws, cutoffDay) {
   const days = weekDateKeys(ws);
+  const cut = (cutoffDay && /^\d{4}-\d{2}-\d{2}$/.test(String(cutoffDay))) ? String(cutoffDay) : "";
   const out = [];
-  for (let i = 0; i < days.length; i++) if (dayQualifiesForWeek(s, days[i])) out.push(days[i]);
+  for (let i = 0; i < days.length; i++) {
+    if (cut && days[i] > cut) continue;
+    if (dayQualifiesForWeek(s, days[i])) out.push(days[i]);
+  }
   return out;
 }
 function parseDiaAdjValue(v) {
@@ -3643,7 +3719,7 @@ function calcDiamonds(flags, today) {
   const balanceWon = earnedWon - spentWon;
   const nextNeed = DIAMOND_UNIT - (heldPos % DIAMOND_UNIT);
   const weekDays = weekDateKeys(ws);
-  const qualified = weekQualifiedDays(s, ws);
+  const qualified = weekQualifiedDays(s, ws, day);   // v3.6: 오늘까지의 날만 (미리 체크한 미래 날 제외)
   const gitan = String(s["wk_gitan_" + ws]) === "1";
   const weekAwarded = String(s["dia_w_" + ws]) === "1";
   return {
@@ -3682,7 +3758,7 @@ function reconcileDiamonds(stateMap, today) {
   const writes = {};
   Object.keys(weeks).forEach(function (ws) {
     if (String(s["dia_w_" + ws]) === "1") return;
-    if (weekQualifiedDays(s, ws).length >= DIAMOND_WEEK_NEED) writes["dia_w_" + ws] = "1";
+    if (weekQualifiedDays(s, ws, day).length >= DIAMOND_WEEK_NEED) writes["dia_w_" + ws] = "1";   // v3.6: 오늘까지의 날만
   });
   return { writes: writes, weekStart: curWs };
 }
@@ -4774,6 +4850,7 @@ const state = {
   gtEdit: false,
   gtDuePick: "",
   doneCatsOpen: false,   // v3.2.1: ✅ 완료한 과제 보기 접이식 열림 상태 유지
+  preloadOpen: false,    // v3.6: ⏭ 다음 과제 미리하기 접이식 열림 상태 유지
   lvChoiceDismissed: {},  // v3.3: 닫은 진학 선택 모달은 다시 안 띄움 (성장 바의 「진학 선택하기」로 재오픈)
   // v3.1 즉석 혼합 영어 (card · quiz · spell · sent · gram)
   mixQueue: [], mixPos: 0, mixMode: "", mixItem: null, mixAllDone: false, mixCardFlip: false, mixAnswered: 0, mixCorrect: 0,
@@ -6575,12 +6652,93 @@ function renderChecklist() {
       el("div", { class: "done-cats-body" }, blocks)
     ]));
   }
+  // v3.6: ⏭ 다음 과제 미리하기 — 오늘 과제가 모두 끝났을 때만 (오늘 남은 포인트 0P)
+  const preloadNode = renderPreloadBox(today);
+  if (preloadNode) nodes.push(preloadNode);
   // v3.2: 🌴 오늘 전체 면제는 오늘 탭 맨 아래로 (아플 때·여행 갈 때만!)
   nodes.push(el("div", { style: "display:flex;justify-content:center;margin-top:2px" }, [allSkipBtn]));
   return el("div", { class: "board-card today-card", id: "todayBoard" }, nodes);
 }
 
 /* ----- 연산도전! ----- */
+// ===== v3.6: ⏭ 다음 과제 미리하기 — 오늘 남은 과제가 0P 일 때만 오늘 탭 아래에 접이식으로 =====
+//   · 체크하면 그 날짜의 기존 키 daily_<다음날>_<과제> = "1" (오늘 탭·보너스·상자·다이아에는 영향 0)
+//   · 수학 숙제(math)는 체크/해제 시 그 날짜 기준 gt_auto_<다음날> 스냅샷으로 gt_done 자동 연동
+function togglePreloadTask(nextDate, id) {
+  const today = todayKey();
+  const st = readLocalFlags();
+  const pts = dailyTaskPts(st, id);
+  const flagKey = "daily_" + nextDate + "_" + id;
+  const was = String(st[flagKey]) === "1";
+  setFlag(flagKey, !was);
+  if (id === "math" && !PREVIEW) {
+    const stNow = readLocalFlags();
+    if (!was) {
+      const resOn = applyMathCheckOn(stNow, nextDate);
+      if (resOn.changed) {
+        setVal("gt_done", resOn.writes.gt_done);
+        setVal("gt_auto_" + nextDate, resOn.writes["gt_auto_" + nextDate]);
+        if (resOn.complete) {
+          applyDiamondAward(today);
+          const gtAfter = calcGitanGoal(readLocalFlags(), nextDate);
+          if (isWeekendMathGoal(gtAfter)) showGitanComplete(resOn.total);
+        }
+      }
+    } else {
+      const resOff = applyMathCheckOff(stNow, nextDate);
+      Object.keys(resOff.writes).forEach(function (k) { setVal(k, resOff.writes[k]); });
+    }
+  }
+  playTone(was ? "tap" : "ok");
+  if (!was) showPointPop(pts, "미리하기 완료");
+  render();
+}
+function renderPreloadBox(today) {
+  const st = readLocalFlags();
+  if (todayRemainingPoints(st, today) !== 0) return null;   // 오늘 과제가 하나라도 남으면 숨김
+  const nd = findNextTaskDay(st, today);
+  if (!nd) return null;
+  const ids = preloadTaskIdsForDay(st, nd);
+  if (!ids.length) return null;
+  const dateLb = preloadDateLabel(nd);
+  let doneN = 0;
+  for (let i = 0; i < ids.length; i++) if (String(st["daily_" + nd + "_" + ids[i]]) === "1") doneN++;
+  const allDone = doneN >= ids.length;
+  const progTxt = allDone ? "완료 ✓" : (doneN + "/" + ids.length);
+  const rows = ids.map(function (id) {
+    const done = String(st["daily_" + nd + "_" + id]) === "1";
+    const pts = dailyTaskPts(st, id);
+    const label = taskTitleOf(st, id);
+    return el("div", {
+      class: "chk-item preload-item" + (done ? " done" : ""),
+      role: "button", tabindex: "0",
+      "data-preload-task": id, "data-preload-date": nd,
+      title: done ? "미리 완료한 과제예요 (눌러서 취소)" : "눌러서 미리 체크 (" + dateLb + "에 자동 완료 · 포인트는 지금 지급)",
+      onclick: function () { togglePreloadTask(nd, id); }
+    }, [
+      el("span", { class: "chk-box", text: done ? "✓" : "" }),
+      el("span", { class: "chk-text" }, [
+        el("span", { class: "chk-title", text: label }),
+        el("span", { class: "chk-sub", text: done ? ("미리 완료 ✓ · " + dateLb + "에 자동으로 완료돼요!") : ("미리하기 · 체크하면 " + dateLb + "에 자동으로 완료!") })
+      ]),
+      el("span", { class: "chk-pt", text: "+" + pts + "P" })
+    ]);
+  });
+  const bodyKids = [
+    el("div", { class: "preload-note", id: "preloadNote" }, [
+      el("span", { class: "preload-badge", text: "⏭ 미리하기" }),
+      el("span", { text: "체크하면 당일에 자동으로 완료돼요! (미리한 포인트 즉시 지급)" })
+    ])
+  ].concat(rows);
+  return el("details", {
+    class: "preload-box", id: "preloadBox",
+    ontoggle: function (ev) { state.preloadOpen = !!(ev && ev.target && ev.target.open); },
+    open: !!state.preloadOpen
+  }, [
+    el("summary", { "data-preload-summary": "1", text: "⏭ 다음 과제 미리하기 · " + dateLb + " (" + progTxt + ")" }),
+    el("div", { class: "preload-body", id: "preloadBody" }, bodyKids)
+  ]);
+}
 function readMgc(dateKey) {
   return parseMgcValue(getVal("mgc_" + dateKey));
 }

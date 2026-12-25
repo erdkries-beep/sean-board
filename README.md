@@ -3,6 +3,18 @@
 맑은 하늘색 교실 자석 보드 스타일의 **한 화면 공부판** 웹앱입니다.
 피클 앱 없이 아이 폰 · 엄마 폰의 브라우저에서 똑같이 쓸 수 있고, Google 스프레드시트와 선택적으로 동기화됩니다.
 
+> **v3.6 (2026-12-25)** — ⏭ 다음 과제 미리하기 (Next-Day Pre-Completion):
+> - **열림 조건**: `오늘` 탭의 오늘 남은 과제 포인트가 0P (`todayRemainingPoints(s, today) === 0`) 일 때만 오늘 탭 아래에 접이식 **`⏭ 다음 과제 미리하기 · 12/28(월) (0/5)`** (다 끝내면 `(완료 ✓)`)이 나타나요. (자율 보너스 4종·영어 주간 리뷰·연산/영어 퀴즈 상한은 조건 아님)
+> - **대상 날짜 `findNextTaskDay(s, today)`**: 오늘+1 ~ 오늘+7 중 '체크 과제(epic·hanja·guk·eng·커스텀 — 수학 제외)'가 일정에 있는 첫 날. 토·일처럼 수학 숙제만 있는 날은 건너뛰고(금요일 12/25 → 월요일 12/28), 수학 숙제 목표(`gt_goal`)의 마감일이면 그 날을 고릅니다.
+> - **체크 항목 = 그 날 일정 그대로**: epic·hanja·guk·eng·커스텀 + **수학 숙제(`math`)는 `gt_goal` 이 살아 있고 남은 쪽이 있을 때만**. 미루기·면제·휴강 버튼 없음(체크만!).
+> - **저장 키 = 새 키 0개**: 그 날짜의 기존 키 **`daily_<다음날>_<과제> = "1"`** 을 그대로 써요(`apps-script/Code.gs` 변경 0 · `FLAG_PREFIXES` 변경 0). 포인트·XP는 체크 즉시 1회만 지급되고, 그 날이 오면 이미 `완료 ✓`라 **이중 지급 0** — 해제하면 대칭으로 `-NP` 회수.
+> - **수학 숙제 연결**: `math` 를 체크하면 `applyMathCheckOn(s, 다음날)` → `gt_done` + `gt_auto_<다음날>` 스냅샷(해제 시 `applyMathCheckOff` 로 대칭 복구). 오늘 목표·오늘 상자는 건드리지 않아요.
+> - **미리하더라도 오늘 것은 그대로**: `todayRemainingPoints` · `isAllClearToday` · `🔥 열공 보너스 타임` · `box_<오늘>` 영향 0. `box_<다음날>` 은 미리 열리지 않음(오늘 날짜 상자만 `render()` 에서 굴려요).
+> - **주간 다이아 공정성**: `weekQualifiedDays(s, ws, cutoffDay)` 의 오늘 cutoff 로 `calcDiamonds` · `reconcileDiamonds` 가 **오늘 이후 날짜의 미리 완료를 세지 않아요** — 같은 주의 다음 날을 미리 해도 그 날이 되어야 주간 N/5일에 잡히고, 다음 주 다이아도 미리 지급되지 않음.
+> - **UI**: 접이식(기본 닫힘 · `state.preloadOpen`) · 파란-청록 틴트 + `⏭ 미리하기` 배지 · 각 줄 체크박스 + 제목 + `+NP` 칩 · 완료 줄 `미리 완료 ✓` · 체크 팝 `+NP! 미리하기 완료` · 부제 `체크하면 당일에 자동으로 완료돼요! (미리한 포인트 즉시 지급)`.
+> - **`parent.html` → 요약/성취**: 오늘 이후 날짜에 미리 체크된 과제가 있으면 **`⏭ 미리 완료: N건`** 칩 표시 (`preloadFutureDoneCount(st, today)`).
+> - `preview=1` 은 메모리에서만(저장·동기화 0) · 공유 블록 9종 바이트 동일 · `apps-script/Code.gs` · `manifest.json` 변경 0.
+>
 > **v3.5 (2026-12-25)** — 🔥 올클리어 열공 보너스 타임 (Infinite Bonus Point Mode):
 > - **트리거 `isAllClearToday(stateMap, today)`**: 상단 3탭이 모두 `완료 ✓`(`0P 남음`)가 되면 — `todayRemainingPoints(s, today) === 0` · `englishRemainingToday(s, today) === 0` · `mathRemainingToday(s, today) === 0` (오늘 과제 전부 완료/면제/미룸/휴강 · 영어 상한 달성 · 식 연산+문장제 상한 달성 — 자율 보너스 4종·영어 리뷰는 조건 아님).
 > - **하루 1번 OPEN 축하 팝업**: `🔥 올클리어! 열공 보너스 타임 OPEN!` · `단어카드 · 영어 · 연산 3개마다 +1P 계속 벌 수 있어요!` (`localStorage["seanboard_bonus_open_<날짜>"]` 로 하루 1번만 · 미리보기에서는 메모리 1회만).
