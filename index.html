@@ -569,87 +569,87 @@ html, body {
 }
 
 /* ===== 연산도전! 무한생성기 + 모눈 연습장 ===== */
-.gen-card { gap: 7px; padding: 12px; }
-.gen-types { flex-shrink: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+.gen-card { gap: 4px; padding: 8px 10px; }
+.gen-types { flex-shrink: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
 .gen-type {
-  min-height: 36px; padding: 2px;
-  border: 2px solid var(--line); border-bottom-width: 3px; border-radius: 10px;
+  min-height: 29px; padding: 1px 2px;
+  border: 1.5px solid var(--line); border-bottom-width: 2.5px; border-radius: 8px;
   background: var(--card-soft); color: var(--ink);
   font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif;
-  font-size: 13.5px; line-height: 1.1; cursor: pointer; white-space: nowrap;
+  font-size: 12px; line-height: 1.05; cursor: pointer; white-space: nowrap;
 }
 .gen-type.active { background: #FFF9DB; border-color: #E0A800; color: #241A00; }
 
 
-.gen-levels { flex-shrink: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.gen-levels { flex-shrink: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
 .gen-level {
-  min-height: 40px; padding: 2px 4px;
-  border: 2px solid var(--line); border-bottom-width: 3px; border-radius: 11px;
-  background: var(--card-soft); color: var(--ink); cursor: pointer; line-height: 1.12;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 14px;
+  min-height: 28px; padding: 2px 4px;
+  border: 1.5px solid var(--line); border-bottom-width: 2.5px; border-radius: 9px;
+  background: var(--card-soft); color: var(--ink); cursor: pointer; line-height: 1.05;
+  display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 3px;
+  font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 12.5px; white-space: nowrap;
 }
-.gen-level small { font-family: "Pretendard Variable", "Pretendard", sans-serif; font-size: 10.5px; font-weight: 700; color: var(--ink-muted); }
+.gen-level small { font-family: "Pretendard Variable", "Pretendard", sans-serif; font-size: 10px; font-weight: 700; color: var(--ink-muted); }
 .gen-level.active { background: #FFF9DB; border-color: #E0A800; color: #241A00; }
 .gen-level.active small { color: #7C5C00; }
 
 .gen-pt { font-weight: 700; color: #0B7A5E; }
 
 
-.gen-statrow { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11.5px; font-weight: 700; color: var(--ink-muted); }
-.gen-badge { flex-shrink: 0; padding: 1px 8px; border-radius: 999px; background: var(--mint-soft); color: var(--mint-edge); }
+.gen-statrow { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 10.5px; font-weight: 700; color: var(--ink-muted); }
+.gen-badge { flex-shrink: 0; padding: 1px 7px; border-radius: 999px; background: var(--mint-soft); color: var(--mint-edge); }
 
 
-.gen-expr { flex-shrink: 0; text-align: center; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(28px, 8vw, 40px); color: var(--ink); line-height: 1.08; letter-spacing: 0.5px; white-space: nowrap; }
+.gen-expr { flex-shrink: 0; text-align: center; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(24px, 7vw, 34px); color: var(--ink); line-height: 1.06; letter-spacing: 0.4px; white-space: nowrap; }
 .gen-boxmark { color: var(--coral); }
 
-.gen-bar { flex-shrink: 0; display: flex; align-items: center; gap: 6px; }
-.gen-blanktag { flex-shrink: 0; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 19px; color: var(--ink-muted); }
+.gen-bar { flex-shrink: 0; display: flex; align-items: center; gap: 5px; }
+.gen-blanktag { flex-shrink: 0; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 17px; color: var(--ink-muted); }
 .gen-input {
-  flex: 1; min-width: 0; width: 0; height: 44px; padding: 4px 8px; text-align: center;
-  border: 2px solid var(--line); border-radius: 12px; background: var(--card-soft); color: var(--ink);
-  font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 24px; outline: none;
+  flex: 1; min-width: 0; width: 0; height: 38px; padding: 2px 8px; text-align: center;
+  border: 2px solid var(--line); border-radius: 10px; background: var(--card-soft); color: var(--ink);
+  font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 20px; outline: none;
 }
 .gen-input:focus { border-color: var(--blue-btn); background: var(--card); }
 .gen-input.ok { border-color: var(--mint); background: var(--mint-soft); color: var(--mint-edge); }
 .gen-input.bad { border-color: var(--coral); background: var(--coral-soft); color: var(--coral-edge); }
 .gen-input:disabled { opacity: 0.75; }
-.gen-btn { flex-shrink: 0; height: 44px; padding: 0 10px; border: none; border-radius: 12px; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 14.5px; cursor: pointer; white-space: nowrap; }
-.gen-check { background: var(--mint); color: #FFFFFF; box-shadow: 0 3px 0 var(--mint-edge); }
+.gen-btn { flex-shrink: 0; height: 38px; padding: 0 9px; border: none; border-radius: 10px; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 13.5px; cursor: pointer; white-space: nowrap; }
+.gen-check { background: var(--mint); color: #FFFFFF; box-shadow: 0 2.5px 0 var(--mint-edge); }
 .gen-check:active:not(:disabled) { transform: translateY(2px); }
 .gen-check:disabled { background: var(--tile-used); color: var(--tile-used-ink); box-shadow: none; }
-.gen-next { background: var(--card-soft); color: var(--ink); border: 2px solid var(--line); }
-.gen-next.primary { background: var(--tile); color: var(--tile-ink); border: 2px solid var(--tile-edge); box-shadow: 0 3px 0 var(--tile-edge); }
+.gen-next { background: var(--card-soft); color: var(--ink); border: 1.5px solid var(--line); }
+.gen-next.primary { background: var(--tile); color: var(--tile-ink); border: 1.5px solid var(--tile-edge); box-shadow: 0 2.5px 0 var(--tile-edge); }
 
-.gen-feedback { flex-shrink: 0; min-height: 19px; display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; font-size: 12px; font-weight: 700; line-height: 1.3; text-align: center; color: var(--ink-muted); }
+.gen-feedback { flex-shrink: 0; min-height: 16px; display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; font-size: 11.5px; font-weight: 700; line-height: 1.2; text-align: center; color: var(--ink-muted); }
 .gen-feedback.ok { color: #0B7A5E; }
 .gen-feedback.bad, .gen-feedback.hint { color: var(--coral-edge); }
 
-.gen-show { flex-shrink: 0; border: 1.5px solid var(--coral); border-radius: 999px; background: var(--card); color: var(--coral-edge); font-size: 11px; font-weight: 800; padding: 2px 8px; cursor: pointer; }
+.gen-show { flex-shrink: 0; border: 1.5px solid var(--coral); border-radius: 999px; background: var(--card); color: var(--coral-edge); font-size: 11px; font-weight: 800; padding: 1px 8px; cursor: pointer; }
 
 .gen-tools { flex-shrink: 0; display: flex; align-items: center; gap: 4px; }
-.gen-tool { flex: 1 1 0; min-width: 0; height: 30px; padding: 0 2px; border: 1.5px solid var(--line); border-radius: 9px; background: var(--card-soft); color: var(--ink); font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; overflow: hidden; }
+.gen-tool { flex: 1 1 0; min-width: 0; height: 28px; padding: 0 2px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--card-soft); color: var(--ink); font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; overflow: hidden; }
 .gen-tool.active { background: #FFF9DB; border-color: #E0A800; color: #241A00; }
 
 .gen-tool.danger { color: var(--coral-edge); }
 
 .gen-canvas-wrap {
-  position: relative; flex: 1 1 auto; min-height: 180px;
-  border: 2px solid var(--line); border-radius: 16px; overflow: hidden;
+  position: relative; flex: 1 1 0; min-height: min(54dvh, 420px);
+  border: 2px solid var(--line); border-radius: 14px; overflow: hidden;
   background-color: var(--card-soft);
   background-image:
-    linear-gradient(to right, rgba(45, 125, 210, 0.10) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(45, 125, 210, 0.10) 1px, transparent 1px);
+    linear-gradient(to right, rgba(45, 125, 210, 0.12) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(45, 125, 210, 0.12) 1px, transparent 1px);
   background-size: 24px 24px;
 }
 
 .gen-canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
 .gen-placeholder { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); padding: 0 12px; text-align: center; font-size: 12.5px; font-weight: 700; color: var(--ink-muted); opacity: 0.5; pointer-events: none; }
-@media (max-height: 600px) {
+@media (max-height: 700px) {
   .gen-canvas-wrap { min-height: 0; }
-  .gen-level { min-height: 36px; }
-  .gen-tool { height: 26px; }
-  .gen-expr { font-size: clamp(24px, 7vw, 34px); }
+  .gen-level { min-height: 26px; }
+  .gen-tool { height: 25px; }
+  .gen-expr { font-size: clamp(22px, 6.5vw, 30px); }
 }
 
 /* ===== 포인트 · 쿠폰 상점 · 이펙트 ===== */
