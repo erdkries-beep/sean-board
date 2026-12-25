@@ -1475,7 +1475,7 @@ function genSubHint(a, b) {
 function genMulHint(a, b) {
   if (b < 10) {
     if (a < 10) {
-      if (b % 2 === 0) return a + "×" + (b / 2) + "=" + (a * (b / 2)) + "를 두 배로 만들어요";
+      if (b % 2 === 0) return a + "×" + (b / 2) + "=" + (a * (b / 2)) + " → 두 배로 만들어요";
       return a + "×" + (b - 1) + "=" + (a * (b - 1)) + "에 " + a + "를 하나 더해요";
     }
     const parts = [];
@@ -1484,8 +1484,9 @@ function genMulHint(a, b) {
       if (x % 10 > 0) parts.push((x % 10) * place);
       x = Math.floor(x / 10); place *= 10;
     }
-    if (parts.length > 1) return a + "를 " + parts.join(" + ") + "로 나눠서 각각 " + b + "와 곱해요";
-    return a + "를 " + b + "번 더해요 (" + a + "×" + b + ")";
+    parts.reverse();
+    if (parts.length > 1) return a + " → " + parts.join(" + ") + " 각각에 " + b + "를 곱해서 더해요";
+    return a + "×" + b + " → 0이 아닌 자리끼리 곱해요";
   }
   const bt = Math.floor(b / 10) * 10, bo = b % 10;
   if (bo === 0) return a + "×" + (b / 10) + "=" + (a * (b / 10)) + " 뒤에 0을 붙여요";
@@ -1625,16 +1626,16 @@ function genBlankQ(level) {
       const b = genRint(11, 60);
       const x = genRint(11, 99 - b);
       const c = x + b;
-      return { type: "blank", subType: "add", a: x, b: b, c: c, blank: "a", text: "□ + " + b + " = " + c, answer: x, hint: c + " − " + b + "를 계산해요", key: "blank:add:" + x + "+" + b };
+      return { type: "blank", subType: "add", a: x, b: b, c: c, blank: "a", text: "□ + " + b + " = " + c, answer: x, hint: c + " − " + b + " = ?", key: "blank:add:" + x + "+" + b };
     }
     if (t === 1) {
       const a = genRint(22, 99);
       const x = genRint(11, a - 1);
       const c = a - x;
-      return { type: "blank", subType: "sub", a: a, b: x, c: c, blank: "b", text: a + " − □ = " + c, answer: x, hint: a + " − " + c + "를 계산해요", key: "blank:sub:" + a + "-" + x };
+      return { type: "blank", subType: "sub", a: a, b: x, c: c, blank: "b", text: a + " − □ = " + c, answer: x, hint: a + " − " + c + " = ?", key: "blank:sub:" + a + "-" + x };
     }
     const b = genRint(2, 9), x = genRint(2, 9), c = b * x;
-    return { type: "blank", subType: "mul", a: x, b: b, c: c, blank: "a", text: "□ × " + b + " = " + c, answer: x, hint: c + " ÷ " + b + "를 계산해요 (" + b + "단)", key: "blank:mul:" + x + "x" + b };
+    return { type: "blank", subType: "mul", a: x, b: b, c: c, blank: "a", text: "□ × " + b + " = " + c, answer: x, hint: c + " ÷ " + b + " = ? (" + b + "단)", key: "blank:mul:" + x + "x" + b };
   }
   if (level === "normal") {
     const t = Math.random();
@@ -1643,26 +1644,26 @@ function genBlankQ(level) {
       const b = genRint(100, Math.min(899, 999 - a));
       const c = a + b;
       if (Math.random() < 0.5) {
-        return { type: "blank", subType: "add", a: a, b: b, c: c, blank: "a", text: "□ + " + b + " = " + c, answer: a, hint: c + " − " + b + "를 계산해요", key: "blank:add:" + a + "+" + b };
+        return { type: "blank", subType: "add", a: a, b: b, c: c, blank: "a", text: "□ + " + b + " = " + c, answer: a, hint: c + " − " + b + " = ?", key: "blank:add:" + a + "+" + b };
       }
-      return { type: "blank", subType: "add", a: a, b: b, c: c, blank: "b", text: a + " + □ = " + c, answer: b, hint: c + " − " + a + "를 계산해요", key: "blank:add:" + a + "+" + b };
+      return { type: "blank", subType: "add", a: a, b: b, c: c, blank: "b", text: a + " + □ = " + c, answer: b, hint: c + " − " + a + " = ?", key: "blank:add:" + a + "+" + b };
     }
     if (t < 0.70) {
       const a = Math.random() < 0.7 ? genRint(200, 999) : genRint(30, 99);
       const b = genRint(10, a - 10);
       const c = a - b;
       if (Math.random() < 0.5) {
-        return { type: "blank", subType: "sub", a: a, b: b, c: c, blank: "b", text: a + " − □ = " + c, answer: b, hint: a + " − " + c + "를 계산해요", key: "blank:sub:" + a + "-" + b };
+        return { type: "blank", subType: "sub", a: a, b: b, c: c, blank: "b", text: a + " − □ = " + c, answer: b, hint: a + " − " + c + " = ?", key: "blank:sub:" + a + "-" + b };
       }
-      return { type: "blank", subType: "sub", a: a, b: b, c: c, blank: "a", text: "□ − " + b + " = " + c, answer: a, hint: c + " + " + b + "를 계산해요", key: "blank:sub:" + a + "-" + b };
+      return { type: "blank", subType: "sub", a: a, b: b, c: c, blank: "a", text: "□ − " + b + " = " + c, answer: a, hint: c + " + " + b + " = ?", key: "blank:sub:" + a + "-" + b };
     }
     const b = genRint(2, 9), x = genRint(2, 12), c = b * x;
-    return { type: "blank", subType: "mul", a: x, b: b, c: c, blank: "a", text: "□ × " + b + " = " + c, answer: x, hint: c + " ÷ " + b + "를 계산해요 (" + b + "단)", key: "blank:mul:" + x + "x" + b };
+    return { type: "blank", subType: "mul", a: x, b: b, c: c, blank: "a", text: "□ × " + b + " = " + c, answer: x, hint: c + " ÷ " + b + " = ? (" + b + "단)", key: "blank:mul:" + x + "x" + b };
   }
   const t = Math.random();
   if (t < 0.35) {
     const a = genRint(12, 49), x = genRint(2, 9), c = a * x;
-    return { type: "blank", subType: "mul", a: a, b: x, c: c, blank: "b", text: a + " × □ = " + c, answer: x, hint: c + " ÷ " + a + "를 계산해요", key: "blank:mul:" + a + "x" + x };
+    return { type: "blank", subType: "mul", a: a, b: x, c: c, blank: "b", text: a + " × □ = " + c, answer: x, hint: c + " ÷ " + a + " = ?", key: "blank:mul:" + a + "x" + x };
   }
   if (t < 0.50) {
     const b = genRint(2, 9);
@@ -1670,24 +1671,24 @@ function genBlankQ(level) {
     const qmax = Math.floor(999 / b);
     const x = genRint(qmin, qmax);
     const c = b * x;
-    return { type: "blank", subType: "mul", a: x, b: b, c: c, blank: "a", text: "□ × " + b + " = " + c, answer: x, hint: c + " ÷ " + b + "를 계산해요", key: "blank:mul:" + x + "x" + b };
+    return { type: "blank", subType: "mul", a: x, b: b, c: c, blank: "a", text: "□ × " + b + " = " + c, answer: x, hint: c + " ÷ " + b + " = ?", key: "blank:mul:" + x + "x" + b };
   }
   if (t < 0.75) {
     const a = genRint(100, 700);
     const b = genRint(100, Math.min(899, 999 - a));
     const c = a + b;
     if (Math.random() < 0.5) {
-      return { type: "blank", subType: "add", a: a, b: b, c: c, blank: "a", text: "□ + " + b + " = " + c, answer: a, hint: c + " − " + b + "를 계산해요", key: "blank:add:" + a + "+" + b };
+      return { type: "blank", subType: "add", a: a, b: b, c: c, blank: "a", text: "□ + " + b + " = " + c, answer: a, hint: c + " − " + b + " = ?", key: "blank:add:" + a + "+" + b };
     }
-    return { type: "blank", subType: "add", a: a, b: b, c: c, blank: "b", text: a + " + □ = " + c, answer: b, hint: c + " − " + a + "를 계산해요", key: "blank:add:" + a + "+" + b };
+    return { type: "blank", subType: "add", a: a, b: b, c: c, blank: "b", text: a + " + □ = " + c, answer: b, hint: c + " − " + a + " = ?", key: "blank:add:" + a + "+" + b };
   }
   const a = genRint(200, 999);
   const b = genRint(100, a - 10);
   const c = a - b;
   if (Math.random() < 0.5) {
-    return { type: "blank", subType: "sub", a: a, b: b, c: c, blank: "b", text: a + " − □ = " + c, answer: b, hint: a + " − " + c + "를 계산해요", key: "blank:sub:" + a + "-" + b };
+    return { type: "blank", subType: "sub", a: a, b: b, c: c, blank: "b", text: a + " − □ = " + c, answer: b, hint: a + " − " + c + " = ?", key: "blank:sub:" + a + "-" + b };
   }
-  return { type: "blank", subType: "sub", a: a, b: b, c: c, blank: "a", text: "□ − " + b + " = " + c, answer: a, hint: c + " + " + b + "를 계산해요", key: "blank:sub:" + a + "-" + b };
+  return { type: "blank", subType: "sub", a: a, b: b, c: c, blank: "a", text: "□ − " + b + " = " + c, answer: a, hint: c + " + " + b + " = ?", key: "blank:sub:" + a + "-" + b };
 }
 function makeQuestion(type, level) {
   if (type === "add") return genAddQ(level);
@@ -3624,6 +3625,13 @@ function initSync() {
   });
   window.addEventListener("online", function () {
     if (cfgApi() && !sync.busy) syncNow(false);
+  });
+  // 같은 기기의 다른 탭(엄마 관리 페이지 등)에서 바뀐 값을 바로 반영
+  window.addEventListener("storage", function (ev) {
+    if (PREVIEW || !ev) return;
+    if (ev.key === null || isFlagKey(String(ev.key))) {
+      if (!sync.busy) { render(); refreshModalStatus(); }
+    }
   });
 }
 

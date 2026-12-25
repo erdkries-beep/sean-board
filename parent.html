@@ -1158,6 +1158,12 @@ function render() {
 }
 
 /* ----- 시작 ----- */
+window.addEventListener("storage", function (ev) {
+  if (!ev) return;
+  if (ev.key === null || isFlagKey(String(ev.key))) {
+    if (!sync.busy && state.tab === "manage") render();
+  }
+});
 const urlCfgApplied = applyUrlConfig();
 if (!cfgApi()) ensureDefaultsAndRollover();
 render();
