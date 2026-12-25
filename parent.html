@@ -268,6 +268,17 @@ function seedScaleDefaults(stateMap) {
 function bonusPts(stateMap, kind) {
   return kind === "book" ? cfgNum(stateMap, "cfg_book", 20) : cfgNum(stateMap, "cfg_comic", 5);
 }
+// 독서 보너스: 하루 여러 번 가능 (줄글책 최대 5번 · 만화책 최대 3번). 기존 "1" 값도 1회로 그대로 집계
+const BONUS_LIMITS = { book: 5, comic: 3 };
+function bonusLimit(kind) { return kind === "comic" ? BONUS_LIMITS.comic : BONUS_LIMITS.book; }
+function bonusCount(stateMap, kind, dateKey) {
+  const raw = stateMap ? stateMap["bonus_" + dateKey + "_" + kind] : null;
+  if (raw === undefined || raw === null || String(raw) === "") return 0;
+  const n = parseInt(String(raw), 10);
+  if (!isFinite(n) || n <= 0) return 0;
+  const lim = bonusLimit(kind);
+  return n > lim ? lim : n;
+}
 function dateKeyTs(d) {
   const p = String(d || "").split("-");
   if (p.length !== 3) return 0;
@@ -310,6 +321,20 @@ function couponBase(id) {
 function couponName(id) {
   for (let i = 0; i < COUPONS.length; i++) if (COUPONS[i].id === id) return COUPONS[i].name;
   return id;
+}
+// 유튜브 30분(yt30)은 하루 3회까지만 구매/요청 가능 (req/used만 집계, cancel 제외)
+function couponDailyLimit(id) { return id === "yt30" ? 3 : 0; }
+function couponUsedCountOn(stateMap, id, dateKey) {
+  let n = 0;
+  cpnList(stateMap || {}).forEach(function (c) {
+    if (c.id === id && c.date === dateKey && (c.state === "req" || c.state === "used")) n++;
+  });
+  return n;
+}
+function couponLimitReached(stateMap, id, dateKey) {
+  const lim = couponDailyLimit(id);
+  if (!lim) return false;
+  return couponUsedCountOn(stateMap, id, dateKey) >= lim;
 }
 function subjName(subj) {
   for (let i = 0; i < SUBJECTS.length; i++) if (SUBJECTS[i].subj === subj) return SUBJECTS[i].name;
@@ -359,9 +384,12 @@ function calcPoints(stateMap) {
       if (m) daily += dailyTaskPts(s, m[2]);
       return;
     }
-    if (k.indexOf("bonus_") === 0 && v === "1") {
-      if (/^bonus_\d{4}-\d{2}-\d{2}_book$/.test(k)) bookN++;
-      else if (/^bonus_\d{4}-\d{2}-\d{2}_comic$/.test(k)) comicN++;
+    if (k.indexOf("bonus_") === 0) {
+      const mb = k.match(/^bonus_(\d{4}-\d{2}-\d{2})_(book|comic)$/);
+      if (mb) {
+        const cnt = bonusCount(s, mb[2], mb[1]);
+        if (mb[2] === "book") bookN += cnt; else comicN += cnt;
+      }
       return;
     }
     if (/^box_\d{4}-\d{2}-\d{2}$/.test(k)) { box += _intVal(v); return; }
@@ -491,10 +519,12 @@ function pointsLedger(stateMap) {
       out.push({ ts: dateKeyTs(m[1]) + 1, date: m[1], label: nm || m[2], amount: dailyTaskPts(s, m[2]), kind: "routine" });
       return;
     }
-    if (k.indexOf("bonus_") === 0 && v === "1") {
+    if (k.indexOf("bonus_") === 0) {
       const m = k.match(/^bonus_(\d{4}-\d{2}-\d{2})_(book|comic)$/);
       if (!m) return;
-      out.push({ ts: dateKeyTs(m[1]) + 1, date: m[1], label: m[2] === "book" ? "줄글책 20분" : "만화책 20분", amount: m[2] === "book" ? bp : cp, kind: "bonus" });
+      const cnt = bonusCount(s, m[2], m[1]);
+      if (cnt <= 0) return;
+      out.push({ ts: dateKeyTs(m[1]) + 1, date: m[1], label: (m[2] === "book" ? "줄글책 20분" : "만화책 20분") + (cnt > 1 ? " ×" + cnt : ""), amount: cnt * (m[2] === "book" ? bp : cp), kind: "bonus" });
       return;
     }
     if (k.indexOf("box_") === 0) {
@@ -1100,6 +1130,19 @@ function parentSetCoupon(key, newState) {
   render();
   showToast(newState === "used" ? "사용 완료로 처리했어요" : "취소/환불했어요 — 포인트가 돌아왔어요", "ok");
 }
+function adjustBonusCount(kind, delta) {
+  const today = todayKey();
+  const st = readLocalFlags();
+  const lim = bonusLimit(kind);
+  const cur = bonusCount(st, kind, today);
+  const next = Math.max(0, Math.min(lim, cur + delta));
+  const name = kind === "book" ? "줄글책" : "만화책";
+  if (next === cur) { showToast(delta > 0 ? (name + "은 오늘 " + lim + "번까지예요") : (name + "이 이미 0번이에요"), "warn"); return; }
+  setVal("bonus_" + today + "_" + kind, String(next));
+  syncNow(false);
+  render();
+  showToast(name + " 오늘 횟수를 " + next + "/" + lim + "회로 바꿨어요", "ok");
+}
 function adjustPoints(sign) {
   const st = readLocalFlags();
   const amtEl = document.getElementById("adjAmt");
@@ -1250,7 +1293,7 @@ function buildManage() {
       el("span", { class: "stat-chip bad", text: "쿠폰/차감 −" + p.spent + "P" })
     ]),
     el("div", { class: "muted", text: "오늘 연산: " + tally.solved + "문제 · 정답 " + tally.correct + " · +" + mgpToday + "P (쉬움 +" + mathPointsForLevel("easy", st) + "P · 보통 +" + mathPointsForLevel("normal", st) + "P · 도전 +" + mathPointsForLevel("hard", st) + "P)" }),
-    el("div", { class: "muted", text: "독서 보너스: 줄글책 20분 +" + bonusPts(st, "book") + "P · 만화책 20분 +" + bonusPts(st, "comic") + "P · 오늘 상자 " + (boxToday ? "+" + _intVal(boxToday) + "P" : "미오픈") })
+    el("div", { class: "muted", text: "독서 보너스: 줄글책 " + bonusCount(st, "book", today) + "/" + bonusLimit("book") + "회 (1회 +" + bonusPts(st, "book") + "P) · 만화책 " + bonusCount(st, "comic", today) + "/" + bonusLimit("comic") + "회 (1회 +" + bonusPts(st, "comic") + "P) · 오늘 상자 " + (boxToday ? "+" + _intVal(boxToday) + "P" : "미오픈") })
   ]);
 
   const dia = calcDiamonds(st, today);
@@ -1331,6 +1374,26 @@ function buildManage() {
     ]),
     el("h3", { class: "dia-subtitle", text: "다이아 내역 (취소/환불 가능)" }),
     diaRows.length ? el("div", { class: "row", style: "flex-direction:column;align-items:stretch" }, diaRows) : el("p", { class: "empty", text: "아직 다이아 내역이 없어요." })
+  ]);
+
+  const bonusCtrl = function (kind, label) {
+    const lim = bonusLimit(kind);
+    const cnt = bonusCount(st, kind, today);
+    return el("div", { class: "carry-cell" + (cnt > 0 ? " has" : ""), style: "display:flex;flex-direction:column;gap:5px" }, [
+      el("span", { text: label + " " + cnt + "/" + lim + "회" }),
+      el("div", { class: "row", style: "justify-content:center" }, [
+        el("button", { class: "mini-btn grey", text: "−1", "data-bonus": kind + "_minus", onclick: function () { adjustBonusCount(kind, -1); } }),
+        el("button", { class: "mini-btn ok", text: "+1", "data-bonus": kind + "_plus", onclick: function () { adjustBonusCount(kind, 1); } })
+      ])
+    ]);
+  };
+  const bonusCard = el("section", { class: "card", id: "bonusManage" }, [
+    el("h2", { class: "card-title" }, ["📖 오늘 독서 보너스 횟수", el("small", { text: "줄글책 " + bonusCount(st, "book", today) + "/" + bonusLimit("book") + " · 만화책 " + bonusCount(st, "comic", today) + "/" + bonusLimit("comic") })]),
+    el("div", { class: "grid2" }, [
+      bonusCtrl("book", "📖 줄글책" + " (+" + bonusPts(st, "book") + "P)"),
+      bonusCtrl("comic", "📚 만화책" + " (+" + bonusPts(st, "comic") + "P)")
+    ]),
+    el("p", { class: "muted", text: "아이가 알약 버튼을 누를 때마다 +1씩 쌓여요. 실수로 눌렀으면 여기서 −1 로 고쳐요." })
   ]);
 
   const carryCard = el("section", { class: "card" }, [
@@ -1451,6 +1514,7 @@ function buildManage() {
       ]);
     })),
     el("p", { class: "muted", text: "내일로 미루기 가격은 면제권 가격의 1/2로 자동 계산돼요(미루기 = 완료 × 3 · 면제 = 완료 × 6): 한자 " + deferralCost(st, "hanja_skip") + "P · 에픽 " + deferralCost(st, "epic_skip") + "P · 윤선생 " + deferralCost(st, "eng_skip") + "P" }),
+    el("p", { class: "muted", text: "🎬 유튜브 30분 쿠폰은 하루 3번까지만 구매·요청할 수 있어요(오늘 " + couponUsedCountOn(st, "yt30", today) + "/3회 · 취소/환불하면 다시 카운트에서 빠져요)." }),
     el("button", { class: "btn btn-primary", text: "가격 저장", onclick: savePrices })
   ]);
 
@@ -1519,7 +1583,7 @@ function buildManage() {
   ]);
 
   return el("div", { style: "display:flex;flex-direction:column;gap:10px" }, [
-    summary, diaCard, carryCard, weekCard, couponCard, adjCard, priceCard, balanceCard, rstartCard, syncCard, ledgerCard
+    summary, diaCard, bonusCard, carryCard, weekCard, couponCard, adjCard, priceCard, balanceCard, rstartCard, syncCard, ledgerCard
   ]);
 }
 function buildPreviewPane() {

@@ -675,6 +675,9 @@ html, body {
 .shop-price { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 18px; color: var(--ink); }
 .shop-buy { min-height: 34px; border: none; border-radius: 10px; background: var(--mint); color: #FFFFFF; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 13px; cursor: pointer; box-shadow: 0 3px 0 var(--mint-edge); }
 .shop-buy:disabled { background: var(--tile-used); color: var(--tile-used-ink); box-shadow: none; cursor: default; }
+.shop-card.limited { opacity: 0.85; }
+.shop-limit { align-self: flex-start; padding: 1px 7px; border-radius: 999px; background: #E7F1FF; color: var(--blue-btn); font-size: 10.5px; font-weight: 800; }
+.shop-limit.full { background: var(--coral-soft); color: var(--coral-edge); }
 .shop-defer { display: flex; flex-direction: column; gap: 5px; }
 .shop-defer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 9px; border-radius: 12px; background: var(--card-soft); border: 2px solid var(--line); font-size: 12.5px; font-weight: 700; color: var(--ink); }
 .shop-defer-btn { flex-shrink: 0; min-height: 32px; padding: 3px 9px; border: none; border-radius: 10px; background: var(--blue-btn); color: #FFFFFF; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 12.5px; cursor: pointer; }
@@ -719,6 +722,8 @@ html, body {
 .bonus-pill { min-height: 38px; padding: 3px 6px; border: 2px solid var(--line); border-bottom-width: 3px; border-radius: 12px; background: var(--card-soft); color: var(--ink); font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; }
 .bonus-pill small { font-family: "Pretendard Variable", "Pretendard", sans-serif; font-size: 10.5px; font-weight: 800; color: #0B7A5E; }
 .bonus-pill.on { background: var(--mint-soft); border-color: var(--mint); color: #0B7A5E; }
+.bonus-pill.full { background: var(--mint-soft); border-color: var(--mint); color: #0B7A5E; cursor: default; opacity: 0.9; }
+.bonus-pill:disabled { cursor: default; }
 
 
 .preview-bar { flex-shrink: 0; text-align: center; padding: 3px 8px; border-radius: 10px; background: rgba(255, 212, 59, 0.95); color: #3B2D00; font-size: 11.5px; font-weight: 800; line-height: 1.25; }
@@ -1212,6 +1217,17 @@ function seedScaleDefaults(stateMap) {
 function bonusPts(stateMap, kind) {
   return kind === "book" ? cfgNum(stateMap, "cfg_book", 20) : cfgNum(stateMap, "cfg_comic", 5);
 }
+// 독서 보너스: 하루 여러 번 가능 (줄글책 최대 5번 · 만화책 최대 3번). 기존 "1" 값도 1회로 그대로 집계
+const BONUS_LIMITS = { book: 5, comic: 3 };
+function bonusLimit(kind) { return kind === "comic" ? BONUS_LIMITS.comic : BONUS_LIMITS.book; }
+function bonusCount(stateMap, kind, dateKey) {
+  const raw = stateMap ? stateMap["bonus_" + dateKey + "_" + kind] : null;
+  if (raw === undefined || raw === null || String(raw) === "") return 0;
+  const n = parseInt(String(raw), 10);
+  if (!isFinite(n) || n <= 0) return 0;
+  const lim = bonusLimit(kind);
+  return n > lim ? lim : n;
+}
 function dateKeyTs(d) {
   const p = String(d || "").split("-");
   if (p.length !== 3) return 0;
@@ -1254,6 +1270,20 @@ function couponBase(id) {
 function couponName(id) {
   for (let i = 0; i < COUPONS.length; i++) if (COUPONS[i].id === id) return COUPONS[i].name;
   return id;
+}
+// 유튜브 30분(yt30)은 하루 3회까지만 구매/요청 가능 (req/used만 집계, cancel 제외)
+function couponDailyLimit(id) { return id === "yt30" ? 3 : 0; }
+function couponUsedCountOn(stateMap, id, dateKey) {
+  let n = 0;
+  cpnList(stateMap || {}).forEach(function (c) {
+    if (c.id === id && c.date === dateKey && (c.state === "req" || c.state === "used")) n++;
+  });
+  return n;
+}
+function couponLimitReached(stateMap, id, dateKey) {
+  const lim = couponDailyLimit(id);
+  if (!lim) return false;
+  return couponUsedCountOn(stateMap, id, dateKey) >= lim;
 }
 function subjName(subj) {
   for (let i = 0; i < SUBJECTS.length; i++) if (SUBJECTS[i].subj === subj) return SUBJECTS[i].name;
@@ -1303,9 +1333,12 @@ function calcPoints(stateMap) {
       if (m) daily += dailyTaskPts(s, m[2]);
       return;
     }
-    if (k.indexOf("bonus_") === 0 && v === "1") {
-      if (/^bonus_\d{4}-\d{2}-\d{2}_book$/.test(k)) bookN++;
-      else if (/^bonus_\d{4}-\d{2}-\d{2}_comic$/.test(k)) comicN++;
+    if (k.indexOf("bonus_") === 0) {
+      const mb = k.match(/^bonus_(\d{4}-\d{2}-\d{2})_(book|comic)$/);
+      if (mb) {
+        const cnt = bonusCount(s, mb[2], mb[1]);
+        if (mb[2] === "book") bookN += cnt; else comicN += cnt;
+      }
       return;
     }
     if (/^box_\d{4}-\d{2}-\d{2}$/.test(k)) { box += _intVal(v); return; }
@@ -1435,10 +1468,12 @@ function pointsLedger(stateMap) {
       out.push({ ts: dateKeyTs(m[1]) + 1, date: m[1], label: nm || m[2], amount: dailyTaskPts(s, m[2]), kind: "routine" });
       return;
     }
-    if (k.indexOf("bonus_") === 0 && v === "1") {
+    if (k.indexOf("bonus_") === 0) {
       const m = k.match(/^bonus_(\d{4}-\d{2}-\d{2})_(book|comic)$/);
       if (!m) return;
-      out.push({ ts: dateKeyTs(m[1]) + 1, date: m[1], label: m[2] === "book" ? "줄글책 20분" : "만화책 20분", amount: m[2] === "book" ? bp : cp, kind: "bonus" });
+      const cnt = bonusCount(s, m[2], m[1]);
+      if (cnt <= 0) return;
+      out.push({ ts: dateKeyTs(m[1]) + 1, date: m[1], label: (m[2] === "book" ? "줄글책 20분" : "만화책 20분") + (cnt > 1 ? " ×" + cnt : ""), amount: cnt * (m[2] === "book" ? bp : cp), kind: "bonus" });
       return;
     }
     if (k.indexOf("box_") === 0) {
@@ -2686,26 +2721,33 @@ function renderDailyList(today) {
 }
 function renderBonusRow(today) {
   const st = readLocalFlags();
-  const book = st["bonus_" + today + "_book"] === "1";
-  const comic = st["bonus_" + today + "_comic"] === "1";
   const bp = bonusPts(st, "book"), cp = bonusPts(st, "comic");
-  function pill(kind, label, on, pts) {
-    return el("button", {
-      class: "bonus-pill" + (on ? " on" : ""),
+  function pill(kind, label, pts) {
+    const limit = bonusLimit(kind);
+    const cnt = bonusCount(st, kind, today);
+    const full = cnt >= limit;
+    const attrs = {
+      class: "bonus-pill" + (cnt > 0 ? " on" : "") + (full ? " full" : ""),
+      disabled: full,
+      title: full ? "오늘 " + limit + "번 완료!" : "누를 때마다 +1회 (하루 최대 " + limit + "번)",
       onclick: function () {
-        setFlag("bonus_" + today + "_" + kind, !on);
-        playTone(on ? "tap" : "ok");
-        if (!on) showPointPop(pts, kind === "book" ? "줄글책 20분" : "만화책 20분");
+        if (full) return;
+        const cur = bonusCount(readLocalFlags(), kind, today);
+        if (cur >= limit) return;
+        setVal("bonus_" + today + "_" + kind, String(cur + 1));
+        playTone("ok");
+        showPointPop(pts, kind === "book" ? "줄글책 20분" : "만화책 20분");
         render();
       }
-    }, [
-      el("span", { text: (on ? "✓ " : "") + label }),
-      el("small", { text: "+" + pts + "P" })
+    };
+    return el("button", attrs, [
+      el("span", { text: label + " " + cnt + "/" + limit }),
+      el("small", { text: full ? "오늘 완료!" : "(+" + pts + "P)" })
     ]);
   }
   return el("div", { class: "bonus-row" }, [
-    pill("book", "📖 줄글책 20분", book, bp),
-    pill("comic", "📚 만화책 20분", comic, cp)
+    pill("book", "📖 줄글책 20분", bp),
+    pill("comic", "📚 만화책 20분", cp)
   ]);
 }
 
@@ -3354,15 +3396,19 @@ function buildShopModal() {
 
   const shopCards = COUPONS.map(function (c) {
     const price = couponPrice(st, c.id);
-    const can = p.available >= price;
+    const lim = couponDailyLimit(c.id);
+    const usedToday = lim ? couponUsedCountOn(st, c.id, today) : 0;
+    const limited = lim > 0 && usedToday >= lim;
+    const can = p.available >= price && !limited;
     const b = {
       class: "shop-buy",
-      text: can ? "구매·요청" : (price - p.available) + "P 부족",
+      text: limited ? ("오늘 " + lim + "번 다 썼어요!") : (can ? "구매·요청" : (price - p.available) + "P 부족"),
       onclick: function () { buyCoupon(c.id); }
     };
     if (!can) b.disabled = "disabled";
-    return el("div", { class: "shop-card" }, [
+    return el("div", { class: "shop-card" + (limited ? " limited" : "") }, [
       el("div", { class: "shop-card-top" }, [el("span", { class: "shop-emoji", text: c.emoji }), el("span", { class: "shop-name", text: c.name })]),
+      lim ? el("span", { class: "shop-limit" + (limited ? " full" : ""), text: "오늘 " + usedToday + "/" + lim + "회" }) : null,
       el("div", { class: "shop-price", text: price + "P" }),
       el("button", b)
     ]);
@@ -3464,9 +3510,11 @@ function buyCoupon(id) {
   const name = couponName(id);
   const st0 = readLocalFlags();
   const price0 = couponPrice(st0, id);
+  if (couponLimitReached(st0, id, todayKey())) { showToast("오늘 " + couponDailyLimit(id) + "번 다 썼어요! 내일 다시 써요", "warn"); openShop(); return; }
   if (!window.confirm("정말 요청할까요?\n" + name + " · " + price0 + "P")) return;
   const st = readLocalFlags();
   const price = couponPrice(st, id);
+  if (couponLimitReached(st, id, todayKey())) { showToast("오늘 " + couponDailyLimit(id) + "번 다 썼어요! 내일 다시 써요", "warn"); openShop(); return; }
   const p = calcPoints(st);
   if (p.available < price) { showToast("포인트가 " + (price - p.available) + "P 부족해요", "warn"); openShop(); return; }
   const today = todayKey();
