@@ -4942,6 +4942,7 @@ const state = {
   mixQueue: [], mixPos: 0, mixMode: "", mixItem: null, mixAllDone: false, mixCardFlip: false, mixAnswered: 0, mixCorrect: 0,
   comboFlash: "",
   engAutoTimer: null,  // v3.3.1: 영어 정답 후 2.3초 자동 다음 문제 타이머 (하나만 유지 · 탭/뷰/문제 이동 시 취소)
+  mathAutoTimer: null,  // v3.7.3: 수학(식 연산·문장제) 정답 후 2.3초 자동 다음 문제 타이머 (하나만 유지 · 탭/모드/문제 이동 시 취소)
   // v3.5 / v3.7.1: 🔥 올클리어 열공 보너스 타임 (1개(1문제)마다 +1P · 진행 카운터는 로컬 seanboard_bc_<날짜> · bp_<날짜> 만 동기화)
   cardShownAt: 0, cardShownKey: "",
   mixLoadSeq: 0, cardsLoadSeq: 0,
@@ -5306,6 +5307,33 @@ function scheduleEngAutoNext(fn) {
     try { fn(); } catch (e) {}
   }, 2300);
 }
+// v3.7.3: 수학(식 연산·문장제) 정답 후 2.3초 자동 다음 문제 — 영어와 같은 2300ms · 타이머는 state.mathAutoTimer 하나만 유지
+function mathQuestionToken() {
+  if (state.tab === "inf") {
+    const iq = state.infType === "word" ? state.wpQ : state.genQ;
+    return "inf|" + (state.infSeq || 0) + "|" + state.infType + "|" + (iq ? ((iq.key || iq.text || "") + "|" + (iq.text || "")) : "");
+  }
+  if (state.tab !== "math") return "";
+  const mode = state.mathMode === "word" ? "word" : "gen";
+  const mq = mode === "word" ? state.wpQ : state.genQ;
+  return mode + "|" + (mq ? ((mq.key || mq.text || "") + "|" + (mq.text || "")) : "");
+}
+function clearMathAutoTimer() {
+  if (state.mathAutoTimer) { try { clearTimeout(state.mathAutoTimer); } catch (e) {} }
+  state.mathAutoTimer = null;
+}
+function scheduleMathAutoNext(fn) {
+  clearMathAutoTimer();
+  const tok = mathQuestionToken();
+  if (!tok) return;
+  state.mathAutoTimer = setTimeout(function () {
+    state.mathAutoTimer = null;
+    if (mathQuestionToken() !== tok) return;   // 탭/모드/문제가 바뀌었으면 취소
+    const st = state.tab === "inf" ? (state.infType === "word" ? state.wpStatus : state.genStatus) : (state.mathMode === "word" ? state.wpStatus : state.genStatus);
+    if (st !== "ok") return;   // 정답(ok) 상태일 때만 자동 전환
+    try { fn(); } catch (e) {}
+  }, 2300);
+}
 function isMixed() { return state.engView === "mixed"; }
 function engComboStateMap() {
   const st = readLocalFlags();
@@ -5354,6 +5382,7 @@ function loadMixedAt(pos) {
 }
 function startMixed(keepIfActive) {
   clearEngAutoTimer();
+  clearMathAutoTimer();
   if (keepIfActive && state.engView === "mixed" && state.mixItem) { render(); return; }
   const st = readLocalFlags();
   state.engView = "mixed";
@@ -5797,6 +5826,7 @@ function infAwardOk(mode, itemId, allClearBefore) {
 }
 // 무한모드 식 연산 문제 — 종류(덧셈/뺄셈/곱셈/나눗셈/빈칸)와 난이도(쉬움/보통/도전)를 매번 무작위로 (normal 탭의 mathType/mathLevel 설정은 건드리지 않음)
 function infNewMathQuestion() {
+  clearMathAutoTimer();   // v3.7.3: 새 문제를 열면 예약된 수학 자동 전환 취소
   const types = ["add", "sub", "mul", "div", "blank"];
   const levels = ["easy", "normal", "hard"];
   let q = makeQuestion(types[Math.floor(Math.random() * types.length)], levels[Math.floor(Math.random() * levels.length)]);
@@ -5818,6 +5848,7 @@ function infNewMathQuestion() {
 }
 // 무한모드 문장제 문제 — normal 탭의 wp_done_ 키는 건드리지 않음
 function infNewWordProblem() {
+  clearMathAutoTimer();   // v3.7.3: 새 문제를 열면 예약된 수학 자동 전환 취소
   let q = makeWordProblem(null);
   for (let i = 0; i < 40 && (q.key === state.wpLastKey || q.key === state.infWpLastKey); i++) q = makeWordProblem(null);
   state.wpQ = q;
@@ -5837,6 +5868,7 @@ function infNewWordProblem() {
 function pickNextInfiniteItem() {
   const type = infPickType();
   clearEngAutoTimer();
+  clearMathAutoTimer();   // v3.7.3: 무한모드 다음 문제로 넘어가면 예약된 수학 자동 전환 취소
   state.infType = type;
   state.infSeq = (state.infSeq || 0) + 1;
   state.infCounted = false;
@@ -5886,6 +5918,7 @@ function pickNextInfiniteItem() {
 // 메인(오늘) 탭의 🔥 무한모드 시작 → · OPEN 팝업 🔥 무한모드 바로 시작! · 영어/연산 칩 → 바로 무한모드(과목 선택 없이 첫 문제부터)
 function startInfinite() {
   clearEngAutoTimer();
+  clearMathAutoTimer();
   state.tab = "inf";
   state.infBag = []; state.infLastType = ""; state.infCatLast = ""; state.infCatRun = 0;
   state.infType = ""; state.infItem = null; state.infSeq = 0;
@@ -5898,12 +5931,14 @@ function startInfinite() {
 }
 function infNext() {
   clearEngAutoTimer();
+  clearMathAutoTimer();   // v3.7.3: 수동 다음 문제 → 예약된 자동 전환 취소
   if (!isAllClearToday(readLocalFlags(), todayKey())) { state.infType = ""; state.infItem = null; render(); return; }
   pickNextInfiniteItem();
   render();
 }
 function infExit() {
   clearEngAutoTimer();
+  clearMathAutoTimer();
   state.tab = "check";
   state.infType = ""; state.infItem = null; state.infCounted = false; state.infAward = null;
   render();
@@ -5964,7 +5999,7 @@ function renderInfMath() {
     q.type === "blank" ? el("span", { class: "gen-blanktag", text: "□ =" }) : null,
     input,
     el("button", checkAttrs),
-    el("button", { class: "gen-btn gen-next" + (locked ? " primary" : ""), id: "infNextBtn", text: "다음 문제 →", onclick: function () { infNext(); } })
+    el("button", { class: "gen-btn gen-next" + (locked ? " primary" : ""), id: "infNextBtn", text: "다음 문제 →" + (status === "ok" && state.mathAutoTimer ? " (잠시 후 자동)" : ""), onclick: function () { infNext(); } })
   ]);
   return el("div", { class: "board-card gen-card infinite-card", id: "infiniteCard" }, [
     infTopBar("math"),
@@ -6007,7 +6042,7 @@ function renderInfWord() {
     el("span", { class: "wp-legend", text: "답:" }),
     input,
     el("button", checkAttrs),
-    el("button", { class: "gen-btn gen-next" + (locked ? " primary" : ""), id: "wpNextBtn", text: "다음 문제 →", onclick: function () { infNext(); } })
+    el("button", { class: "gen-btn gen-next" + (locked ? " primary" : ""), id: "wpNextBtn", text: "다음 문제 →" + (status === "ok" && state.mathAutoTimer ? " (잠시 후 자동)" : ""), onclick: function () { infNext(); } })
   ]);
   return el("div", { class: "board-card gen-card infinite-card", id: "infiniteCard" }, [
     infTopBar("word"),
@@ -6052,6 +6087,7 @@ function renderTabs() {
     title: t.title + bonusTitle,
     onclick: () => {
       clearEngAutoTimer();   // v3.3.1: 탭 이동 시 예약된 자동 다음 문제 취소
+      clearMathAutoTimer();  // v3.7.3: 탭 이동 시 예약된 수학 자동 전환 취소
       const wasSame = state.tab === t.id;
       state.tab = t.id;
       if (t.id === "eng") { startMixed(wasSame && state.engView === "mixed"); return; }
@@ -6132,7 +6168,7 @@ function renderEngMenu() {
     egpToday >= eCap ? el("div", { class: "eg-cap-note", text: "오늘 영어 포인트 " + eCap + "/" + eCap + "P 완료! 퀴즈·별 스티커는 계속 돼요" }) : null,
     el("div", { class: "mini-summary" }, [
       el("span", {}, ["오늘 루틴: ", el("strong", { text: `${dailyDoneCount()}/${taskIdsForDay(st, todayKey()).length}` }), ` · 남은 숙제: `, el("strong", { text: `영어 리뷰 ${ENG_CHECKS.length - engDoneCount()}곳` })]),
-      el("button", { class: "mini-link", text: "체크 →", onclick: () => { state.tab = "check"; render(); } })
+      el("button", { class: "mini-link", text: "체크 →", onclick: () => { clearEngAutoTimer(); clearMathAutoTimer(); state.tab = "check"; render(); } })
     ])
   ]);
 }
@@ -7032,7 +7068,7 @@ function renderChecklist() {
     return el("div", { class: "today-sec-head today-sec-head-eng", id: "engReviewHead" }, [
       el("h2", { class: "today-sec-title" + engTierCls, id: "engReviewTitle", text: "이번 주 영어 리뷰 · " + bookShortName(eb) }),
       el("span", { class: "eng-due-badge " + due.tier, id: "engDueBadge", text: due.badge }),
-      el("button", { class: "today-sec-count today-book-chip", id: "todayBookChip", title: "이번 주 책 열기 (영어)", onclick: () => { state.tab = "eng"; state.engView = "menu"; state.bookId = ""; render(); } }, [
+      el("button", { class: "today-sec-count today-book-chip", id: "todayBookChip", title: "이번 주 책 열기 (영어)", onclick: () => { clearEngAutoTimer(); clearMathAutoTimer(); state.tab = "eng"; state.engView = "menu"; state.bookId = ""; render(); } }, [
         el("span", { text: "📚 " + bp.done + "/" + bp.total })
       ]),
       el("span", { class: "today-sec-count" + (engDone >= ENG_CHECKS.length ? " ok" : ""), text: engDone + "/" + ENG_CHECKS.length + " 완료" })
@@ -7107,7 +7143,7 @@ function renderChecklist() {
   // v3.2.1: 영어 풀러 가기 · 연산도전! 풀러 가기 나란히 2열
   nodes.push(el("div", { class: "today-shortcut-row", id: "todayShortcutRow" }, [
     el("button", { class: "btn btn-eng-red", id: "goEngBtn", text: "영어 풀러 가기 →", onclick: () => { state.tab = "eng"; startMixed(false); } }),
-    el("button", { class: "btn btn-primary", id: "goMathBtn", text: "연산도전! 풀러 가기 →", onclick: () => { state.tab = "math"; render(); } })
+    el("button", { class: "btn btn-primary", id: "goMathBtn", text: "연산도전! 풀러 가기 →", onclick: () => { clearEngAutoTimer(); clearMathAutoTimer(); state.tab = "math"; render(); } })
   ]));
   // v3.2.1: ✅ 완료한 과제 보기 (N) — 전체 완료된 카테고리를 접이식으로 자동 이동 (기본 접힘 · state.doneCatsOpen 유지)
   if (completedCatCount > 0) {
@@ -7232,6 +7268,7 @@ function getGenStreak() { return _intVal(getVal("math_gen_" + todayKey() + "_str
 function setGenStreak(n) { storeSet("math_gen_" + todayKey() + "_streak", String(n)); }
 
 function newGenQuestion() {
+  clearMathAutoTimer();   // v3.7.3: 새 문제를 열면 예약된 수학 자동 전환 취소
   const pickFrom = ["add", "sub", "mul", "div", "blank"];
   const type = state.mathType === "all" ? pickFrom[Math.floor(Math.random() * pickFrom.length)] : state.mathType;
   let q = makeQuestion(type, state.mathLevel);
@@ -7314,7 +7351,7 @@ function mathModeRow(st) {
   const wpRem = Math.max(0, wordProblemDailyCap(st) - _intVal(st["wgp_" + today]));
   return el("div", { class: "math-mode-row", id: "mathModeRow" }, [
     el("button", { class: "math-mode-btn" + (mode === "gen" ? " active" : ""), "data-math-mode": "gen", text: "식 연산 (" + (genRem > 0 ? genRem + "P 남음" : "완료 ✓") + ")", onclick: function () { if (state.mathMode === "gen") return; state.mathMode = "gen"; newGenQuestion(); render(); } }),
-    el("button", { class: "math-mode-btn" + (mode === "word" ? " active" : ""), "data-math-mode": "word", text: "문장제 도전! (" + (wpRem > 0 ? wpRem + "P 남음" : "완료 ✓") + ")", onclick: function () { if (state.mathMode === "word") return; state.mathMode = "word"; ensureWordProblem(); render(); } })
+    el("button", { class: "math-mode-btn" + (mode === "word" ? " active" : ""), "data-math-mode": "word", text: "문장제 도전! (" + (wpRem > 0 ? wpRem + "P 남음" : "완료 ✓") + ")", onclick: function () { if (state.mathMode === "word") return; clearMathAutoTimer(); state.mathMode = "word"; ensureWordProblem(); render(); } })
   ]);
 }
 function renderMath() {
@@ -7388,7 +7425,7 @@ function renderMath() {
     el("button", checkAttrs),
     el("button", {
       class: "gen-btn gen-next" + (locked ? " primary" : ""),
-      text: "다음 문제 →",
+      text: "다음 문제 →" + (status === "ok" && state.mathAutoTimer ? " (잠시 후 자동)" : ""),
       onclick: function () { genNext(); }
     })
   ]);
@@ -7419,6 +7456,7 @@ function bumpWordTally(correctInc, points) {
 }
 function ensureWordProblem() { if (!state.wpQ) newWordProblem(); }
 function newWordProblem() {
+  clearMathAutoTimer();   // v3.7.3: 새 문제를 열면 예약된 수학 자동 전환 취소
   const last = state.wpLastKey || "";
   const doneKey = getVal(wordDoneKey()) || "";
   let q = makeWordProblem(null);
@@ -7499,7 +7537,7 @@ function renderWordMath(modeRow) {
     el("span", { class: "wp-legend", text: "답:" }),
     input,
     el("button", checkAttrs),
-    el("button", { class: "gen-btn gen-next" + (locked ? " primary" : ""), id: "wpNextBtn", text: "다음 문제 →", onclick: function () { wpNext(); } })
+    el("button", { class: "gen-btn gen-next" + (locked ? " primary" : ""), id: "wpNextBtn", text: "다음 문제 →" + (status === "ok" && state.mathAutoTimer ? " (잠시 후 자동)" : ""), onclick: function () { wpNext(); } })
   ]);
   return el("div", { class: "board-card gen-card", id: "wordMathCard" }, [
     modeRow, statRow, story, hintRow, bar, renderWpFeedback(), genToolsNode(), genCanvasNode("여기에 손가락으로 식과 풀이를 써 보세요")
@@ -7565,6 +7603,7 @@ function wpCheck(keepFocus) {
       playTone("ok");
       if (pts > 0) showPointPop(pts, "문장제 정답");
     }
+    scheduleMathAutoNext(function () { if (isInfinite()) infNext(); else wpNext(); });   // v3.7.3: 정답 2.3초 리뷰 후 자동 다음 문제
   } else {
     state.wpStatus = "bad";
     state.wpLastPts = 0;
@@ -7580,6 +7619,7 @@ function wpCheck(keepFocus) {
 function wpShowAnswer() {
   if (!state.wpQ) return;
   if (state.wpStatus === "ok" || state.wpStatus === "shown") return;
+  clearMathAutoTimer();   // v3.7.3: 정답 보기 = 자동 전환 없음
   state.wpStatus = "shown";
   state.wpLastPts = 0;
   if (isInfinite()) {
@@ -7596,6 +7636,7 @@ function wpShowAnswer() {
   render();
 }
 function wpNext() {
+  clearMathAutoTimer();   // v3.7.3: 수동 다음 문제 → 예약된 자동 전환 취소
   newWordProblem();
   playTone("tap");
   render();
@@ -7653,6 +7694,7 @@ function genCheck(keepFocus) {
     state.genLastPts = pts;
     playTone("ok");
     if (pts > 0 && !isInfinite()) showPointPop(pts, "연산 정답");
+    scheduleMathAutoNext(function () { if (isInfinite()) infNext(); else genNext(); });   // v3.7.3: 정답 2.3초 리뷰 후 자동 다음 문제
   } else {
     state.genStatus = "bad";
     state.genHint = q.hint;
@@ -7669,6 +7711,7 @@ function genCheck(keepFocus) {
 function genShowAnswer() {
   if (!state.genQ) return;
   if (state.genStatus === "ok" || state.genStatus === "shown") return;
+  clearMathAutoTimer();   // v3.7.3: 정답 보기 = 자동 전환 없음
   state.genStatus = "shown";
   state.genLastPts = 0;
   state.genHint = "";
@@ -7682,6 +7725,7 @@ function genShowAnswer() {
   render();
 }
 function genNext() {
+  clearMathAutoTimer();   // v3.7.3: 수동 다음 문제 → 예약된 자동 전환 취소
   newGenQuestion();
   playTone("tap");
   render();
