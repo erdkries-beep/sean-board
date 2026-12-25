@@ -718,6 +718,54 @@ html, body {
 .shop-badge.used { background: var(--mint-soft); color: #0B7A5E; }
 .shop-badge.cancel { background: var(--tile-used); color: var(--tile-used-ink); }
 .shop-note { margin: 0; font-size: 11px; font-weight: 600; color: var(--ink-muted); line-height: 1.4; }
+/* ===== v3.4 🎰 하루 1번 뽑기 기계 (상점 카드 · 슬롯 애니메이션 · 결과 팝업) ===== */
+.draw-card { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 10px; border-radius: 16px; border: 2px solid #E0A800; background: linear-gradient(160deg, #FFF9DB 0%, #E7F1FF 100%); box-shadow: 0 3px 0 rgba(224, 168, 0, 0.35); }
+.draw-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; min-width: 0; }
+.draw-title { min-width: 0; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(15px, 4.6vw, 18px); color: #4A3200; line-height: 1.25; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+.draw-price-chip { flex-shrink: 0; padding: 1px 8px; border-radius: 999px; background: #FFFFFF; border: 1.5px solid #E0A800; color: #8A5A00; font-size: 11px; font-weight: 800; }
+.draw-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; font-size: 11.5px; font-weight: 800; color: #6B4B00; }
+.draw-tries { padding: 1px 8px; border-radius: 999px; background: #FFFFFF; border: 1.5px solid #E0A800; color: #6B4B00; }
+.draw-tries.done { background: var(--tile-used); border-color: var(--line); color: var(--tile-used-ink); }
+.draw-bal { min-width: 0; overflow-wrap: anywhere; }
+.draw-last { font-size: 11.5px; font-weight: 800; color: #6B4B00; line-height: 1.3; overflow-wrap: anywhere; }
+.draw-btn { width: 100%; min-width: 0; min-height: 46px; padding: 8px 10px; border: none; border-radius: 13px; background: linear-gradient(135deg, #FFB300, #FF7A00); color: #FFFFFF; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(15px, 4.8vw, 19px); line-height: 1.2; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; cursor: pointer; box-shadow: 0 4px 0 #C25E00; }
+.draw-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 #C25E00; }
+.draw-btn:disabled { background: var(--tile-used); color: var(--tile-used-ink); box-shadow: none; cursor: default; }
+.draw-details { min-width: 0; }
+.draw-details summary { cursor: pointer; padding: 4px 2px; font-size: 12px; font-weight: 800; color: #0B5796; line-height: 1.3; overflow-wrap: anywhere; }
+.draw-prob-tier { margin: 0 0 3px; font-size: 11px; font-weight: 800; color: #0B7A5E; line-height: 1.35; overflow-wrap: anywhere; }
+.draw-prob-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 11.5px; color: var(--ink); }
+.draw-prob-table th, .draw-prob-table td { padding: 3px 4px; border-bottom: 1px dashed rgba(27, 79, 156, 0.18); text-align: left; font-weight: 700; line-height: 1.3; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+.draw-prob-table th:last-child, .draw-prob-table td:last-child { text-align: right; white-space: nowrap; font-weight: 800; }
+.draw-prob-table .draw-prob-sum td { color: #0B7A5E; font-weight: 800; }
+.draw-modal { display: flex; flex-direction: column; gap: 8px; text-align: center; }
+.draw-reel { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 132px; padding: 10px; border-radius: 16px; border: 3px dashed #E0A800; background: #FFF9DB; overflow: hidden; }
+.draw-reel-emoji { font-size: 52px; line-height: 1; }
+.draw-reel-label { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(16px, 5vw, 20px); color: #4A3200; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+.draw-reel.spinning .draw-reel-emoji { animation: drawReelBounce 0.16s linear infinite alternate; }
+.draw-reel.spinning .draw-reel-label { animation: drawReelFlip 0.16s linear infinite alternate; }
+@keyframes drawReelBounce { from { transform: translateY(-3px) scale(0.96); } to { transform: translateY(3px) scale(1.05); } }
+@keyframes drawReelFlip { from { opacity: 0.55; } to { opacity: 1; } }
+.draw-reveal { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 8px 4px; min-width: 0; width: 100%; box-sizing: border-box; }
+.draw-reveal-emoji { font-size: 56px; line-height: 1; }
+.draw-reveal-title { margin: 0; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(21px, 6.5vw, 27px); color: var(--ink); line-height: 1.22; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+.draw-reveal-prize { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(17px, 5.2vw, 21px); color: #8A5A00; line-height: 1.25; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+.draw-reveal-sub { margin: 0; font-size: 12.5px; font-weight: 700; color: var(--ink-muted); line-height: 1.4; overflow-wrap: anywhere; }
+.draw-reveal.miss .draw-reveal-emoji { animation: drawMissBounce 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 1; }
+.draw-reveal.miss .draw-reveal-title { color: #6A4C00; }
+@keyframes drawMissBounce { 0% { transform: scale(0.55) rotate(-8deg); } 40% { transform: scale(1.12) rotate(6deg); } 70% { transform: scale(0.95) rotate(-3deg); } 100% { transform: scale(1) rotate(0deg); } }
+.draw-reveal.pt .draw-reveal-emoji { animation: drawCoinPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 1; }
+.draw-reveal.pt .draw-reveal-title { color: #0B7A5E; }
+@keyframes drawCoinPop { 0% { transform: scale(0.4) rotate(-12deg); opacity: 0.2; } 60% { transform: scale(1.18) rotate(6deg); opacity: 1; } 100% { transform: scale(1) rotate(0deg); } }
+.draw-reveal.item { border-radius: 16px; padding: 12px 8px; border: 3px solid #E0A800; background: radial-gradient(circle at 50% 18%, #FFF7CC 0%, #FFE066 46%, #BFE6FF 100%); box-shadow: 0 0 0 3px rgba(255, 212, 59, 0.35); }
+.draw-reveal.item .draw-reveal-title { color: #8A5A00; font-size: clamp(24px, 7.4vw, 30px); }
+.draw-stars { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 5px; font-size: 20px; line-height: 1; }
+.draw-reveal.item .draw-stars span { display: inline-block; animation: drawStarPop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+@keyframes drawStarPop { 0% { transform: scale(0.2) rotate(-30deg); opacity: 0; } 70% { transform: scale(1.35) rotate(10deg); opacity: 1; } 100% { transform: scale(1) rotate(0deg); opacity: 1; } }
+.draw-balance-line { font-size: 12px; font-weight: 800; color: var(--ink-muted); overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) {
+  .draw-reel.spinning .draw-reel-emoji, .draw-reel.spinning .draw-reel-label, .draw-reveal .draw-reveal-emoji, .draw-reveal.item .draw-stars span { animation: none; }
+}
 .ledger-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 8px; border-radius: 10px; background: var(--card-soft); font-size: 11.5px; font-weight: 700; color: var(--ink); }
 .ledger-left { min-width: 0; display: flex; align-items: baseline; gap: 5px; }
 .ledger-name { min-width: 0; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.25; }
@@ -727,11 +775,6 @@ html, body {
 .ledger-amt.minus { color: var(--coral-edge); }
 .ledger-amt.zero { color: var(--ink-muted); }
 
-.price-box { display: flex; flex-direction: column; gap: 6px; padding: 9px 10px; border-radius: 13px; background: var(--card-soft); border: 2px solid var(--line); }
-.price-title { font-size: 12.5px; font-weight: 800; color: var(--ink); }
-.price-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-.price-field { gap: 2px; font-size: 11px; }
-.price-field input { min-height: 34px; padding: 4px 7px; font-size: 13px; background: var(--card); }
 .parent-link { display: block; text-align: center; font-size: 12.5px; font-weight: 800; color: var(--blue-btn); text-decoration: none; padding: 6px 4px 2px; }
 
 /* 오늘 탭: 이월/미루기 컨트롤 & 독서 보너스 */
@@ -944,24 +987,6 @@ html, body {
   line-height: 1.4;
   color: var(--ink-muted);
   word-break: keep-all;
-}
-.field.hanja-start {
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 7px 10px;
-  border-radius: 12px;
-  background: var(--card-soft);
-  border: 2px solid var(--line);
-}
-.field.hanja-start input {
-  width: 68px;
-  min-height: 34px;
-  padding: 4px 6px;
-  text-align: center;
-  font-size: 14px;
-  background: var(--card);
 }
 .modal-actions {
   display: flex;
@@ -2175,6 +2200,270 @@ function pointsLedger(stateMap) {
   return out;
 }
 // [POINTS-END]
+
+/* =====================================================================
+   [DRAW-START] v3.4 하루 1번 동적 뽑기 기계 (가챠 쿠폰) — index.html · parent.html 공통
+   - 가격 cfg_draw_price(기본 30P) · 하루 횟수 cfg_draw_max(기본 1) · ON/OFF cfg_draw_on(기본 1)
+   - 뽑기 직전 보유 포인트(balanceBefore) 로 3구간 자동 밸런스:
+       많음(≥ cfg_draw_rich, 기본 250P): 꽝 45% · +10P 28% · +20P 16% · +30P 7% · 상품 4%
+       보통(100 ~ rich-1P)             : 꽝 35% · +10P 28% · +20P 20% · +30P 10% · 상품 7%(= cfg_draw_item_pct)
+       적음(< 100P)                    : 꽝 20% · +10P 25% · +20P 25% · +30P 18% · 상품 12%
+     rich 상품% = itemPct × 4/7 · low 상품% = itemPct × 12/7 (각 100% 상한) · 비상품 확률은 원래 비율 그대로 (100 − 상품%) 에 스케일
+   - 상품 풀: COUPONS 보상(yt30 · game30) + ON 커스텀 쿠폰(cfg_cc_*) 중 price > 0 · 가중치 = 1 / (price × price)
+     ON 상품이 0개면 상품 몫을 꽝에 흡수 → 항상 합계 100%
+   - 표시 확률(%)은 소수 1자리 최대잔여법 → 합계 정확히 100.0%
+   - 기록(Sheets 안전 · ':' 없는 draw_ 값):
+       draw_<YYYY-MM-DD>                = "<count>|<code>|<label>"  (예: "1|miss|꽝" · "1|pt20|+20P" · "1|cc_mallang|말랑꾹 10분")
+       padj_drawcost_<YYYY-MM-DD>_<n>   = "-<price>:<date>:하루 1번 뽑기 참여"
+       padj_draw_<YYYY-MM-DD>_<n>       = "+<pts>:<date>:하루 1번 뽑기 당첨"  (상품 당첨은 0P 요청 쿠폰 cpn_<ts>_<rand> = "<id>:0:<date>:req")
+   ===================================================================== */
+const DRAW_DEFAULTS = { price: 30, max: 1, rich: 250, itemPct: 7 };
+const DRAW_LOW_CUTOFF = 100;
+const DRAW_BASE = {
+  rich: { miss: 45, pt10: 28, pt20: 16, pt30: 7, item: 4 },
+  mid: { miss: 35, pt10: 28, pt20: 20, pt30: 10, item: 7 },
+  low: { miss: 20, pt10: 25, pt20: 25, pt30: 18, item: 12 }
+};
+const DRAW_PT_AMOUNTS = { pt10: 10, pt20: 20, pt30: 30 };
+const DRAW_TIER_LABELS = { rich: "많음", mid: "보통", low: "적음" };
+const DRAW_PT_FACES = [
+  { key: "pt10", emoji: "🍬", label: "+10P", pts: 10 },
+  { key: "pt20", emoji: "⭐", label: "+20P", pts: 20 },
+  { key: "pt30", emoji: "✨", label: "+30P", pts: 30 }
+];
+
+function drawStorageGet(key) {
+  try {
+    if (typeof storeGet === "function") return storeGet(key);
+    if (typeof lsGet === "function") return lsGet(key);
+  } catch (e) {}
+  return null;
+}
+// readLocalFlags() 는 "0" 값을 건너뛰므로, 뽑기 설정(0 도 유효: OFF · 0회 · 0% · 0P)은 저장소에서 한 번 더 확인해요
+function drawCfg(stateMap) {
+  const s = stateMap || {};
+  const rd = function (key) {
+    if (Object.prototype.hasOwnProperty.call(s, key) && s[key] !== undefined && s[key] !== null && String(s[key]) !== "") return s[key];
+    const v = drawStorageGet(key);
+    return (v === undefined || v === null || String(v) === "") ? undefined : v;
+  };
+  const num = function (v, def) {
+    if (v === undefined || v === null || String(v) === "") return def;
+    const n = parseInt(String(v), 10);
+    return isFinite(n) && n >= 0 ? n : def;
+  };
+  const rawOn = rd("cfg_draw_on");
+  const on = !(rawOn !== undefined && rawOn !== null && String(rawOn) === "0");
+  const price = Math.max(0, Math.min(99999, num(rd("cfg_draw_price"), DRAW_DEFAULTS.price)));
+  const max = Math.max(0, Math.min(99, num(rd("cfg_draw_max"), DRAW_DEFAULTS.max)));
+  const rich = Math.max(0, Math.min(99999, num(rd("cfg_draw_rich"), DRAW_DEFAULTS.rich)));
+  const itemPct = Math.max(0, Math.min(100, num(rd("cfg_draw_item_pct"), DRAW_DEFAULTS.itemPct)));
+  return { on: on, price: price, max: max, rich: rich, itemPct: itemPct };
+}
+function drawTier(balanceBefore, rich) {
+  const b = Number(balanceBefore) || 0;
+  const r = (rich === undefined || rich === null) ? DRAW_DEFAULTS.rich : (Number(rich) || 0);
+  if (b >= r) return "rich";
+  if (b >= DRAW_LOW_CUTOFF) return "mid";
+  return "low";
+}
+function drawTierRangeText(tier, cfg) {
+  const c = cfg || {};
+  const rich = (c.rich === undefined || c.rich === null) ? DRAW_DEFAULTS.rich : (Number(c.rich) || 0);
+  if (tier === "rich") return "≥ " + rich + "P";
+  if (tier === "mid") return DRAW_LOW_CUTOFF + "~" + Math.max(DRAW_LOW_CUTOFF, rich - 1) + "P";
+  return "< " + DRAW_LOW_CUTOFF + "P";
+}
+function drawTierItemPct(tier, itemPct) {
+  const base = Math.max(0, Math.min(100, Number(itemPct) || 0));
+  if (tier === "rich") return Math.min(100, base * 4 / 7);
+  if (tier === "low") return Math.min(100, base * 12 / 7);
+  return base;
+}
+// 현재 상점에서 교환 가능한 상품(보상 쿠폰 yt30 · game30 + ON 커스텀 쿠폰 중 price > 0) — 가중치 1 / price²
+function drawPool(stateMap) {
+  const s = stateMap || {};
+  const out = [];
+  const ids = (typeof SHOP_REWARD_IDS !== "undefined" && SHOP_REWARD_IDS) ? SHOP_REWARD_IDS : ["yt30", "game30"];
+  for (let i = 0; i < COUPONS.length; i++) {
+    const c = COUPONS[i];
+    if (ids.indexOf(c.id) === -1) continue;
+    const price = couponPrice(s, c.id);
+    if (!(price > 0)) continue;
+    out.push({ id: c.id, emoji: c.emoji, name: c.name, price: price, weight: 1 / (price * price) });
+  }
+  if (typeof getCustomCouponList === "function") {
+    getCustomCouponList(s).forEach(function (cc) {
+      if (!cc.on || !(cc.price > 0)) return;
+      out.push({ id: cc.couponId, emoji: cc.emoji, name: cc.name, price: cc.price, weight: 1 / (cc.price * cc.price) });
+    });
+  }
+  return out;
+}
+function drawRoundPcts(entries) {
+  const n = entries.length;
+  if (!n) return;
+  const units = [];
+  let sum = 0;
+  for (let i = 0; i < n; i++) {
+    const u = Math.floor(entries[i].raw * 10 + 1e-7);
+    units.push(u);
+    sum += u;
+  }
+  const order = [];
+  for (let i = 0; i < n; i++) order.push({ i: i, frac: entries[i].raw * 10 - Math.floor(entries[i].raw * 10 + 1e-7) });
+  order.sort(function (a, b) { return (b.frac - a.frac) || (a.i - b.i); });
+  let diff = 1000 - sum;
+  if (diff > 0) {
+    for (let k = 0; k < diff; k++) units[order[k % n].i] += 1;
+  } else if (diff < 0) {
+    for (let k = 0; k < -diff; k++) units[order[n - 1 - (k % n)].i] -= 1;
+  }
+  for (let i = 0; i < n; i++) entries[i].pct = units[i] / 10;
+}
+function drawProbabilitiesForTier(stateMap, tier, cfgOverride, poolOverride) {
+  const s = stateMap || {};
+  const cfg = cfgOverride || drawCfg(s);
+  const t = (tier === "rich" || tier === "mid" || tier === "low") ? tier : "mid";
+  const base = DRAW_BASE[t];
+  const pool = (poolOverride && typeof poolOverride.length === "number") ? poolOverride : drawPool(s);
+  const nominalItem = drawTierItemPct(t, cfg.itemPct);
+  const nonSum = base.miss + base.pt10 + base.pt20 + base.pt30;
+  const scale = nonSum > 0 ? (100 - nominalItem) / nonSum : 0;
+  const entries = [
+    { key: "miss", type: "miss", emoji: "💨", label: "꽝", raw: base.miss * scale },
+    { key: "pt10", type: "pt", emoji: "🍬", label: "+10P", pts: 10, raw: base.pt10 * scale },
+    { key: "pt20", type: "pt", emoji: "⭐", label: "+20P", pts: 20, raw: base.pt20 * scale },
+    { key: "pt30", type: "pt", emoji: "✨", label: "+30P", pts: 30, raw: base.pt30 * scale }
+  ];
+  let wsum = 0;
+  for (let i = 0; i < pool.length; i++) wsum += pool[i].weight;
+  if (pool.length > 0 && nominalItem > 0 && wsum > 0) {
+    for (let i = 0; i < pool.length; i++) {
+      const it = pool[i];
+      entries.push({ key: "item:" + it.id, type: "item", itemId: it.id, emoji: it.emoji, label: it.name, price: it.price, weight: it.weight, raw: nominalItem * it.weight / wsum });
+    }
+  } else {
+    entries[0].raw += nominalItem;   // ON 상품 0개 → 상품 몫을 꽝에 흡수
+  }
+  let total = 0;
+  for (let i = 0; i < entries.length; i++) total += entries[i].raw;
+  for (let i = 0; i < entries.length; i++) entries[i].raw = total > 0 ? entries[i].raw * 100 / total : 0;
+  drawRoundPcts(entries);
+  let itemPct = 0;
+  let totalPct = 0;
+  for (let i = 0; i < entries.length; i++) {
+    if (entries[i].type === "item") itemPct += entries[i].pct;
+    totalPct += entries[i].pct;
+  }
+  itemPct = Math.round(itemPct * 10) / 10;
+  totalPct = Math.round(totalPct * 10) / 10;
+  return { tier: t, tierLabel: DRAW_TIER_LABELS[t], itemPctNominal: nominalItem, itemPct: itemPct, totalPct: totalPct, entries: entries, pool: pool };
+}
+function drawProbabilities(stateMap, balanceBefore, cfgOverride, poolOverride) {
+  const cfg = cfgOverride || drawCfg(stateMap || {});
+  const tier = drawTier(balanceBefore, cfg.rich);
+  const out = drawProbabilitiesForTier(stateMap, tier, cfg, poolOverride);
+  out.balance = Number(balanceBefore) || 0;
+  return out;
+}
+function drawPctText(p) {
+  const n = Math.round((Number(p) || 0) * 10) / 10;
+  return (n === 0 ? "0" : String(n)) + "%";
+}
+function drawSpinFaces(stateMap) {
+  const faces = [{ emoji: "💨", label: "꽝" }].concat(DRAW_PT_FACES.map(function (f) { return { emoji: f.emoji, label: f.label }; }));
+  drawPool(stateMap || {}).forEach(function (it) { faces.push({ emoji: it.emoji, label: it.name }); });
+  return faces;
+}
+function parseDrawValue(v) {
+  const raw = String(v === null || v === undefined ? "" : v);
+  if (!raw) return null;
+  const p = raw.split("|");
+  const count = _intVal(p[0]);
+  return { count: count, code: p.length > 1 ? String(p[1]) : "", label: p.length > 2 ? p.slice(2).join("|") : "", raw: raw };
+}
+function drawCodeText(code, label, stateMap) {
+  const c = String(code || "");
+  if (c === "miss") return "💨 " + (label || "꽝");
+  if (DRAW_PT_AMOUNTS[c]) return "🎉 " + (label || ("+" + DRAW_PT_AMOUNTS[c] + "P"));
+  const e = (typeof couponEmoji === "function") ? couponEmoji(c, stateMap || {}) : "🎁";
+  return "👑 " + e + " " + (label || c || "상품 쿠폰");
+}
+function drawStatus(stateMap, day) {
+  const s = stateMap || {};
+  const cfg = drawCfg(s);
+  const rec = parseDrawValue(s["draw_" + day]);
+  const count = rec ? Math.max(0, rec.count) : 0;
+  const remaining = Math.max(0, cfg.max - count);
+  const balance = calcPoints(s).available;
+  let reason = "";
+  if (!cfg.on) reason = "off";
+  else if (remaining <= 0) reason = "done";
+  else if (balance < cfg.price) reason = "points";
+  return { on: cfg.on, price: cfg.price, max: cfg.max, rich: cfg.rich, itemPct: cfg.itemPct, count: count, remaining: remaining, last: rec, balance: balance, canDraw: reason === "", reason: reason, tier: drawTier(balance, cfg.rich) };
+}
+function drawSpin(stateMap, balanceBefore, r) {
+  const probs = drawProbabilities(stateMap, balanceBefore);
+  let rr = Number(r);
+  if (!isFinite(rr) || rr < 0) rr = 0;
+  rr = rr - Math.floor(rr);
+  const pos = rr * 100;   // raw 질량은 0~100 백분율 단위
+  let acc = 0;
+  let pick = probs.entries[probs.entries.length - 1];
+  for (let i = 0; i < probs.entries.length; i++) {
+    acc += probs.entries[i].raw;
+    if (pos < acc) { pick = probs.entries[i]; break; }
+  }
+  if (!pick || pick.type === "miss") return { type: "miss", code: "miss", label: "꽝", emoji: "💨", pts: 0, tier: probs.tier };
+  if (pick.type === "pt") return { type: "pt", code: pick.key, label: pick.label, emoji: pick.emoji, pts: pick.pts, tier: probs.tier };
+  return { type: "item", code: pick.itemId, label: pick.label, emoji: pick.emoji, pts: 0, itemId: pick.itemId, price: pick.price, tier: probs.tier };
+}
+function drawNewCpnKey(stateMap, opts) {
+  const s = stateMap || {};
+  if (opts && opts.cpnKey) return String(opts.cpnKey);
+  const ts = (opts && opts.ts) ? String(opts.ts) : String(Math.floor(Date.now() / 1000));
+  for (let i = 0; i < 8; i++) {
+    let rnd = "";
+    while (rnd.length < 4) rnd += Math.random().toString(36).slice(2);
+    const k = "cpn_" + ts + "_" + rnd.slice(0, 4);
+    if (s[k] === undefined) return k;
+  }
+  return "cpn_" + ts + "_" + Math.floor(Math.random() * 1679616).toString(36);
+}
+function drawApply(stateMap, day, result, opts) {
+  const s = stateMap || {};
+  const cfg = drawCfg(s);
+  const rec = parseDrawValue(s["draw_" + day]);
+  const count = rec ? Math.max(0, rec.count) : 0;
+  const n = count + 1;
+  const writes = {};
+  writes["padj_drawcost_" + day + "_" + n] = "-" + cfg.price + ":" + day + ":하루 1번 뽑기 참여";
+  if (result.type === "pt" && result.pts > 0) writes["padj_draw_" + day + "_" + n] = "+" + result.pts + ":" + day + ":하루 1번 뽑기 당첨";
+  let cpnKey = "";
+  if (result.type === "item" && result.itemId) {
+    cpnKey = drawNewCpnKey(s, opts);
+    writes[cpnKey] = String(result.itemId) + ":0:" + day + ":req";
+  }
+  writes["draw_" + day] = String(n) + "|" + String(result.code) + "|" + String(result.label).replace(/[|:\r\n]/g, " ").trim().slice(0, 40);
+  return { ok: true, count: n, cpnKey: cpnKey, writes: writes, tier: drawTier(calcPoints(s).available, cfg.rich) };
+}
+// 뽑기 1회 전체 실행(순수): 확인/차감/당첨 계산까지 — 실제 저장은 호출한 쪽에서 writes 를 setVal 로 반영
+function drawExecute(stateMap, day, r, opts) {
+  const s = stateMap || {};
+  const cfg = drawCfg(s);
+  if (!cfg.on) return { ok: false, reason: "off", writes: {} };
+  const rec = parseDrawValue(s["draw_" + day]);
+  const count = rec ? Math.max(0, rec.count) : 0;
+  if (count >= cfg.max) return { ok: false, reason: "limit", writes: {} };
+  const balanceBefore = calcPoints(s).available;
+  if (balanceBefore < cfg.price) return { ok: false, reason: "points", writes: {} };
+  const tier = drawTier(balanceBefore, cfg.rich);
+  const result = drawSpin(s, balanceBefore, r);
+  const applied = drawApply(s, day, result, opts);
+  return { ok: true, tier: tier, tierLabel: DRAW_TIER_LABELS[tier], balanceBefore: balanceBefore, price: cfg.price, result: result, writes: applied.writes, cpnKey: applied.cpnKey };
+}
+// [DRAW-END]
 
 /* =====================================================================
    [TASKS-START] 과제 종류·수량·요일 설정 (v3.1) — index.html · parent.html 공통
@@ -4248,7 +4537,7 @@ const CFG = {
   last: "seanboard_last_sync",
   hanjaStart: "seanboard_hanja_start"   // 이 기기 전용 표시 설정 (동기화 대상 아님)
 };
-const FLAG_PREFIXES = ["daily_", "chk_eng_", "star_", "box_", "mgp_", "mgc_", "wgp_", "wgc_", "egp_", "cpn_", "cpnp_", "padj_", "def_", "ad_", "cd_", "carry_", "bonus_", "cfg_", "wk_", "dia_", "dia_sp_", "gt_", "gt_auto_", "em_", "eng_book", "eng_off_", "note_", "ytgate_", "ccgate_", "lv_", "rstart"];
+const FLAG_PREFIXES = ["daily_", "chk_eng_", "star_", "box_", "mgp_", "mgc_", "wgp_", "wgc_", "egp_", "cpn_", "cpnp_", "padj_", "def_", "ad_", "cd_", "carry_", "bonus_", "cfg_", "wk_", "dia_", "dia_sp_", "gt_", "gt_auto_", "em_", "eng_book", "eng_off_", "note_", "ytgate_", "ccgate_", "lv_", "draw_", "rstart"];
 
 function isFlagKey(k) {
   for (let i = 0; i < FLAG_PREFIXES.length; i++) {
@@ -6941,6 +7230,153 @@ function showBoxCelebration(amt) {
   } catch (e) {}
 }
 
+/* ----- v3.4 🎰 하루 1번 뽑기 (상점 카드 · 스핀 슬롯 · 결과 공개 팝업) ----- */
+function drawProbTableNode(probs) {
+  const rows = probs.entries.map(function (e) {
+    return el("tr", { class: "draw-prob-row", "data-draw-key": e.key }, [
+      el("td", { text: e.emoji + " " + e.label + (e.type === "item" ? (" (" + e.price + "P 상품)") : "") }),
+      el("td", { text: drawPctText(e.pct) })
+    ]);
+  });
+  rows.push(el("tr", { class: "draw-prob-sum" }, [el("td", { text: "합계" }), el("td", { text: drawPctText(probs.totalPct) })]));
+  return el("table", { class: "draw-prob-table", id: "drawProbTable" }, [
+    el("thead", {}, [el("tr", {}, [el("th", { text: "결과" }), el("th", { text: "확률" })])]),
+    el("tbody", {}, rows)
+  ]);
+}
+function buildShopDrawCard(st, p, today) {
+  const cfg = drawCfg(st);
+  if (!cfg.on) return null;
+  const ds = drawStatus(st, today);
+  const probs = drawProbabilities(st, ds.balance);
+  const triesTxt = ds.remaining > 0 ? ("오늘 " + ds.remaining + "/" + ds.max + " 남음") : "오늘 완료 · 내일 다시!";
+  let btnTxt = "🎰 뽑기 도전! (" + ds.price + "P)";
+  if (ds.remaining <= 0) btnTxt = "오늘 완료 · 내일 다시!";
+  else if (ds.balance < ds.price) btnTxt = "포인트 부족 · " + (ds.price - ds.balance) + "P 모자라요";
+  const btnAttrs = { class: "draw-btn", id: "shopDrawBtn", text: btnTxt, onclick: drawStartUI };
+  if (!ds.canDraw) btnAttrs.disabled = true;
+  const details = el("details", { class: "draw-details", id: "drawProbDetails" }, [
+    el("summary", { text: "📊 지금 뽑기 확률 보기" }),
+    el("p", { class: "draw-prob-tier", id: "drawProbTier", text: "지금 내 포인트 " + ds.balance + "P → " + probs.tierLabel + " 구간 (" + drawTierRangeText(probs.tier, cfg) + ") · 아래 확률이 지금 적용돼요 (합계 100%)" }),
+    drawProbTableNode(probs)
+  ]);
+  return el("div", { class: "draw-card", id: "shopDrawCard", "data-draw-tier": ds.tier }, [
+    el("div", { class: "draw-head" }, [
+      el("span", { class: "draw-title", text: "🎰 하루 1번 뽑기! (" + ds.price + "P)" }),
+      el("span", { class: "draw-price-chip", text: "하루 " + ds.max + "번" })
+    ]),
+    el("div", { class: "draw-meta" }, [
+      el("span", { class: "draw-tries" + (ds.remaining > 0 ? "" : " done"), id: "shopDrawTries", text: triesTxt }),
+      el("span", { class: "draw-bal", id: "shopDrawBal", text: "지금 " + ds.balance + "P · " + probs.tierLabel + " 구간" })
+    ]),
+    ds.last && ds.last.count > 0 ? el("div", { class: "draw-last", id: "shopDrawLast", text: "오늘 결과: " + drawCodeText(ds.last.code, ds.last.label, st) }) : null,
+    el("button", btnAttrs),
+    details
+  ]);
+}
+function drawCloseTimers() {
+  if (state.drawTickTimer) { clearInterval(state.drawTickTimer); state.drawTickTimer = null; }
+  if (state.drawEndTimer) { clearTimeout(state.drawEndTimer); state.drawEndTimer = null; }
+}
+function drawStartUI() {
+  if (state.drawStarting) return;
+  const today = todayKey();
+  const st0 = readLocalFlags();
+  const ds0 = drawStatus(st0, today);
+  if (!ds0.canDraw) {
+    if (ds0.reason === "points") showToast("포인트가 " + (ds0.price - ds0.balance) + "P 부족해요", "warn");
+    else if (ds0.reason === "done") showToast("오늘은 이미 뽑았어요! 내일 다시 도전!", "warn");
+    else showToast("오늘은 뽑기 쉬어요", "warn");
+    openShop();
+    return;
+  }
+  const msg = "🎰 하루 1번 뽑기!\n" + ds0.price + "P를 쓰고 도전할까요?\n(지금 " + ds0.balance + "P → 뽑기 후 " + (ds0.balance - ds0.price) + "P · 오늘 " + ds0.remaining + "/" + ds0.max + " 남음)";
+  if (!window.confirm(msg)) return;
+  const st = readLocalFlags();
+  state.drawStarting = true;
+  let ex;
+  try {
+    ex = drawExecute(st, today, Math.random(), {});
+    if (!ex.ok) {
+      showToast(ex.reason === "points" ? "포인트가 부족해요" : ex.reason === "limit" ? "오늘은 이미 뽑았어요! 내일 다시 도전!" : "오늘은 뽑기 쉬어요", "warn");
+      openShop();
+      return;
+    }
+    Object.keys(ex.writes).forEach(function (k) { setVal(k, ex.writes[k]); });
+  } finally {
+    state.drawStarting = false;
+  }
+  syncNow(false);
+  openDrawSpinModal(ex);
+}
+function openDrawSpinModal(ex) {
+  drawCloseTimers();
+  const st = readLocalFlags();
+  const faces = drawSpinFaces(st);
+  if (!faces.length) faces.push({ emoji: "🎁", label: "뽑기" });
+  const emojiNode = el("span", { class: "draw-reel-emoji", id: "drawReelEmoji", text: faces[0].emoji });
+  const labelNode = el("span", { class: "draw-reel-label", id: "drawReelLabel", text: faces[0].label });
+  const reel = el("div", { class: "draw-reel spinning", id: "drawReel" }, [emojiNode, labelNode]);
+  const card = el("div", { class: "modal-card draw-modal", id: "drawSpinModal", role: "dialog", "aria-modal": "true", "aria-label": "뽑기 진행 중" }, [
+    el("h2", { class: "sec-title", text: "🎰 뽑기 진행 중…" }),
+    reel,
+    el("p", { class: "draw-reveal-sub", text: "두구두구… " + ex.price + "P 도전!" })
+  ]);
+  openModalNode(el("div", { class: "modal-backdrop" }, [card]));
+  let idx = 0;
+  state.drawTickTimer = setInterval(function () {
+    idx = (idx + 1) % faces.length;
+    emojiNode.textContent = faces[idx].emoji;
+    labelNode.textContent = faces[idx].label;
+  }, 90);
+  state.drawEndTimer = setTimeout(function () {
+    drawCloseTimers();
+    showDrawReveal(ex);
+  }, 2200);
+}
+function showDrawReveal(ex) {
+  drawCloseTimers();
+  const st = readLocalFlags();
+  const p = calcPoints(st).available;
+  const r = (ex && ex.result) ? ex.result : { type: "miss", code: "miss", label: "꽝", emoji: "💨", pts: 0 };
+  let inner;
+  if (r.type === "item") {
+    const starChars = ["🌟", "✨", "⭐", "💫", "🌟", "✨", "⭐", "💫", "🌟", "✨"];
+    const stars = starChars.map(function (ch, i) {
+      return el("span", { text: ch, style: "animation-delay:" + (i * 0.06).toFixed(2) + "s" });
+    });
+    inner = el("div", { class: "draw-reveal item", id: "drawReveal", "data-draw-result": "item" }, [
+      el("div", { class: "draw-stars" }, stars),
+      el("div", { class: "draw-reveal-emoji", text: "👑" }),
+      el("h2", { class: "draw-reveal-title", id: "drawRevealTitle", text: "👑 대박 당첨!" }),
+      el("div", { class: "draw-reveal-prize", id: "drawRevealPrize", text: r.emoji + " " + r.label + " 무료 쿠폰 1장!" }),
+      el("p", { class: "draw-reveal-sub", text: "0P 요청 쿠폰으로 내 쿠폰함에 들어갔어요 · 엄마 확인 후 사용!" })
+    ]);
+  } else if (r.type === "pt") {
+    inner = el("div", { class: "draw-reveal pt", id: "drawReveal", "data-draw-result": "pt" }, [
+      el("div", { class: "draw-reveal-emoji", text: "🎉" }),
+      el("h2", { class: "draw-reveal-title", id: "drawRevealTitle", text: "🎉 " + r.label + " 당첨!" }),
+      el("p", { class: "draw-reveal-sub", text: "포인트에 바로 더해졌어요!" })
+    ]);
+  } else {
+    inner = el("div", { class: "draw-reveal miss", id: "drawReveal", "data-draw-result": "miss" }, [
+      el("div", { class: "draw-reveal-emoji", text: "💨" }),
+      el("h2", { class: "draw-reveal-title", id: "drawRevealTitle", text: "💨 아쉽다! 꽝!" }),
+      el("p", { class: "draw-reveal-sub", text: "내일 다시 도전!" })
+    ]);
+  }
+  const card = el("div", { class: "modal-card draw-modal", id: "drawRevealModal", role: "dialog", "aria-modal": "true", "aria-label": "뽑기 결과" }, [
+    inner,
+    el("div", { class: "draw-balance-line", id: "drawBalanceLine", text: "오늘 뽑기 완료 · 지금 ⭐ " + p + "P" }),
+    el("button", { class: "btn btn-primary", id: "drawRevealCloseBtn", text: "확인", onclick: function () { closeModal(); openShop(); } })
+  ]);
+  const back = el("div", { class: "modal-backdrop" }, [card]);
+  back.addEventListener("click", function (ev) { if (ev.target === back) { closeModal(); openShop(); } });
+  openModalNode(back);
+  state.drawLastReveal = { type: r.type, code: r.code, label: r.label };
+  if (r.type === "pt") showPointPop(r.pts, "뽑기 당첨");
+  playTone(r.type === "miss" ? "tap" : "ok");
+}
 /* ----- 쿠폰 상점 모달 (아이 화면 · 읽기 전용 내역) ----- */
 function ledgerRowNode(en) {
   const amtCls = en.amount > 0 ? "plus" : en.amount < 0 ? "minus" : "zero";
@@ -7097,6 +7533,7 @@ function buildShopModal() {
       el("span", { class: "shop-box-txt", text: boxOpen ? ("🎁 오늘 " + doneN + "/" + dayIds.length + " 올클리어! 행운 상자 10~50P 중 +" + boxAmt + "P 자동 지급 완료") : (boxHeld ? ("🎁 오늘 " + doneN + "/" + dayIds.length + " 체크가 풀려서 잠시 회수됨 (고정 금액 " + boxAmt + "P · 다시 다 채우면 복구!)") : ("🎁 오늘 " + doneN + "/" + dayIds.length + " 채우면 자동으로 팡! 열려요 (10~50P)")) })
     ]),
     el("h3", { class: "shop-section-title", text: "쿠폰 상점" }),
+    buildShopDrawCard(st, p, today),
     el("div", { class: "shop-grid" }, shopCards),
     allSkipCard,
     el("h3", { class: "shop-section-title", text: "내 쿠폰 · 미루기 · 자동 차감" }),
@@ -7125,6 +7562,7 @@ function openShop() {
   playTone("tap");
 }
 function closeModal() {
+  if (typeof drawCloseTimers === "function") drawCloseTimers();
   const root = document.getElementById("modal-root");
   if (root) root.replaceChildren();
   modalOpen = false;
@@ -7703,17 +8141,6 @@ function showToast(msg, kind) {
   toastTimer = setTimeout(function () { t.className = "toast" + (kind ? " " + kind : ""); }, 2800);
 }
 
-function commitHanjaStart(input) {
-  const before = hanjaStart();
-  const raw = parseInt(input.value, 10);
-  const v = isFinite(raw) ? Math.max(HANJA.first, Math.min(HANJA.last, raw)) : HANJA.defaultStart;
-  input.value = String(v);
-  if (v === before && lsGet(CFG.hanjaStart) !== null) return;
-  lsSet(CFG.hanjaStart, String(v));
-  render();
-  showToast(`한자 시작 번호를 ${v}로 저장했어요`, "ok");
-}
-
 function closeSettings() {
   const root = document.getElementById("modal-root");
   if (root) root.replaceChildren();
@@ -7747,16 +8174,6 @@ function openSettings() {
   keyInput.placeholder = "Code.gs의 SYNC_KEY와 같은 값";
   keyInput.value = cfgKey();
 
-  const hanjaInput = document.createElement("input");
-  hanjaInput.id = "cfg-hanja-start";
-  hanjaInput.type = "number";
-  hanjaInput.inputMode = "numeric";
-  hanjaInput.min = String(HANJA.first);
-  hanjaInput.max = String(HANJA.last);
-  hanjaInput.step = "1";
-  hanjaInput.value = String(hanjaStart());
-  hanjaInput.addEventListener("change", function () { commitHanjaStart(hanjaInput); });
-
   const linkInput = document.createElement("input");
   linkInput.id = "cfg-link";
   linkInput.type = "text";
@@ -7764,23 +8181,6 @@ function openSettings() {
   linkInput.spellcheck = false;
   linkInput.placeholder = "저장 후 동기화하면 여기에 공유 링크가 생겨요";
   linkInput.value = buildShareLink();
-
-  const priceBox = el("div", { class: "price-box" }, [
-    el("div", { class: "price-title", text: "쿠폰 가격 (P) — 바꾸면 엄마·아이 폰에 함께 적용" }),
-    el("div", { class: "price-grid" }, COUPONS.map(function (c) {
-      const inp = document.createElement("input");
-      inp.type = "number";
-      inp.inputMode = "numeric";
-      inp.min = "1";
-      inp.max = "99999";
-      inp.value = String(couponPrice(readLocalFlags(), c.id));
-      inp.addEventListener("change", function () { commitCouponPrice(c.id, inp); });
-      return el("label", { class: "field price-field" }, [
-        el("span", { text: c.emoji + " " + c.name }),
-        inp
-      ]);
-    }))
-  ]);
 
   const backdrop = el("div", {
     class: "modal-backdrop",
@@ -7794,10 +8194,6 @@ function openSettings() {
       el("p", { class: "modal-desc", text: "Google 스프레드시트의 Apps Script 웹 앱을 연결하면 엄마 폰과 아이 폰이 같은 체크 기록을 함께 봐요. 설정하지 않아도 이 기기에 바로 저장돼요." }),
       el("label", { class: "field" }, [el("span", { text: "Apps Script 웹 앱 URL" }), apiInput]),
       el("label", { class: "field" }, [el("span", { text: "동기화 키 (PIN)" }), keyInput]),
-      el("label", { class: "field hanja-start", title: "기탄한자 B2 5호 · 49a~60a (비워 두면 50)" }, [
-        el("span", { text: "한자 시작 번호 (49~60, 기본 50)" }),
-        hanjaInput
-      ]),
       el("div", { class: "share-box" }, [
         el("label", { class: "field" }, [el("span", { text: "연결된 공유 링크 (아이 폰에서 한 번 열면 자동 연결)" }), linkInput]),
         el("button", {
@@ -7814,14 +8210,12 @@ function openSettings() {
         })
       ]),
       el("div", { class: "modal-status", id: "cfg-status", text: statusText() }),
-      priceBox,
       el("div", { class: "modal-actions" }, [
         el("button", {
           class: "btn btn-primary",
           style: "flex:1.4",
           text: "저장 후 동기화",
           onclick: function () {
-            commitHanjaStart(hanjaInput);
             const apiVal = (apiInput.value || "").trim();
             const keyVal = (keyInput.value || "").trim();
             if (!/^https?:\/\//i.test(apiVal)) {
@@ -7864,17 +8258,6 @@ function openSettings() {
 }
 
 /* ---------- 주소 파라미터(?api=...&key=...)로 자동 연결 · 시작 ---------- */
-
-function commitCouponPrice(id, input) {
-  let v = parseInt(input.value, 10);
-  const minV = id === "all_skip" ? 0 : 1;
-  if (!isFinite(v) || v < minV) v = couponPrice(readLocalFlags(), id);
-  v = Math.min(99999, v);
-  input.value = String(v);
-  if (getVal("cpnp_" + id) === String(v)) return;
-  setVal("cpnp_" + id, String(v));
-  showToast("쿠폰 가격을 " + v + "P로 저장했어요", "ok");
-}
 
 function applyUrlConfig() {
   if (PREVIEW) return false;
