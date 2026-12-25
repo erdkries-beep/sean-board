@@ -7257,17 +7257,17 @@ function buildShopDrawCard(st, p, today) {
   if (!ds.canDraw) btnAttrs.disabled = true;
   const details = el("details", { class: "draw-details", id: "drawProbDetails" }, [
     el("summary", { text: "📊 지금 뽑기 확률 보기" }),
-    el("p", { class: "draw-prob-tier", id: "drawProbTier", text: "지금 내 포인트 " + ds.balance + "P → " + probs.tierLabel + " 구간 (" + drawTierRangeText(probs.tier, cfg) + ") · 아래 확률이 지금 적용돼요 (합계 100%)" }),
+    el("p", { class: "draw-prob-tier", id: "drawProbTier", text: "지금 적용되는 뽑기 확률이에요 (합계 100%)" }),
     drawProbTableNode(probs)
   ]);
-  return el("div", { class: "draw-card", id: "shopDrawCard", "data-draw-tier": ds.tier }, [
+  return el("div", { class: "draw-card", id: "shopDrawCard" }, [
     el("div", { class: "draw-head" }, [
       el("span", { class: "draw-title", text: "🎰 하루 1번 뽑기! (" + ds.price + "P)" }),
       el("span", { class: "draw-price-chip", text: "하루 " + ds.max + "번" })
     ]),
     el("div", { class: "draw-meta" }, [
       el("span", { class: "draw-tries" + (ds.remaining > 0 ? "" : " done"), id: "shopDrawTries", text: triesTxt }),
-      el("span", { class: "draw-bal", id: "shopDrawBal", text: "지금 " + ds.balance + "P · " + probs.tierLabel + " 구간" })
+      el("span", { class: "draw-bal", id: "shopDrawBal", text: "지금 " + ds.balance + "P" })
     ]),
     ds.last && ds.last.count > 0 ? el("div", { class: "draw-last", id: "shopDrawLast", text: "오늘 결과: " + drawCodeText(ds.last.code, ds.last.label, st) }) : null,
     el("button", btnAttrs),
