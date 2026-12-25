@@ -216,7 +216,7 @@ function routinePts(stateMap) { return cfgNum(stateMap, "cfg_routine", 10); }
 const ROUTINE_IDS = ["epic1", "epic2", "hanja", "guk", "math", "eng"];
 // ×5 스케일 확정 기본값 (한자·에픽 5P, 윤선생 25P, 국어·수학 10P) — parent.html 밸런스 설정에서 언제든 수정
 const ROUTINE_DEFAULTS = { epic1: 5, epic2: 5, hanja: 5, guk: 10, math: 10, eng: 25 };
-const SCALE_DEFAULTS = { cfg_r_epic1: "5", cfg_r_epic2: "5", cfg_r_hanja: "5", cfg_r_guk: "10", cfg_r_math: "10", cfg_r_eng: "25", cpnp_yt30: "80", cpnp_hanja_skip: "30", cpnp_epic_skip: "60", cpnp_eng_skip: "150" };
+const SCALE_DEFAULTS = { cfg_r_epic1: "5", cfg_r_epic2: "5", cfg_r_hanja: "5", cfg_r_guk: "10", cfg_r_math: "10", cfg_r_eng: "25", cfg_e_quiz: "1", cfg_e_spell: "2", cfg_e_sent: "2", cfg_m_cap: "30", cfg_e_cap: "30", cpnp_yt30: "80", cpnp_hanja_skip: "30", cpnp_epic_skip: "60", cpnp_eng_skip: "150" };
 function routineDefPts(taskId) {
   return Object.prototype.hasOwnProperty.call(ROUTINE_DEFAULTS, taskId) ? ROUTINE_DEFAULTS[taskId] : 10;
 }
@@ -371,6 +371,16 @@ function mathPointsForLevel(level, stateMap) {
   if (level === "easy") return cfgNum(stateMap, "cfg_m_easy", 1);
   if (level === "hard") return cfgNum(stateMap, "cfg_m_hard", 3);
   return cfgNum(stateMap, "cfg_m_mid", 2);
+}
+// 일일 포인트 상한 (0으로 두면 그날 적립 0P)
+function mathDailyCap(stateMap) { return cfgNum(stateMap, "cfg_m_cap", 30); }
+function englishDailyCap(stateMap) { return cfgNum(stateMap, "cfg_e_cap", 30); }
+function cappedAdd(curVal, add, cap) {
+  const cur = Math.max(0, _intVal(curVal));
+  const c = Math.max(0, _intVal(cap));
+  const room = Math.max(0, c - cur);
+  const want = Math.max(0, _intVal(add));
+  return want > room ? room : want;
 }
 function calcPoints(stateMap) {
   const s = stateMap || {};
@@ -1177,7 +1187,7 @@ function savePrices() {
   render();
 }
 function saveBalanceSettings() {
-  const map = { cfg_r_epic1: 5, cfg_r_epic2: 5, cfg_r_hanja: 5, cfg_r_guk: 10, cfg_r_math: 10, cfg_r_eng: 25, cfg_e_quiz: 1, cfg_e_spell: 2, cfg_e_sent: 2, cfg_book: 20, cfg_comic: 5, cfg_m_easy: 1, cfg_m_mid: 2, cfg_m_hard: 3 };
+  const map = { cfg_r_epic1: 5, cfg_r_epic2: 5, cfg_r_hanja: 5, cfg_r_guk: 10, cfg_r_math: 10, cfg_r_eng: 25, cfg_e_quiz: 1, cfg_e_spell: 2, cfg_e_sent: 2, cfg_book: 20, cfg_comic: 5, cfg_m_easy: 1, cfg_m_mid: 2, cfg_m_hard: 3, cfg_m_cap: 30, cfg_e_cap: 30 };
   let n = 0;
   Object.keys(map).forEach(function (key) {
     const inp = document.getElementById("cfg_" + key);
@@ -1292,7 +1302,8 @@ function buildManage() {
       el("span", { class: "stat-chip", text: "조정 " + (p.padj >= 0 ? "+" : "") + p.padj + "P" }),
       el("span", { class: "stat-chip bad", text: "쿠폰/차감 −" + p.spent + "P" })
     ]),
-    el("div", { class: "muted", text: "오늘 연산: " + tally.solved + "문제 · 정답 " + tally.correct + " · +" + mgpToday + "P (쉬움 +" + mathPointsForLevel("easy", st) + "P · 보통 +" + mathPointsForLevel("normal", st) + "P · 도전 +" + mathPointsForLevel("hard", st) + "P)" }),
+    el("div", { class: "muted", text: "오늘 연산: " + tally.solved + "문제 · 정답 " + tally.correct + " · +" + mgpToday + "P / 상한 " + mathDailyCap(st) + "P (1문제 쉬움 +" + mathPointsForLevel("easy", st) + "P · 보통 +" + mathPointsForLevel("normal", st) + "P · 도전 +" + mathPointsForLevel("hard", st) + "P)" }),
+    el("div", { class: "muted", text: "오늘 영어 퀴즈: +" + _intVal(st["egp_" + today]) + "P / 상한 " + englishDailyCap(st) + "P (뜻 퀴즈 +" + englishQuizPts(st, "quiz") + "P · 스펠링 +" + englishQuizPts(st, "spell") + "P · 문장 +" + englishQuizPts(st, "sentence") + "P)" }),
     el("div", { class: "muted", text: "독서 보너스: 줄글책 " + bonusCount(st, "book", today) + "/" + bonusLimit("book") + "회 (1회 +" + bonusPts(st, "book") + "P) · 만화책 " + bonusCount(st, "comic", today) + "/" + bonusLimit("comic") + "회 (1회 +" + bonusPts(st, "comic") + "P) · 오늘 상자 " + (boxToday ? "+" + _intVal(boxToday) + "P" : "미오픈") })
   ]);
 
@@ -1534,11 +1545,13 @@ function buildManage() {
     { key: "cfg_comic", label: "만화책 20분", def: 5 },
     { key: "cfg_m_easy", label: "연산 쉬움", def: 1 },
     { key: "cfg_m_mid", label: "연산 보통", def: 2 },
-    { key: "cfg_m_hard", label: "연산 도전", def: 3 }
+    { key: "cfg_m_hard", label: "연산 도전", def: 3 },
+    { key: "cfg_m_cap", label: "연산 일일 상한(P)", def: 30 },
+    { key: "cfg_e_cap", label: "영어 일일 상한(P)", def: 30 }
   ];
   const balanceCard = el("section", { class: "card" }, [
     el("h2", { class: "card-title" }, ["밸런스 설정 (적립 포인트)", el("small", { text: "×5 스케일 · 바로 수정 가능" })]),
-    el("p", { class: "muted", text: "루틴 6개는 과목별로 따로 정해요. ×5 기본값: 한자·에픽 5P, 윤선생 25P, 국어·수학 10P · 면제 = 완료×6, 미루기 = 면제÷2(완료×3). 칸을 비우고 저장하면 예전 통합 루틴 값(" + rpDefault + "P)이나 기본값을 써요." }),
+    el("p", { class: "muted", text: "루틴 6개는 과목별로 따로 정해요. ×5 기본값: 한자·에픽 5P, 윤선생 25P, 국어·수학 10P · 면제 = 완료×6, 미루기 = 면제÷2(완료×3). 칸을 비우고 저장하면 예전 통합 루틴 값(" + rpDefault + "P)이나 기본값을 써요. 일일 상한은 0으로 두면 그날 적립 0P예요(기본 30P)." }),
     el("div", { class: "grid3" }, cfgDefs.map(function (d) {
       return el("label", { class: "field" }, [
         el("span", { text: d.label }),

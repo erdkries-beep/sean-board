@@ -967,6 +967,7 @@ html, body {
 .chk-row .chk-pt { font-size: 11px; padding: 1px 5px; }
 .mode-pt { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.45); font-family: "Pretendard Variable", "Pretendard", sans-serif; font-size: 11px; font-weight: 800; vertical-align: middle; }
 .eg-note { font-family: "Pretendard Variable", "Pretendard", sans-serif; font-size: 11px; font-weight: 700; color: var(--ink-muted); }
+.eg-cap-note { flex-shrink: 0; text-align: center; padding: 4px 8px; border-radius: 10px; background: var(--mint-soft); color: #0B7A5E; font-size: 11px; font-weight: 800; line-height: 1.3; }
 .eg-gain { font-family: "Pretendard Variable", "Pretendard", sans-serif; font-size: 11.5px; font-weight: 800; color: #0B7A5E; }
 .dia-card { display: flex; flex-direction: column; gap: 4px; padding: 10px 11px; border-radius: 14px; background: linear-gradient(135deg, #E7F5FF, #F3F0FF); border: 2px solid #C5DCF7; }
 .dia-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -1165,7 +1166,7 @@ function routinePts(stateMap) { return cfgNum(stateMap, "cfg_routine", 10); }
 const ROUTINE_IDS = ["epic1", "epic2", "hanja", "guk", "math", "eng"];
 // ×5 스케일 확정 기본값 (한자·에픽 5P, 윤선생 25P, 국어·수학 10P) — parent.html 밸런스 설정에서 언제든 수정
 const ROUTINE_DEFAULTS = { epic1: 5, epic2: 5, hanja: 5, guk: 10, math: 10, eng: 25 };
-const SCALE_DEFAULTS = { cfg_r_epic1: "5", cfg_r_epic2: "5", cfg_r_hanja: "5", cfg_r_guk: "10", cfg_r_math: "10", cfg_r_eng: "25", cpnp_yt30: "80", cpnp_hanja_skip: "30", cpnp_epic_skip: "60", cpnp_eng_skip: "150" };
+const SCALE_DEFAULTS = { cfg_r_epic1: "5", cfg_r_epic2: "5", cfg_r_hanja: "5", cfg_r_guk: "10", cfg_r_math: "10", cfg_r_eng: "25", cfg_e_quiz: "1", cfg_e_spell: "2", cfg_e_sent: "2", cfg_m_cap: "30", cfg_e_cap: "30", cpnp_yt30: "80", cpnp_hanja_skip: "30", cpnp_epic_skip: "60", cpnp_eng_skip: "150" };
 function routineDefPts(taskId) {
   return Object.prototype.hasOwnProperty.call(ROUTINE_DEFAULTS, taskId) ? ROUTINE_DEFAULTS[taskId] : 10;
 }
@@ -1320,6 +1321,16 @@ function mathPointsForLevel(level, stateMap) {
   if (level === "easy") return cfgNum(stateMap, "cfg_m_easy", 1);
   if (level === "hard") return cfgNum(stateMap, "cfg_m_hard", 3);
   return cfgNum(stateMap, "cfg_m_mid", 2);
+}
+// 일일 포인트 상한 (0으로 두면 그날 적립 0P)
+function mathDailyCap(stateMap) { return cfgNum(stateMap, "cfg_m_cap", 30); }
+function englishDailyCap(stateMap) { return cfgNum(stateMap, "cfg_e_cap", 30); }
+function cappedAdd(curVal, add, cap) {
+  const cur = Math.max(0, _intVal(curVal));
+  const c = Math.max(0, _intVal(cap));
+  const room = Math.max(0, c - cur);
+  const want = Math.max(0, _intVal(add));
+  return want > room ? room : want;
 }
 function calcPoints(stateMap) {
   const s = stateMap || {};
@@ -2394,6 +2405,8 @@ function renderDone(title, replay) {
 function renderEngMenu() {
   const u = curUnit();
   const st = readLocalFlags();
+  const eCap = englishDailyCap(st);
+  const egpToday = _intVal(getVal("egp_" + todayKey()));
   return el("div", { class: "board-card" }, [
     el("div", { class: "pill-row" }, UNITS.map(unit => el("button", {
       class: "pill-btn" + (unit.id === state.unitId ? " active" : ""),
@@ -2420,6 +2433,7 @@ function renderEngMenu() {
         el("div", { class: "mode-desc", text: "한 장씩 넘기며\n별 스티커 찍기" })
       ])
     ]),
+    egpToday >= eCap ? el("div", { class: "eg-cap-note", text: "오늘 영어 포인트 " + eCap + "/" + eCap + "P 완료! 퀴즈·별 스티커는 계속 돼요" }) : null,
     el("div", { class: "mini-summary" }, [
       el("span", {}, ["오늘 루틴: ", el("strong", { text: `${dailyDoneCount()}/${DAILY_TASKS.length}` }), ` · 남은 숙제: `, el("strong", { text: `영${8 - engDoneCount()} 수${4 - mathDoneCount()}` })]),
       el("button", { class: "mini-link", text: "체크 →", onclick: () => { state.tab = "check"; render(); } })
@@ -2824,10 +2838,13 @@ function bumpMathTally(correctInc, points) {
   cur.solved += 1;
   cur.correct += correctInc;
   setVal("mgc_" + d, cur.solved + ":" + cur.correct);
+  let awarded = 0;
   if (points > 0) {
     const curP = _intVal(getVal("mgp_" + d));
-    setVal("mgp_" + d, String(curP + points));
+    awarded = cappedAdd(curP, points, mathDailyCap(readLocalFlags()));
+    if (awarded > 0) setVal("mgp_" + d, String(curP + awarded));
   }
+  return awarded;
 }
 function getGenStreak() { return _intVal(getVal("math_gen_" + todayKey() + "_streak")); }
 function setGenStreak(n) { storeSet("math_gen_" + todayKey() + "_streak", String(n)); }
@@ -2862,8 +2879,12 @@ function genExprNodes(text) {
 }
 function renderGenFeedback() {
   const st = state.genStatus;
+  const flags = readLocalFlags();
+  const cap = mathDailyCap(flags);
+  const curP = _intVal(getVal("mgp_" + todayKey()));
+  const capNote = "오늘 연산 포인트 " + Math.min(curP, cap) + "/" + cap + "P 완료! 연습은 계속 가능";
   if (st === "ok") {
-    return el("div", { class: "gen-feedback ok", text: "⭕ 정답! " + state.genPraise + (state.genLastPts > 0 ? " · +" + state.genLastPts + "P 받았어요" : "") });
+    return el("div", { class: "gen-feedback ok", text: "⭕ 정답! " + state.genPraise + (state.genLastPts > 0 ? " · +" + state.genLastPts + "P 받았어요" : (curP >= cap ? " · " + capNote : "")) });
   }
   if (st === "shown") {
     return el("div", { class: "gen-feedback", text: "정답은 " + (state.genQ ? state.genQ.answer : "") + " · 정답 보기는 0P예요" });
@@ -2874,7 +2895,8 @@ function renderGenFeedback() {
       el("button", { class: "gen-show", text: "정답 보기", onclick: genShowAnswer })
     ]);
   }
-  return el("div", { class: "gen-feedback", text: "답을 쓰고 정답 확인을 눌러요 · 정답이면 +" + mathPointsForLevel(state.mathLevel, readLocalFlags()) + "P" });
+  if (curP >= cap) return el("div", { class: "gen-feedback", text: "답을 쓰고 정답 확인을 눌러요 · " + capNote });
+  return el("div", { class: "gen-feedback", text: "답을 쓰고 정답 확인을 눌러요 · 정답이면 +" + mathPointsForLevel(state.mathLevel, flags) + "P (오늘 " + curP + "/" + cap + "P)" });
 }
 function renderMath() {
   const q = state.genQ;
@@ -3017,8 +3039,8 @@ function genCheck(keepFocus) {
     state.genPraise = genPick(GEN_PRAISES);
     if (!state.genCounted) {
       state.genCounted = true;
-      pts = mathPointsForLevel(state.mathLevel, readLocalFlags());
-      bumpMathTally(1, pts);
+      const want = mathPointsForLevel(state.mathLevel, readLocalFlags());
+      pts = bumpMathTally(1, want);
       setGenStreak(getGenStreak() + 1);
     }
     state.genLastPts = pts;
@@ -3220,22 +3242,26 @@ function engAwardLabel(mode) {
   return "영어 뜻 퀴즈 정답";
 }
 function awardEnglishPts(mode, itemId) {
-  const pts = englishQuizPts(readLocalFlags(), mode);
+  const flags = readLocalFlags();
+  const want = englishQuizPts(flags, mode);
+  const cap = englishDailyCap(flags);
+  const d = todayKey();
+  const cur = _intVal(getVal("egp_" + d));
   const dk = engDoneKey(mode, itemId);
-  if (storeGet(dk) === "1") return { awarded: false, pts: 0 };
+  if (storeGet(dk) === "1") return { awarded: false, pts: 0, cap: cap, capped: false };
   storeSet(dk, "1");
-  if (pts > 0) {
-    const d = todayKey();
-    const cur = _intVal(getVal("egp_" + d));
-    setVal("egp_" + d, String(cur + pts));
-    showPointPop(pts, engAwardLabel(mode));
+  const got = cappedAdd(cur, want, cap);
+  if (got > 0) {
+    setVal("egp_" + d, String(cur + got));
+    showPointPop(got, engAwardLabel(mode));
   }
-  return { awarded: true, pts: pts };
+  return { awarded: true, pts: got, want: want, cap: cap, capped: got < want };
 }
 function engAwardNote(info) {
   if (!info) return null;
   if (!info.awarded) return el("span", { class: "eg-note", text: " · 오늘 이미 포인트 받음" });
   if (info.pts > 0) return el("span", { class: "eg-gain", text: " · +" + info.pts + "P" });
+  if (info.capped) return el("span", { class: "eg-note", text: " · 오늘 영어 포인트 " + info.cap + "/" + info.cap + "P 완료!" });
   return null;
 }
 
