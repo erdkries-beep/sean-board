@@ -645,6 +645,36 @@ html, body {
 .gen-input.ok { border-color: var(--mint); background: var(--mint-soft); color: var(--mint-edge); }
 .gen-input.bad { border-color: var(--coral); background: var(--coral-soft); color: var(--coral-edge); }
 .gen-input:disabled { opacity: 0.75; }
+/* ===== v3.8 수학 인앱 숫자 키패드 — OS 키보드 대신 답 입력창 아래에 뜨는 계산기형 팝오버 =====
+   · readonly + inputmode=none 답 입력창을 탭하면 그 아래에 3열 키패드(1~9 · ← · 0 · 제출)가 뜸
+   · 가로·세로 모두 정확히 같은 3열 폭 (repeat(3, minmax(0, 1fr))) · 모눈 연습장은 그대로 보임 */
+.gen-input[readonly] { cursor: pointer; }
+.gen-input.kp-focus { border-color: var(--blue-btn); background: var(--card); box-shadow: 0 0 0 3px rgba(51, 154, 240, 0.2); }
+.math-keypad {
+  position: fixed; z-index: 320; box-sizing: border-box;
+  padding: 8px 10px 12px; border-radius: 18px;
+  border: 2px solid #9FC5F0; background: #FFFFFF;
+  box-shadow: 0 14px 36px rgba(13, 44, 82, 0.28), 0 3px 0 rgba(16, 48, 86, 0.12);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.math-keypad-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 24px; }
+.math-keypad-title { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 12px; font-weight: 800; color: #1B4F9C; padding-left: 2px; white-space: nowrap; }
+.math-keypad-close { flex-shrink: 0; width: 26px; height: 26px; padding: 0; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card-soft); color: var(--ink); font-size: 14px; font-weight: 800; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.math-keypad-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.math-kp-key {
+  min-width: 0; min-height: 48px; padding: 0 4px; border-radius: 13px;
+  border: 2px solid #C5DCF7; border-bottom-width: 3px; background: #F7FBFF; color: #12335C;
+  font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 21px; font-weight: 800; line-height: 1;
+  cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.math-kp-key:active { transform: translateY(2px); border-bottom-width: 2px; margin-top: 1px; }
+.math-kp-key.kp-back { background: #EEF2F6; border-color: #D5DEE8; color: #5B6B7C; font-size: 19px; }
+.math-kp-key.kp-ok { background: var(--mint); border-color: var(--mint-edge); border-bottom-width: 3px; color: #FFFFFF; font-size: 17px; box-shadow: 0 2px 0 var(--mint-edge); }
+@media (max-width: 360px) {
+  .math-kp-key { min-height: 44px; font-size: 18px; }
+  .math-kp-key.kp-ok { font-size: 15px; }
+}
 .gen-btn { flex-shrink: 0; height: 38px; padding: 0 9px; border: none; border-radius: 10px; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 13.5px; cursor: pointer; white-space: nowrap; }
 .gen-check { background: var(--mint); color: #FFFFFF; box-shadow: 0 2.5px 0 var(--mint-edge); }
 .gen-check:active:not(:disabled) { transform: translateY(2px); }
@@ -6149,6 +6179,7 @@ const state = {
   wpQ: null, wpInput: "", wpStatus: "idle", wpHintShown: false, wpPraise: "", wpLastPts: 0, wpCounted: false, wpLastKey: "",
   genQ: null,
   genInput: "",
+  kpTarget: "", kpSig: "",   // v3.8 수학 인앱 숫자 키패드 대상("gen"|"wp") + 열린 시점 화면 서명
   genStatus: "idle",     // idle | ok | bad | shown
   genHint: "",
   genPraise: "",
@@ -7480,9 +7511,9 @@ function renderInfMath() {
   const locked = status === "ok" || status === "shown";
   const inputAttrs = {
     id: "genInput", class: "gen-input" + (locked ? " ok" : status === "bad" ? " bad" : ""),
-    type: "text", inputmode: "numeric", pattern: "[0-9]*", maxlength: "5", autocomplete: "off",
+    type: "text", inputmode: "none", pattern: "[0-9]*", maxlength: "5", autocomplete: "off", readonly: "readonly",
     placeholder: "?", "aria-label": "답 입력",
-    oninput: genInputEvent, onkeydown: genInputKeyEvent
+    oninput: genInputEvent, onkeydown: genInputKeyEvent, onfocus: mathKpFocusEvent, onclick: mathKpClickEvent
   };
   if (locked) inputAttrs.disabled = "disabled";
   const input = el("input", inputAttrs);
@@ -7523,9 +7554,9 @@ function renderInfWord() {
   ]);
   const inputAttrs = {
     id: "wpInput", class: "gen-input" + (locked ? " ok" : status === "bad" ? " bad" : ""),
-    type: "text", inputmode: "numeric", pattern: "[0-9]*", maxlength: "5", autocomplete: "off",
+    type: "text", inputmode: "none", pattern: "[0-9]*", maxlength: "5", autocomplete: "off", readonly: "readonly",
     placeholder: "답", "aria-label": "문장제 답 입력",
-    oninput: wpInputEvent, onkeydown: wpInputKeyEvent
+    oninput: wpInputEvent, onkeydown: wpInputKeyEvent, onfocus: mathKpFocusEvent, onclick: mathKpClickEvent
   };
   if (locked) inputAttrs.disabled = "disabled";
   const input = el("input", inputAttrs);
@@ -8950,9 +8981,9 @@ function renderMath() {
 
   const inputAttrs = {
     id: "genInput", class: "gen-input" + (locked ? " ok" : status === "bad" ? " bad" : ""),
-    type: "text", inputmode: "numeric", pattern: "[0-9]*", maxlength: "5", autocomplete: "off",
+    type: "text", inputmode: "none", pattern: "[0-9]*", maxlength: "5", autocomplete: "off", readonly: "readonly",
     placeholder: "?", "aria-label": "답 입력",
-    oninput: genInputEvent, onkeydown: genInputKeyEvent
+    oninput: genInputEvent, onkeydown: genInputKeyEvent, onfocus: mathKpFocusEvent, onclick: mathKpClickEvent
   };
   if (locked) inputAttrs.disabled = "disabled";
   const input = el("input", inputAttrs);
@@ -9066,9 +9097,9 @@ function renderWordMath(modeRow) {
   ]);
   const inputAttrs = {
     id: "wpInput", class: "gen-input" + (locked ? " ok" : status === "bad" ? " bad" : ""),
-    type: "text", inputmode: "numeric", pattern: "[0-9]*", maxlength: "5", autocomplete: "off",
+    type: "text", inputmode: "none", pattern: "[0-9]*", maxlength: "5", autocomplete: "off", readonly: "readonly",
     placeholder: "답", "aria-label": "문장제 답 입력",
-    oninput: wpInputEvent, onkeydown: wpInputKeyEvent
+    oninput: wpInputEvent, onkeydown: wpInputKeyEvent, onfocus: mathKpFocusEvent, onclick: mathKpClickEvent
   };
   if (locked) inputAttrs.disabled = "disabled";
   const input = el("input", inputAttrs);
@@ -9155,11 +9186,8 @@ function wpCheck(keepFocus) {
     if (!isInfinite()) setGenStreak(0);
     playTone("bad");
   }
+  mathKpClose();   // v3.8: 정답·오답 제출 직후에는 숫자 키패드가 자동으로 닫혀요
   render();
-  if (keepFocus) {
-    const el2 = document.getElementById("wpInput");
-    if (el2 && state.wpStatus !== "ok") { try { el2.focus({ preventScroll: true }); } catch (e) {} }
-  }
 }
 function wpShowAnswer() {
   if (!state.wpQ) return;
@@ -9204,6 +9232,157 @@ function genInputKeyEvent(e) {
     if (state.genStatus === "ok" || state.genStatus === "shown") { if (isInfinite()) infNext(); else genNext(); } else genCheck(true);
   }
 }
+/* ----- v3.8 수학 인앱 숫자 키패드 (OS 키보드 대신 답 입력창 아래에 뜨는 계산기형 팝오버) -----
+   · 식 연산(genInput) · 문장제 도전!(wpInput) · 무한모드(수학) 모두 같은 키패드를 써요
+   · 답 입력창은 readonly + inputmode="none" → 안드로이드/iOS 기본 키보드가 절대 올라오지 않음
+   · 입력창을 탭(onfocus/onclick)하면 blur + 아래에 3열 키패드(1~9 · ← · 0 · 제출) 팝오버
+   · 물리 키보드(0~9 · Backspace · Enter · Escape)도 그대로 동작 (document keydown)
+   · 제출(정답/오답) · 문제 이동 · 탭 이동 · 바깥 탭 · Esc · ✕ 이면 자동으로 닫혀요 */
+function mathKpTargetId() { return state.kpTarget === "wp" ? "wpInput" : "genInput"; }
+function mathKpTargetLocked(t) {
+  if (t === "wp") return state.wpStatus === "ok" || state.wpStatus === "shown";
+  return state.genStatus === "ok" || state.genStatus === "shown";
+}
+function mathKpSigFor(target) {
+  const t = target || state.kpTarget;
+  const qKey = (t === "wp") ? ((state.wpQ && state.wpQ.key) || "") : ((state.genQ && state.genQ.key) || "");
+  return (state.tab || "") + "|" + (state.mathMode || "") + "|" + (state.infType || "") + "|" + t + "|" + qKey;
+}
+function mathKpClose() {
+  const kp = document.getElementById("mathKeypad");
+  if (kp && kp.parentNode) kp.parentNode.removeChild(kp);
+  const g = document.getElementById("genInput");
+  if (g) g.classList.remove("kp-focus");
+  const w = document.getElementById("wpInput");
+  if (w) w.classList.remove("kp-focus");
+  state.kpTarget = "";
+  state.kpSig = "";
+}
+function mathKpPosition() {
+  if (!state.kpTarget) return;
+  const kp = document.getElementById("mathKeypad");
+  const inp = document.getElementById(mathKpTargetId());
+  if (!kp || !inp) return;
+  const r = inp.getBoundingClientRect();
+  const vw = Math.max(0, window.innerWidth || (document.documentElement && document.documentElement.clientWidth) || 0);
+  const vh = Math.max(0, window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 0);
+  const pad = 12;
+  const kpW = Math.max(216, Math.min(300, Math.min(Math.round(r.width) || 240, vw - pad * 2)));
+  kp.style.width = kpW + "px";
+  kp.style.maxWidth = "calc(100vw - 24px)";
+  let left = Math.round(r.left);
+  if (left + kpW > vw - pad) left = Math.round(vw - pad - kpW);
+  if (left < pad) left = pad;
+  kp.style.left = left + "px";
+  const kpH = kp.offsetHeight || 250;
+  let top = Math.round(r.bottom + 8);
+  if (vh > 0 && top + kpH > vh - pad && r.top - 8 - kpH >= pad) top = Math.round(r.top - 8 - kpH);   // 아래 공간이 없을 때만 위로
+  kp.style.top = top + "px";
+}
+function mathKpKey(fn, text, cls, aria) {
+  return el("button", {
+    type: "button", class: "math-kp-key" + (cls ? " " + cls : ""), "aria-label": aria || text, text: text,
+    onclick: fn
+  });
+}
+function mathKpBuild(target) {
+  const digits = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
+  const gridKids = digits.map(function (d) {
+    return mathKpKey(function () { mathKpDigit(d); }, d, "", d + " 입력");
+  });
+  gridKids.push(mathKpKey(mathKpBackspace, "←", "kp-back", "한 글자 지우기"));
+  gridKids.push(mathKpKey(function () { mathKpDigit("0"); }, "0", "", "0 입력"));
+  gridKids.push(mathKpKey(mathKpSubmit, "제출", "kp-ok", "답 제출"));
+  return el("div", { class: "math-keypad", id: "mathKeypad", role: "dialog", "aria-label": "숫자 키패드" }, [
+    el("div", { class: "math-keypad-head" }, [
+      el("span", { class: "math-keypad-title", id: "mathKeypadTitle", text: target === "wp" ? "📝 문장제 답 입력" : "🔢 답 입력" }),
+      el("button", { type: "button", class: "math-keypad-close", id: "mathKeypadClose", "aria-label": "숫자 키패드 닫기", title: "닫기", text: "✕", onclick: mathKpClose })
+    ]),
+    el("div", { class: "math-keypad-grid" }, gridKids)
+  ]);
+}
+function mathKpOpen(target) {
+  const t = (target === "wp") ? "wp" : "gen";
+  if (mathKpTargetLocked(t)) return;
+  const inp = document.getElementById(t === "wp" ? "wpInput" : "genInput");
+  if (!inp || inp.disabled) return;
+  const old = document.getElementById("mathKeypad");
+  if (old && old.parentNode) old.parentNode.removeChild(old);
+  state.kpTarget = t;
+  state.kpSig = mathKpSigFor(t);
+  inp.classList.add("kp-focus");
+  document.body.appendChild(mathKpBuild(t));
+  mathKpPosition();
+}
+function mathKpFocusEvent(e) {
+  const inp = (e && e.currentTarget) ? e.currentTarget : (e ? e.target : null);
+  if (!inp || !inp.id) return;
+  const target = inp.id === "wpInput" ? "wp" : "gen";
+  try { inp.blur(); } catch (err) {}   // 포커스를 남기지 않아 OS 소프트 키보드가 뜨지 않음 · 시각 강조는 .kp-focus
+  mathKpOpen(target);
+}
+function mathKpClickEvent(e) {
+  const inp = (e && e.currentTarget) ? e.currentTarget : (e ? e.target : null);
+  if (!inp || !inp.id) return;
+  const target = inp.id === "wpInput" ? "wp" : "gen";
+  if (state.kpTarget === target && document.getElementById("mathKeypad")) { mathKpPosition(); return; }
+  try { inp.blur(); } catch (err) {}
+  mathKpOpen(target);
+}
+function mathKpDigit(d) {
+  if (!state.kpTarget) return;
+  if (state.kpTarget === "wp") {
+    if (state.wpStatus === "ok" || state.wpStatus === "shown") return;
+    wpSetInput((state.wpInput || "") + String(d));
+  } else {
+    if (state.genStatus === "ok" || state.genStatus === "shown") return;
+    genSetInput((state.genInput || "") + String(d));
+  }
+}
+function mathKpBackspace() {
+  if (!state.kpTarget) return;
+  if (state.kpTarget === "wp") {
+    if (state.wpStatus === "ok" || state.wpStatus === "shown") return;
+    wpSetInput((state.wpInput || "").slice(0, -1));
+  } else {
+    if (state.genStatus === "ok" || state.genStatus === "shown") return;
+    genSetInput((state.genInput || "").slice(0, -1));
+  }
+}
+function mathKpSubmit() {
+  if (!state.kpTarget) return;
+  if (state.kpTarget === "wp") wpCheck(false); else genCheck(false);
+}
+// render() 뒤: 같은 화면·같은 문제면 키패드를 그대로 두고 위치만 새로 잡고, 화면/문제가 바뀌었거나 잠겼으면 닫아요
+function mathKpAfterRender() {
+  if (!state.kpTarget) return;
+  if (mathKpTargetLocked(state.kpTarget) || mathKpSigFor(state.kpTarget) !== state.kpSig) { mathKpClose(); return; }
+  const inp = document.getElementById(mathKpTargetId());
+  if (!inp || inp.disabled) { mathKpClose(); return; }
+  inp.classList.add("kp-focus");
+  mathKpPosition();
+}
+function initMathKeypad() {
+  document.addEventListener("keydown", function (ev) {
+    if (!state.kpTarget) return;
+    if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    const k = ev.key;
+    if (/^[0-9]$/.test(k)) { ev.preventDefault(); ev.stopImmediatePropagation(); mathKpDigit(k); }
+    else if (k === "Backspace") { ev.preventDefault(); ev.stopImmediatePropagation(); mathKpBackspace(); }
+    else if (k === "Enter") { ev.preventDefault(); ev.stopImmediatePropagation(); mathKpSubmit(); }
+    else if (k === "Escape") { ev.preventDefault(); ev.stopImmediatePropagation(); mathKpClose(); }
+  });
+  document.addEventListener("pointerdown", function (ev) {
+    if (!state.kpTarget) return;
+    const kp = document.getElementById("mathKeypad");
+    const t = ev.target;
+    if (kp && t && (kp === t || kp.contains(t))) return;
+    if (t && t.id === mathKpTargetId()) return;
+    mathKpClose();
+  }, true);
+  window.addEventListener("resize", function () { if (state.kpTarget) mathKpPosition(); });
+  document.addEventListener("scroll", function () { if (state.kpTarget) mathKpPosition(); }, true);
+}
 function genCheck(keepFocus) {
   if (!state.genQ) return;
   if (state.genStatus === "ok" || state.genStatus === "shown") { if (isInfinite()) infNext(); else genNext(); return; }
@@ -9247,11 +9426,8 @@ function genCheck(keepFocus) {
     if (!isInfinite()) setGenStreak(0);
     playTone("bad");
   }
+  mathKpClose();   // v3.8: 정답·오답 제출 직후에는 숫자 키패드가 자동으로 닫혀요
   render();
-  if (keepFocus) {
-    const el2 = document.getElementById("genInput");
-    if (el2 && state.genStatus !== "ok") { try { el2.focus({ preventScroll: true }); } catch (e) {} }
-  }
 }
 function genShowAnswer() {
   if (!state.genQ) return;
@@ -11134,6 +11310,7 @@ function render() {
     try { window.scrollTo(0, prevWinY); } catch (e) {}
   }
   lastRenderSig = sig;
+  mathKpAfterRender();   // v3.8: 수학 인앱 숫자 키패드 — 같은 화면/문제면 유지 + 위치 갱신, 바뀌면 닫기
   if (!PREVIEW) requestGiftPopup();
   if (!PREVIEW) levelAfterRender();
   maybeBonusOpenPopup();   // v3.5: 하루 1번 올클리어 OPEN 축하 팝업 (PREVIEW 는 메모리 1회)
@@ -11150,6 +11327,7 @@ loadLevelsData(function () { render(); });   // v3.7.8: data/levels.json (성장
 loadDrawData(function () { render(); });   // v3.7.8: data/draw.json (뽑기 확률표 상수)
 render();
 loadStudyData(function () { render(); });   // v3.7.5: data/books.json · hanja.json · reviews.json 로드 후 다시 렌더 (캐시 있으면 첫 렌더부터 정확)
+initMathKeypad();   // v3.8: 수학 숫자 키패드 문서 리스너 (initSync 키다운보다 먼저 등록)
 initSync();
 if (urlCfgApplied) showToast("공유 링크로 시트 동기화를 연결했어요", "ok");
 </script>
