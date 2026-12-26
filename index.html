@@ -9922,7 +9922,9 @@ function renderChecklist() {
   const allEngReviewDone = ENG_CHECKS.length > 0 && engDone >= ENG_CHECKS.length;
   const mathCatDone = !!(gt && gt.complete);
   const completedCatCount = (allDailyDone ? 1 : 0) + (allEngReviewDone ? 1 : 0) + (mathCatDone ? 1 : 0);
-  const dailyBlockNodes = [topRow, todayMaxTxt, renderDailyList(today), renderBonusRow(today)];
+  const dailyBlockNodes = [topRow, todayMaxTxt, renderDailyList(today)];
+  // v3.13: 보너스(줄글책·만화책·엄마/아빠 사랑해)는 필수 할 일을 다 끝내도 접힘 안으로 들어가지 않고 계속 보이게
+  const bonusNode = renderBonusRow(today);
   const engNoteNode = el("div", { class: "eng-note-row", id: "engReviewNote", text: "교재 복습 · 마감 " + due.dueLabel + "까지 · 완료할 때마다 +" + engPts + "P" });
   const engBlockNodes = [engHeader, engNoteNode, engList, engDoneFold].filter(Boolean);
   const nodes = [];
@@ -9951,6 +9953,7 @@ function renderChecklist() {
   if (!allDailyDone) {
     dailyBlockNodes.forEach(function (n) { nodes.push(n); });
   }
+  nodes.push(bonusNode);   // v3.13: 보너스 줄은 항상 펼쳐진 채로 표시
   if (!gitanFormMode && !mathCatDone) nodes.push(el("div", { class: "gt-wrap", id: "gitanBelowCard" }, [gitanGoalUI]));
   if (allSkipSt === "used") nodes.push(el("div", { class: "allskip-banner used", text: "🌴 오늘 전체 면제 적용됨! 푹 쉬세요" }));
   else if (allSkipSt === "req") nodes.push(el("div", { class: "allskip-banner", text: "🌴 전체 면제 요청됨 · 엄마 확인 대기" }));
