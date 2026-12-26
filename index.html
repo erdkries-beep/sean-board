@@ -1113,7 +1113,12 @@ html, body {
 .gt-foot-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .gt-foot-hint { flex: 1; min-width: 0; font-size: 11px; font-weight: 700; color: var(--ink-muted); line-height: 1.3; word-break: keep-all; }
 .gt-reset-link { flex-shrink: 0; min-height: 28px; padding: 2px 10px; border: 1.5px solid var(--line); border-radius: 999px; background: #FFFFFF; color: var(--ink-muted); font-family: "Pretendard Variable", "Pretendard", sans-serif; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; }
-.chk-prog { display: flex; align-items: center; gap: 5px; margin-top: 3px; }
+.chk-prog { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; row-gap: 4px; margin-top: 3px; }
+.chk-prog.has-steps .chk-prog-track { flex: 1 1 60px; }
+/* v3.13: 수학 숙제 「한 장 더!」 / 「한 장 빼기」 버튼 (인라인 진행바·하단 카드 공통) */
+.chk-step-btn.math-add-btn, .gt-step-btn.math-add-btn { width: auto; min-width: 0; padding: 0 9px; font-size: 12px; font-weight: 800; white-space: nowrap; border-color: #7BC89A; background: #E6FAEF; color: #0B7A5E; box-shadow: 0 2px 0 #B7E4CB; }
+.chk-step-btn.math-undo-btn, .gt-step-btn.math-undo-btn { width: auto; min-width: 0; padding: 0 9px; font-size: 12px; font-weight: 800; white-space: nowrap; border-color: #E3B1B1; background: #FFF5F5; color: #B3392F; box-shadow: 0 2px 0 #F0C9C9; }
+.chk-step-btn.math-add-btn:active, .chk-step-btn.math-undo-btn:active, .gt-step-btn.math-add-btn:active, .gt-step-btn.math-undo-btn:active { transform: translateY(1px); box-shadow: none; }
 .chk-prog-track { flex: 1; min-width: 0; height: 6px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
 .chk-prog-fill { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #4DABF7, #0CA678); transition: width 0.25s ease; }
 .chk-prog-label { flex-shrink: 0; font-size: 10px; font-weight: 800; color: #1B4F9C; white-space: nowrap; }
@@ -5462,7 +5467,22 @@ function mathDueChipOptions(today) {
 // v3.2: 오늘 '수학 숙제' 루틴 체크 ↔ gt_done 자동 연동 (gt_auto_<YYYY-MM-DD> = 오늘 체크로 더한 쪽수 스냅샷)
 function mathCheckAutoAdd(gt) {
   if (!gt || gt.complete) return 0;
-  return Math.max(0, Math.min(gt.todayGoal, gt.total - gt.done));
+  const remain = gt.total - gt.done;
+  if (!(remain > 0)) return 0;
+  return Math.min(1, remain);   // v3.13: 체크하면 기본 1장 (+ 오늘 목표가 2장 이상이면 추천 문구로 '한 장 더!' 유도)
+}
+// v3.13: 수학 「한 장 더!」 보상 키 — padj_mext_<YYYY-MM-DD>_<n> = "+<pts>:<date>:수학 한 장 더!" (1장당 routinePtsFor(math), 기본 10P)
+function mathExtraPageKeys(stateMap, day) {
+  const s = stateMap || {};
+  const pre = "padj_mext_" + String(day) + "_";
+  const out = [];
+  Object.keys(s).forEach(function (k) {
+    if (k.indexOf(pre) !== 0) return;
+    const rest = k.slice(pre.length);
+    if (/^\d+$/.test(rest)) out.push(k);
+  });
+  out.sort(function (a, b) { return parseInt(a.slice(pre.length), 10) - parseInt(b.slice(pre.length), 10); });
+  return out;
 }
 function applyMathCheckOn(stateMap, today) {
   const s = stateMap || {};
@@ -6898,7 +6918,7 @@ function dailySub(task, st, today) {
       // v3.7.10: 마감 날짜(12/28) 대신 남은 일수로 표시 — calcGitanGoal 의 daysLeft 는 오늘 포함 카운트 (마감일 당일 = 1, 지난 날 = 0 이하)
       const dLeft = gt.daysLeft;
       const dueTxt = dLeft > 1 ? (dLeft + "일 남음") : (dLeft === 1 ? "오늘 마감" : (Math.abs(dLeft - 1) + "일 지남"));
-      return "오늘 목표 " + gt.todayGoal + "쪽 (" + gt.done + "/" + gt.total + "쪽 · " + dueTxt + ")";
+      return "오늘 목표 " + gt.todayGoal + "쪽 (" + gt.done + "/" + gt.total + "쪽 · " + dueTxt + ")" + (gt.todayGoal >= 2 ? (" · 추천: 오늘은 " + gt.todayGoal + "장을 추천해요!") : "");
     }
     if (gt && gt.complete) return "🎉 " + gt.total + "쪽 완주!";
     return "오늘 몇 쪽 할지 정해 봐요";
@@ -7015,6 +7035,7 @@ const state = {
   engAward: null,
   gtEdit: false,
   gtDuePick: "",
+  mathUndoDay: "", mathUndoCount: 0,   // v3.13: 「한 장 더!」로 더한 장수 (그 날 안에서만 · 「한 장 빼기」 누르면 하나씩 줄어듦)
   doneCatsOpen: false,   // v3.2.1: ✅ 완료한 과제 보기 접이식 열림 상태 유지
   engDoneFoldOpen: false,   // v3.7.7: ✅ 완료된 리뷰 N개 보기 접이식 열림 상태 유지 (기본 닫힘)
   preloadOpen: false,    // v3.6: ⏭ 다음 과제 미리하기 접이식 열림 상태 유지
@@ -9484,13 +9505,12 @@ function renderDailyList(today) {
     ];
     if (id === "math" && showMathBar) {
       const pct = Math.max(0, Math.min(100, Math.round((gtToday.done / gtToday.total) * 100)));
-      textKids.push(el("span", { class: "chk-prog", id: "mathInlineProg" }, [
+      // v3.13: −/+ 대신 「한 장 더!」 (+ 누른 만큼만 「한 장 빼기」가 옆에 나타남)
+      const mathBtns = mathStepButtons(today, { className: "chk-step-btn", idPrefix: "mathInline" });
+      textKids.push(el("span", { class: "chk-prog" + (mathBtns.length ? " has-steps" : ""), id: "mathInlineProg" }, [
         el("span", { class: "chk-prog-track" }, [el("span", { class: "chk-prog-fill", style: "width:" + pct + "%" })]),
-        el("span", { class: "chk-prog-label", text: gtToday.done + "/" + gtToday.total + "쪽" }),
-        // v3.7.10: 수학 숙제 체크 항목 바로 옆 인라인 −/+ (아래 gtStep 과 같은 핸들러 · 부모 체크 토글은 stopPropagation 으로 차단)
-        el("button", { type: "button", class: "chk-step-btn", id: "mathInlineMinusBtn", "aria-label": "수학 숙제 1쪽 빼기", title: "1쪽 빼기", text: "−", onclick: function (ev) { ev.stopPropagation(); gtStep(-1); } }),
-        el("button", { type: "button", class: "chk-step-btn", id: "mathInlinePlusBtn", "aria-label": "수학 숙제 1쪽 더하기", title: "1쪽 더하기", text: "+", onclick: function (ev) { ev.stopPropagation(); gtStep(1); } })
-      ]));
+        el("span", { class: "chk-prog-label", text: gtToday.done + "/" + gtToday.total + "쪽" })
+      ].concat(mathBtns)));
     }
     // v3.2.1: ⏭ 미루기 · 🎫 면제 · 😴 오늘은 없어요 알약을 과제 카드 안쪽 하단에 먼저 준비
     const actionNodes = [];
@@ -9556,7 +9576,7 @@ function renderDailyList(today) {
         if (skipped) return;
         const was = String(readLocalFlags()[flagKey]) === "1";
         setFlag(flagKey, !was);
-        // v3.2: 오늘 '수학 숙제' 체크 ↔ gt_done 자동 연동 (체크하면 오늘 목표만큼 +, 해제하면 스냅샷만큼 −)
+        // v3.2: 오늘 '수학 숙제' 체크 ↔ gt_done 자동 연동 (체크하면 기본 1장 +, 해제하면 스냅샷만큼 − · v3.13)
         if (id === "math" && !PREVIEW) {
           const stNow = readLocalFlags();
           if (!was) {
@@ -9640,19 +9660,76 @@ function renderBonusRow(today) {
   ]);
 }
 
-// v3.2.1: 수학 숙제 진행바 옆 초미니 −/+ 버튼용 (1쪽 빼기·더하기) — gt_auto_ 자동 연동은 그대로 유지
+// v3.13: 수학 숙제 「한 장 더!」 / 「한 장 빼기」 (한 장 더! 누른 만큼만 빼기 버튼이 옆에 보여요)
 function gtStep(delta) {
   const today = todayKey();
   const st = readLocalFlags();
   const gt = calcGitanGoal(st, today);
-  if (!gt) return;
+  if (!gt) return false;
   const cur = gtDoneCount(st);
   const next = Math.max(0, Math.min(gt.total, cur + delta));
-  if (next === cur) { showToast(delta > 0 ? ("이미 " + gt.total + "쪽 완주했어요") : "이미 0쪽이에요", "warn"); return; }
+  if (next === cur) { showToast(delta > 0 ? ("이미 " + gt.total + "쪽 완주했어요") : "이미 0쪽이에요", "warn"); return false; }
   setVal("gt_done", String(next));
   playTone(delta > 0 ? "ok" : "tap");
   if (delta > 0 && next >= gt.total) { applyDiamondAward(today); if (isWeekendMathGoal(gt)) showGitanComplete(gt.total); }
+  return true;
+}
+function mathUndoCountToday(day) {
+  const d = day || todayKey();
+  if (state.mathUndoDay !== d) { state.mathUndoDay = d; state.mathUndoCount = 0; }
+  return Math.max(0, _intVal(state.mathUndoCount));
+}
+function mathStepAdd(ev) {
+  if (ev && ev.stopPropagation) ev.stopPropagation();
+  const today = todayKey();
+  if (!gtStep(1)) return;
+  const st = readLocalFlags();
+  const amt = routinePtsFor(st, "math");   // v3.13: 1장당 포인트 (기본 10P · cfg_r_math)
+  const pre = "padj_mext_" + today + "_";
+  let next = 1;
+  mathExtraPageKeys(st, today).forEach(function (k) { const n = parseInt(k.slice(pre.length), 10); if (isFinite(n) && n >= next) next = n + 1; });
+  if (amt > 0) setVal(pre + next, makePadjValue(amt, today, "수학 한 장 더!"));
+  state.mathUndoDay = today;
+  state.mathUndoCount = mathUndoCountToday(today) + 1;
+  if (amt > 0) showPointPop(amt, "수학 한 장 더!");
   render();
+}
+function mathStepUndo(ev) {
+  if (ev && ev.stopPropagation) ev.stopPropagation();
+  const today = todayKey();
+  const n = mathUndoCountToday(today);
+  if (n <= 0) return;
+  if (!gtStep(-1)) { state.mathUndoCount = 0; render(); return; }
+  // v3.13: 그때 준 +10P 보상 키도 정확히 하나 지워서 포인트 파밍 불가 (순 포인트 = 한 장당 포인트 × 남은 추가 장수)
+  const st = readLocalFlags();
+  const keys = mathExtraPageKeys(st, today);
+  let back = 0;
+  if (keys.length) {
+    const lastKey = keys[keys.length - 1];
+    back = Math.abs(parsePadjValue(st[lastKey]).delta);
+    setVal(lastKey, null);
+  }
+  state.mathUndoCount = n - 1;
+  if (back > 0) showToast("수학 한 장 빼기 · +" + back + "P도 되돌렸어요", "warn");
+  render();
+}
+function mathStepButtons(today, opts) {
+  const st = readLocalFlags();
+  const gt = calcGitanGoal(st, today);
+  if (!gt) return [];
+  const cur = gtDoneCount(st);
+  const o = opts || {};
+  const cls = (o.className || "chk-step-btn") + " ";
+  const pre = o.idPrefix || "mathInline";
+  const out = [];
+  if (!gt.complete && cur < gt.total) {
+    const amt = routinePtsFor(st, "math");
+    out.push(el("button", { type: "button", class: cls + "math-add-btn", id: pre + "AddBtn", "aria-label": "수학 숙제 한 장 더", title: "1쪽 더하기 (+" + amt + "P)", text: "한 장 더!" + (amt > 0 ? (" +" + amt + "P") : ""), onclick: mathStepAdd }));
+  }
+  if (mathUndoCountToday(today) > 0 && cur > 0) {
+    out.push(el("button", { type: "button", class: cls + "math-undo-btn", id: pre + "UndoBtn", "aria-label": "수학 숙제 한 장 빼기", title: "1쪽 빼기 (보상도 취소)", text: "한 장 빼기", onclick: mathStepUndo }));
+  }
+  return out;
 }
 function renderChecklist() {
   const today = todayKey();
@@ -9711,6 +9788,10 @@ function renderChecklist() {
     setVal("gt_goal", makeGtGoalValue(total, dueV, today));
     setVal("gt_done", "0");
     setVal("gt_auto_" + today, "");   // 새 목표 — 예전 자동 연동 스냅샷을 지워요
+    // v3.13: 새 목표는 새로 체크! 오늘 수학 체크가 남아 있으면 0장 반영된 채로 '체크됨'처럼 보이니 같이 해제
+    if (String(readLocalFlags()["daily_" + today + "_math"]) === "1") setFlag("daily_" + today + "_math", false);
+    mathExtraPageKeys(readLocalFlags(), today).forEach(function (k) { setVal(k, null); });   // 오늘 「한 장 더!」 보상도 새 목표에 맞춰 초기화
+    state.mathUndoDay = today; state.mathUndoCount = 0;
     state.gtEdit = false;
     state.gtDuePick = "";
     const g2 = calcGitanGoal(readLocalFlags(), today);
@@ -9769,10 +9850,7 @@ function renderChecklist() {
     ]);
   } else {
     const daysTxt = gt.overdue ? "마감 지남!" : (gt.daysLeft + "일 남음");
-    const gtStepBtns = mathInlineSteps ? [] : [
-      el("button", { class: "gt-step-btn", id: "gtMinusBtn", "aria-label": "1쪽 빼기", title: "1쪽 빼기", text: "-", onclick: function (ev) { ev.stopPropagation(); gtStep(-1); } }),
-      el("button", { class: "gt-step-btn", id: "gtPlusBtn", "aria-label": "1쪽 더하기", title: "1쪽 더하기", text: "+", onclick: function (ev) { ev.stopPropagation(); gtStep(1); } })
-    ];
+    const gtStepBtns = mathInlineSteps ? [] : mathStepButtons(today, { className: "gt-step-btn", idPrefix: "gt" });
     // v3.7.10: 하단 수학 숙제 카드 — 중복 헤더·힌트·버튼을 덜어낸 컴팩트 박스 (목표 바꾸기는 여기 유지)
     gitanGoalUI = el("div", { class: "gt-wrap gt-compact" }, [
       el("div", { class: "gt-status" }, [

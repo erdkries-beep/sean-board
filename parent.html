@@ -3182,7 +3182,22 @@ function mathDueChipOptions(today) {
 // v3.2: 오늘 '수학 숙제' 루틴 체크 ↔ gt_done 자동 연동 (gt_auto_<YYYY-MM-DD> = 오늘 체크로 더한 쪽수 스냅샷)
 function mathCheckAutoAdd(gt) {
   if (!gt || gt.complete) return 0;
-  return Math.max(0, Math.min(gt.todayGoal, gt.total - gt.done));
+  const remain = gt.total - gt.done;
+  if (!(remain > 0)) return 0;
+  return Math.min(1, remain);   // v3.13: 체크하면 기본 1장 (+ 오늘 목표가 2장 이상이면 추천 문구로 '한 장 더!' 유도)
+}
+// v3.13: 수학 「한 장 더!」 보상 키 — padj_mext_<YYYY-MM-DD>_<n> = "+<pts>:<date>:수학 한 장 더!" (1장당 routinePtsFor(math), 기본 10P)
+function mathExtraPageKeys(stateMap, day) {
+  const s = stateMap || {};
+  const pre = "padj_mext_" + String(day) + "_";
+  const out = [];
+  Object.keys(s).forEach(function (k) {
+    if (k.indexOf(pre) !== 0) return;
+    const rest = k.slice(pre.length);
+    if (/^\d+$/.test(rest)) out.push(k);
+  });
+  out.sort(function (a, b) { return parseInt(a.slice(pre.length), 10) - parseInt(b.slice(pre.length), 10); });
+  return out;
 }
 function applyMathCheckOn(stateMap, today) {
   const s = stateMap || {};
@@ -4676,6 +4691,7 @@ function gtResetGoal() {
   setVal("gt_goal", null);
   setVal("gt_done", null);
   setVal("gt_auto_" + todayKey(), "");   // 새 목표/초기화 — 오늘 자동 연동 스냅샷 정리
+  mathExtraPageKeys(readLocalFlags(), todayKey()).forEach(function (k) { setVal(k, null); });   // v3.13: 오늘 「한 장 더!」 보상도 초기화
   syncNow(false);
   render();
   showToast("수학 숙제 목표를 초기화했어요", "ok");
@@ -4693,6 +4709,9 @@ function saveGtGoalFromParent() {
   setVal("gt_goal", makeGtGoalValue(total, due, today));
   setVal("gt_done", "0");
   setVal("gt_auto_" + today, "");
+  // v3.13: 새 목표 저장 시 오늘 수학 체크가 남아 0장 반영된 채로 보이지 않게 같이 해제
+  if (String(readLocalFlags()["daily_" + today + "_math"]) === "1") setVal("daily_" + today + "_math", null);
+  mathExtraPageKeys(readLocalFlags(), today).forEach(function (k) { setVal(k, null); });   // 오늘 「한 장 더!」 보상도 새 목표에 맞춰 초기화
   state.pGtDuePick = ""; state.pGtDueCustom = "";
   const g2 = calcGitanGoal(readLocalFlags(), today);
   syncNow(false);
