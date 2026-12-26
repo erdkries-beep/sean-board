@@ -39,6 +39,12 @@ html, body { margin: 0; padding: 0; min-height: 100%; background-color: var(--bg
 .card { background: var(--card); border-radius: 18px; padding: 12px 13px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; }
 .card-title { margin: 0; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 16px; color: var(--ink); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .card-title small { font-family: "Pretendard Variable", "Pretendard", sans-serif; font-size: 11px; font-weight: 700; color: var(--ink-muted); }
+/* ===== v3.7.7: 맨 위 3줄 요약 미니 대시보드 ===== */
+.quick-summary { padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; }
+.quick-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 800; color: var(--ink); }
+.quick-row .quick-label { color: var(--ink-muted); font-size: 11.5px; white-space: nowrap; }
+.quick-row .quick-val { text-align: right; word-break: keep-all; }
+.quick-row.ok .quick-val { color: #0B7A5E; }
 .pts-big { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 34px; color: #0B7A5E; line-height: 1; }
 .pts-big.neg { color: var(--coral-edge); }
 .muted { font-size: 11.5px; font-weight: 600; color: var(--ink-muted); line-height: 1.45; word-break: keep-all; }
@@ -131,6 +137,12 @@ input:focus { border-color: var(--blue-btn); background: var(--card); }
 .book-bar { height: 10px; border-radius: 999px; background: #FFFFFF; border: 1px solid var(--line); overflow: hidden; }
 .book-bar-fill { height: 100%; background: var(--mint); }
 .book-row-meta { font-size: 10.5px; font-weight: 700; color: var(--ink-muted); }
+/* ===== v3.7.7: 마스터 완료한 책 접힘 (이번 주 책·미완료 책만 위에 펼침) ===== */
+.book-done-fold { border: 2px solid var(--line); border-radius: 12px; background: var(--card-soft); padding: 0 8px 8px; margin-top: 2px; }
+.book-done-fold > summary { cursor: pointer; padding: 8px 2px; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 13px; color: var(--ink-muted); list-style: none; text-align: center; }
+.book-done-fold > summary::-webkit-details-marker { display: none; }
+.book-done-fold[open] > summary { color: var(--ink); border-bottom: 1px dashed var(--line); margin-bottom: 6px; }
+.book-done-list { gap: 6px; }
 .em-group { padding: 8px 9px; border-radius: 12px; background: var(--card-soft); border: 2px solid var(--line); display: flex; flex-direction: column; gap: 5px; }
 .em-group-title { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 13.5px; color: var(--ink); }
 .em-group-title small { font-family: "Pretendard Variable", "Pretendard", sans-serif; font-size: 10.5px; font-weight: 700; color: var(--ink-muted); }
@@ -1924,14 +1936,15 @@ function engItemInfo(id) {
 const ENG_REVIEW_TOTAL = 8;
 const ENG_REVIEW_DUE_DEFAULT = "20270101";
 function getEngReviewDue(stateMap) {
+  // v3.7.7: reviews.json 미완료 항목 중 가장 빠른 due 가 있으면 그 날짜를 우선 (시트의 옛 cfg_eng_due 보다 우선!)
+  const earliest = engReviewEarliestDue(stateMap);
+  if (earliest && /^\d{4}-\d{2}-\d{2}$/.test(earliest)) return earliest.replace(/-/g, "");
+  // 미완료 항목에 due 가 하나도 없을 때만 시트 값 cfg_eng_due → 기본값 순서로 fallback
   const raw = String(stateMap && stateMap["cfg_eng_due"] !== undefined && stateMap["cfg_eng_due"] !== null ? stateMap["cfg_eng_due"] : "").replace(/[^0-9]/g, "").slice(0, 8);
   if (/^\d{8}$/.test(raw)) {
     const m = parseInt(raw.slice(4, 6), 10), d = parseInt(raw.slice(6, 8), 10);
     if (m >= 1 && m <= 12 && d >= 1 && d <= 31) return raw;
   }
-  // v3.7.5: 시트 값 cfg_eng_due 가 없으면 reviews.json 미완료 항목의 가장 빠른 due 를 fallback 으로
-  const earliest = engReviewEarliestDue(stateMap);
-  if (earliest && /^\d{4}-\d{2}-\d{2}$/.test(earliest)) return earliest.replace(/-/g, "");
   return ENG_REVIEW_DUE_DEFAULT;
 }
 function engReviewDueDateKey(stateMap) {
@@ -1961,6 +1974,22 @@ function engReviewDueInfo(stateMap, today) {
   else if (daysLeft <= 4) { tier = "warn"; badge = "⚠️ D-" + daysLeft + " · " + dueLabel + "까지"; }
   else { tier = "calm"; badge = "D-" + daysLeft + " · " + dueLabel + "까지"; }
   return { due: due, dueDate: dueDate, dueLabel: dueLabel, daysLeft: daysLeft, done: done, total: total, allDone: allDone, tier: tier, badge: badge };
+}
+// ---- v3.7.7: 영어 리뷰 화면 표시용 집계 — 진행 중(미완료 · 기한 지나도 표시) / 기한 안 지난 완료(접힘 보관) / 기한 지난 완료(화면 숨김 · chk_eng_* 키와 포인트는 그대로!) ----
+function engReviewDisplaySplit(stateMap, today) {
+  const s = stateMap || {};
+  const day = (today && /^\d{4}-\d{2}-\d{2}$/.test(String(today))) ? String(today) : todayKey();
+  const out = { total: ENG_CHECKS.length, pending: [], doneVisible: [], hiddenDone: 0, done: 0 };
+  for (let i = 0; i < ENG_CHECKS.length; i++) {
+    const c = ENG_CHECKS[i];
+    if (!c) continue;
+    const isDone = String(s[c.id]) === "1";
+    if (isDone) out.done++;
+    if (!isDone) out.pending.push(c);
+    else if (c.due && String(c.due) < day) out.hiddenDone++;
+    else out.doneVisible.push(c);
+  }
+  return out;
 }
 // ---- v3.1: 7권 고르게 라운드 로빈 출제 풀 + Instant Mixed (card · quiz · spell · sent · gram) ----
 function _rrShuffle(a) {
@@ -2985,7 +3014,7 @@ function el(tag, attrs, children) {
 const sync = { state: "local", busy: false, again: false, timer: null, lastError: "", lastAt: 0, lastTry: 0 };
 let syncIntervalId = null;
 let bootDone = false;
-const state = { tab: "summary", walletAmount: 0, walletDate: "", walletMemo: "", pGtDuePick: "", pGtDueCustom: "", ledgerShown: 200 };
+const state = { tab: "summary", walletAmount: 0, walletDate: "", walletMemo: "", pGtDuePick: "", pGtDueCustom: "", ledgerShown: 200, booksDoneOpen: false };
 
 function cfgApi() { return (lsGet(CFG.api) || "").trim(); }
 function cfgKey() { return lsGet(CFG.key) || ""; }
@@ -3723,7 +3752,7 @@ function saveBalanceSettings() {
     cfg_r_epic1: 5, cfg_r_epic2: 5, cfg_r_epic3: 5, cfg_r_hanja: 5, cfg_r_guk: 10, cfg_r_math: 10, cfg_r_eng: 25,
     cfg_e_quiz: 1, cfg_e_spell: 2, cfg_e_sent: 2, cfg_e_gram: 2, cfg_eng_chk: 1,
     cfg_book: 20, cfg_book_max: 5, cfg_comic: 5, cfg_comic_max: 1, cfg_love: 5, cfg_love_max: 2, cfg_dad: 5, cfg_dad_max: 2,
-    cfg_m_easy: 1, cfg_m_mid: 2, cfg_m_hard: 3, cfg_m_cap: 30, cfg_wp_pts: 5, cfg_wp_max: 4, cfg_e_cap: 30,
+    cfg_m_easy: 1, cfg_m_mid: 2, cfg_m_hard: 3, cfg_m_cap: 30, cfg_wp_pts: 5, cfg_wp_max: 4, cfg_e_cap: 30, cfg_hj_cap: 10,
     cfg_att: 10, cfg_neg_dia_step: 500
   };
   let n = 0;
@@ -3950,6 +3979,31 @@ function deleteCustomTask(id) {
 }
 
 /* ----- 렌더링 ----- */
+// v3.7.7: 맨 위 3줄 요약 미니 대시보드 — 스크롤 없이 영어 리뷰 · 한자 · 수학 숙제 한눈에
+function buildParentQuickSummary() {
+  const st = readLocalFlags();
+  const today = todayKey();
+  const sp = engReviewDisplaySplit(st, today);
+  const dueE = engReviewEarliestDue(st);
+  const dueLbl = (dueE && /^\d{4}-\d{2}-\d{2}$/.test(dueE)) ? ("~" + Number(dueE.slice(5, 7)) + "/" + Number(dueE.slice(8, 10))) : "";
+  const engTxt = sp.pending.length > 0 ? ("진행 중 " + sp.pending.length + "개" + (dueLbl ? " (" + dueLbl + "까지)" : "")) : "✅ 완료!";
+  const hj = hanjaMasteryProgress(st);
+  const hjPts = hanjaPointsToday(st, today);
+  const hjCap = hanjaDailyCap(st);
+  const gt = calcGitanGoal(st, today);
+  const mathTxt = gt ? (gt.complete ? (gt.done + "/" + gt.total + "쪽 · ✅ 완주!") : (gt.done + "/" + gt.total + "쪽 · ~" + gt.dueLabel + "까지")) : "목표 없음";
+  const row = function (id, label, txt, ok) {
+    return el("div", { class: "quick-row" + (ok ? " ok" : ""), id: id }, [
+      el("span", { class: "quick-label", text: label }),
+      el("span", { class: "quick-val", text: txt })
+    ]);
+  };
+  return el("section", { class: "card quick-summary", id: "parentQuickSummary" }, [
+    row("quickEngReview", "📖 영어 리뷰", engTxt, sp.pending.length === 0),
+    row("quickHanja", "🈶 한자", "마스터 " + hj.done + "/" + hj.total + " · 오늘 " + hjPts + "/" + hjCap + "P", hj.allMastered),
+    row("quickMath", "🔢 수학 숙제", mathTxt, !!(gt && gt.complete))
+  ]);
+}
 function renderHeader() {
   return el("div", { class: "hdr" }, [
     el("h1", { text: "Sean Board · 엄마 관리" }),
@@ -4113,7 +4167,10 @@ function buildManage() {
     el("div", { class: "muted", text: "오늘 연산: " + tally.solved + "문제 · 정답 " + tally.correct + " · +" + mgpToday + "P / 상한 " + mathDailyCap(st) + "P (1문제 쉬움 +" + mathPointsForLevel("easy", st) + "P · 보통 +" + mathPointsForLevel("normal", st) + "P · 도전 +" + mathPointsForLevel("hard", st) + "P)" }),
     el("div", { class: "muted", text: "오늘 문장제 도전!: " + wpTally.solved + "문제 · 맞힘 " + wpTally.correct + " · +" + wgpToday + "P / 상한 " + wordProblemDailyCap(st) + "P (" + wordProblemPts(st) + "P × " + wordProblemMax(st) + "문제)" }),
     el("div", { class: "muted", text: "오늘 영어 퀴즈: +" + _intVal(st["egp_" + today]) + "P / 상한 " + englishDailyCap(st) + "P (뜻 퀴즈/단어 카드 +1P(2개당) · 스펠링 +" + englishQuizPts(st, "spell") + "P · 문장 +" + englishQuizPts(st, "sentence") + "P · 문법 +" + englishQuizPts(st, "gram") + "P)" }),
-    el("div", { class: "muted", text: "이번 주 영어 리뷰: " + engReviewDoneCount(st) + "/" + ENG_REVIEW_TOTAL + " 완료 · 항목당 +" + engReviewPts(st) + "P · " + engReviewDueInfo(st, today).badge }),
+    (function () {
+      const sp = engReviewDisplaySplit(st, today);
+      return el("div", { class: "muted", id: "parentEngReviewLine", text: "이번 주 영어 리뷰: 완료 " + sp.done + "/" + sp.total + " · 남은 " + sp.pending.length + "개" + (sp.hiddenDone > 0 ? " · 지난 완료 " + sp.hiddenDone + "개 숨김(포인트 유지)" : "") + " · 항목당 +" + engReviewPts(st) + "P · " + engReviewDueInfo(st, today).badge });
+    })(),
     el("div", { class: "muted", text: "보너스 오늘: 줄글책 " + bonusCount(st, "book", today) + "/" + bonusLimit("book", st) + "회 (+" + bonusPts(st, "book") + "P) · 만화책 " + bonusCount(st, "comic", today) + "/" + bonusLimit("comic", st) + "회 (+" + bonusPts(st, "comic") + "P) · ❤️ 엄마 사랑해 " + bonusCount(st, "love", today) + "/" + bonusLimit("love", st) + "회 (+" + bonusPts(st, "love") + "P) · 💙 아빠 사랑해 " + bonusCount(st, "dad", today) + "/" + bonusLimit("dad", st) + "회 (+" + bonusPts(st, "dad") + "P) · 오늘 상자 " + (boxParsedToday ? (boxParsedToday.active ? "+" + boxParsedToday.amt + "P" : "+" + boxParsedToday.amt + "P 회수됨(체크 풀림 · 다시 채우면 복구)") : "미오픈") }),
     (function () {
       const dr = parseDrawValue(st["draw_" + today]);
@@ -4695,6 +4752,7 @@ function buildManage() {
     { key: "cfg_wp_pts", label: "문장제 문제당 포인트(P)", def: 5 },
     { key: "cfg_wp_max", label: "문장제 하루 최대 문제 수", def: 4 },
     { key: "cfg_e_cap", label: "영어 일일 상한(P)", def: 30 },
+    { key: "cfg_hj_cap", label: "한자 일일 상한(P)", def: 10 },
     { key: "cfg_neg_dia_step", label: "마이너스 상계 기준(P, 100 이상)", def: 500 }
   ];
   const balanceCard = el("section", { class: "card" }, [
@@ -4761,20 +4819,36 @@ function buildManage() {
   const ebWeekly = getEngBook(st);
   const goalNow = getMasteryGoal(st);
   const dueInfo = engReviewDueInfo(st, today);
-  const bookRows = BOOKS.map(function (b) {
+  const engSp = engReviewDisplaySplit(st, today);
+  const allBookRows = BOOKS.map(function (b) {
     const bp = bookProgress(st, b.id);
     const pct = bp.total ? Math.round((bp.done / bp.total) * 100) : 0;
     const isWeek = b.id === ebWeekly;
-    return el("div", { class: "book-row" + (isWeek ? " week" : ""), "data-book": b.id }, [
-      el("div", { class: "book-row-head" }, [
-        el("span", { class: "book-row-name", text: b.name + " · " + b.sub }),
-        isWeek ? el("span", { class: "badge used", text: "이번 주" })
-          : el("button", { class: "mini-btn ok", "data-eng-book": b.id, text: "이번 주 책으로 지정", onclick: (function (id) { return function () { setEngBook(id); }; })(b.id) })
-      ]),
-      el("div", { class: "book-bar" }, [el("div", { class: "book-bar-fill", style: "width:" + pct + "%" })]),
-      el("div", { class: "book-row-meta", text: "마스터 " + bp.done + "/" + bp.total + " · 단어 " + bp.words.done + "/" + bp.words.total + " · 문장 " + bp.sentences.done + "/" + bp.sentences.total + " · 문법 " + bp.grammar.done + "/" + bp.grammar.total })
-    ]);
+    const doneBook = bp.total > 0 && bp.done >= bp.total;
+    return {
+      id: b.id, isWeek: isWeek, doneBook: doneBook,
+      node: el("div", { class: "book-row" + (isWeek ? " week" : "") + (doneBook ? " done-book" : ""), "data-book": b.id }, [
+        el("div", { class: "book-row-head" }, [
+          el("span", { class: "book-row-name", text: b.name + " · " + b.sub }),
+          isWeek ? el("span", { class: "badge used", text: "이번 주" })
+            : el("button", { class: "mini-btn ok", "data-eng-book": b.id, text: "이번 주 책으로 지정", onclick: (function (id) { return function () { setEngBook(id); }; })(b.id) })
+        ]),
+        el("div", { class: "book-bar" }, [el("div", { class: "book-bar-fill", style: "width:" + pct + "%" })]),
+        el("div", { class: "book-row-meta", text: "마스터 " + bp.done + "/" + bp.total + " · 단어 " + bp.words.done + "/" + bp.words.total + " · 문장 " + bp.sentences.done + "/" + bp.sentences.total + " · 문법 " + bp.grammar.done + "/" + bp.grammar.total })
+      ])
+    };
   });
+  // v3.7.7: 이번 주 책 또는 미완료 책만 위에 펼침 · 100% 마스터 완료한 책(이번 주 아님)은 아래 접힘으로 이동 (em_ 기록 100% 보존 · 펼쳐서 재확인·이번 주 책 지정 가능)
+  const bookRows = allBookRows.filter(function (r) { return r.isWeek || !r.doneBook; }).map(function (r) { return r.node; });
+  const bookDoneRows = allBookRows.filter(function (r) { return !r.isWeek && r.doneBook; }).map(function (r) { return r.node; });
+  const booksDoneFold = bookDoneRows.length > 0 ? el("details", {
+    class: "book-done-fold", id: "parentBooksDoneFold",
+    ontoggle: function (ev) { state.booksDoneOpen = !!(ev && ev.target && ev.target.open); },
+    open: !!state.booksDoneOpen
+  }, [
+    el("summary", { class: "book-done-summary", text: "✅ 마스터 완료한 책 " + bookDoneRows.length + "권 보기 ▾" }),
+    el("div", { class: "book-list book-done-list", id: "parentBooksDoneList" }, bookDoneRows)
+  ]) : null;
   const engBookCard = el("section", { class: "card", id: "engBookCard" }, [
     el("h2", { class: "card-title" }, ["📚 이번 주 영어 책 (1주 1권)", el("small", { text: "이번 주: " + bookShortName(ebWeekly) })]),
     !BOOKS_LOADED ? el("p", { class: "muted", id: "parentDataLoading", text: "문제 데이터를 다시 불러오고 있어요 — 잠시 후 자동으로 새로 그려져요." }) : null,
@@ -4783,17 +4857,19 @@ function buildManage() {
       el("button", { class: "btn " + (goalNow === 3 ? "btn-warn" : "btn-secondary"), id: "goalStrictBtn", style: "flex:1", text: "🔍 꼼꼼 모드 (3회)", onclick: function () { setMasteryGoal(3); } })
     ]),
     el("p", { class: "muted", text: (goalNow === 1 ? "지금은 ⚡ 빠른 복습 모드 — 1번 맞히면 통과! 밀린 책 빨리 털기용이에요. 나중에 🔍 꼼꼼 모드로 바꿔도 em_ 기록은 그대로 이어져요." : "지금은 " + (goalNow === 3 ? "🔍 꼼꼼 모드" : "기준 " + goalNow + "회") + " — " + goalNow + "번 맞혀야 마스터! 1번 맞힌 항목은 퀴즈에 계속 나와요.") + " · 영어·한자 공통 기준이에요 (한자 탭 em_hj_ 도 같은 기준)." }),
-    el("div", { class: "book-list" }, bookRows),
-    el("h3", { class: "dia-subtitle", text: "영어 리뷰 마감일 (cfg_eng_due · 없으면 미완료 리뷰의 가장 빠른 due)" }),
+    el("div", { class: "book-list", id: "parentBooksOpenList" }, bookRows),
+    booksDoneFold,
+    el("h3", { class: "dia-subtitle", text: "영어 리뷰 마감일 (미완료 리뷰에 개별 due가 있으면 그 날짜 우선 · 없으면 여기 날짜)" }),
     el("div", { class: "row" }, [
       el("input", { id: "engDueInput", type: "date", value: engReviewDueDateKey(st), style: "flex:1" }),
       el("button", { class: "btn btn-primary", id: "engDueSaveBtn", text: "저장", onclick: function () { const i = document.getElementById("engDueInput"); saveEngDue(i ? i.value : ""); } })
     ]),
     el("div", { class: "stat-line" }, [
-      el("span", { class: "eng-due-badge " + dueInfo.tier, text: dueInfo.badge }),
-      el("span", { class: "stat-chip", text: "영어 리뷰 " + dueInfo.done + "/" + dueInfo.total + " 완료" })
+      el("span", { class: "eng-due-badge " + dueInfo.tier, id: "parentEngDueBadge", text: dueInfo.badge }),
+      el("span", { class: "stat-chip", id: "parentEngDoneChip", text: "영어 리뷰 진행 중 " + engSp.pending.length + "개 · 완료 " + engSp.done + "/" + engSp.total }),
+      engSp.hiddenDone > 0 ? el("span", { class: "stat-chip warn", id: "parentEngHiddenChip", text: "지난 완료 " + engSp.hiddenDone + "개 숨김 · 포인트 유지" }) : null
     ]),
-    el("p", { class: "muted", text: "아이 화면 오늘 탭의 이번 주 영어 리뷰 마감일 — 미완료가 남으면 D-4부터 주황·빨간 경고, 지나면 진한 빨강으로 바뀌어요." })
+    el("p", { class: "muted", text: "아이 화면 오늘 탭의 이번 주 영어 리뷰 마감일 — 미완료 리뷰에 개별 due가 있으면 그 날짜를 우선해요. 완료했지만 기한이 지난 리뷰는 화면에서 자동 숨김(포인트는 유지) · 미완료가 남으면 D-4부터 주황·빨간 경고, 지나면 진한 빨강으로 바뀌어요." })
   ]);
 
   const negSummary = negAlertNode("Summary");
@@ -4833,6 +4909,7 @@ function render() {
   root.replaceChildren();
   root.appendChild(renderHeader());
   root.appendChild(renderTabsRow());
+  if (state.tab !== "preview") root.appendChild(buildParentQuickSummary());
   if (state.tab === "preview") root.appendChild(buildPreviewPane());
   else root.appendChild(buildManage());
   updateSyncBadge();

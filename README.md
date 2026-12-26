@@ -3,6 +3,21 @@
 맑은 하늘색 교실 자석 보드 스타일의 **한 화면 공부판** 웹앱입니다.
 피클 앱 없이 아이 폰 · 엄마 폰의 브라우저에서 똑같이 쓸 수 있고, Google 스프레드시트와 선택적으로 동기화됩니다.
 
+> **v3.7.7 (2026-12-26)** — 🧹 영어 리뷰 정리(진행 중만 펼침 · 완료는 접힘 · 기한 지난 완료 숨김) + 🈶 한자 Instant Mixed 같은 한자 연속 버그 수정:
+> - **`오늘` 탭 영어 리뷰 목록 — 진행 중만 펼침 · 완료는 `✅ 완료된 리뷰 N개 보기 ▾` 접힘 보관**: `#engReviewList` 에는 미완료 항목만 바로 보이고(새 `C4` 4개 `~1/2까지`), 완료 항목은 `#engReviewDoneFold` (`<details>` · 기본 닫힘 · `state.engDoneFoldOpen` 유지) 안에서 다시 확인/해제 가능. 접힘에 보일 항목이 0개면 `#engReviewDoneFold` 자체를 렌더링하지 않아요. 진행 중 항목이 0개(전체 완료)면 기존처럼 카테고리 전체가 맨 아래 `✅ 완료한 과제 보기` 접힘으로 이동.
+> - **완료 + 기한 지남(`done && due < today`)은 화면에서 자동 숨김 — `chk_eng_*` 키와 포인트(`calcPoints` · `engReviewDoneCount`)는 절대 삭제/변경하지 않아 포인트는 그대로 유지!** 미완료는 기한이 지나도 상단 진행 중 목록에 계속 표시(빨간 경고 유지). 화면 숨김은 표시 규칙일 뿐이라 `chk_eng_*` 시트 동기화·포인트 합산은 그대로예요.
+> - **상단 배지**: `진행 중 4개 · 8/12 완료` (전체 완료면 `12/12 완료 ✓`) — 새 4개 남았고 지난 8개는 끝났다가 한눈에 보여요.
+> - **`parent.html` 하드코딩 `ENG_REVIEW_TOTAL`(=8) 버그 수정**: 요약 줄이 `engReviewTotalCount()` 기준 `완료 8/12 · 남은 4개`로 정확히 표시되고, 기한 지난 완료가 숨겨져 있을 때만 `· 지난 완료 H개 숨김(포인트 유지)` 를 덧붙여요. 이번 주 영어 책 카드의 마감일 배지·진행 칩도 `진행 중 N개 · 완료 K/M` + 숨김 칩으로 통일.
+> - **`parent.html` 영어 책 목록 — 100% 마스터 완료한 책 자동 접기**: 이번 주 책(`isWeek`) 또는 미완료 책만 위에 펼쳐 두고, 100% 마스터 완료한 책(이번 주 책 아님)은 `✅ 마스터 완료한 책 N권 보기 ▾` (`#parentBooksDoneFold` · `<details>` · 기본 닫힘 · `state.booksDoneOpen` 유지) 안으로 이동 — 펼쳐서 언제든 재확인·`이번 주 책으로 지정` 가능(`em_` 기록 100% 보존 · 완료한 책 0권이면 fold 미렌더링).
+> - **영어 리뷰 마감일(`getEngReviewDue`) 우선순위**: `data/reviews.json` 미완료 항목에 개별 `due` 가 있으면 그중 가장 빠른 날짜를 우선 사용하고, 없을 때만 시트 `cfg_eng_due` → 기본값(`20270101`) 순서로 fallback (시트에 옛 `cfg_eng_due=20270101` 이 남아 있어도 8개 완료 + C4 4개 미완료 상태면 `D-7 · 1/2까지`로 정확히 표시). `parent.html` 설명 문구도 `영어 리뷰 마감일 (미완료 리뷰에 개별 due가 있으면 그 날짜 우선 · 없으면 여기 날짜)` 로 갱신.
+> - **🈶 한자 Instant Mixed 버그 수정**: `buildHanjaMixedQueue()` 가 세 모드(`card` · `read` · `pick`)에 같은 `base` 배열을 공유해 같은 한자가 3번 연속(`犬 카드 → 犬 훈·음 → 犬 찾기`) 나오던 문제 → 모드별 독립 셔플(`shuffle(base.slice())`) + 직전 한자(`lastCharId`)와 같은 `id` 가 연달아 나오지 않게 스왑해 연속 동일 `id` 0건 보장.
+> - **🈶 한자 카드 앞면 스포일러 제거 (`hanjaCardView` · 일반·무한모드 `hj_card` 공통)**: 앞면에는 급수/출처(`B-2집 5호`) + 큰 한자 + `눌러서 훈·음 보기`만, 예시 한자어(`예: 차도, 자전거, 자동차, 기차, 인력거`)·기억 힘트(`tip`)는 뒤집은 뒷면(`#hjCardBack`)에만 표시.
+> - **한자 메뉴 상단 `← 섞어 풀기` 버튼 (`#hjMenuBackMixedBtn`)**: `한자 카드 ▾`로 메뉴에 들어가면 바로 돌아갈 수 있도록 메뉴 맨 위에 `← 섞어 풀기` 추가 (`hjClearAutoTimer()` + `startHanjaMixed()`).
+> - **`parent.html` 맨 위 3줄 요약 미니 대시보드 (`#parentQuickSummary`)**: 헤더·탭 바로 아래 작은 카드에 ① 영어 리뷰: `진행 중 N개 (~M/D까지)` (모두 끝났으면 `✅ 완료!`) ② 한자: `마스터 done/total · 오늘 hjp/cap P` ③ 수학 숙제: `gt_done/gt_goal쪽 (~M/D까지)` (완료 시 `✅ 완주!`, 목표 없으면 `목표 없음`).
+> - **🔥 무한모드(올클리어 열공 보너스) = 4탭(`오늘` · `영어` · `수학` · `한자`) 모두 완료 시 오픈**: `isAllClearToday(stateMap, today)` 에 `hanjaRemainingToday(s, day) === 0` 추가 (`cfg_hj_cap === 0`이면 자연 통과). 안내 문구도 `오늘 4탭(오늘 · 영어 · 수학 · 한자)을 모두 완료하면 🔥 무한모드가 열려요!` / `4탭 모두 완료하면 🔥 무한 보너스 타임!` 로 갱신(`3탭` 잔존 0).
+> - **`parent.html` 밸런스 설정에 `한자 일일 상한(P)` 입력 칸 추가 (`cfg_hj_cap`, 기본 10)**: `cfg_e_cap` 바로 아래에 배치 · `saveBalanceSettings` 가 `cfg_hj_cap` 도 저장 → `hanjaDailyCap(st)` 에 바로 반영(예: `5` 로 바꾸면 하루 한자 상한 5P). `cfg_hj_cap`·`cfg_m_cap`·`cfg_e_cap`·`cfg_wp_max` 기본값(10/30/30/4)은 그대로 유지.
+> - `apps-script/Code.gs` · `manifest.json` · `quotes.js` · `data/*.json` 변경 0 · 공유 블록 10종(`POINTS·TASKS·ENGLISH·HANJA·GITAN·DIAMOND·ACHIEVE·MERGE·LEVEL·DRAW`) 바이트 동일 · `FLAG_PREFIXES` 변경 0 · `calcPoints` 보존 · light-mode only · 개인정보 추가 0.
+>
 > **v3.7.6 (2026-12-26)** — 🈶 **한자 탭 = 영어 쌍둥이 (Instant Mixed · 한자 카드 2장당 +1P 콤보 · 정답 후 2300ms 자동 전환)** (사용자 요청: "한자 출제도 섞어서 영어처럼 해주고 / 읽기는 2개에 1포줘 / 영어랑 비슷하게해줘 / 영어랑 똑같이해줘 맞춘 후 자동넘어가는것도 구현해주고"):
 > - **한자 탭 기본 진입 = Instant Mixed (`state.hjView = "mixed"`)**: `한자` 탭을 누르면 메뉴 없이 바로 **한자 카드 · 훈·음 맞추기 · 한자 찾기** 3종이 10자씩 골고루 섞여 시작(`buildHanjaMixedQueue` — 30문제: 카드 10 · 훈음 10 · 찾기 10 · 미마스터→복습 `hanjaTabPool` · 라운드 로빈 · 시작 모드는 랜덤).
 > - **영어 `renderMixedTop` 쌍둥이 상단 바 `renderHanjaMixedTop`** — 같은 CSS(`mix-top` · `mix-top-left` · `mix-master` · `book-mode-pill` · `mix-mode-badge` · `mix-menu-btn` · `mix-combo`) 그대로 재사용: **`한자 마스터 N/10`** · **`⚡ 1회 통과` / `🔍 N회`** · 모드 배지 **`한자 카드 +1P(2개당)` / `훈·음 맞추기 +1P` / `한자 찾기 +1P`** · 오른쪽 위 **`한자 카드 ▾`**(`#hjMenuBtn`) → 기존 한자 메뉴(4모드 + 📦 한자 보따리 + 예정 士·己) · **`mix-combo` 배지 `+1P 콤보 0/2` / `1/2` / `2/2 팡! +1P!`**.

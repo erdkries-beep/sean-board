@@ -1145,6 +1145,7 @@ html, body {
 .hj-char-flip { display: flex; flex-direction: column; gap: 4px; align-items: center; }
 .hj-hun { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 21px; color: var(--ink); text-align: center; }
 .hj-tip { font-size: 13px; font-weight: 700; color: var(--ink-muted); text-align: center; word-break: keep-all; }
+.hj-ex { font-size: 13px; font-weight: 800; color: #1B4F9C; text-align: center; word-break: keep-all; }   /* v3.7.7: 예시 한자어는 카드 뒷면에만 (앞면 발음 스포일러 제거) */
 .hj-choice-char { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 30px; text-align: center; }
 #hanjaMenuCard > .btn { flex: 0 0 auto; }
 #hanjaNoteView > .hj-note { flex: 0 0 auto; }
@@ -1303,6 +1304,13 @@ html, body {
 .done-cats-body { display: flex; flex-direction: column; gap: 8px; }
 .done-cat-block { display: flex; flex-direction: column; gap: 8px; }
 .done-cat-block + .done-cat-block { border-top: 1px dashed var(--line); padding-top: 8px; }
+/* ===== v3.7.7: 영어 리뷰 — 진행 중만 펼침 · 완료된 리뷰는 접힘 보관 · 기한 지난 완료는 화면 숨김 ===== */
+.eng-done-fold { flex-shrink: 0; border: 2px solid var(--line); border-radius: 14px; background: var(--card-soft); padding: 0 10px 8px; }
+.eng-done-fold > summary { cursor: pointer; padding: 8px 2px; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 13px; color: var(--ink-muted); list-style: none; text-align: center; }
+.eng-done-fold > summary::-webkit-details-marker { display: none; }
+.eng-done-fold[open] > summary { color: var(--ink); border-bottom: 1px dashed var(--line); margin-bottom: 6px; }
+.eng-done-list { gap: 6px; }
+.eng-hidden-note { text-align: center; font-size: 11.5px; font-weight: 700; color: var(--ink-muted); padding: 6px 4px; }
 .shop-card.custom-coupon { border-color: #C5B3F5; }
 /* ===== v3.3: 인생 성장 RPG — 슬림 XP 바 · 스포일러 방지 성장 지도 · 레벨업/진학 팝업 ===== */
 .xp-bar-btn { flex-shrink: 0; width: 100%; min-width: 0; display: flex; flex-direction: column; gap: 5px; padding: 7px 10px 8px; border: 2px solid #FFD43B; border-radius: 14px; background: linear-gradient(135deg, #FFF9E6 0%, #EAF5FF 100%); color: #12335C; font-family: inherit; text-align: left; cursor: pointer; box-shadow: 0 2px 0 #E0A800; }
@@ -3075,14 +3083,15 @@ function engItemInfo(id) {
 const ENG_REVIEW_TOTAL = 8;
 const ENG_REVIEW_DUE_DEFAULT = "20270101";
 function getEngReviewDue(stateMap) {
+  // v3.7.7: reviews.json 미완료 항목 중 가장 빠른 due 가 있으면 그 날짜를 우선 (시트의 옛 cfg_eng_due 보다 우선!)
+  const earliest = engReviewEarliestDue(stateMap);
+  if (earliest && /^\d{4}-\d{2}-\d{2}$/.test(earliest)) return earliest.replace(/-/g, "");
+  // 미완료 항목에 due 가 하나도 없을 때만 시트 값 cfg_eng_due → 기본값 순서로 fallback
   const raw = String(stateMap && stateMap["cfg_eng_due"] !== undefined && stateMap["cfg_eng_due"] !== null ? stateMap["cfg_eng_due"] : "").replace(/[^0-9]/g, "").slice(0, 8);
   if (/^\d{8}$/.test(raw)) {
     const m = parseInt(raw.slice(4, 6), 10), d = parseInt(raw.slice(6, 8), 10);
     if (m >= 1 && m <= 12 && d >= 1 && d <= 31) return raw;
   }
-  // v3.7.5: 시트 값 cfg_eng_due 가 없으면 reviews.json 미완료 항목의 가장 빠른 due 를 fallback 으로
-  const earliest = engReviewEarliestDue(stateMap);
-  if (earliest && /^\d{4}-\d{2}-\d{2}$/.test(earliest)) return earliest.replace(/-/g, "");
   return ENG_REVIEW_DUE_DEFAULT;
 }
 function engReviewDueDateKey(stateMap) {
@@ -3112,6 +3121,22 @@ function engReviewDueInfo(stateMap, today) {
   else if (daysLeft <= 4) { tier = "warn"; badge = "⚠️ D-" + daysLeft + " · " + dueLabel + "까지"; }
   else { tier = "calm"; badge = "D-" + daysLeft + " · " + dueLabel + "까지"; }
   return { due: due, dueDate: dueDate, dueLabel: dueLabel, daysLeft: daysLeft, done: done, total: total, allDone: allDone, tier: tier, badge: badge };
+}
+// ---- v3.7.7: 영어 리뷰 화면 표시용 집계 — 진행 중(미완료 · 기한 지나도 표시) / 기한 안 지난 완료(접힘 보관) / 기한 지난 완료(화면 숨김 · chk_eng_* 키와 포인트는 그대로!) ----
+function engReviewDisplaySplit(stateMap, today) {
+  const s = stateMap || {};
+  const day = (today && /^\d{4}-\d{2}-\d{2}$/.test(String(today))) ? String(today) : todayKey();
+  const out = { total: ENG_CHECKS.length, pending: [], doneVisible: [], hiddenDone: 0, done: 0 };
+  for (let i = 0; i < ENG_CHECKS.length; i++) {
+    const c = ENG_CHECKS[i];
+    if (!c) continue;
+    const isDone = String(s[c.id]) === "1";
+    if (isDone) out.done++;
+    if (!isDone) out.pending.push(c);
+    else if (c.due && String(c.due) < day) out.hiddenDone++;
+    else out.doneVisible.push(c);
+  }
+  return out;
 }
 // ---- v3.1: 7권 고르게 라운드 로빈 출제 풀 + Instant Mixed (card · quiz · spell · sent · gram) ----
 function _rrShuffle(a) {
@@ -3430,21 +3455,61 @@ function buildHanjaMixedQueue(stateMap) {
   const start = Math.floor(Math.random() * HJ_MIXED_MODES.length);
   const order = [];
   for (let i = 0; i < HJ_MIXED_MODES.length; i++) order.push(HJ_MIXED_MODES[(start + i) % HJ_MIXED_MODES.length]);
+  // v3.7.7: 모드별로 각자 독립 셔플한 풀 — 기존에는 세 모드가 같은 base 배열을 공유해서 犬 카드 → 犬 훈·음 → 犬 찾기처럼 같은 한자가 3번 연속 나왔어요!
+  const pools = {};
+  for (let i = 0; i < order.length; i++) pools[order[i]] = shuffle(base.slice());
   const idx = {};
   for (let i = 0; i < order.length; i++) idx[order[i]] = 0;
   const out = [];
   let chars = 0;
   let ni = 0;
+  let lastCharId = "";   // v3.7.7: 직전 한자와 같은 id 가 연달아 나오지 않게
   let any = true;
   while (any) {
     any = false;
     for (let k = 0; k < order.length; k++) {
       const m = order[k];
-      if (idx[m] < base.length) {
-        out.push({ type: "char", id: base[idx[m]++].id, mode: m });
+      const pool = pools[m];
+      if (idx[m] < pool.length) {
+        // v3.7.7: 뽑을 자리가 직전 한자와 같으면 아직 안 쓴 뒤쪽 자리 중 다른 한자와 스왑 (base.length > 1)
+        if (base.length > 1 && pool[idx[m]].id === lastCharId) {
+          for (let j = idx[m] + 1; j < pool.length; j++) {
+            if (pool[j].id !== lastCharId) { const t = pool[idx[m]]; pool[idx[m]] = pool[j]; pool[j] = t; break; }
+          }
+        }
+        const pick = pool[idx[m]++];
+        out.push({ type: "char", id: pick.id, mode: m });
+        lastCharId = pick.id;
         chars++;
         any = true;
         if (notes.length && allM && chars % HJ_NOTE_EVERY === 0) { out.push({ type: "note", noteId: notes[ni % notes.length].id }); ni++; }
+      }
+    }
+  }
+  // v3.7.7: 그래도 직전 한자와 같은 한자가 이어지면(그 모드의 마지막 자리) 같은 모드의 다른 자리와 바꿔 연속 중복 0건 보장
+  //   (같은 모드끼리 바꾸므로 모드별 한자 10자 구성은 그대로 · 보따리 카드는 건너뛰고 한자 기준)
+  if (base.length > 1) {
+    const prevCharIdx = function (i) { let p = i - 1; while (p >= 0 && out[p].type !== "char") p--; return p; };
+    const nextCharIdx = function (i) { let q = i + 1; while (q < out.length && out[q].type !== "char") q++; return q < out.length ? q : -1; };
+    for (let i = 1; i < out.length; i++) {
+      if (out[i].type !== "char") continue;
+      const pi = prevCharIdx(i);
+      if (pi < 0 || out[pi].id !== out[i].id) continue;
+      const cands = [];
+      for (let j = i + 1; j < out.length; j++) if (out[j].type === "char" && out[j].mode === out[i].mode) cands.push(j);
+      for (let j = 0; j < i; j++) if (out[j].type === "char" && out[j].mode === out[i].mode) cands.push(j);
+      for (let c = 0; c < cands.length; c++) {
+        const j = cands[c];
+        if (out[j].id === out[i].id) continue;   // 같은 한자끼리는 바꿔도 그대로
+        const ni = nextCharIdx(i), pj = prevCharIdx(j), nj = nextCharIdx(j);
+        if (out[j].id === out[pi].id) continue;
+        if (ni >= 0 && ni !== j && out[ni].id === out[j].id) continue;
+        if (pj >= 0 && pj !== i && out[pj].id === out[i].id) continue;
+        if (nj >= 0 && nj !== i && out[nj].id === out[i].id) continue;
+        const a = out[i], b = out[j];
+        out[i] = { type: "char", id: b.id, mode: a.mode };
+        out[j] = { type: "char", id: a.id, mode: b.mode };
+        break;
       }
     }
   }
@@ -3627,6 +3692,9 @@ function renderHanjaMenu() {
   const upTxt = upcoming.length ? ("B단계 2집 이번 주 예정: " + upcoming.map(function (u) { return u.char + " (" + (u.label || "") + ")"; }).join(" · ")) : "";
   const notes = hanjaNotesList();
   return el("div", { class: "board-card eng-menu-card", id: "hanjaMenuCard" }, [
+    el("div", { class: "row-between", id: "hjMenuTopRow" }, [
+      el("button", { class: "back-inline", id: "hjMenuBackMixedBtn", text: "← 섞어 풀기", onclick: function () { hjClearAutoTimer(); startHanjaMixed(); } })
+    ]),
     el("div", { class: "book-head" }, [
       el("div", { class: "book-title-row" }, [
         el("span", { class: "book-title", id: "hanjaMasterTxt", text: "🈶 한자 마스터 " + prog.done + " / " + prog.total }),
@@ -3705,13 +3773,14 @@ function hanjaCardView(c, inf) {
       } });
   return el("div", { class: "board-card eng-quiz-card" + (inf ? " infinite-card" : ""), id: inf ? "infiniteCard" : "hanjaCardsCard" }, top.concat([
     el("div", { class: "flash-box hj-flash", role: "button", tabindex: "0", id: "hjFlashBox", onclick: function () { state.hjCardFlip = !state.hjCardFlip; render(); } }, [
-      el("span", { class: "badge-note", text: (c.group || "한자") + (c.ex ? (" · " + c.ex) : "") }),
+      el("span", { class: "badge-note", id: "hjCardBadge", text: (c.group || "한자") }),   // v3.7.7: 앞면에는 급수/출처만 (예시 한자어는 발음 스포일러 → 뒷면에만!)
       mCnt > 0 ? el("span", { class: "master-badge" + (mastered ? " full" : ""), text: (mastered ? "🏅 마스터 " : "마스터 ") + mCnt + "/" + goal }) : null,
       el("div", { class: "hj-char", text: c.char }),
-      flip ? el("div", { class: "hj-char-flip" }, [
+      flip ? el("div", { class: "hj-char-flip", id: "hjCardBack" }, [
         el("div", { class: "hj-hun", text: (c.label || ((c.hun || "") + " " + (c.eum || ""))) }),
+        c.ex ? el("div", { class: "hj-ex", id: "hjCardEx", text: "예: " + c.ex }) : null,
         el("div", { class: "hj-tip", text: c.tip || "" })
-      ]) : el("div", { class: "flash-sub", text: "눌러서 훈·음 보기" })
+      ]) : el("div", { class: "flash-sub", id: "hjCardFrontHint", text: "눌러서 훈·음 보기" })
     ]),
     inf && state.infAward && state.infAward.reason === "same_card"
       ? el("div", { class: "feedback pass", text: "같은 한자가 이어 나와서 0P · 다음 한자로 넘어가요!" })
@@ -5329,6 +5398,7 @@ const state = {
   gtEdit: false,
   gtDuePick: "",
   doneCatsOpen: false,   // v3.2.1: ✅ 완료한 과제 보기 접이식 열림 상태 유지
+  engDoneFoldOpen: false,   // v3.7.7: ✅ 완료된 리뷰 N개 보기 접이식 열림 상태 유지 (기본 닫힘)
   preloadOpen: false,    // v3.6: ⏭ 다음 과제 미리하기 접이식 열림 상태 유지
   lvChoiceDismissed: {},  // v3.3: 닫은 진학 선택 모달은 다시 안 띄움 (성장 바의 「진학 선택하기」로 재오픈)
   // v3.1 즉석 혼합 영어 (card · quiz · spell · sent · gram)
@@ -6102,15 +6172,15 @@ function mathRemainingToday(stateMap, today) {
 }
 function navRemainLabel(rem) { return rem > 0 ? (rem + "P 남음") : "완료 ✓"; }
 
-// ===== v3.5 / v3.7.1: 🔥 올클리어 열공 보너스 타임 — 3탭 모두 '완료 ✓'(0P 남음)면 단어카드·영어·연산 1개(1문제)마다 +1P 무한 적립 =====
-//   · 조건: 오늘 과제 0P + 영어 상한 달성 + 연산·문장제 상한 달성 (자율 보너스·영어 리뷰는 빼요)
+// ===== v3.5 / v3.7.1 / v3.7.7: 🔥 올클리어 열공 보너스 타임 — 4탭(오늘 · 영어 · 수학 · 한자) 모두 '완료 ✓'(0P 남음)면 단어카드·영어·연산·한자 1개(1문제)마다 +1P 무한 적립 =====
+//   · 조건: 오늘 과제 0P + 영어 상한 달성 + 연산·문장제 상한 달성 + 한자 상한 달성 (자율 보너스·영어 리뷰는 빼요 · cfg_hj_cap=0이면 한자는 자연 통과)
 //   · 동기화 키: bp_<YYYY-MM-DD> (FLAG_PREFIXES 등록 · Sheets 안전) — 진행 카운터는 로컬 seanboard_bc_<날짜> 로만 저장 (BONUS_ALL_EVERY = 1 → 매번 0 유지)
 const BONUS_ALL_EVERY = 1;
 const BONUS_CARD_MIN_MS = 1500;
 function isAllClearToday(stateMap, today) {
   const s = stateMap || {};
   const day = (today && /^\d{4}-\d{2}-\d{2}$/.test(String(today))) ? String(today) : todayKey();
-  return todayRemainingPoints(s, day) === 0 && englishRemainingToday(s, day) === 0 && mathRemainingToday(s, day) === 0;
+  return todayRemainingPoints(s, day) === 0 && englishRemainingToday(s, day) === 0 && mathRemainingToday(s, day) === 0 && hanjaRemainingToday(s, day) === 0;
 }
 function bonusProgressKey(today) { return "seanboard_bc_" + today; }
 function bonusProgressToday(today) {
@@ -6457,7 +6527,7 @@ function renderInfiniteGuard() {
     el("div", { class: "done-box" }, [
       el("div", { style: "font-size:54px;line-height:1", text: "🔒" }),
       el("h2", { class: "done-title", text: "아직 무한모드를 열 수 없어요" }),
-      el("p", { class: "done-sub", text: "오늘 3탭(오늘 · 영어 · 수학)을 모두 완료하면 🔥 무한모드가 열려요!" }),
+      el("p", { class: "done-sub", text: "오늘 4탭(오늘 · 영어 · 수학 · 한자)을 모두 완료하면 🔥 무한모드가 열려요!" }),
       el("div", { class: "action-row", style: "width:100%" }, [
         el("button", { class: "btn btn-primary", id: "infGuardBackBtn", text: "← 오늘로", onclick: infExit })
       ])
@@ -7458,9 +7528,12 @@ function renderChecklist() {
   const engDone = engDoneCount();
   const due = engReviewDueInfo(st, today);
   const engTierCls = due.tier === "warn" ? " eng-warn" : due.tier === "urgent" ? " eng-urgent" : due.tier === "over" ? " eng-over" : "";
-  const engItems = ENG_CHECKS.map(c => ({ id: c.id, title: c.title, sub: c.sub + ((c.due && !getFlag(c.id)) ? (" · ~" + Number(c.due.slice(5, 7)) + "/" + Number(c.due.slice(8, 10)) + "까지") : ""), done: getFlag(c.id) }));   // v3.7.5: 미완료 항목에 ~MM/DD 마감 표시
-  const engSorted = engItems.filter(it => !it.done).concat(engItems.filter(it => it.done));
-  const engList = el("div", { class: "chk-list", id: "engReviewList" }, engSorted.map(it => el("button", {
+  const engItems = ENG_CHECKS.map(c => ({ id: c.id, title: c.title, sub: c.sub + ((c.due && !getFlag(c.id)) ? (" · ~" + Number(c.due.slice(5, 7)) + "/" + Number(c.due.slice(8, 10)) + "까지") : ""), done: getFlag(c.id), due: c.due || "" }));   // v3.7.5: 미완료 항목에 ~MM/DD 마감 표시
+  // v3.7.7: 진행 중(미완료)만 바로 펼침 · 완료는 기한 안 지난 것만 접힘 보관 · 완료+기한 지남은 화면에서 자동 숨김 (chk_eng_* 키·포인트는 그대로!)
+  const engPending = engItems.filter(it => !it.done);
+  const engDoneVisible = engItems.filter(it => it.done && !(it.due && it.due < today));
+  const engDoneHiddenN = engItems.length - engPending.length - engDoneVisible.length;
+  const engRow = it => el("button", {
     class: "chk-item" + (it.done ? " done" : engTierCls),
     "data-eng": it.id,
     onclick: () => {
@@ -7477,7 +7550,19 @@ function renderChecklist() {
       el("span", { class: "chk-sub", text: it.sub })
     ]),
     el("span", { class: "chk-pt", text: "+" + engPts + "P" })
-  ])));
+  ]);
+  // 진행 중 항목이 0개(전체 완료)면 카테고리 전체가 맨 아래 '✅ 완료한 과제 보기' 접힘으로 이동 → 그 안에서는 기한 안 지난 완료만 표시
+  const engList = el("div", { class: "chk-list", id: "engReviewList" }, (engPending.length ? engPending : engDoneVisible).map(engRow));
+  if (engPending.length === 0 && engDoneVisible.length === 0 && engDoneHiddenN > 0) engList.appendChild(el("div", { class: "eng-hidden-note", text: "기한이 지난 완료 " + engDoneHiddenN + "개는 화면에서 숨김 (포인트는 그대로)" }));
+  // ✅ 완료된 리뷰 N개 보기 ▾ — 기본 닫힘 details (state.engDoneFoldOpen 유지) · 보일 항목 0개면 렌더링 안 함
+  const engDoneFold = (engPending.length > 0 && engDoneVisible.length > 0) ? el("details", {
+    class: "eng-done-fold", id: "engReviewDoneFold",
+    ontoggle: function (ev) { state.engDoneFoldOpen = !!(ev && ev.target && ev.target.open); },
+    open: !!state.engDoneFoldOpen
+  }, [
+    el("summary", { class: "eng-done-summary", text: "✅ 완료된 리뷰 " + engDoneVisible.length + "개 보기 ▾" }),
+    el("div", { class: "chk-list eng-done-list", id: "engReviewDoneList" }, engDoneVisible.map(engRow))
+  ]) : null;
   function gtStart() {
     const totEl = document.getElementById("gtTotal");
     const total = parseInt(totEl ? totEl.value : "", 10);
@@ -7600,7 +7685,7 @@ function renderChecklist() {
       el("button", { class: "today-sec-count today-book-chip", id: "todayBookChip", title: "이번 주 책 열기 (영어)", onclick: () => { clearEngAutoTimer(); clearMathAutoTimer(); state.tab = "eng"; state.engView = "menu"; state.bookId = ""; render(); } }, [
         el("span", { text: "📚 " + bp.done + "/" + bp.total })
       ]),
-      el("span", { class: "today-sec-count" + (engDone >= ENG_CHECKS.length ? " ok" : ""), text: engDone + "/" + ENG_CHECKS.length + " 완료" })
+      el("span", { class: "today-sec-count" + (engPending.length === 0 ? " ok" : ""), id: "engReviewCount", text: engPending.length > 0 ? ("진행 중 " + engPending.length + "개 · " + engDone + "/" + ENG_CHECKS.length + " 완료") : (engDone + "/" + ENG_CHECKS.length + " 완료 ✓") })
     ]);
   })();
   // v3.2.1: 카테고리 전체가 완료되면 맨 아래 '✅ 완료한 과제 보기 (N)' 접이식으로 이동
@@ -7621,9 +7706,9 @@ function renderChecklist() {
   const completedCatCount = (allDailyDone ? 1 : 0) + (allEngReviewDone ? 1 : 0) + (mathCatDone ? 1 : 0);
   const dailyBlockNodes = [topRow, todayMaxTxt, renderDailyList(today), renderBonusRow(today)];
   const engNoteNode = el("div", { class: "eng-note-row", text: "교재 복습 · 마감 " + due.dueLabel + "까지 · 완료할 때마다 +" + engPts + "P" });
-  const engBlockNodes = [engHeader, engNoteNode, engList];
+  const engBlockNodes = [engHeader, engNoteNode, engList, engDoneFold].filter(Boolean);
   const nodes = [];
-  if (!isAllClearToday(st, today)) nodes.push(el("div", { class: "bonus-hint", id: "bonusHint", text: "3탭 모두 완료하면 🔥 무한 보너스 타임!" }));
+  if (!isAllClearToday(st, today)) nodes.push(el("div", { class: "bonus-hint", id: "bonusHint", text: "4탭 모두 완료하면 🔥 무한 보너스 타임!" }));
   if (gitanFormMode && !mathCatDone) {
     nodes.push(el("div", { class: "gt-wrap", id: "gitanTopCard" }, gitanSectionNodes));
   }
@@ -7667,6 +7752,7 @@ function renderChecklist() {
   if (!allEngReviewDone) {
     nodes.push(el("div", { class: "today-divider" }));
     nodes.push(engHeader, engNoteNode, engList);
+    if (engDoneFold) nodes.push(engDoneFold);
   }
   nodes.push(el("div", { class: "today-divider" }));
   // v3.2.1: 영어 풀러 가기 · 연산도전! 풀러 가기 나란히 2열
@@ -9830,7 +9916,7 @@ function render() {
   if (PREVIEW) root.appendChild(el("div", { class: "preview-bar", text: "👀 미리보기 (풀어 봐도 저장·동기화 안 돼요)" }));
   root.appendChild(renderTop());
   root.appendChild(renderTabs());
-  const bonusBarNode = renderBonusBar();   // v3.5: 🔥 올클리어 열공 보너스 타임 (3탭 모두 완료 ✓ 일 때만)
+  const bonusBarNode = renderBonusBar();   // v3.5: 🔥 올클리어 열공 보너스 타임 (4탭 모두 완료 ✓ 일 때만)
   if (bonusBarNode) root.appendChild(bonusBarNode);
 
   const stage = el("div", { class: "stage" });
