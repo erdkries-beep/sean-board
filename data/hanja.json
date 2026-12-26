@@ -7,7 +7,7 @@
       "eum": "견",
       "label": "개 견",
       "group": "B-1집 1호",
-      "ex": "애완견",
+      "ex": "충견, 애견",
       "tip": "귀와 꼬리가 있는 개 모양",
       "active": true
     },
@@ -18,7 +18,7 @@
       "eum": "우",
       "label": "소 우",
       "group": "B-1집 1호",
-      "ex": "한우, 우유",
+      "ex": "우유, 우마차",
       "tip": "뿔 달린 소 얼굴 모양",
       "active": true
     },
@@ -29,7 +29,7 @@
       "eum": "양",
       "label": "양 양",
       "group": "B-1집 1호",
-      "ex": "양털",
+      "ex": "양모, 백양",
       "tip": "둥근 뿔이 달린 양 모양",
       "active": true
     },
@@ -40,7 +40,7 @@
       "eum": "부",
       "label": "아버지 부",
       "group": "B-1집 2호",
-      "ex": "부모, 부친",
+      "ex": "부모, 부자",
       "tip": "가정을 이끄는 아버지",
       "active": true
     },
@@ -51,7 +51,7 @@
       "eum": "모",
       "label": "어머니 모",
       "group": "B-1집 2호",
-      "ex": "부모, 모친",
+      "ex": "모녀, 학부모",
       "tip": "아기를 품은 어머니",
       "active": true
     },
@@ -62,7 +62,7 @@
       "eum": "자",
       "label": "아들 자",
       "group": "B-1집 2호",
-      "ex": "자녀, 모자",
+      "ex": "자녀, 여자",
       "tip": "두 팔을 벌린 아이 모양",
       "active": true
     },
@@ -73,7 +73,7 @@
       "eum": "생",
       "label": "날 생",
       "group": "B-1집 3호",
-      "ex": "생일, 학생",
+      "ex": "생일, 선생",
       "tip": "땅에서 싹이 돋아나는 모양",
       "active": true
     },
@@ -84,7 +84,7 @@
       "eum": "심",
       "label": "마음 심",
       "group": "B-1집 3호",
-      "ex": "중심, 안심",
+      "ex": "심신, 안심",
       "tip": "하트처럼 두근거리는 마음",
       "active": true
     },
@@ -95,7 +95,7 @@
       "eum": "신",
       "label": "몸 신",
       "group": "B-1집 3호",
-      "ex": "신체, 변신",
+      "ex": "신체, 신장",
       "tip": "배가 볼록한 사람 몸 모양",
       "active": true
     },
@@ -109,14 +109,300 @@
       "ex": "차도, 자전거, 자동차, 기차, 인력거",
       "tip": "바퀴 두 개 수레 모양 · 총 7획 (소리가 거·차 두 가지!)",
       "active": true
+    },
+    {
+      "id": "hj_to",
+      "char": "土",
+      "hun": "흙",
+      "eum": "토",
+      "label": "흙 토",
+      "group": "B-2집 5호",
+      "ex": "군토, 박토",
+      "tip": "흙이 봉우리처럼 솟은 모양",
+      "active": false
+    },
+    {
+      "id": "hj_gi",
+      "char": "己",
+      "hun": "몸",
+      "eum": "기",
+      "label": "몸 기",
+      "group": "B-2집 5호",
+      "ex": "자기, 극기",
+      "tip": "실이 꼬불꼬불 감긴 모양",
+      "active": false
+    },
+    {
+      "id": "hj_ja_self",
+      "char": "自",
+      "hun": "스스로",
+      "eum": "자",
+      "label": "스스로 자",
+      "group": "B-2집 6호",
+      "ex": "자동차, 자연",
+      "tip": "사람의 코 모양 · 스스로를 가리켜요",
+      "active": false
+    },
+    {
+      "id": "hj_gong",
+      "char": "工",
+      "hun": "장인",
+      "eum": "공",
+      "label": "장인 공",
+      "group": "B-2집 6호",
+      "ex": "목공, 공장",
+      "tip": "곱자처럼 생긴 장인의 도구",
+      "active": false
+    },
+    {
+      "id": "hj_mun",
+      "char": "門",
+      "hun": "문",
+      "eum": "문",
+      "label": "문 문",
+      "group": "B-2집 6호",
+      "ex": "대문, 창문",
+      "tip": "양쪽 문짝이 달린 문 모양",
+      "active": false
+    },
+    {
+      "id": "hj_do",
+      "char": "刀",
+      "hun": "칼",
+      "eum": "도",
+      "label": "칼 도",
+      "group": "B-2집 7호",
+      "ex": "단도, 은장도",
+      "tip": "칼날이 굽은 칼 모양",
+      "active": false
+    },
+    {
+      "id": "hj_ok",
+      "char": "玉",
+      "hun": "구슬",
+      "eum": "옥",
+      "label": "구슬 옥",
+      "group": "B-2집 7호",
+      "ex": "옥자, 국옥",
+      "tip": "실로 꿴 구슬 세 개 모양",
+      "active": false
+    },
+    {
+      "id": "hj_baek",
+      "char": "白",
+      "hun": "흰",
+      "eum": "백",
+      "label": "흰 백",
+      "group": "B-2집 7호",
+      "ex": "백지, 흑백",
+      "tip": "밝은 빛처럼 환한 흰색 모양",
+      "active": false
+    },
+    {
+      "id": "hj_eo",
+      "char": "魚",
+      "hun": "물고기",
+      "eum": "어",
+      "label": "물고기 어",
+      "group": "B-3집 9호",
+      "ex": "인어, 어항",
+      "tip": "머리와 꼬리가 있는 물고기 모양",
+      "active": false
+    },
+    {
+      "id": "hj_pae",
+      "char": "貝",
+      "hun": "조개",
+      "eum": "패",
+      "label": "조개 패",
+      "group": "B-3집 9호",
+      "ex": "패물, 패총",
+      "tip": "조개가 벌어진 모양",
+      "active": false
+    },
+    {
+      "id": "hj_jo",
+      "char": "鳥",
+      "hun": "새",
+      "eum": "조",
+      "label": "새 조",
+      "group": "B-3집 9호",
+      "ex": "백조, 길조",
+      "tip": "부리와 꼬리가 있는 새 모양",
+      "active": false
+    },
+    {
+      "id": "hj_ju",
+      "char": "主",
+      "hun": "주인",
+      "eum": "주",
+      "label": "주인 주",
+      "group": "B-3집 10호",
+      "ex": "주인, 주객",
+      "tip": "촛불이 타오르는 등잔 모양",
+      "active": false
+    },
+    {
+      "id": "hj_chaek",
+      "char": "冊",
+      "hun": "책",
+      "eum": "책",
+      "label": "책 책",
+      "group": "B-3집 10호",
+      "ex": "책상, 공책",
+      "tip": "대쪽을 끈으로 엮은 책 모양",
+      "active": false
+    },
+    {
+      "id": "hj_u_rain",
+      "char": "雨",
+      "hun": "비",
+      "eum": "우",
+      "label": "비 우",
+      "group": "B-3집 10호",
+      "ex": "우산, 우의",
+      "tip": "하늘에서 빗방울이 떨어지는 모양",
+      "active": false
+    },
+    {
+      "id": "hj_pung",
+      "char": "風",
+      "hun": "바람",
+      "eum": "풍",
+      "label": "바람 풍",
+      "group": "B-3집 11호",
+      "ex": "풍차, 강풍",
+      "tip": "바람이 솔솔 부는 모양",
+      "active": false
+    },
+    {
+      "id": "hj_ri",
+      "char": "里",
+      "hun": "마을",
+      "eum": "리",
+      "label": "마을 리",
+      "group": "B-3집 11호",
+      "ex": "이장, 이정표",
+      "tip": "밭과 마을이 함께 있는 모양",
+      "active": false
+    },
+    {
+      "id": "hj_juk",
+      "char": "竹",
+      "hun": "대",
+      "eum": "죽",
+      "label": "대 죽",
+      "group": "B-3집 11호",
+      "ex": "죽림, 죽도",
+      "tip": "대나무 줄기와 잎 모양",
+      "active": false
+    },
+    {
+      "id": "hj_cho",
+      "char": "草",
+      "hun": "풀",
+      "eum": "초",
+      "label": "풀 초",
+      "group": "B-4집 13호",
+      "ex": "약초, 초가",
+      "tip": "땅에서 풀이 돋아나는 모양",
+      "active": false
+    },
+    {
+      "id": "hj_hwa",
+      "char": "花",
+      "hun": "꽃",
+      "eum": "화",
+      "label": "꽃 화",
+      "group": "B-4집 13호",
+      "ex": "무궁화, 화원",
+      "tip": "꽃잎이 피어난 꽃 모양",
+      "active": false
+    },
+    {
+      "id": "hj_ma",
+      "char": "馬",
+      "hun": "말",
+      "eum": "마",
+      "label": "말 마",
+      "group": "B-4집 13호",
+      "ex": "경마장, 마부",
+      "tip": "갈기와 다리가 있는 말 모양",
+      "active": false
+    },
+    {
+      "id": "hj_nam",
+      "char": "男",
+      "hun": "사내",
+      "eum": "남",
+      "label": "사내 남",
+      "group": "B-4집 14호",
+      "ex": "남녀, 미남",
+      "tip": "밭에서 힘센 일을 하는 사내 모양",
+      "active": false
+    },
+    {
+      "id": "hj_nyeo",
+      "char": "女",
+      "hun": "여자",
+      "eum": "녀",
+      "label": "여자 녀",
+      "group": "B-4집 14호",
+      "ex": "소녀, 선녀",
+      "tip": "팔을 모으고 앉아 있는 여자 모양",
+      "active": false
+    },
+    {
+      "id": "hj_seok",
+      "char": "夕",
+      "hun": "저녁",
+      "eum": "석",
+      "label": "저녁 석",
+      "group": "B-4집 14호",
+      "ex": "석양, 추석",
+      "tip": "반달이 보이는 저녁 모양",
+      "active": false
+    },
+    {
+      "id": "hj_seol",
+      "char": "舌",
+      "hun": "혀",
+      "eum": "설",
+      "label": "혀 설",
+      "group": "B-4집 15호",
+      "ex": "설음",
+      "tip": "혀를 내민 입 모양",
+      "active": false
+    },
+    {
+      "id": "hj_chi",
+      "char": "齒",
+      "hun": "이",
+      "eum": "치",
+      "label": "이 치",
+      "group": "B-4집 15호",
+      "ex": "치과, 충치",
+      "tip": "입 속의 이 모양",
+      "active": false
+    },
+    {
+      "id": "hj_myeon",
+      "char": "面",
+      "hun": "낯",
+      "eum": "면",
+      "label": "낯 면",
+      "group": "B-4집 15호",
+      "ex": "가면, 수면",
+      "tip": "얼굴 전체를 그린 모양",
+      "active": false
     }
   ],
   "upcoming": [
     {
-      "char": "士",
-      "hun": "선비",
-      "eum": "사",
-      "label": "선비 사"
+      "char": "土",
+      "hun": "흙",
+      "eum": "토",
+      "label": "흙 토"
     },
     {
       "char": "己",
@@ -126,6 +412,60 @@
     }
   ],
   "notes": [
+    {
+      "id": "hn_pictograph",
+      "title": "육서 1 - 상형(象形)",
+      "body": "사물의 모양을 본떠 만들었어요! 그림을 간단하게 그려서 문자로 표현한 한자들이에요.",
+      "examples": [
+        {
+          "char": "日",
+          "label": "날/해 일",
+          "meaning": "해 모양을 본뜸"
+        },
+        {
+          "char": "月",
+          "label": "달 월",
+          "meaning": "달 모양을 본뜸"
+        },
+        {
+          "char": "鳥",
+          "label": "새 조",
+          "meaning": "새 모양을 본뜸"
+        },
+        {
+          "char": "馬",
+          "label": "말 마",
+          "meaning": "말 모양을 본뜸"
+        }
+      ]
+    },
+    {
+      "id": "hn_ideograph",
+      "title": "육서 2 - 지사(指事)",
+      "body": "보이지 않는 개념을 선이나 기호로 만들었어요! 추상적인 개념을 부호화해서 나타낸 한자들이에요.",
+      "examples": [
+        {
+          "char": "一",
+          "label": "하나 일",
+          "meaning": "하나를 선 하나로 표현"
+        },
+        {
+          "char": "三",
+          "label": "셋 삼",
+          "meaning": "셋을 선 세 개로 표현"
+        },
+        {
+          "char": "上",
+          "label": "위 상",
+          "meaning": "기준선 위를 표시"
+        },
+        {
+          "char": "下",
+          "label": "아래 하",
+          "meaning": "기준선 아래를 표시"
+        }
+      ]
+    },
     {
       "id": "hn_formation",
       "title": "육서 4 - 형성(形聲)",

@@ -4362,13 +4362,13 @@ function hjAwardNote(a) {
 }
 function hanjaNoteNode(note) {
   const exs = (note.examples || []).map(function (ex) {
+    // 뜻/소리 줄은 값이 있을 때만 그려요 (상형·지사 보따리처럼 소리 몫이 없는 예시는 "소리: " 빈 줄이 남지 않게)
+    const lines = [];
+    if (ex.meaning) lines.push(el("div", { class: "hj-note-ex-line", text: "뜻: " + ex.meaning }));
+    if (ex.sound) lines.push(el("div", { class: "hj-note-ex-line", text: "소리: " + ex.sound }));
     return el("div", { class: "hj-note-ex" }, [
       el("div", { class: "hj-note-ex-char", text: ex.char }),
-      el("div", { class: "hj-note-ex-body" }, [
-        el("div", { class: "hj-note-ex-label", text: ex.label }),
-        el("div", { class: "hj-note-ex-line", text: "뜻: " + (ex.meaning || "") }),
-        el("div", { class: "hj-note-ex-line", text: "소리: " + (ex.sound || "") })
-      ])
+      el("div", { class: "hj-note-ex-body" }, [el("div", { class: "hj-note-ex-label", text: ex.label })].concat(lines))
     ]);
   });
   return el("div", { class: "hj-note", id: "hanjaNoteCard" }, [
