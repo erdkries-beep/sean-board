@@ -4912,7 +4912,7 @@ function koreanMixedChrome() {
     renderHanjaMixedTop("ko"),
     el("div", { class: "mix-prog" }, [el("div", { class: "mix-prog-fill", style: "width:" + pct + "%" })]),
     el("div", { class: "row-between" }, [
-      el("span", { class: "eg-note", id: "koMasterNote", text: "📖 국어 " + koProg.done + "/" + koProg.total + (koProg.allMastered ? " 마스터 ✓ (복습)" : " 마스터") + " · 정답 +1P · 마스터 +1 / 오답·패스 -1" })
+      el("span", { class: "eg-note", id: "koMasterNote", text: "📖 국어 문제 · 정답 +1P · 마스터 +1 / 오답·패스 -1" })
     ])
   ];
 }
@@ -5089,10 +5089,10 @@ function renderHanjaMenu() {
         el("span", { class: "book-mode-pill" + (goal === 1 ? " fast" : ""), title: "영어·한자·국어 공통 마스터 기준 (cfg_em_goal) — 엄마 관리 페이지에서 바꿔요", text: goal === 1 ? "⚡ 1회 통과" : ("🔍 " + goal + "회 마스터") })
       ]),
       el("div", { class: "book-prog-track" }, [el("div", { class: "book-prog-fill", style: "width:" + pct + "%" })]),
-      el("div", { class: "book-prog-txt", id: "hanjaProgTxt", text: "국어 " + koProg.done + "/" + koProg.total + " · 한자 " + prog.done + "/" + prog.total + " 마스터 · 오늘 " + pts + " / " + cap + "P" })
+      el("div", { class: "book-prog-txt", id: "hanjaProgTxt", text: "오늘 " + pts + " / " + cap + "P" })
     ]),
     (!HANJA_LOADED || !HANJA_ITEMS.length) ? dataLoadingNode("Hj") : null,
-    el("div", { class: "shop-note", id: "hanjaMixNote", text: "📖 국어 문제와 한자를 토글 없이 문제 수 비례해서 랜덤으로 섞어요" + (koreanActiveList().length ? (" · 국어 " + koProg.done + "/" + koProg.total + " 마스터" + (koProg.allMastered ? " ✓" : "")) : " · 지금은 한자만 나와요") }),
+    el("div", { class: "shop-note", id: "hanjaMixNote", text: "📖 국어 문제와 한자를 토글 없이 문제 수 비례해서 랜덤으로 섞어요" + (koreanActiveList().length ? "" : " · 지금은 한자만 나와요") }),
     el("div", { class: "mode-grid mode-grid-5" }, [
       el("button", { class: "mode-btn mode-cards", id: "hjCardsBtn", onclick: startHanjaCards }, [
         el("div", { class: "mode-title" }, ["🃏 한자 카드", el("span", { class: "mode-pt", text: "+1P(2개당)" })]),
