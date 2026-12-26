@@ -1518,6 +1518,7 @@ button.bonus-chip { cursor: pointer; min-height: 32px; }
 .badge-celebrate-row-name { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .badge-celebrate-row-title { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(13px, 3.8vw, 15px); font-weight: 800; color: #12335C; line-height: 1.2; word-break: keep-all; overflow-wrap: anywhere; }
 .badge-celebrate-row-sub { font-size: clamp(10.5px, 3vw, 12px); font-weight: 700; color: #0B7A5E; line-height: 1.25; word-break: keep-all; overflow-wrap: anywhere; }
+.badge-celebrate-reward { padding: 2px 11px; border-radius: 999px; border: 1.5px solid #E0A800; background: #FFF3BF; color: #8A5A00; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(13px, 3.8vw, 15px); font-weight: 800; line-height: 1.3; white-space: nowrap; }
 .badge-celebrate-row-tag { flex-shrink: 0; padding: 2px 7px; border-radius: 999px; background: #FF6B6B; color: #FFFFFF; font-family: "Pretendard Variable", "Pretendard", sans-serif; font-size: 10.5px; font-weight: 900; white-space: nowrap; line-height: 1.35; }
 .badge-celebrate-row-tag.up, .badge-celebrate-row-tag.tier { background: linear-gradient(135deg, #FFB300, #FF7A00); }
 .badge-celebrate-btns { display: flex; gap: 8px; width: 100%; min-width: 0; margin-top: 4px; }
@@ -5482,6 +5483,7 @@ function listMomMessages(stateMap) {
     const v = s[k];
     if (k.indexOf("padj_") === 0) {
       if (k === "padj_start" || k.indexOf("padj_att_") === 0) return;
+      if (k.indexOf("padj_badge_") === 0) return;   // v3.8: 배지 달성 보상은 엄마 선물/쪽지가 아니에요
       const pj = parsePadjValue(v);
       if (pj.delta <= 0) return;
       const mts = k.match(/^padj_(\d+)_/);
@@ -10056,10 +10058,139 @@ function refreshBadgeDexBtn() {
     dot.parentNode.removeChild(dot);
   }
 }
+/* ----- v3.8 🏅 배지 달성 포인트 보상 (+5P / +10P) -----
+   · once 배지(first_master · first_allclear · first_draw · lucky_item): 한 번 +5P
+   · tier 배지: 그 티어 목표값이 20 이하(1, 3, 5, 10, 15, 20)면 +5P · 20 초과(30, 40, 50, 75, 100, …, 600, …)면 +10P
+   · 보상 기록 키 = 포인트 내역 키 그대로:
+       padj_badge_<배지id>_once     = "+5:<날짜>:배지 달성 보상 (<배지명>)"
+       padj_badge_<배지id>_t<티어>  = "+5" 또는 "+10:<날짜>:배지 달성 보상 (<배지명>)"
+     → padj_ 는 calcPoints 합산 · FLAG_PREFIXES 시트 동기화 · 포인트 내역 표시를 그대로 타요 · 키가 이미 있으면 중복 지급 0
+   · 기준선 cfg_badge_rw = "v1|<날짜>|<배지id>=<레벨>|…" (동기화되는 cfg_ 키):
+       이 기능이 처음 실행될 때 이미 달성해 둔 배지·티어는 소급 지급 없이 기준선에만 기록
+       → 그 뒤 새로 열린 배지/티어부터 지급 · 기준선을 넘어 건너뛴 티어는 각각 따로 지급
+   · 엄마 쪽지/선물(listMomMessages)에는 padj_badge_ 를 제외 · XP(순수 공부 노력)에도 안 들어감 */
+const BADGE_RW_KEY = "cfg_badge_rw";
+const BADGE_RW_ONCE_PT = 5;
+const BADGE_RW_TIER_PT = 5;
+const BADGE_RW_TIER_BIG_PT = 10;
+const BADGE_RW_TIER_CUTOFF = 20;
+function badgeRewardAmountForOnce() { return BADGE_RW_ONCE_PT; }
+function badgeRewardAmountForTier(tier) { return (Number(tier) || 0) > BADGE_RW_TIER_CUTOFF ? BADGE_RW_TIER_BIG_PT : BADGE_RW_TIER_PT; }
+function badgeRewardKeyForOnce(id) { return "padj_badge_" + String(id) + "_once"; }
+function badgeRewardKeyForTier(id, tier) { return "padj_badge_" + String(id) + "_t" + String(tier); }
+// n 이하의 티어 단계 목록 (BADGE_TIERS + 마지막 단계 이후 stepAfter 마다 · 예: 500 다음 600, 700, …)
+function badgeTierLadderUpTo(n) {
+  const out = [];
+  const maxN = Math.max(0, Math.floor(Number(n) || 0));
+  if (maxN < 1) return out;
+  const last = BADGE_TIERS.length ? BADGE_TIERS[BADGE_TIERS.length - 1] : 0;
+  for (let i = 0; i < BADGE_TIERS.length; i++) if (BADGE_TIERS[i] <= maxN) out.push(BADGE_TIERS[i]);
+  const step = (BADGE_STEP_AFTER > 0) ? BADGE_STEP_AFTER : 100;
+  let t = last + step;
+  while (last > 0 && t <= maxN) { out.push(t); t += step; }
+  return out;
+}
+function badgeRewardBaseParse(stateMap) {
+  const raw = stateMap ? stateMap[BADGE_RW_KEY] : null;
+  if (!raw) return null;
+  const parts = String(raw).split("|");
+  if (parts.length < 2 || parts[0] !== "v1") return null;
+  const out = { version: 1, date: String(parts[1] || ""), values: {} };
+  for (let i = 2; i < parts.length; i++) {
+    const seg = parts[i];
+    const eq = seg.indexOf("=");
+    if (eq <= 0) continue;
+    const n = Number(seg.slice(eq + 1));
+    out.values[seg.slice(0, eq)] = (isFinite(n) && n > 0) ? Math.floor(n) : 0;
+  }
+  return out;
+}
+function badgeRewardBaseString(stateMap, base) {
+  const parts = ["v1", String((base && base.date) || (typeof todayKey === "function" ? todayKey() : ""))];
+  for (let i = 0; i < BADGE_DEFS.length; i++) parts.push(BADGE_DEFS[i].id + "=" + ((base && base.values[BADGE_DEFS[i].id]) || 0));
+  return parts.join("|");
+}
+function badgeRewardLevelOf(b) {
+  if (b.type === "tier") return b.earned ? (Number(b.tier) || 0) : 0;
+  return b.earned ? 1 : 0;
+}
+// res = computeBadges(stateMap) 결과로 보상 정산 (순수: 저장은 호출한 쪽에서 writes/baseValue 반영)
+function badgeRewardSettle(stateMap, res, day) {
+  const s = stateMap || {};
+  const d = day || (typeof todayKey === "function" ? todayKey() : "");
+  const base = badgeRewardBaseParse(s);
+  if (!base) {   // 첫 실행: 지금까지 달성해 둔 배지·티어는 소급 지급 없이 기준선만 기록
+    const init = { version: 1, date: d, values: {} };
+    (res && res.badges ? res.badges : []).forEach(function (b) { init.values[b.id] = badgeRewardLevelOf(b); });
+    return { first: true, awards: [], base: init, baseValue: badgeRewardBaseString(s, init), writes: {} };
+  }
+  const awards = [];
+  const writes = {};
+  let changed = false;
+  (res && res.badges ? res.badges : []).forEach(function (b) {
+    const cur = badgeRewardLevelOf(b);
+    const prev = Number(base.values[b.id]) || 0;
+    if (cur > prev) {
+      if (b.type === "tier") {
+        badgeTierLadderUpTo(cur).forEach(function (t) {
+          if (t <= prev) return;
+          const key = badgeRewardKeyForTier(b.id, t);
+          if (s[key] !== undefined && String(s[key]) !== "") return;   // 이미 지급된 티어는 다시 지급 X
+          const amt = badgeRewardAmountForTier(t);
+          writes[key] = makePadjValue(amt, d, "배지 달성 보상 (" + b.name + ")");
+          awards.push({ key: key, id: b.id, type: "tier", tier: t, name: b.name, emoji: b.emoji, amount: amt });
+        });
+      } else {
+        const key = badgeRewardKeyForOnce(b.id);
+        if (!(s[key] !== undefined && String(s[key]) !== "")) {
+          const amt = badgeRewardAmountForOnce();
+          writes[key] = makePadjValue(amt, d, "배지 달성 보상 (" + b.name + ")");
+          awards.push({ key: key, id: b.id, type: "once", tier: 0, name: b.name, emoji: b.emoji, amount: amt });
+        }
+      }
+      base.values[b.id] = cur;
+      changed = true;
+    }
+  });
+  return { first: false, awards: awards, base: base, baseValue: changed ? badgeRewardBaseString(s, base) : null, writes: writes };
+}
+// 시트를 쓰는 환경에서는 첫 동기화가 끝나기 전엔 기준선을 만들지 않아요
+// (새 기기·저장소 초기화 직후 빈 상태로 0 기준선을 먼저 저장해 옛 배지가 소급 지급되는 것 방지)
+function badgeRewardReady() {
+  if (typeof cfgApi === "function" && cfgApi()) {
+    if (!(typeof sync !== "undefined" && sync && sync.lastAt > 0)) return false;
+  }
+  return true;
+}
+function checkBadgeRewards(res) {
+  if (!res || !res.badges) return [];
+  if (!badgeRewardReady()) return [];
+  const st = readLocalFlags();
+  const settle = badgeRewardSettle(st, res, todayKey());
+  if (settle.first) {
+    if (typeof setVal === "function") setVal(BADGE_RW_KEY, settle.baseValue);
+    return [];
+  }
+  if (settle.baseValue) setVal(BADGE_RW_KEY, settle.baseValue);
+  Object.keys(settle.writes).forEach(function (k) { setVal(k, settle.writes[k]); });
+  return settle.awards;
+}
+function showBadgeRewardToast(awards) {
+  if (!awards || !awards.length) return;
+  let total = 0;
+  awards.forEach(function (a) { total += Number(a.amount) || 0; });
+  if (!(total > 0)) return;
+  try { if (typeof showPointPop === "function") showPointPop(total, "배지 달성 보상"); } catch (e) {}
+  try { if (typeof showToast === "function") showToast("🏅 배지 달성! +" + total + "P", "ok"); } catch (e) {}
+}
 // 이전 스냅샷과 비교 → 새 배지(1회성 / 티어 첫 달성) · 티어 업 감지 → seen 갱신 + NEW 대기열 추가 → celebrateBadges
 function checkNewBadges() {
   if (!badgeSnapshotReady()) return [];
   const res = computeBadges(readLocalFlags());
+  const rewards = checkBadgeRewards(res);   // v3.8: 새로 열린 배지/티어에 +5P / +10P 지급
+  const rewardById = {};
+  rewards.forEach(function (a) { rewardById[a.id] = (rewardById[a.id] || 0) + (Number(a.amount) || 0); });
+  if (rewards.length) showBadgeRewardToast(rewards);
   const prevRaw = badgeSeenRead();
   if (!prevRaw) {   // 최초 실행: 조용히 스냅샷만 저장 (팝업·꽃가루 0회)
     badgeSeenWrite(badgeSeenSnapshot(res));
@@ -10076,7 +10207,8 @@ function checkNewBadges() {
       list.push({
         id: b.id, type: b.type, emoji: b.emoji, name: b.name, cheer: b.cheer, hint: b.hint,
         previous: prev, tier: b.type === "tier" ? curr : 0, count: b.count, next: b.next,
-        kind: (b.type === "tier" && prev >= 1) ? "up" : "new"
+        kind: (b.type === "tier" && prev >= 1) ? "up" : "new",
+        reward: rewardById[b.id] || 0
       });
       seen[b.id] = curr;
       changed = true;
@@ -10106,7 +10238,7 @@ function badgeCelebrateRowNode(item) {
     el("span", { class: "badge-celebrate-row-emoji", text: item.emoji }),
     el("span", { class: "badge-celebrate-row-name" }, [
       el("span", { class: "badge-celebrate-row-title", text: item.name }),
-      el("span", { class: "badge-celebrate-row-sub", text: item.cheer || (item.kind === "up" ? "티어 업!" : "새 배지 획득!") })
+      el("span", { class: "badge-celebrate-row-sub", text: (item.cheer || (item.kind === "up" ? "티어 업!" : "새 배지 획득!")) + (item.reward > 0 ? (" · 🏅 +" + item.reward + "P") : "") })
     ]),
     el("span", { class: "badge-celebrate-row-tag" + tagCls, text: tagTxt })
   ]);
@@ -10126,6 +10258,7 @@ function buildBadgeCelebrateCard(list) {
     kids.push(el("div", { class: "badge-celebrate-hero" }, heroKids));
     kids.push(el("div", { class: "badge-celebrate-name", id: "badgeCelebrateName", text: it.name }));
     kids.push(el("div", { class: "badge-celebrate-cheer", id: "badgeCelebrateCheer", text: it.cheer || (isUp ? "티어가 올라갔어요!" : "새 배지를 얻었어요!") }));
+    if (it.reward > 0) kids.push(el("div", { class: "badge-celebrate-reward", id: "badgeCelebrateReward", text: "🏅 배지 달성 보상 +" + it.reward + "P!" }));
   } else {
     kids.push(el("h2", { class: "badge-celebrate-title", id: "badgeCelebrateTitle", text: "🎉 새 배지 " + n + "개 달성!" }));
     kids.push(el("div", { class: "badge-celebrate-list", id: "badgeCelebrateList" }, list.map(badgeCelebrateRowNode)));
