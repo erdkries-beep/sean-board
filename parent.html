@@ -256,7 +256,7 @@ input:focus { border-color: var(--blue-btn); background: var(--card); }
 @media (min-width: 900px) and (orientation: landscape) {
   .wrap { max-width: 1120px; }
   /* v3.8.1: 카드 섹션 2컬럼 — 그리드(짧은 카드 옆에 긴 카드 → 아래 거대한 빈 파란 틈) 대신 CSS 멀티컬럼(메이슨리)으로 카드가 빈틈 없이 이어져요 */
-  .manage-cards { display: block !important; column-count: 2; column-gap: 14px; }
+  .manage-cards { display: block !important; column-count: 2; column-gap: 14px !important; }   /* inline gap:10px 보다 우선 */
   .manage-cards > * { min-width: 0; break-inside: avoid; -webkit-column-break-inside: avoid; page-break-inside: avoid; margin-bottom: 14px; }
   .manage-cards > .span-2, .manage-cards > .full-row { column-span: all; }
   #parentQuickSummary { grid-column: 1 / -1; }
