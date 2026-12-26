@@ -462,6 +462,10 @@ html, body {
 .btn-primary { background: var(--mint); color: #FFFFFF; box-shadow: 0 4px 0 var(--mint-edge); }
 .btn-secondary { background: var(--card-soft); color: var(--ink); border: 2px solid var(--line); box-shadow: 0 3px 0 var(--line); }
 .btn-warn { background: var(--tile); color: var(--tile-ink); box-shadow: 0 4px 0 var(--tile-edge); }
+/* v3.7.11: 단어·한자 카드 마스터 버튼 2개(모르겠어요 / 스킵 · 외웠어요! 다음 →) — 좁은 화면에서도 겹치지 않게 줄바꿈 허용 */
+.action-row.card-mastery-row { flex-wrap: wrap; }
+.action-row.card-mastery-row .btn { min-width: 0; white-space: normal; word-break: keep-all; line-height: 1.15; padding-left: 8px; padding-right: 8px; }
+.action-row.card-mastery-row .btn-prev { flex: 0 0 auto; }
 
 .feedback {
   text-align: center;
@@ -4257,7 +4261,7 @@ function hanjaMixedChrome(mode) {
   return [
     renderHanjaMixedTop(mode),
     el("div", { class: "mix-prog" }, [el("div", { class: "mix-prog-fill", style: "width:" + pct + "%" })]),
-    el("div", { class: "row-between" }, [hjComboBadge(), el("span", { class: "eg-note", text: mode === "card" ? "한자 카드는 2장당 +1P · 마스터 안 올라가요" : "정답 1개 +1P · 마스터 +1" })])
+    el("div", { class: "row-between" }, [hjComboBadge(), el("span", { class: "eg-note", text: mode === "card" ? "한자 카드 2장당 +1P · 외웠어요 +1 / 스킵 -1" : "정답 1개 +1P · 마스터 +1" })])
   ];
 }
 function prepareHanjaQuestion(item, mode) {
@@ -4290,6 +4294,7 @@ function loadHanjaAt(idx) {
     state.hjShownAt = Date.now();
     state.hjCardShownAt = state.hjShownAt;   // v3.7.6: 카드 1.5초 보기 가드
     state.hjCounted = false;
+    state.emDropped = false;   // v3.7.11: 새 카드 인스턴스 — 스킵 마스터 -1 은 카드당 1번만
     return;
   }
   prepareHanjaQuestion(hanjaById(entry.id), entry.mode || (state.hjView === "pick" ? "pick" : "read"));
@@ -4456,17 +4461,29 @@ function hanjaCardView(c, inf) {
   const today = todayKey();
   const doneToday = storeGet(hjCardDoneKey(today, c.id)) === "1";
   let ackLocked = false;   // v3.7.6: 연타 중복 채점 방지 (영어 단어 카드 ackLocked 와 동일)
+  // v3.7.11: 한자 카드도 마스터 반영 — 「모르겠어요 / 스킵」 = 마스터 -1 (콤보·포인트 없음) · 「외웠어요! 다음 →」 = 마스터 +1 (기존 2장당 +1P 콤보는 그대로)
+  const skipBtn = el("button", { class: "btn btn-secondary", id: "hjCardSkipBtn", text: "모르겠어요 / 스킵", title: "마스터 -1 · 모르는 한자는 넘어가요 (0P)", onclick: function () {
+        if (ackLocked) return;
+        if (inf ? (state.tab !== "inf" || state.infItem !== c) : (state.hjItem !== c)) return;   // 같은 카드에서 중복 클릭 가드
+        ackLocked = true;
+        dropMasteryOnce(c.id);   // 패스/스킵 = 마스터 -1 (카드당 1번만 · 0 미만 X)
+        playTone("tap");
+        if (inf) infNext(); else hjAdvance();
+      } });
   const nextBtn = inf
-    ? el("button", { class: "btn btn-primary", id: "hjCardNextBtn", text: "다음 문제 →", onclick: function () {
+    ? el("button", { class: "btn btn-primary", id: "hjCardNextBtn", text: "외웠어요! 다음 →", onclick: function () {
+        if (ackLocked) return;
         if (state.tab !== "inf" || state.infItem !== c) return;   // 같은 카드에서 중복 클릭 가드
+        ackLocked = true;
         const allClearBefore = isAllClearToday(readLocalFlags(), todayKey());
         const res = tryBonusCard(c, allClearBefore);
         state.infAward = { pts: res.counted ? (res.awarded || 1) : 0, reason: res.reason || "" };
-        if (!res.counted && res.reason === "too_fast") { render(); return; }   // 1.5초 가드: 아직 머무름
+        if (!res.counted && res.reason === "too_fast") { ackLocked = false; render(); return; }   // 1.5초 가드: 아직 머무름
+        bumpMastery(c.id);   // v3.7.11: 외웠어요 = 마스터 +1 (1.5초 가드 통과 후 1번만)
         playTone(res.counted ? "ok" : "tap");
         infNext();
       } })
-    : el("button", { class: "btn btn-primary", id: "hjCardNextBtn", text: "알겠어요! 다음 →", onclick: function () {
+    : el("button", { class: "btn btn-primary", id: "hjCardNextBtn", text: "외웠어요! 다음 →", onclick: function () {
         if (ackLocked) return;
         if (state.hjItem !== c) return;   // 같은 카드에서 중복 클릭 가드
         ackLocked = true;
@@ -4474,6 +4491,7 @@ function hanjaCardView(c, inf) {
         if (waited >= 1500) state.hjAward = awardHanjaCardPts(c.id);   // v3.7.6: 한자 카드 2장당 +1P 콤보 (hjp_ · cfg_hj_cap 공유)
         else state.hjAward = { pts: 0, cap: hanjaDailyCap(readLocalFlags()), capped: false, reason: "too_fast" };
         const res = state.hjAward;
+        bumpMastery(c.id);   // v3.7.11: 외웠어요 = 마스터 +1 (1.5초 가드는 콤보 포인트에만 적용 · 카드는 어느 경우든 다음으로 넘어감)
         playTone(res && res.pts > 0 ? "ok" : "tap");
         hjAdvance();
         if (res && res.pts > 0) {   // 콤보 +1P 팡! 배지는 다음 카드에서 잠깐 보여 주고 지워요
@@ -4500,10 +4518,11 @@ function hanjaCardView(c, inf) {
     ]),
     inf && state.infAward && state.infAward.reason === "same_card"
       ? el("div", { class: "feedback pass", text: "같은 한자가 이어 나와서 0P · 다음 한자로 넘어가요!" })
-      : (inf ? el("div", { class: "feedback ok", text: "1.5초 이상 보고 누르면 🔥 +1P!" })
-        : el("div", { class: "feedback " + (doneToday ? "pass" : "ok"), text: doneToday ? "오늘 이미 본 한자예요 · 콤보는 새 한자일 때만 올라가요" : "한자를 읽었으면 알겠어요! 콤보 +1 (2장당 +1P)" })),
-    el("div", { class: "action-row" }, [
-      (inf || mixed) ? null : el("button", { class: "btn btn-secondary", text: "← 이전", onclick: function () { hjClearAutoTimer(); state.hjIdx = (state.hjIdx - 1 + state.hjItems.length) % state.hjItems.length; state.hjLoadSeq = (state.hjLoadSeq || 0) + 1; loadHanjaAt(state.hjIdx); render(); } }),
+      : (inf ? el("div", { class: "feedback ok", text: "1.5초 이상 보고 「외웠어요!」 누르면 🔥 +1P · 마스터 +1" })
+        : el("div", { class: "feedback " + (doneToday ? "pass" : "ok"), text: doneToday ? "오늘 이미 본 한자예요 · 콤보는 새 한자만 (마스터는 +1)" : "한자를 읽었으면 「외웠어요!」 콤보 +1 (2장당 +1P) · 마스터 +1" })),
+    el("div", { class: "action-row card-mastery-row" }, [
+      (inf || mixed) ? null : el("button", { class: "btn btn-secondary btn-prev", text: "← 이전", onclick: function () { hjClearAutoTimer(); state.hjIdx = (state.hjIdx - 1 + state.hjItems.length) % state.hjItems.length; state.hjLoadSeq = (state.hjLoadSeq || 0) + 1; loadHanjaAt(state.hjIdx); render(); } }),
+      skipBtn,
       nextBtn
     ])
   ]);
@@ -6646,6 +6665,7 @@ function loadMixedAt(pos) {
   else if (q.mode === "spell") prepareSpell(q.item);
   else if (q.mode === "sent") prepareSentence(q.item);
   else if (q.mode === "gram") prepareGrammar(q.item);
+  else if (q.mode === "card") state.emDropped = false;   // v3.7.11: 단어 카드 인스턴스마다 스킵 마스터 -1 은 1번만
 }
 function startMixed(keepIfActive) {
   clearEngAutoTimer();
@@ -6735,25 +6755,31 @@ function renderMixedCard() {
   const today = todayKey();
   const allClear = isAllClearToday(st, today);
   const cardKey = (inf ? ("inf:" + (state.infSeq || 0)) : ("mixed:" + (state.mixLoadSeq || 0))) + ":" + w.id;
-  if (state.cardShownKey !== cardKey) { state.cardShownKey = cardKey; state.cardShownAt = Date.now(); }   // v3.5: 카드 보여준 시각 (1.5초 가드)
+  if (state.cardShownKey !== cardKey) { state.cardShownKey = cardKey; state.cardShownAt = Date.now(); state.emDropped = false; }   // v3.5: 카드 보여준 시각 (1.5초 가드) · v3.7.11: 새 카드 인스턴스마다 스킵 마스터 -1 가드 리셋
   const flipped = !!state.mixCardFlip;
   const doneToday = storeGet(engDoneKey("card", w.id)) === "1";
-  let ackLocked = false;   // v3.3.1 P0: '알겠어요! 다음 →' 연타해도 한 장은 한 번만 처리 (다음 카드로 넘어가고 중복 채점 X)
+  const mCnt = emCount(w.id);   // v3.7.11: 단어 카드도 마스터 진도(em_) 표시 · 외웠어요 +1 / 스킵 -1
+  const goal = getMasteryGoal(st);
+  const mastered = mCnt >= goal;
+  let ackLocked = false;   // v3.3.1 P0: '외웠어요! 다음 →' 연타해도 한 장은 한 번만 처리 (다음 카드로 넘어가고 중복 채점 X)
+  const sameCard = () => (inf ? (state.infItem !== w) : (state.mixItem !== w));
   const ack = () => {
     if (ackLocked) return;
-    if (inf ? (state.infItem !== w) : (state.mixItem !== w)) return;
+    if (sameCard()) return;
     ackLocked = true;
     const allClearBefore = isAllClearToday(readLocalFlags(), today);
     if (inf) {   // v3.7.2 🔥 무한모드 단어카드 — 1.5초 가드 · 바로 전 카드와 다른 단어 · bp_<날짜> +1P
       const res = tryBonusCard(w, allClearBefore);
       state.infAward = { pts: res.counted ? (res.awarded || 1) : 0, reason: res.reason || "" };
       if (!res.counted && res.reason === "too_fast") { ackLocked = false; render(); return; }   // 카드에 머무름 (toast 는 tryBonusCard 가 띄움)
+      bumpMastery(w.id);   // v3.7.11: 외웠어요 = 마스터 +1 (1.5초 가드 통과 후 1번만)
       playTone(res.counted ? "ok" : "tap");
       infNext();
       return;
     }
     const res = awardEasy("card", w.id);
     tryBonusCard(w, allClearBefore);   // v3.5: 🔥 보너스 타임 — 1.5초 이상 봤고 바로 전 카드와 다른 단어만 +1 진행
+    bumpMastery(w.id);   // v3.7.11: 외웠어요 = 마스터 +1 (cfg_em_goal 도달하면 출제 풀에서 빠짐)
     state.mixAnswered++; state.mixCorrect++;
     playTone("ok");
     mixedNext();            // v3.3.1 P0: 실제로 다음 카드로 넘어가도록 render() → mixedNext()
@@ -6767,23 +6793,32 @@ function renderMixedCard() {
       }, 1300);
     }
   };
-  const pass = () => { playTone("tap"); if (inf) infNext(); else mixedNext(); };
+  // v3.7.11: 모르겠어요 / 스킵 = 마스터 -1 (카드당 1번 · 0 미만 X · 콤보/포인트 없음)
+  const pass = () => {
+    if (ackLocked) return;
+    if (sameCard()) return;
+    ackLocked = true;
+    dropMasteryOnce(w.id);
+    playTone("tap");
+    if (inf) infNext(); else mixedNext();
+  };
   const flashBox = el("div", { class: "mix-flash" + (flipped ? " flipped" : ""), id: "mixCardBox", role: "button", tabindex: "0", onclick: function () { state.mixCardFlip = !state.mixCardFlip; render(); } }, [
+    el("span", { class: "master-badge" + (mastered ? " full" : ""), id: "mixCardMaster", text: (mastered ? "🏅 마스터 " : "마스터 ") + mCnt + "/" + goal }),
     el("div", { class: "mix-flash-hint", text: flipped ? "뜻 · 눌러서 단어 보기" : "영어 단어 · 눌러서 뜻 보기" }),
     el("div", { class: "mix-card-word", text: w.en }),
     speakBtn(w.en),
     flipped ? el("div", { class: "mix-card-ko", text: w.ko }) : null,
     w.tip ? el("span", { class: "badge-note", text: w.tip }) : null
   ]);
-  const actionRow = el("div", { class: "action-row" }, [
-    el("button", { class: "btn btn-primary", id: "mixCardNextBtn", text: "알겠어요! 다음 →", onclick: ack }),
-    el("button", { class: "btn btn-secondary", id: "engPassBtn", text: "패스 →", title: "모르는 단어는 넘어가요 (0P)", onclick: pass })
+  const actionRow = el("div", { class: "action-row card-mastery-row" }, [
+    el("button", { class: "btn btn-secondary", id: "engPassBtn", text: "모르겠어요 / 스킵", title: "마스터 -1 · 모르는 단어는 넘어가요 (0P)", onclick: pass }),
+    el("button", { class: "btn btn-primary", id: "mixCardNextBtn", text: "외웠어요! 다음 →", onclick: ack })
   ]);
   if (inf) {
     return el("div", { class: "board-card eng-quiz-card split-card infinite-card", id: "infiniteCard" }, [
       el("div", { class: "quiz-top" }, [infTopBar("card")]),
       flashBox,
-      el("div", { class: "feedback ok", id: "infCardFeedback", text: (state.infAward && state.infAward.reason === "same_card") ? "같은 단어가 이어 나와서 0P · 다음 단어로 넘어가요!" : "1.5초 이상 보고 누르면 🔥 +1P!" }),
+      el("div", { class: "feedback ok", id: "infCardFeedback", text: (state.infAward && state.infAward.reason === "same_card") ? "같은 단어가 이어 나와서 0P · 다음 단어로 넘어가요!" : "1.5초 이상 보고 「외웠어요!」 누르면 🔥 +1P · 마스터 +1" }),
       actionRow
     ]);
   }
@@ -6791,10 +6826,10 @@ function renderMixedCard() {
     el("div", { class: "quiz-top" }, [
       renderMixedTop("card"),
       el("div", { class: "mix-prog" }, [el("div", { class: "mix-prog-fill", style: "width:" + (progPctAll(st)) + "%" })]),
-      el("div", { class: "row-between" }, [ mixedComboBadge(), el("span", { class: "eg-note", text: "단어 카드는 마스터 안 올라가요" }) ])
+      el("div", { class: "row-between" }, [ mixedComboBadge(), el("span", { class: "eg-note", text: "외웠어요 +1 · 스킵 -1" }) ])
     ]),
     flashBox,
-    el("div", { class: "feedback " + ((doneToday && !allClear) ? "pass" : "ok"), text: allClear ? ((doneToday ? "이미 본 단어도 🔥 보너스 타임엔 OK! " : "") + "1.5초 이상 보고 누르면 보너스 진행 +1") : (doneToday ? "오늘 이미 본 단어예요 · 콤보는 새 단어일 때만 올라가요" : "뜻을 떠올렸다면 알겠어요! 콤보 +1") }),
+    el("div", { class: "feedback " + ((doneToday && !allClear) ? "pass" : "ok"), text: allClear ? ((doneToday ? "이미 본 단어도 🔥 보너스 타임엔 OK! " : "") + "1.5초 이상 보고 「외웠어요!」 누르면 보너스 진행 +1") : (doneToday ? "오늘 이미 본 단어예요 · 콤보는 새 단어만 (마스터는 +1)" : "뜻을 떠올렸다면 「외웠어요!」 마스터 +1 · 콤보 +1") }),
     actionRow
   ]);
 }
@@ -7275,6 +7310,7 @@ function pickNextInfiniteItem() {
   state.infType = type;
   state.infSeq = (state.infSeq || 0) + 1;
   state.infCounted = false;
+  state.emDropped = false;   // v3.7.11: 새 문제 인스턴스(단어 카드 · 한자 카드 포함) — 스킵 마스터 -1 은 1번만
   state.infAward = null;
   state.bonusQuizSeq = (state.bonusQuizSeq || 0) + 1;   // 문제 인스턴스 토큰 (recordEnglishBonusOnce 가드용)
   let item = null;
@@ -8005,15 +8041,19 @@ function renderCards() {
   if (!state.items.length) return renderMasteredCard("단어 카드");
   const w = state.items[state.idx];
   const cardKey = "cards:" + (state.cardsLoadSeq || 0) + ":" + w.id;
-  if (state.cardShownKey !== cardKey) { state.cardShownKey = cardKey; state.cardShownAt = Date.now(); }   // v3.5: 카드 보여준 시각 (1.5초 가드)
+  if (state.cardShownKey !== cardKey) { state.cardShownKey = cardKey; state.cardShownAt = Date.now(); state.emDropped = false; }   // v3.5: 카드 보여준 시각 (1.5초 가드) · v3.7.11: 새 카드 인스턴스마다 스킵 마스터 -1 가드 리셋
   const mCnt = emCount(w.id);
   const goal = getMasteryGoal(readLocalFlags());
   const mastered = mCnt >= goal;
+  let ackLocked = false;   // v3.7.11: 연타 중복 처리 방지
+  const goNext = () => { state.idx = (state.idx + 1) % state.items.length; state.cardFlip = false; state.cardsLoadSeq = (state.cardsLoadSeq || 0) + 1; render(); };
+  const ack = () => { if (ackLocked) return; ackLocked = true; tryBonusCard(w); bumpMastery(w.id); playTone("ok"); goNext(); };   // v3.7.11: 외웠어요 = 마스터 +1
+  const pass = () => { if (ackLocked) return; ackLocked = true; dropMasteryOnce(w.id); playTone("tap"); goNext(); };   // v3.7.11: 모르겠어요 / 스킵 = 마스터 -1 (카드당 1번 · 콤보/포인트 없음)
   return el("div", { class: "board-card split-card" }, [
     el("div", { class: "quiz-top" }, [renderProgHeader("← 영어", () => { clearEngAutoTimer(); state.engView = "menu"; render(); })]),
     el("div", { class: "flash-box", role: "button", tabindex: "0", onclick: () => { state.cardFlip = !state.cardFlip; render(); } }, [
       w.tip ? el("span", { class: "badge-note", text: w.tip }) : null,
-      mCnt > 0 ? el("span", { class: "master-badge" + (mastered ? " full" : ""), text: (mastered ? "🏅 마스터 " : "마스터 ") + mCnt + "/" + goal }) : null,
+      el("span", { class: "master-badge" + (mastered ? " full" : ""), id: "cardsMasterBadge", text: (mastered ? "🏅 마스터 " : "마스터 ") + mCnt + "/" + goal }),
       el("div", { class: "flash-main-row" }, [
         el("div", { class: "flash-main", text: state.cardFlip ? w.ko : w.en }),
         speakBtn(w.en)
@@ -8022,9 +8062,10 @@ function renderCards() {
         ? el("div", { class: "flash-sub-row" }, [el("div", { class: "flash-sub", text: w.en }), speakBtn(w.en)])
         : el("div", { class: "flash-sub", text: "눌러서 뜻 보기" })
     ]),
-    el("div", { class: "action-row" }, [
-      el("button", { class: "btn btn-secondary", text: "← 이전", onclick: () => { state.idx = (state.idx - 1 + state.items.length) % state.items.length; state.cardFlip = false; state.cardsLoadSeq = (state.cardsLoadSeq || 0) + 1; render(); } }),
-      el("button", { class: "btn btn-secondary", text: "다음 →", onclick: () => { tryBonusCard(w); state.idx = (state.idx + 1) % state.items.length; state.cardFlip = false; state.cardsLoadSeq = (state.cardsLoadSeq || 0) + 1; render(); } })
+    el("div", { class: "action-row card-mastery-row" }, [
+      el("button", { class: "btn btn-secondary btn-prev", text: "← 이전", onclick: () => { state.idx = (state.idx - 1 + state.items.length) % state.items.length; state.cardFlip = false; state.cardsLoadSeq = (state.cardsLoadSeq || 0) + 1; render(); } }),
+      el("button", { class: "btn btn-secondary", id: "engPassBtn", text: "모르겠어요 / 스킵", title: "마스터 -1 · 모르는 단어는 넘어가요 (0P)", onclick: pass }),
+      el("button", { class: "btn btn-primary", id: "cardsNextBtn", text: "외웠어요! 다음 →", onclick: ack })
     ])
   ]);
 }
