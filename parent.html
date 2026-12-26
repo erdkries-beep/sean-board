@@ -113,6 +113,17 @@ input:focus { border-color: var(--blue-btn); background: var(--card); }
 .toast.bad { background: #B3392F; }
 .toast.warn { background: #8A6410; }
 
+/* ===== v3.10 💸 지폐(1,000원) 용돈 관리 ===== */
+.bill-admin-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: linear-gradient(135deg, #EAF6FF, #FFF9E6); border: 2px solid #BFDDF5; }
+.bill-admin-ico { width: auto; height: 62px; flex-shrink: 0; filter: drop-shadow(0 2px 3px rgba(20, 60, 110, 0.2)); }
+.bill-admin-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.bill-admin-num { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 26px; color: #174B84; line-height: 1.1; }
+.bill-admin-won { font-size: 12px; font-weight: 800; color: #0B7A5E; }
+.bill-admin-quick { display: flex; flex-wrap: wrap; gap: 5px; }
+.bill-admin-quick .mini-btn { flex: 1 1 auto; }
+.bill-req-used { background: var(--mint-soft); border-color: var(--mint); }
+.bill-req-cancel { opacity: 0.6; }
+
 /* ===== v2: 주간 다이아 관리 ===== */
 .dia-top { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
 .dia-cell { display: flex; flex-direction: column; gap: 2px; padding: 8px 9px; border-radius: 12px; background: var(--card-soft); border: 2px solid var(--line); }
@@ -262,7 +273,7 @@ const CFG = {
   last: "seanboard_last_sync",
   hanjaStart: "seanboard_hanja_start"
 };
-const FLAG_PREFIXES = ["daily_", "chk_eng_", "star_", "box_", "mgp_", "mgc_", "wgp_", "wgc_", "egp_", "bp_", "hjp_", "cpn_", "cpnp_", "padj_", "def_", "ad_", "cd_", "carry_", "bonus_", "cfg_", "wk_", "dia_", "dia_sp_", "gt_", "gt_auto_", "em_", "eng_book", "eng_off_", "note_", "ytgate_", "ccgate_", "lv_", "draw_", "ptts_", "rstart"];
+const FLAG_PREFIXES = ["daily_", "chk_eng_", "star_", "box_", "mgp_", "mgc_", "wgp_", "wgc_", "egp_", "bp_", "hjp_", "cpn_", "cpnp_", "padj_", "def_", "ad_", "cd_", "carry_", "bonus_", "cfg_", "wk_", "dia_", "dia_sp_", "bill_", "gt_", "gt_auto_", "em_", "eng_book", "eng_off_", "note_", "ytgate_", "ccgate_", "lv_", "draw_", "ptts_", "rstart"];
 const ROUTINES = [
   { id: "epic1", label: "Epic1" },
   { id: "epic2", label: "Epic2" },
@@ -3136,6 +3147,149 @@ function reconcileDiamonds(stateMap, today) {
 // [DIAMOND-END]
 
 /* =====================================================================
+   [BILL-START] 💸 지폐(1,000원) 용돈 — index.html · parent.html 완전히 같은 함수 (바이트 동일)
+   - 1장 = 1,000원 · 보유 지폐 = 시작(cfg_bill_start, 기본 0) + 월요일 지급 합 + 조정 합 − 요청/사용 쿠폰의 지폐
+   - 월요일 자동 지급: 그 주 월요일(YYYY-MM-DD) 키 bill_mon_<월요일> = "<지급 장수>" (예 "1")
+       · 장수는 cfg_bill_weekly (기본 1장 · 0~99) — 바꿔도 지난 주 키에 적힌 값은 그대로라 과거 기록이 안 변해요
+       · 자동 지급은 2026-12-28(월) 주부터 — 그 전 주(과거)는 소급 지급하지 않아요 (BILL_FIRST_MONDAY)
+       · 출금/지급 시점: index.html 이 시트 동기화(cfgApi) 중이면 시트 load(sync.loaded) 뒤에만 1번 지급
+   - 수동 주기/빼기: bill_adj_<unix_ts>_<rand> = "+2:2026-12-26:할머니 용돈" / "-1:2026-12-26:메모" (+ ":cancel" = 취소)
+   - 용돈 쿠폰 요청: bill_req_<unix_ts>_<rand> = "5000:5:2026-12-26:req" (금액:지폐수:날짜:상태)
+       · req = 엄마 확인 대기(지폐 차감됨) → used = 승인 완료 / cancel = 취소(지폐 자동 환불 = 지출 합계에서 빠짐)
+   - FLAG_PREFIXES 에 "bill_" 등록 · cfg_bill_* 는 "cfg_" 접두사로 이미 동기화 (Apps Script 키 규칙 OK: 영숫자 _ . -)
+   ===================================================================== */
+const BILL_UNIT_WON = 1000;
+const BILL_FIRST_MONDAY = "2026-12-28";   // 이 주(월요일)부터 월요일 자동 지급 — 이전 주는 소급 X
+const BILL_COUPONS = [
+  { id: "bill5000", won: 5000, bills: 5, name: "5장 → 5,000원 용돈 주세요!" },
+  { id: "bill10000", won: 10000, bills: 10, name: "10장 → 10,000원 용돈 주세요!" }
+];
+function billCouponById(id) {
+  for (let i = 0; i < BILL_COUPONS.length; i++) if (BILL_COUPONS[i].id === id) return BILL_COUPONS[i];
+  return null;
+}
+function billCouponByBills(n) {
+  const v = _intVal(n);
+  for (let i = 0; i < BILL_COUPONS.length; i++) if (BILL_COUPONS[i].bills === v) return BILL_COUPONS[i];
+  return null;
+}
+function billCfgRaw(key, stateMap) {
+  let raw = stateMap ? stateMap[key] : null;
+  if (raw === undefined || raw === null || String(raw) === "") {
+    try { raw = lsGet(key); } catch (e) { raw = null; }   // readLocalFlags 는 "0" 값을 빼므로 저장소에서 직접 한 번 더 확인
+  }
+  return raw;
+}
+function billWeeklyAmount(stateMap) {
+  const raw = billCfgRaw("cfg_bill_weekly", stateMap);
+  if (raw === undefined || raw === null || String(raw) === "") return 1;
+  const n = parseInt(String(raw), 10);
+  return (isFinite(n) && n >= 0) ? Math.min(99, n) : 1;
+}
+function billStartCount(stateMap) {
+  const raw = billCfgRaw("cfg_bill_start", stateMap);
+  if (raw === undefined || raw === null || String(raw) === "") return 0;
+  const n = parseInt(String(raw), 10);
+  return (isFinite(n) && n >= 0) ? Math.min(999, n) : 0;
+}
+function billMondayOf(dateKey) {
+  const day = (dateKey && /^\d{4}-\d{2}-\d{2}$/.test(String(dateKey))) ? String(dateKey) : "";
+  if (!day) return "";
+  return weekStartDateKey(weekStartKey(day));
+}
+function parseBillAdjValue(v) {
+  const parts = String(v === null || v === undefined ? "" : v).split(":");
+  const last = parts.length >= 4 ? parts[parts.length - 1] : "";
+  const canceled = last === "cancel";
+  const end = canceled ? parts.length - 1 : parts.length;
+  return { delta: _intVal(parts[0]), date: parts[1] || "", memo: parts.slice(2, end).join(":") || "", canceled: canceled };
+}
+function makeBillAdjValue(delta, dateKey, memo) {
+  const d = Math.trunc(_intVal(delta));
+  const m = String(memo === null || memo === undefined ? "" : memo).replace(/[|:\r\n]/g, " ").trim().slice(0, 60);
+  return (d > 0 ? "+" : "") + d + ":" + dateKey + ":" + (m || "-");
+}
+function setBillAdjCancelValue(v) {
+  const a = parseBillAdjValue(v);
+  return (a.delta > 0 ? "+" : "") + a.delta + ":" + a.date + ":" + (a.memo || "-") + ":cancel";
+}
+function parseBillReqValue(v) {
+  const parts = String(v === null || v === undefined ? "" : v).split(":");
+  if (parts.length < 4) return null;
+  const won = Math.max(0, _intVal(parts[0]));
+  const bills = Math.max(0, _intVal(parts[1]));
+  const date = parts[2] || "";
+  const st = parts[3];
+  if (st !== "req" && st !== "used" && st !== "cancel") return null;
+  if (!won || !bills) return null;
+  return { won: won, bills: bills, date: date, state: st };
+}
+function makeBillReqValue(won, bills, dateKey, state) {
+  const s = (state === "used" || state === "cancel") ? state : "req";
+  return Math.max(0, _intVal(won)) + ":" + Math.max(0, _intVal(bills)) + ":" + dateKey + ":" + s;
+}
+function setBillReqStateValue(v, newState) {
+  const r = parseBillReqValue(v);
+  if (!r) return null;
+  return makeBillReqValue(r.won, r.bills, r.date, newState === "used" ? "used" : "cancel");
+}
+function calcBills(flags, today) {
+  const s = flags || {};
+  const day = (today && /^\d{4}-\d{2}-\d{2}$/.test(String(today))) ? String(today) : todayKey();
+  const monday = billMondayOf(day);
+  let weekly = 0, adj = 0, spent = 0;
+  const weeklyList = [], adjList = [], reqList = [];
+  Object.keys(s).forEach(function (k) {
+    const v = String(s[k] === null || s[k] === undefined ? "" : s[k]);
+    if (k.indexOf("bill_mon_") === 0) {
+      const mk = k.slice(9);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(mk)) return;
+      const n = Math.max(0, _intVal(v));
+      weekly += n;
+      weeklyList.push({ key: k, monday: mk, count: n });
+      return;
+    }
+    if (k.indexOf("bill_adj_") === 0) {
+      const a = parseBillAdjValue(v);
+      if (!a.date && !a.delta) return;
+      const m = k.match(/^bill_adj_(\d+)_/);
+      const ts = m ? parseInt(m[1], 10) : (dateKeyTs(a.date) + 4);
+      if (!a.canceled) adj += a.delta;
+      adjList.push({ key: k, ts: ts, delta: a.delta, date: a.date, memo: a.memo, canceled: a.canceled });
+      return;
+    }
+    if (k.indexOf("bill_req_") === 0) {
+      const r = parseBillReqValue(v);
+      if (!r) return;
+      const m = k.match(/^bill_req_(\d+)_/);
+      const ts = m ? parseInt(m[1], 10) : (dateKeyTs(r.date) + 5);
+      if (r.state === "req" || r.state === "used") spent += r.bills;   // cancel = 지폐 환불(합계에서 빠짐)
+      reqList.push({ key: k, ts: ts, won: r.won, bills: r.bills, date: r.date, state: r.state });
+      return;
+    }
+  });
+  const start = billStartCount(s);
+  const total = start + weekly + adj - spent;
+  const weekKey = "bill_mon_" + monday;
+  const weekVal = s[weekKey];
+  const mondayGranted = !!(weekVal !== undefined && weekVal !== null && String(weekVal) !== "" && String(weekVal) !== "0");
+  const sortDesc = function (a, b) { return (b.ts - a.ts) || (a.key < b.key ? 1 : -1); };
+  const pending = reqList.filter(function (r) { return r.state === "req"; }).sort(sortDesc);
+  return {
+    today: day, monday: monday, weekKey: weekKey, mondayGranted: mondayGranted,
+    mondayEligible: !!monday && monday >= BILL_FIRST_MONDAY,
+    weeklyAmount: billWeeklyAmount(s),
+    start: start, weekly: weekly, adj: adj, spent: spent,
+    total: total, available: Math.max(0, total),
+    weeklyList: weeklyList.sort(function (a, b) { return a.monday < b.monday ? 1 : -1; }),
+    adjList: adjList.sort(sortDesc),
+    reqList: reqList.sort(sortDesc),
+    pending: pending
+  };
+}
+// [BILL-END]
+
+/* =====================================================================
    [LEVEL-START] 인생 성장 RPG — 무한 레벨업 (v3.3) — index.html · parent.html 공통
    - XP 재료(순수 공부 노력): 루틴(daily_*) + 독서(줄글책·만화책) + 연산(mgp_) + 문장제(wgp_)
      + 영어 퀴즈(egp_) + 영어 리뷰(chk_eng_) + 행운 상자(box_* 활성) + 주간 다이아 보너스(dia_w_* 1개당 300 XP)
@@ -4016,6 +4170,184 @@ function parentSetCoupon(key, newState) {
   syncNow(false);
   render();
   showToast(newState === "used" ? "사용 완료로 처리했어요" : "취소/환불했어요 — 포인트가 돌아왔어요", "ok");
+}
+/* ----- v3.10 💸 지폐(1,000원) 용돈 관리 — 엄마가 주기/빼기 · 매주 월요일 자동 장수 · 시작 지폐 · 쿠폰 승인/취소 ----- */
+function saveBillWeeklyVal(n) {
+  const v = Math.trunc(_intVal(n));
+  if (v < 0 || v > 99) { showToast("0~99 사이의 장수를 넣어 주세요", "warn"); return; }
+  setVal("cfg_bill_weekly", String(v));
+  syncNow(false);
+  render();
+  showToast(v > 0 ? ("매주 월요일 지폐 +" + v + "장 (" + fmtWon(v * BILL_UNIT_WON) + "원) 자동 지급으로 저장했어요") : "매주 월요일 자동 지급을 0장(꺼짐)으로 저장했어요", "ok");
+}
+function saveBillWeekly() {
+  const inp = document.getElementById("cfgBillWeekly");
+  const raw = inp ? inp.value : "";
+  const n = parseInt(raw, 10);
+  if (!isFinite(n) || n < 0 || n > 99) { showToast("0~99 사이의 장수를 넣어 주세요", "warn"); return; }
+  saveBillWeeklyVal(n);
+}
+function saveBillStart() {
+  const inp = document.getElementById("cfgBillStart");
+  const raw = inp ? inp.value : "";
+  const n = parseInt(raw, 10);
+  if (!isFinite(n) || n < 0 || n > 999) { showToast("0~999 사이의 장수를 넣어 주세요", "warn"); return; }
+  setVal("cfg_bill_start", String(n));
+  syncNow(false);
+  render();
+  showToast("시작 지폐 " + n + "장으로 저장했어요", "ok");
+}
+function adjustBills(sign, quickAmt) {
+  const amtEl = document.getElementById("billAmt");
+  const memoEl = document.getElementById("billMemo");
+  const amt = (quickAmt !== undefined) ? Math.trunc(_intVal(quickAmt)) : parseInt(amtEl ? amtEl.value : "", 10);
+  const memo = memoEl ? memoEl.value : "";
+  if (!isFinite(amt) || amt <= 0 || amt > 999) { showToast("1~999 사이의 장수를 넣어 주세요", "warn"); return; }
+  const delta = sign < 0 ? -amt : amt;
+  const today = todayKey();
+  const b = calcBills(readLocalFlags(), today);
+  if (delta < 0 && amt > b.available) { showToast("보유 지폐(" + b.available + "장)보다 많이 뺄 수 없어요", "warn"); return; }
+  const msg = "💸 지폐 " + (delta > 0 ? "+" : "") + delta + "장 (" + (delta > 0 ? "+" : "-") + fmtWon(amt * BILL_UNIT_WON) + "원)을 " + (delta > 0 ? "줄까요?" : "뺄까요?") + (memo ? "\n메모: " + memo : "") + "\n보유 " + b.available + "장 → " + (b.available + delta) + "장";
+  if (!window.confirm(msg)) return;
+  setVal(newDiaKey("bill_adj_"), makeBillAdjValue(delta, today, memo));
+  syncNow(false);
+  render();
+  showToast("💸 지폐 " + (delta > 0 ? "+" : "") + delta + "장 반영했어요", "ok");
+}
+function cancelBillAdj(key) {
+  const cur = lsGet(key);
+  if (cur === null) return;
+  if (!window.confirm("이 지폐 조정을 취소/환불할까요?\n지폐가 원래대로 돌아와요.")) return;
+  const nv = setBillAdjCancelValue(cur);
+  if (!nv) return;
+  setVal(key, nv);
+  syncNow(false);
+  render();
+  showToast("취소/환불했어요 — 지폐가 돌아왔어요", "ok");
+}
+function parentSetBillReq(key, newState) {
+  const cur = lsGet(key);
+  const r = parseBillReqValue(cur);
+  if (!r) return;
+  let msg;
+  if (newState === "used") msg = "용돈 " + fmtWon(r.won) + "원 지급을 승인할까요?\n지폐 " + r.bills + "장은 이미 차감돼요 · 승인하면 '지급 완료'로 바뀌어요";
+  else msg = "이 용돈 요청을 취소할까요?\n지폐 " + r.bills + "장이 아이에게 돌아가요!";
+  if (!window.confirm(msg)) return;
+  const nv = setBillReqStateValue(cur, newState);
+  if (!nv) return;
+  setVal(key, nv);
+  syncNow(false);
+  render();
+  showToast(newState === "used" ? ("승인했어요 — " + fmtWon(r.won) + "원 지급 완료!") : ("취소했어요 — 지폐 " + r.bills + "장이 돌아갔어요"), "ok");
+}
+function billReqNode(r) {
+  const badgeCls = r.state === "req" ? "req" : r.state === "used" ? "used" : "cancel";
+  const badgeTxt = r.state === "req" ? "요청됨 · 대기" : r.state === "used" ? "승인 · 지급 완료" : "취소 · 지폐 환불";
+  const actions = [];
+  if (r.state === "req") {
+    actions.push(el("button", { class: "mini-btn ok", text: "승인 (지급 완료)", onclick: (function (k) { return function () { parentSetBillReq(k, "used"); }; })(r.key) }));
+    actions.push(el("button", { class: "mini-btn warn", text: "취소 (지폐 환불)", onclick: (function (k) { return function () { parentSetBillReq(k, "cancel"); }; })(r.key) }));
+  } else if (r.state === "used") {
+    actions.push(el("button", { class: "mini-btn warn", text: "취소 (지폐 환불)", onclick: (function (k) { return function () { parentSetBillReq(k, "cancel"); }; })(r.key) }));
+  }
+  return el("div", { class: "cpn-item " + r.state, "data-bill-req": r.key }, [
+    el("div", { class: "cpn-main" }, [
+      el("span", { class: "cpn-name", text: "💸 지폐 용돈 · " + fmtWon(r.won) + "원 (지폐 " + r.bills + "장)" }),
+      el("span", { class: "cpn-sub", text: (r.date || "-") + " · " + r.key })
+    ]),
+    el("div", { class: "cpn-actions" }, [el("span", { class: "badge " + badgeCls, text: badgeTxt })].concat(actions))
+  ]);
+}
+function buildBillManageCard(st, today) {
+  const b = calcBills(st, today);
+  const availWon = b.available * BILL_UNIT_WON;
+  const mondayLabel = (b.monday || "").slice(5).replace("-", "/");
+  const weekStatusTxt = !b.mondayEligible
+    ? (BILL_FIRST_MONDAY.slice(5).replace("-", "/") + "(월) 주부터 자동 지급 시작")
+    : (b.mondayGranted ? ("이번 주 도착 ✓ (" + mondayLabel + " 주 · 기존 " + b.weeklyAmount + "장 기준)") : ("이번 주 아직 안 들어옴 → 아이 앱 열면 +" + b.weeklyAmount + "장 자동 지급"));
+  const weeklyOpts = [0, 1, 2, 5].map(function (n) {
+    return el("button", { type: "button", class: "mini-btn grey", "data-bill-weekly": n, text: n === 0 ? "0장 (꺼짐)" : ("+" + n + "장"), onclick: function () { saveBillWeeklyVal(n); } });
+  });
+
+  const items = [];
+  b.weeklyList.forEach(function (w) {
+    items.push({ ts: dateKeyTs(w.monday) + 1, kind: "mon", key: w.key, monday: w.monday, count: w.count });
+  });
+  b.adjList.forEach(function (a) {
+    items.push({ ts: a.ts, kind: "adj", key: a.key, delta: a.delta, date: a.date, memo: a.memo, canceled: a.canceled });
+  });
+  b.reqList.forEach(function (r) {
+    items.push({ ts: r.ts, kind: "req", key: r.key, won: r.won, bills: r.bills, date: r.date, state: r.state });
+  });
+  items.sort(function (x, y) { return y.ts - x.ts; });
+  const rows = items.slice(0, 40).map(function (it) {
+    if (it.kind === "mon") {
+      return el("div", { class: "dia-item" }, [
+        el("div", { class: "dia-item-main" }, [
+          el("span", { class: "dia-item-name", text: "🗓️ 월요일 용돈 도착 · 지폐 +" + it.count + "장 (+" + fmtWon(it.count * BILL_UNIT_WON) + "원)" }),
+          el("span", { class: "dia-item-sub", text: it.monday + " 주 · " + it.key })
+        ]),
+        el("span", { class: "badge used", text: "자동 지급" })
+      ]);
+    }
+    if (it.kind === "adj") {
+      const actions = [];
+      if (!it.canceled) actions.push(el("button", { class: "mini-btn warn", text: "취소/환불", onclick: (function (k) { return function () { cancelBillAdj(k); }; })(it.key) }));
+      const badges = it.canceled ? [el("span", { class: "badge cancel", text: "취소/환불" })] : [];
+      return el("div", { class: "dia-item" + (it.canceled ? " cancel" : ""), "data-bill-adj": it.key }, [
+        el("div", { class: "dia-item-main" }, [
+          el("span", { class: "dia-item-name", text: "💸 지폐 조정 " + (it.delta > 0 ? "+" : "") + it.delta + "장" + (it.memo && it.memo !== "-" ? " · " + it.memo : "") }),
+          el("span", { class: "dia-item-sub", text: (it.date || "-") + " · " + it.key })
+        ]),
+        el("div", { class: "cpn-actions" }, badges.concat(actions))
+      ]);
+    }
+    return billReqNode(it);
+  });
+
+  return el("section", { class: "card", id: "billManage" }, [
+    el("h2", { class: "card-title" }, ["💸 지폐 용돈 관리", el("small", { text: "보유 " + b.available + "장 = " + fmtWon(availWon) + "원" })]),
+    el("div", { class: "bill-admin-head" }, [
+      el("img", { src: "assets/krw-1000-bill.png", class: "bill-admin-ico", alt: "천원 지폐" }),
+      el("div", { class: "bill-admin-main" }, [
+        el("span", { class: "bill-admin-num", id: "billAdminHeld", text: "보유 " + b.available + "장 = " + fmtWon(availWon) + "원" }),
+        el("span", { class: "bill-admin-won", text: "시작 " + b.start + " + 월요일 " + b.weekly + " + 조정 " + (b.adj >= 0 ? "+" : "") + b.adj + " − 사용 " + b.spent + "" })
+      ])
+    ]),
+    el("div", { class: "stat-line" }, [
+      el("span", { class: "stat-chip ok", id: "billAdminHeldChip", text: "💸 보유 " + b.available + "장 = " + fmtWon(availWon) + "원" }),
+      el("span", { class: "stat-chip", id: "billAdminWeeklyChip", text: "월요일 자동 +" + b.weeklyAmount + "장 (" + fmtWon(b.weeklyAmount * BILL_UNIT_WON) + "원)" }),
+      el("span", { class: "stat-chip " + (b.mondayEligible && b.mondayGranted ? "ok" : "warn"), id: "billAdminWeekStatus", text: weekStatusTxt }),
+      b.pending.length ? el("span", { class: "stat-chip warn", id: "billAdminPendingChip", text: "승인 대기 " + b.pending.length + "건" }) : null
+    ]),
+    el("p", { class: "muted", text: "1장 = 1,000원 · 매주 월요일마다 아래 '월요일 자동 지급 장수'만큼 자동으로 들어와요. 아이가 5장/10장을 모아 요청하면 아래·'쿠폰 · 미루기 · 차감 관리'(엄마 승인함)에 대기로 올라와서 승인(지급 완료) 또는 취소(지폐 환불)할 수 있어요." }),
+    el("h3", { class: "dia-subtitle", text: "⏰ 매주 월요일 자동 지급 장수 (cfg_bill_weekly · 0~99장)" }),
+    el("div", { class: "grid2" }, [
+      el("label", { class: "field" }, [el("span", { text: "매주 월요일 + 몇 장? (기본 1장)" }), el("input", { id: "cfgBillWeekly", type: "number", inputmode: "numeric", min: "0", max: "99", value: String(b.weeklyAmount) })]),
+      el("div", { class: "field" }, [el("span", { text: "지금: 매주 +" + b.weeklyAmount + "장 = " + fmtWon(b.weeklyAmount * BILL_UNIT_WON) + "원" }), el("button", { class: "btn btn-primary", id: "billWeeklySaveBtn", text: "자동 지급 장수 저장", onclick: saveBillWeekly }) ])
+    ]),
+    el("div", { class: "bill-admin-quick" }, weeklyOpts),
+    el("p", { class: "muted", text: "이미 지난 주는 지급된 장수(bill_mon_<월요일> 값)가 그대로 남아 있어요 — 장수를 바꿔도 과거 주 기록은 변하지 않고 다음 월요일부터 새 장수로 들어와요." }),
+    el("h3", { class: "dia-subtitle", text: "🚀 시작 지폐 (cfg_bill_start · 0~999장)" }),
+    el("div", { class: "grid2" }, [
+      el("label", { class: "field" }, [el("span", { text: "처음 시작 지폐 장수" }), el("input", { id: "cfgBillStart", type: "number", inputmode: "numeric", min: "0", max: "999", value: String(b.start) })]),
+      el("div", { class: "field" }, [el("span", { text: "지금: " + b.start + "장 = " + fmtWon(b.start * BILL_UNIT_WON) + "원" }), el("button", { class: "btn btn-secondary", id: "billStartSaveBtn", text: "시작 지폐 저장", onclick: saveBillStart }) ])
+    ]),
+    el("h3", { class: "dia-subtitle", text: "✨ 지폐 주기 / 빼기 (메모 함께)" }),
+    el("div", { class: "grid2" }, [
+      el("label", { class: "field" }, [el("span", { text: "장수 (1~999)" }), el("input", { id: "billAmt", type: "number", inputmode: "numeric", min: "1", max: "999", value: "1" })]),
+      el("label", { class: "field" }, [el("span", { text: "메모 (할머니 용돈, 심부름 등)" }), el("input", { id: "billMemo", type: "text", maxlength: "60", placeholder: "예: 할머니 용돈" })])
+    ]),
+    el("div", { class: "bill-admin-quick" }, [
+      el("button", { type: "button", class: "mini-btn ok", id: "billQuickPlus1", text: "＋1장", onclick: function () { adjustBills(1, 1); } }),
+      el("button", { type: "button", class: "mini-btn ok", id: "billQuickPlus5", text: "＋5장", onclick: function () { adjustBills(1, 5); } }),
+      el("button", { type: "button", class: "mini-btn ok", id: "billGiveBtn", text: "💸 지폐 주기", onclick: function () { adjustBills(1); } }),
+      el("button", { type: "button", class: "mini-btn warn", id: "billTakeBtn", text: "지폐 빼기", onclick: function () { adjustBills(-1); } })
+    ]),
+    el("p", { class: "muted", text: "빠른 버튼(+1·+5)도 위 메모를 함께 저장해요. 지폐 내역은 아래에 최신 순으로 쌓이고, 잘못 준 건 '취소/환불'로 되돌릴 수 있어요." }),
+    el("h3", { class: "dia-subtitle", text: "💸 지폐 내역 (지급 · 조정 · 용돈 요청)" }),
+    rows.length ? el("div", { class: "row", style: "flex-direction:column;align-items:stretch", id: "billHistoryList" }, rows) : el("p", { class: "empty", text: "아직 지폐 내역이 없어요." })
+  ]);
 }
 function emReset(id) {
   setVal("em_" + id, "0");
@@ -5295,6 +5627,12 @@ function buildManage() {
   const allCpns = cpnList(st);
   const pend = allCpns.filter(function (c) { return c.state === "req"; });
   const hist = allCpns.filter(function (c) { return c.state !== "req"; });
+  // v3.10: 💸 지폐 용돈 요청(bill_req_*)도 엄마 승인함(대기 목록 · 대기 건수)에 yt30 · game30 · cc_mallang 과 같은 자리로 함께 올라와요
+  const billNow = calcBills(st, today);
+  const billPend = billNow.pending.map(function (r) { return Object.assign({ isBill: true }, r); });
+  const billHist = billNow.reqList.filter(function (r) { return r.state !== "req"; }).map(function (r) { return Object.assign({ isBill: true }, r); });
+  const pendAll = billPend.concat(pend);
+  const histAll = hist.concat(billHist).sort(function (a, b) { return (b.ts - a.ts) || (a.key < b.key ? 1 : -1); });
   function cpnNode(c, isPending) {
     const info = cpnTypeInfo(c);
     const badgeCls = c.state === "req" ? "req" : c.state === "used" ? (info.kind === "auto" ? "auto" : "used") : "cancel";
@@ -5314,12 +5652,13 @@ function buildManage() {
       el("div", { class: "cpn-actions" }, [el("span", { class: "badge " + badgeCls, text: badgeTxt })].concat(actions))
     ]);
   }
-  const couponCard = el("section", { class: "card" }, [
-    el("h2", { class: "card-title" }, ["쿠폰 · 미루기 · 차감 관리", el("small", { text: "대기 " + pend.length + "건" })]),
-    pend.length ? el("div", { class: "row", style: "flex-direction:column;align-items:stretch" }, pend.map(function (c) { return cpnNode(c, true); }))
+  const couponCard = el("section", { class: "card", id: "couponApproveCard" }, [
+    el("h2", { class: "card-title" }, ["쿠폰 · 미루기 · 차감 관리", el("small", { id: "couponPendingCount", text: "대기 " + pendAll.length + "건" + (billPend.length ? (" · 💸 지폐 " + billPend.length) : "") })]),
+    pendAll.length ? el("div", { class: "row", style: "flex-direction:column;align-items:stretch", id: "couponPendingList" }, pendAll.map(function (c) { return c.isBill ? billReqNode(c) : cpnNode(c, true); }))
       : el("p", { class: "empty", text: "대기 중인 쿠폰 요청이 없어요." }),
     el("p", { class: "muted", text: "사용 완료 = 아이가 요청한 쿠폰 승인 · 취소/환불 = 포인트 복구 (+ 내일로 미루기 취소 시 이월 해제, 자동 차감 취소 시 재차감 안 함). 🌴 오늘 전체 면제는 승인하면 오늘 모든 과제가 면제 처리되고 주간 다이아도 인정돼요!" }),
-    el("div", { class: "row", style: "flex-direction:column;align-items:stretch" }, hist.length ? hist.slice(0, 40).map(function (c) { return cpnNode(c, false); }) : [el("p", { class: "empty", text: "아직 처리 내역이 없어요." })])
+    el("p", { class: "muted", text: "💸 지폐 용돈 요청(5장 → 5,000원 · 10장 → 10,000원)은 여기 대기 목록에 올라와요 — 승인(지급 완료) = 실제로 용돈 주기 · 취소(지폐 환불) = 사용한 지폐를 아이에게 돌려주기!" }),
+    el("div", { class: "row", style: "flex-direction:column;align-items:stretch" }, histAll.length ? histAll.slice(0, 40).map(function (c) { return c.isBill ? billReqNode(c) : cpnNode(c, false); }) : [el("p", { class: "empty", text: "아직 처리 내역이 없어요." })])
   ]);
 
   // 💌 엄마 응원 쪽지 보내기 (포인트 0)
@@ -5566,10 +5905,11 @@ function buildManage() {
   ]);
 
   const negSummary = negAlertNode("Summary");
+  const billCard = buildBillManageCard(st, today);   // v3.10: 💸 지폐(1,000원) 용돈 관리 — 매주 월요일 자동 장수 · 시작 지폐 · 주기/빼기 · 승인/취소
   const tab = state.tab;
   let cards;
   if (tab === "progress") cards = [gtCard, taskEditCard, engBookCard, emCard];
-  else if (tab === "rewards") cards = [couponCard, noteCard, diaCard, bonusCard, adjCard, ledgerCard];
+  else if (tab === "rewards") cards = [billCard, couponCard, noteCard, diaCard, bonusCard, adjCard, ledgerCard];
   else if (tab === "settings") cards = [balanceCard, hanjaCard, priceCard, buildCouponRuleCard(st, today), buildDrawSettingsCard(st, today), buildBadgeResetCard(st), rstartCard, syncCard];
   else cards = [negSummary, summary, achievementCard, weekCard, carryCard];
   return el("div", { style: "display:flex;flex-direction:column;gap:10px" }, cards.filter(function (c) { return !!c; }));

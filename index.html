@@ -1118,6 +1118,29 @@ html, body {
 .dia-chip-sep { color: #9DB9DB; }
 @media (max-height: 700px) { .dia-chip { min-height: 21px; font-size: 10.5px; padding: 1px 8px; } }
 
+/* ===== v3.10 💸 지폐(1,000원) 용돈 — 헤더 지폐 아이콘 · 쿠폰 상점 지폐 용돈 · 월요일 도착 팝업 ===== */
+.bill-ico { display: inline-block; width: auto; height: auto; flex-shrink: 0; vertical-align: middle; }
+.bill-ico-top { height: 24px; margin: -4px 0; }
+.bill-ico-md { height: 34px; }
+.bill-ico-lg { height: 76px; }
+.dia-part.bill-held { display: inline-flex; align-items: center; gap: 2px; padding: 0 1px; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 13px; font-weight: 800; color: #174B84; line-height: 1; white-space: nowrap; }
+@media (max-height: 700px) { .bill-ico-top { height: 20px; margin: -3px 0; } }
+.bill-shop { display: flex; flex-direction: column; gap: 6px; }
+.bill-shop-head { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 14px; background: linear-gradient(135deg, #EAF6FF, #FFF9E6); border: 2px solid #BFDDF5; }
+.bill-shop-held { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 18px; color: #174B84; line-height: 1.1; }
+.bill-shop-won { margin-left: auto; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 15px; color: #0B7A5E; white-space: nowrap; }
+.bill-coupon-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.bill-coupon { display: flex; flex-direction: column; gap: 4px; padding: 8px; border-radius: 13px; background: var(--card-soft); border: 2px solid #BFDDF5; }
+.bill-coupon.locked { opacity: 0.82; }
+.bill-coupon-top { display: flex; align-items: center; gap: 5px; }
+.bill-coupon-cost { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 18px; color: #174B84; line-height: 1; }
+.bill-coupon-name { font-size: 12.5px; font-weight: 800; color: var(--ink); line-height: 1.25; word-break: keep-all; }
+.bill-coupon-sub { font-size: 11px; font-weight: 700; color: var(--ink-muted); }
+.bill-coupon .bill-buy { margin-top: auto; }
+.bill-arrive-card { border-color: #7FB8E8; background: linear-gradient(160deg, #F3FAFF, #FFFDF5); }
+.bill-arrive-ico { height: 118px; width: auto; animation: billArrivePop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both; filter: drop-shadow(0 5px 8px rgba(20, 60, 110, 0.22)); }
+@keyframes billArrivePop { 0% { transform: scale(0.4) rotate(-10deg) translateY(16px); opacity: 0; } 100% { transform: scale(1) rotate(0deg) translateY(0); opacity: 1; } }
+
 /* ===== v2: 6/6 올클리어 자동 행운 상자 축하 이펙트 ===== */
 .box-celebrate { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 160; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 11vh; cursor: pointer; animation: boxFade 2.8s ease forwards; }
 @keyframes boxFade { 0% { opacity: 0; } 5% { opacity: 1; } 88% { opacity: 1; } 100% { opacity: 0; } }
@@ -5135,6 +5158,149 @@ function reconcileDiamonds(stateMap, today) {
 // [DIAMOND-END]
 
 /* =====================================================================
+   [BILL-START] 💸 지폐(1,000원) 용돈 — index.html · parent.html 완전히 같은 함수 (바이트 동일)
+   - 1장 = 1,000원 · 보유 지폐 = 시작(cfg_bill_start, 기본 0) + 월요일 지급 합 + 조정 합 − 요청/사용 쿠폰의 지폐
+   - 월요일 자동 지급: 그 주 월요일(YYYY-MM-DD) 키 bill_mon_<월요일> = "<지급 장수>" (예 "1")
+       · 장수는 cfg_bill_weekly (기본 1장 · 0~99) — 바꿔도 지난 주 키에 적힌 값은 그대로라 과거 기록이 안 변해요
+       · 자동 지급은 2026-12-28(월) 주부터 — 그 전 주(과거)는 소급 지급하지 않아요 (BILL_FIRST_MONDAY)
+       · 출금/지급 시점: index.html 이 시트 동기화(cfgApi) 중이면 시트 load(sync.loaded) 뒤에만 1번 지급
+   - 수동 주기/빼기: bill_adj_<unix_ts>_<rand> = "+2:2026-12-26:할머니 용돈" / "-1:2026-12-26:메모" (+ ":cancel" = 취소)
+   - 용돈 쿠폰 요청: bill_req_<unix_ts>_<rand> = "5000:5:2026-12-26:req" (금액:지폐수:날짜:상태)
+       · req = 엄마 확인 대기(지폐 차감됨) → used = 승인 완료 / cancel = 취소(지폐 자동 환불 = 지출 합계에서 빠짐)
+   - FLAG_PREFIXES 에 "bill_" 등록 · cfg_bill_* 는 "cfg_" 접두사로 이미 동기화 (Apps Script 키 규칙 OK: 영숫자 _ . -)
+   ===================================================================== */
+const BILL_UNIT_WON = 1000;
+const BILL_FIRST_MONDAY = "2026-12-28";   // 이 주(월요일)부터 월요일 자동 지급 — 이전 주는 소급 X
+const BILL_COUPONS = [
+  { id: "bill5000", won: 5000, bills: 5, name: "5장 → 5,000원 용돈 주세요!" },
+  { id: "bill10000", won: 10000, bills: 10, name: "10장 → 10,000원 용돈 주세요!" }
+];
+function billCouponById(id) {
+  for (let i = 0; i < BILL_COUPONS.length; i++) if (BILL_COUPONS[i].id === id) return BILL_COUPONS[i];
+  return null;
+}
+function billCouponByBills(n) {
+  const v = _intVal(n);
+  for (let i = 0; i < BILL_COUPONS.length; i++) if (BILL_COUPONS[i].bills === v) return BILL_COUPONS[i];
+  return null;
+}
+function billCfgRaw(key, stateMap) {
+  let raw = stateMap ? stateMap[key] : null;
+  if (raw === undefined || raw === null || String(raw) === "") {
+    try { raw = lsGet(key); } catch (e) { raw = null; }   // readLocalFlags 는 "0" 값을 빼므로 저장소에서 직접 한 번 더 확인
+  }
+  return raw;
+}
+function billWeeklyAmount(stateMap) {
+  const raw = billCfgRaw("cfg_bill_weekly", stateMap);
+  if (raw === undefined || raw === null || String(raw) === "") return 1;
+  const n = parseInt(String(raw), 10);
+  return (isFinite(n) && n >= 0) ? Math.min(99, n) : 1;
+}
+function billStartCount(stateMap) {
+  const raw = billCfgRaw("cfg_bill_start", stateMap);
+  if (raw === undefined || raw === null || String(raw) === "") return 0;
+  const n = parseInt(String(raw), 10);
+  return (isFinite(n) && n >= 0) ? Math.min(999, n) : 0;
+}
+function billMondayOf(dateKey) {
+  const day = (dateKey && /^\d{4}-\d{2}-\d{2}$/.test(String(dateKey))) ? String(dateKey) : "";
+  if (!day) return "";
+  return weekStartDateKey(weekStartKey(day));
+}
+function parseBillAdjValue(v) {
+  const parts = String(v === null || v === undefined ? "" : v).split(":");
+  const last = parts.length >= 4 ? parts[parts.length - 1] : "";
+  const canceled = last === "cancel";
+  const end = canceled ? parts.length - 1 : parts.length;
+  return { delta: _intVal(parts[0]), date: parts[1] || "", memo: parts.slice(2, end).join(":") || "", canceled: canceled };
+}
+function makeBillAdjValue(delta, dateKey, memo) {
+  const d = Math.trunc(_intVal(delta));
+  const m = String(memo === null || memo === undefined ? "" : memo).replace(/[|:\r\n]/g, " ").trim().slice(0, 60);
+  return (d > 0 ? "+" : "") + d + ":" + dateKey + ":" + (m || "-");
+}
+function setBillAdjCancelValue(v) {
+  const a = parseBillAdjValue(v);
+  return (a.delta > 0 ? "+" : "") + a.delta + ":" + a.date + ":" + (a.memo || "-") + ":cancel";
+}
+function parseBillReqValue(v) {
+  const parts = String(v === null || v === undefined ? "" : v).split(":");
+  if (parts.length < 4) return null;
+  const won = Math.max(0, _intVal(parts[0]));
+  const bills = Math.max(0, _intVal(parts[1]));
+  const date = parts[2] || "";
+  const st = parts[3];
+  if (st !== "req" && st !== "used" && st !== "cancel") return null;
+  if (!won || !bills) return null;
+  return { won: won, bills: bills, date: date, state: st };
+}
+function makeBillReqValue(won, bills, dateKey, state) {
+  const s = (state === "used" || state === "cancel") ? state : "req";
+  return Math.max(0, _intVal(won)) + ":" + Math.max(0, _intVal(bills)) + ":" + dateKey + ":" + s;
+}
+function setBillReqStateValue(v, newState) {
+  const r = parseBillReqValue(v);
+  if (!r) return null;
+  return makeBillReqValue(r.won, r.bills, r.date, newState === "used" ? "used" : "cancel");
+}
+function calcBills(flags, today) {
+  const s = flags || {};
+  const day = (today && /^\d{4}-\d{2}-\d{2}$/.test(String(today))) ? String(today) : todayKey();
+  const monday = billMondayOf(day);
+  let weekly = 0, adj = 0, spent = 0;
+  const weeklyList = [], adjList = [], reqList = [];
+  Object.keys(s).forEach(function (k) {
+    const v = String(s[k] === null || s[k] === undefined ? "" : s[k]);
+    if (k.indexOf("bill_mon_") === 0) {
+      const mk = k.slice(9);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(mk)) return;
+      const n = Math.max(0, _intVal(v));
+      weekly += n;
+      weeklyList.push({ key: k, monday: mk, count: n });
+      return;
+    }
+    if (k.indexOf("bill_adj_") === 0) {
+      const a = parseBillAdjValue(v);
+      if (!a.date && !a.delta) return;
+      const m = k.match(/^bill_adj_(\d+)_/);
+      const ts = m ? parseInt(m[1], 10) : (dateKeyTs(a.date) + 4);
+      if (!a.canceled) adj += a.delta;
+      adjList.push({ key: k, ts: ts, delta: a.delta, date: a.date, memo: a.memo, canceled: a.canceled });
+      return;
+    }
+    if (k.indexOf("bill_req_") === 0) {
+      const r = parseBillReqValue(v);
+      if (!r) return;
+      const m = k.match(/^bill_req_(\d+)_/);
+      const ts = m ? parseInt(m[1], 10) : (dateKeyTs(r.date) + 5);
+      if (r.state === "req" || r.state === "used") spent += r.bills;   // cancel = 지폐 환불(합계에서 빠짐)
+      reqList.push({ key: k, ts: ts, won: r.won, bills: r.bills, date: r.date, state: r.state });
+      return;
+    }
+  });
+  const start = billStartCount(s);
+  const total = start + weekly + adj - spent;
+  const weekKey = "bill_mon_" + monday;
+  const weekVal = s[weekKey];
+  const mondayGranted = !!(weekVal !== undefined && weekVal !== null && String(weekVal) !== "" && String(weekVal) !== "0");
+  const sortDesc = function (a, b) { return (b.ts - a.ts) || (a.key < b.key ? 1 : -1); };
+  const pending = reqList.filter(function (r) { return r.state === "req"; }).sort(sortDesc);
+  return {
+    today: day, monday: monday, weekKey: weekKey, mondayGranted: mondayGranted,
+    mondayEligible: !!monday && monday >= BILL_FIRST_MONDAY,
+    weeklyAmount: billWeeklyAmount(s),
+    start: start, weekly: weekly, adj: adj, spent: spent,
+    total: total, available: Math.max(0, total),
+    weeklyList: weeklyList.sort(function (a, b) { return a.monday < b.monday ? 1 : -1; }),
+    adjList: adjList.sort(sortDesc),
+    reqList: reqList.sort(sortDesc),
+    pending: pending
+  };
+}
+// [BILL-END]
+
+/* =====================================================================
    [LEVEL-START] 인생 성장 RPG — 무한 레벨업 (v3.3) — index.html · parent.html 공통
    - XP 재료(순수 공부 노력): 루틴(daily_*) + 독서(줄글책·만화책) + 연산(mgp_) + 문장제(wgp_)
      + 영어 퀴즈(egp_) + 영어 리뷰(chk_eng_) + 행운 상자(box_* 활성) + 주간 다이아 보너스(dia_w_* 1개당 300 XP)
@@ -6049,7 +6215,7 @@ const CFG = {
   last: "seanboard_last_sync",
   hanjaStart: "seanboard_hanja_start"   // 이 기기 전용 표시 설정 (동기화 대상 아님)
 };
-const FLAG_PREFIXES = ["daily_", "chk_eng_", "star_", "box_", "mgp_", "mgc_", "wgp_", "wgc_", "egp_", "bp_", "hjp_", "cpn_", "cpnp_", "padj_", "def_", "ad_", "cd_", "carry_", "bonus_", "cfg_", "wk_", "dia_", "dia_sp_", "gt_", "gt_auto_", "em_", "eng_book", "eng_off_", "note_", "ytgate_", "ccgate_", "lv_", "draw_", "ptts_", "rstart"];
+const FLAG_PREFIXES = ["daily_", "chk_eng_", "star_", "box_", "mgp_", "mgc_", "wgp_", "wgc_", "egp_", "bp_", "hjp_", "cpn_", "cpnp_", "padj_", "def_", "ad_", "cd_", "carry_", "bonus_", "cfg_", "wk_", "dia_", "dia_sp_", "bill_", "gt_", "gt_auto_", "em_", "eng_book", "eng_off_", "note_", "ytgate_", "ccgate_", "lv_", "draw_", "ptts_", "rstart"];
 
 function isFlagKey(k) {
   for (let i = 0; i < FLAG_PREFIXES.length; i++) {
@@ -6429,8 +6595,76 @@ function runDailyAttendanceFlow(today) {
 function closeGreetModal() {
   const m = document.getElementById("greetModal");
   if (m && m.parentNode) m.parentNode.removeChild(m);
+  // v3.10: 인사 팝업이 떠 있는 동안 밀려 있던 💸 월요일 용돈 도착 팝업이 있으면 먼저 이어서
+  if (typeof flushPendingBillModal === "function" && flushPendingBillModal()) return;
   // v3.3: 인사 팝업/선물 팝업을 닫은 뒤 레벨업·진학 선택 팝업이 밀려 있으면 이어서
   if (typeof levelAfterRender === "function") setTimeout(function () { try { levelAfterRender(); } catch (e) {} }, 40);
+}
+/* ----- v3.10 💸 월요일 지폐 용돈 자동 지급 + 도착 팝업 -----
+   · 그 주 월요일 키 bill_mon_<월요일> 이 없을 때만 1번 지급 (지폐 수 = cfg_bill_weekly · 기본 1장)
+   · v3.8 출석(ensureDailyAttendance)과 같은 규칙: 시트 동기화(cfgApi) 중이면 이번 실행에서 시트 load(sync.loaded) 전에는
+     지급하지 않고 미뤄요 (다른 기기가 이미 지급한 주를 빈 저장소가 덮어쓰는 일 방지)
+   · 2026-12-28(월) 주부터 자동 지급 — 그 이전 주는 소급하지 않아요 (BILL_FIRST_MONDAY) */
+function ensureWeeklyBill(today) {
+  if (PREVIEW) return { awarded: false, amount: 0, deferred: false, already: true };
+  const day = (today && /^\d{4}-\d{2}-\d{2}$/.test(String(today))) ? String(today) : todayKey();
+  const monday = billMondayOf(day);
+  if (!monday || monday < BILL_FIRST_MONDAY) return { awarded: false, amount: 0, deferred: false, skipped: true, monday: monday || "" };
+  if (cfgApi() && !(sync && sync.loaded)) return { awarded: false, amount: 0, deferred: true, monday: monday };
+  const key = "bill_mon_" + monday;
+  const cur = storeGet(key);
+  if (cur !== null && cur !== "" && cur !== "0") return { awarded: false, amount: 0, deferred: false, already: true, monday: monday, key: key };
+  const amt = billWeeklyAmount(readLocalFlags());
+  if (amt <= 0) return { awarded: false, amount: 0, deferred: false, zero: true, monday: monday, key: key };
+  setVal(key, String(amt));
+  return { awarded: true, amount: amt, deferred: false, monday: monday, key: key };
+}
+let billFlowDay = "";
+let pendingBillModal = null;
+function runWeeklyBillFlow(today) {
+  if (PREVIEW) return;
+  const day = today || todayKey();
+  if (billFlowDay === day) return;
+  const res = ensureWeeklyBill(day);
+  if (res && res.deferred) return;   // 시트 load 가 끝나면 syncNow 가 다시 호출해요
+  billFlowDay = day;
+  if (res && res.awarded) {
+    setTimeout(function () {
+      if (PREVIEW) return;
+      showBillArriveModal(res.amount, res.monday);
+    }, 140);
+  }
+}
+function showBillArriveModal(amount, monday) {
+  if (PREVIEW) return;
+  if (document.getElementById("billArriveModal")) return;
+  if (document.getElementById("greetModal")) { pendingBillModal = { amount: amount, monday: monday }; return; }   // 인사 팝업을 닫으면 이어서 보여 줘요
+  const n = Math.max(1, _intVal(amount));
+  const won = fmtWon(n * BILL_UNIT_WON);
+  const card = el("div", { class: "att-greet-card bill-arrive-card", role: "dialog", "aria-modal": "true", "aria-label": "월요일 용돈 도착" }, [
+    el("div", { class: "att-greet-title", id: "billArriveTitle", text: "월요일 용돈 도착!" }),
+    el("img", { src: "assets/krw-1000-bill.png", class: "bill-ico bill-arrive-ico", alt: "천원 지폐" }),
+    el("div", { class: "gift-amt", id: "billArriveAmt", text: "지폐 +" + n + "장 (+" + won + "원)" }),
+    el("div", { class: "att-greet-sub", text: "이번 주 용돈이 지폐로 쏙 들어왔어요!" }),
+    el("button", { class: "gift-ok", id: "billArriveOkBtn", text: "고마워요!", onclick: function (ev) { ev.stopPropagation(); closeBillArriveModal(); } }),
+    el("div", { class: "att-greet-close", text: "탭해서 닫기" })
+  ]);
+  const wrap = el("div", { class: "att-greet bill-arrive-overlay", id: "billArriveModal", onclick: closeBillArriveModal }, [card]);
+  document.body.appendChild(wrap);
+  try { spawnGiftBurst(); } catch (e) {}
+  playTone("ok");
+}
+function closeBillArriveModal() {
+  const m = document.getElementById("billArriveModal");
+  if (m && m.parentNode) m.parentNode.removeChild(m);
+  if (typeof levelAfterRender === "function") setTimeout(function () { try { levelAfterRender(); } catch (e) {} }, 40);
+}
+function flushPendingBillModal() {
+  if (!pendingBillModal) return false;
+  const p = pendingBillModal;
+  pendingBillModal = null;
+  setTimeout(function () { showBillArriveModal(p.amount, p.monday); }, 90);
+  return true;
 }
 function showAttGreetModal(att, dateKey) {
   closeGreetModal();
@@ -7106,6 +7340,7 @@ function renderTop() {
   const topXp = calcStudyXp(stTop);
   const topLv = levelInfo(topXp.xp, stTop);
   const topDia = calcDiamonds(stTop, todayKey());
+  const topBills = calcBills(stTop, todayKey());   // v3.10: 💸 지폐(1,000원) 보유 장수 — 헤더 메타에 표시 (잔액 N원 → 지폐 아이콘 N장으로 교체)
   const topLvShort = "Lv." + topLv.lv + " · " + topLv.emoji + topLv.stage;
   return el("div", { class: "top-bar" }, [
     el("h1", { class: "brand-title", text: "Sean Board" }),
@@ -7119,11 +7354,14 @@ function renderTop() {
       }),
       el("button", {
         type: "button", class: "dia-chip top-dia-chip", id: "diaChip",
-        title: "다이아 & 무한쇼핑권 (눌러서 쿠폰 상점 열기)", onclick: openShop
+        title: "💸 지폐 " + topBills.available + "장 (" + fmtWon(topBills.available * BILL_UNIT_WON) + "원) · 💎 " + topDia.held + "개 · 이번 주 " + topDia.weekDone + "/" + topDia.weekNeed + "일 (눌러서 쿠폰 상점 열기)", onclick: openShop
       }, [
-        el("span", { class: "dia-part dia-held", text: "💎 " + topDia.held + "개" }),
+        el("span", { class: "dia-part bill-held", id: "topBillPart" }, [
+          el("img", { src: "assets/krw-1000-bill.png", class: "bill-ico bill-ico-top", alt: "천원" }),
+          el("span", { class: "bill-held-num", id: "topBillNum", text: String(topBills.available) })
+        ]),
         el("span", { class: "dia-chip-sep", text: "·" }),
-        el("span", { class: "dia-part dia-bal", text: "잔액 " + fmtWon(topDia.balanceWon) + "원" }),
+        el("span", { class: "dia-part dia-held", id: "topDiaHeld", text: "💎 " + topDia.held }),
         el("span", { class: "dia-chip-sep", text: "·" }),
         el("span", { class: "dia-part dia-week", text: "이번 주 " + topDia.weekDone + "/" + topDia.weekNeed + "일" })
       ])
@@ -10503,6 +10741,73 @@ function cpnDisplayName(c, st) {
   if (c.id.indexOf("def_") === 0) return "내일로 미루기 · " + subjName(c.id.slice(4));
   return couponName(c.id, st);
 }
+/* ----- v3.10: 💸 지폐(1,000원) 용돈 — 쿠폰 상점 지폐 섹션 · 용돈 쿠폰 요청 ----- */
+function newBillKey(prefix) {
+  let k = "";
+  for (let i = 0; i < 8; i++) {
+    k = prefix + Math.floor(Date.now() / 1000) + "_" + rand4();
+    if (storeGet(k) === null) return k;
+  }
+  return k;
+}
+function buildBillShopSection(st, today) {
+  const b = calcBills(st, today);
+  const cards = BILL_COUPONS.map(function (c) {
+    const can = b.available >= c.bills;
+    const short = Math.max(0, c.bills - b.available);
+    let btnTxt = "요청하기";
+    if (!can) btnTxt = b.available <= 0 ? (c.bills + "장 모으면 요청 가능!") : (short + "장 더 모으면 돼요!");
+    const btn = { class: "shop-buy bill-buy", id: "billBuy_" + c.id, text: btnTxt, onclick: (function (id) { return function () { requestBillCoupon(id); }; })(c.id) };
+    if (!can) btn.disabled = "disabled";
+    return el("div", { class: "bill-coupon" + (can ? "" : " locked"), "data-bill-coupon": c.id }, [
+      el("div", { class: "bill-coupon-top" }, [
+        el("img", { src: "assets/krw-1000-bill.png", class: "bill-ico bill-ico-md", alt: "천원" }),
+        el("span", { class: "bill-coupon-cost", text: c.bills + "장" })
+      ]),
+      el("div", { class: "bill-coupon-name", text: c.name }),
+      el("div", { class: "bill-coupon-sub", text: "지폐 " + c.bills + "장으로 " + fmtWon(c.won) + "원" }),
+      el("button", btn)
+    ]);
+  });
+  const pendRows = b.pending.map(function (r) {
+    return el("div", { class: "shop-row req bill-pending-row" }, [
+      el("span", { class: "shop-row-name", text: "⏳ " + fmtWon(r.won) + "원 용돈 요청 (지폐 " + r.bills + "장)" }),
+      el("span", { class: "shop-badge req", text: "요청됨 · 엄마 확인 대기" })
+    ]);
+  });
+  return el("div", { class: "bill-shop", id: "billShop" }, [
+    el("div", { class: "shop-head" }, [
+      el("h3", { class: "shop-section-title", text: "💸 지폐 용돈 (1장 = 1,000원)" }),
+      b.pending.length ? el("span", { class: "shop-badge req", id: "billShopPendingBadge", text: "요청 " + b.pending.length + "건" }) : null
+    ]),
+    el("div", { class: "bill-shop-head" }, [
+      el("img", { src: "assets/krw-1000-bill.png", class: "bill-ico", style: "height:44px", alt: "천원" }),
+      el("span", { class: "bill-shop-held", id: "billShopHeld", text: "보유 지폐 " + b.available + "장" }),
+      el("span", { class: "bill-shop-won", id: "billShopWon", text: fmtWon(b.available * BILL_UNIT_WON) + "원" })
+    ]),
+    el("p", { class: "shop-note", text: "매주 월요일마다 지폐 " + b.weeklyAmount + "장이 자동으로 들어와요" + (b.mondayEligible && b.mondayGranted ? " (이번 주 도착 ✓)" : "") + " · 모은 지폐로 엄마께 용돈을 요청하면 엄마가 승인(지급 완료)하거나 취소(지폐 돌려받기)해요!" }),
+    el("div", { class: "bill-coupon-grid", id: "billCouponGrid" }, cards),
+    pendRows.length ? el("div", { class: "shop-list", id: "billPendingList" }, pendRows) : null
+  ]);
+}
+function requestBillCoupon(id) {
+  const c = billCouponById(id);
+  if (!c) return;
+  const today = todayKey();
+  const b0 = calcBills(readLocalFlags(), today);
+  if (b0.available < c.bills) { showToast(c.bills + "장 모으면 요청할 수 있어요! (지금 " + b0.available + "장)", "warn"); openShop(); return; }
+  const msg = "지폐 " + c.bills + "장으로 " + fmtWon(c.won) + "원 용돈을 요청할까요?\n\n(엄마가 확인하면 승인돼요 · 취소하면 지폐가 돌아와요!)\n요청 후 남는 지폐: " + (b0.available - c.bills) + "장";
+  if (!window.confirm(msg)) return;
+  const st2 = readLocalFlags();
+  const b2 = calcBills(st2, today);
+  if (b2.available < c.bills) { showToast(c.bills + "장 모으면 요청할 수 있어요! (지금 " + b2.available + "장)", "warn"); openShop(); return; }
+  const key = newBillKey("bill_req_");
+  setVal(key, makeBillReqValue(c.won, c.bills, today, "req"));
+  playTone("ok");
+  showToast(fmtWon(c.won) + "원 용돈을 요청했어요! 엄마 확인을 기다려요", "ok");
+  syncNow(false);
+  openShop();
+}
 function buildShopModal() {
   const today = todayKey();
   const st = readLocalFlags();
@@ -10641,6 +10946,7 @@ function buildShopModal() {
     el("div", { class: "shop-box" + (boxOpen ? " opened" : "") + (boxHeld ? " held" : "") }, [
       el("span", { class: "shop-box-txt", text: boxOpen ? ("🎁 오늘 " + doneN + "/" + dayIds.length + " 올클리어! 행운 상자 10~50P 중 +" + boxAmt + "P 자동 지급 완료") : (boxHeld ? ("🎁 오늘 " + doneN + "/" + dayIds.length + " 체크가 풀려서 잠시 회수됨 (고정 금액 " + boxAmt + "P · 다시 다 채우면 복구!)") : ("🎁 오늘 " + doneN + "/" + dayIds.length + " 채우면 자동으로 팡! 열려요 (10~50P)")) })
     ]),
+    buildBillShopSection(st, today),
     el("h3", { class: "shop-section-title", text: "쿠폰 상점" }),
     buildShopDrawCard(st, p, today),
     el("div", { class: "shop-grid" }, shopCards),
@@ -11024,8 +11330,9 @@ function ensureDefaultsAndRollover(opts) {
   applyDiamondAward(today);
   bootDone = true;
   // 매일 첫 접속 출석 포인트 (+cfg_att) + 오늘의 한마디 팝업 (PREVIEW 는 지급·팝업 없음)
-  // opts.skipAttendance = 시트 load 직후 syncNow 가 runDailyAttendanceFlow 를 직접 호출하는 경우
+  // opts.skipAttendance = 시트 load 직후 syncNow 가 runDailyAttendanceFlow · runWeeklyBillFlow 를 직접 호출하는 경우
   if (!(opts && opts.skipAttendance)) runDailyAttendanceFlow(today);
+  if (!(opts && opts.skipAttendance)) runWeeklyBillFlow(today);   // v3.10: 월요일 지폐 용돈 자동 +cfg_bill_weekly 장
 }
 function pruneOldGenKeys() {
   if (PREVIEW) return;
@@ -11222,6 +11529,7 @@ async function syncNow(manual) {
   }
   // v3.8: 시트 load 가 성공한 뒤에만 오늘 출석 지급 (이미 시트에 padj_att_<오늘> 이 있으면 그대로 두고 지급 X)
   if (ok && !PREVIEW) runDailyAttendanceFlow(todayKey());
+  if (ok && !PREVIEW) runWeeklyBillFlow(todayKey());   // v3.10: 시트 load 성공 뒤에만 이번 주 월요일 지폐 용돈 지급
   setSyncState(ok ? "synced" : "error");
   if (manual) showToast(ok ? "시트와 동기화했어요" : ("동기화 실패 — " + (sync.lastError || "잠시 후 다시 시도해 주세요")), ok ? "ok" : "bad");
   if (sync.again) { sync.again = false; scheduleSync(150); }
