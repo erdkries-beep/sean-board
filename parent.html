@@ -1441,6 +1441,482 @@ function drawExecute(stateMap, day, r, opts) {
 // [DRAW-END]
 
 /* =====================================================================
+   [TICKET-START] v3.7.8 🎟️ 4탭 올클리어 무료 뽑기권 + 🏅 비밀 도감(클리어 배지) — index.html · parent.html 공통
+   - 무료 뽑기권 키 (FLAG_PREFIXES "draw_" 그대로 사용 · 값 "1" · 새 prefix 없음):
+       draw_ft_earn_<YYYY-MM-DD>       = "1"   그날 4탭 올클리어로 무료 뽑기권 +1장 (하루 1회 · 과거 날짜 소급 없음)
+       draw_ft_use_<YYYY-MM-DD>_<n>    = "1"   그날 n번째 뽑기에서 무료 뽑기권 1장 사용 (padj_drawcost_ 미기록 = 0P)
+       ※ 하루 뽑기 기록 키 `draw_<YYYY-MM-DD>` 와는 정확히 다른 키 — parseDrawValue 는 s["draw_" + day] 만 읽어 충돌 0
+     보유 수 = max(0, earn 키 개수 − use 키 개수) — 상태 키만으로 계산 · 추가 저장 키 0
+   - 뽑기 실행: drawStatusV378 / drawExecuteV378 / drawApplyV378
+       · 보유 티켓 >= 1 이면 자동으로 티켓 1장 사용(0P · padj_drawcost_ 없음) · 하루 1번 제한(draw_<day>) 그대로
+       · 당첨 확률은 기존 초달콤(drawSpin · drawProbabilities) 그대로 · 잔액 0P 여도 티켓 있으면 뽑기 가능
+   - 🏅 비밀 도감: 배지 정의·티어 시퀀스는 data/badges.json (같은 로더 패턴: fetch + localStorage 캐시 sean_cache_badges_v1 + 내장 fallback)
+       · applyBadgesData(obj) → BADGE_DEFS · BADGE_TIERS · BADGE_STEP_AFTER 주입 (QuickJS 테스트도 JSON 을 그대로 주입)
+       · 저장 키 0개: 기존 상태 키(em_ · chk_eng_ · mgc_ · padj_att_ · draw_ · draw_ft_ · BOOKS · HANJA_ITEMS)만으로 computeBadges(stateMap, ctx) 실시간 자동 판정
+       · 1회성 배지(kind "once") + 누적 티어 배지(kind "tier") — badgeTier(count) → { unlocked, tier, next, count }
+   ===================================================================== */
+const FREE_DRAW_EARN_PREFIX = "draw_ft_earn_";
+const FREE_DRAW_USE_PREFIX = "draw_ft_use_";
+function freeDrawTicketEarnKey(day) { return FREE_DRAW_EARN_PREFIX + day; }
+function freeDrawTicketUseKey(day, n) { return FREE_DRAW_USE_PREFIX + day + "_" + n; }
+function freeDrawTicketTruthy(v) {
+  const s = String(v === null || v === undefined ? "" : v);
+  return s !== "" && s !== "0" && s !== "false";
+}
+function freeDrawTicketStats(stateMap) {
+  const s = stateMap || {};
+  let earned = 0, used = 0;
+  Object.keys(s).forEach(function (k) {
+    if (!freeDrawTicketTruthy(s[k])) return;
+    if (/^draw_ft_earn_\d{4}-\d{2}-\d{2}$/.test(k)) earned++;
+    else if (/^draw_ft_use_\d{4}-\d{2}-\d{2}_\d+$/.test(k)) used++;
+  });
+  return { earned: earned, used: used, held: Math.max(0, earned - used) };
+}
+function freeDrawTickets(stateMap) { return freeDrawTicketStats(stateMap).held; }
+function freeDrawTicketEarnedOn(stateMap, day) { return freeDrawTicketTruthy((stateMap || {})[freeDrawTicketEarnKey(day)]); }
+function freeDrawTicketUseCountOn(stateMap, day) {
+  const s = stateMap || {};
+  let n = 0;
+  const pre = FREE_DRAW_USE_PREFIX + String(day) + "_";
+  Object.keys(s).forEach(function (k) { if (k.indexOf(pre) === 0 && /^\d+$/.test(k.slice(pre.length)) && freeDrawTicketTruthy(s[k])) n++; });
+  return n;
+}
+// 뽑기 상태(티켓 반영) — drawStatus 와 같은 반환 + tickets / useFree
+function drawStatusV378(stateMap, day) {
+  const s = stateMap || {};
+  const cfg = drawCfg(s);
+  const rec = parseDrawValue(s["draw_" + day]);
+  const count = rec ? Math.max(0, rec.count) : 0;
+  const remaining = Math.max(0, cfg.max - count);
+  const balance = calcPoints(s).available;
+  const tickets = freeDrawTickets(s);
+  let reason = "";
+  if (!cfg.on) reason = "off";
+  else if (remaining <= 0) reason = "done";
+  else if (balance < cfg.price && tickets < 1) reason = "points";
+  return { on: cfg.on, price: cfg.price, max: cfg.max, rich: cfg.rich, itemPct: cfg.itemPct, count: count, remaining: remaining, last: rec, balance: balance, tickets: tickets, useFree: remaining > 0 && tickets >= 1, canDraw: reason === "", reason: reason, tier: drawTier(balance, cfg.rich) };
+}
+// 뽑기 기록 — 자유 뽑기(free=true)면 padj_drawcost_ 대신 draw_ft_use_<day>_<n> = "1" · 당첨 포인트/상품은 동일
+function drawApplyV378(stateMap, day, result, opts) {
+  const s = stateMap || {};
+  const cfg = drawCfg(s);
+  const rec = parseDrawValue(s["draw_" + day]);
+  const count = rec ? Math.max(0, rec.count) : 0;
+  const n = count + 1;
+  const free = !!(opts && opts.free);
+  const writes = {};
+  if (free) {
+    writes[freeDrawTicketUseKey(day, n)] = "1";
+  } else {
+    writes["padj_drawcost_" + day + "_" + n] = "-" + cfg.price + ":" + day + ":하루 1번 뽑기 참여";
+  }
+  if (result.type === "pt" && result.pts > 0) writes["padj_draw_" + day + "_" + n] = "+" + result.pts + ":" + day + ":하루 1번 뽑기 당첨";
+  let cpnKey = "";
+  if (result.type === "item" && result.itemId) {
+    cpnKey = drawNewCpnKey(s, opts);
+    writes[cpnKey] = String(result.itemId) + ":0:" + day + ":req";
+  }
+  writes["draw_" + day] = String(n) + "|" + String(result.code) + "|" + String(result.label).replace(/[|:\r\n]/g, " ").trim().slice(0, 40);
+  return { ok: true, count: n, cpnKey: cpnKey, writes: writes, free: free };
+}
+// 뽑기 1회 전체 실행(순수): 티켓 >= 1 → 자동 무료(0P) · 아니면 기존처럼 price 차감
+function drawExecuteV378(stateMap, day, r, opts) {
+  const s = stateMap || {};
+  const cfg = drawCfg(s);
+  if (!cfg.on) return { ok: false, reason: "off", writes: {} };
+  const rec = parseDrawValue(s["draw_" + day]);
+  const count = rec ? Math.max(0, rec.count) : 0;
+  if (count >= cfg.max) return { ok: false, reason: "limit", writes: {} };
+  const ticketsBefore = freeDrawTickets(s);
+  const free = ticketsBefore >= 1;
+  const balanceBefore = calcPoints(s).available;
+  if (!free && balanceBefore < cfg.price) return { ok: false, reason: "points", writes: {} };
+  const tier = drawTier(balanceBefore, cfg.rich);
+  const result = drawSpin(s, balanceBefore, r);
+  const applied = drawApplyV378(s, day, result, { cpnKey: opts && opts.cpnKey, ts: opts && opts.ts, free: free });
+  return { ok: true, free: free, ticketsBefore: ticketsBefore, ticketsAfter: Math.max(0, ticketsBefore - (free ? 1 : 0)), tier: tier, tierLabel: DRAW_TIER_LABELS[tier], balanceBefore: balanceBefore, price: free ? 0 : cfg.price, result: result, writes: applied.writes, cpnKey: applied.cpnKey };
+}
+// 포인트 내역(통합 리스트)용 티켓 행 — 0P 라 amount 0 (포인트 합계 영향 0)
+function freeDrawTicketLedger(stateMap) {
+  const s = stateMap || {};
+  const out = [];
+  Object.keys(s).forEach(function (k) {
+    if (!freeDrawTicketTruthy(s[k])) return;
+    let m = k.match(/^draw_ft_earn_(\d{4}-\d{2}-\d{2})$/);
+    if (m) { out.push({ ts: dateKeyTs(m[1]) + 3, date: m[1], label: "🎟️ 무료 뽑기권 +1장 (4탭 올클리어)", amount: 0, kind: "ticket_earn" }); return; }
+    m = k.match(/^draw_ft_use_(\d{4}-\d{2}-\d{2})_(\d+)$/);
+    if (m) { out.push({ ts: dateKeyTs(m[1]) + 5, date: m[1], label: "🎟️ 무료 뽑기권 사용 (0P)", amount: 0, kind: "ticket_use" }); return; }
+  });
+  return out;
+}
+// pointsLedger 결과 + 티켓 행 → 같은 정렬(날짜 내림차순 → ts 내림차순 → label)
+function ledgerWithFreeDrawTickets(stateMap) {
+  const base = pointsLedger(stateMap);
+  const extra = freeDrawTicketLedger(stateMap);
+  if (!extra.length) return base;
+  const out = base.concat(extra);
+  out.sort(function (a, b) {
+    const ad = a.date || "", bd = b.date || "";
+    if (ad !== bd) return ad < bd ? 1 : -1;
+    if (b.ts !== a.ts) return b.ts - a.ts;
+    return a.label < b.label ? -1 : (a.label > b.label ? 1 : 0);
+  });
+  return out;
+}
+
+/* ----- 🏅 비밀 도감 (클리어 배지) — 정의·티어는 data/badges.json (배열 하나만 고치면 목록이 바로 반영!) -----
+   · 로더: applyBadgesData(obj) · loadBadgesData(cb) — data/books.json · hanja.json · reviews.json 과 같은 패턴
+     (fetch('./data/badges.json') → 성공 시 localStorage 캐시 sean_cache_badges_v1 · 실패 시 캐시 유지 · 캐시도 없으면 내장 BADGE_FALLBACK)
+   · metric 은 BADGE_METRICS 함수 이름 — badgeContext(stateMap) 결과(c)에서 숫자를 꺼내요
+     · kind "once": metric(c) >= 1 이면 달성 · kind "tier": badgeTier(metric(c)) 의 tier 숫자를 카드 우측 하단에 표시 */
+const DATA_BADGES_URL = "./data/badges.json";
+const DATA_BADGES_CACHE = "sean_cache_badges_v1";
+const BADGE_METRICS = {
+  master_any: function (c) { return c.masteredTotal; },
+  allclear_once: function (c) { return c.ticketsEarned; },
+  draw_once: function (c) { return c.drawTotal; },
+  lucky_item: function (c) { return c.drawItemWins; },
+  eng_books_cleared: function (c) { return c.booksCleared; },
+  eng_mastered: function (c) { return c.engMastered; },
+  math_solved: function (c) { return c.mathSolved; },
+  hanja_mastered: function (c) { return c.hanjaMastered; },
+  login_streak_max: function (c) { return c.loginStreakMax; },
+  login_total: function (c) { return c.loginTotal; },
+  draw_total: function (c) { return c.drawTotal; },
+  draw_gain: function (c) { return c.drawGain; },
+  draw_loss: function (c) { return c.drawLoss; }
+};
+// 내장 fallback = data/badges.json 과 같은 내용 (JSON·캐시 둘 다 없을 때도 도감이 그대로 동작)
+const BADGE_FALLBACK = {
+  version: 1,
+  tiers: [1, 3, 5, 10, 15, 20, 30, 40, 50, 75, 100, 125, 150, 175, 200, 250, 300, 350, 400, 450, 500],
+  stepAfter: 100,
+  badges: [
+    { id: "first_master", kind: "once", metric: "master_any", icon: "🌟", name: "첫 발걸음", hint: "영어나 한자 1개를 첫 마스터하면 열려요", desc: "첫 마스터 달성! 여정 시작!" },
+    { id: "first_allclear", kind: "once", metric: "allclear_once", icon: "🔥", name: "올클리어 정복자", hint: "오늘·영어·수학·한자 4탭을 모두 끝내면 열려요", desc: "4탭 올클리어 첫 달성!" },
+    { id: "first_draw", kind: "once", metric: "draw_once", icon: "🎲", name: "뽑기 도전자", hint: "뽑기 기계를 한 번 돌리면 열려요", desc: "첫 뽑기 도전!" },
+    { id: "lucky_item", kind: "once", metric: "lucky_item", icon: "🍡", name: "럭키 당첨자", hint: "뽑기에서 상품 쿠폰을 한 번 맞히면 열려요", desc: "뽑기에서 상품 당첨!" },
+    { id: "eng_books", kind: "tier", metric: "eng_books_cleared", icon: "📚", name: "윤선생 책 클리어", hint: "영어 책 1권을 100% 마스터하면 열려요", desc: "책 한 권 클리어!" },
+    { id: "eng_master", kind: "tier", metric: "eng_mastered", icon: "⚔️", name: "영어 마스터", hint: "영어 마스터 1개를 모으면 열려요", desc: "영어 마스터!" },
+    { id: "math_solved", kind: "tier", metric: "math_solved", icon: "🔢", name: "수학 연산 수행", hint: "연산 문제를 1개 풀면 열려요", desc: "연산 1개 해냈다!" },
+    { id: "hanja_master", kind: "tier", metric: "hanja_mastered", icon: "🈶", name: "한자 마스터", hint: "한자 1자를 마스터하면 열려요", desc: "한자 마스터!" },
+    { id: "login_streak_max", kind: "tier", metric: "login_streak_max", icon: "🔥", name: "연속 출석 최대", hint: "출석 첫 날에 열려요", desc: "첫 출석!" },
+    { id: "login_total", kind: "tier", metric: "login_total", icon: "📅", name: "누적 출석", hint: "출석하면 열려요", desc: "출석 체크!" },
+    { id: "draw_total", kind: "tier", metric: "draw_total", icon: "🎰", name: "뽑기 누적", hint: "뽑기를 하면 열려요", desc: "뽑기 한 번!" },
+    { id: "draw_gain", kind: "tier", metric: "draw_gain", icon: "🍀", name: "뽑기 이득", hint: "뽑기에서 이득을 보면 열려요", desc: "뽑기 이득!" },
+    { id: "draw_loss", kind: "tier", metric: "draw_loss", icon: "😅", name: "뽑기 손해", hint: "뽑기에서 손해를 보면 열려요", desc: "아쉬운 손해… 다음엔 이득!" }
+  ]
+};
+let BADGE_DEFS = [];
+let BADGE_TIERS = [1, 3, 5, 10, 15, 20, 30, 40, 50, 75, 100, 125, 150, 175, 200, 250, 300, 350, 400, 450, 500];
+let BADGE_STEP_AFTER = 100;
+let BADGES_LOADED = false;
+function applyBadgesData(obj) {
+  if (!obj || !Array.isArray(obj.badges)) return false;
+  const defs = [];
+  for (let i = 0; i < obj.badges.length; i++) {
+    const b = obj.badges[i];
+    if (!b || !b.id || !b.metric || typeof BADGE_METRICS[String(b.metric)] !== "function") continue;
+    defs.push({
+      id: String(b.id), kind: (String(b.kind) === "tier" ? "tier" : "once"), metric: String(b.metric),
+      emoji: String(b.icon || b.emoji || "🏅"), name: String(b.name || b.id),
+      hint: String(b.hint || ""), cheer: String(b.desc || b.cheer || "")
+    });
+  }
+  if (!defs.length) return false;
+  BADGE_DEFS = defs;
+  if (Array.isArray(obj.tiers)) {
+    const tiers = [];
+    for (let j = 0; j < obj.tiers.length; j++) {
+      const n = Number(obj.tiers[j]);
+      if (isFinite(n) && n >= 1) tiers.push(Math.floor(n));
+    }
+    if (tiers.length) { tiers.sort(function (a, b) { return a - b; }); BADGE_TIERS = tiers; }
+  }
+  const step = parseInt(obj.stepAfter, 10);
+  if (isFinite(step) && step >= 1) BADGE_STEP_AFTER = step;
+  BADGES_LOADED = true;
+  return true;
+}
+function loadBadgesData(cb) {
+  const cached = dataCacheRead(DATA_BADGES_CACHE);
+  if (cached) applyBadgesData(cached);
+  if (typeof Promise === "undefined" || typeof fetch !== "function") { if (typeof cb === "function") cb(); return; }
+  dataFetchJson(DATA_BADGES_URL + "?v=" + Date.now()).then(function (obj) {
+    const ok = applyBadgesData(obj);
+    if (ok) dataCacheWrite(DATA_BADGES_CACHE, obj);
+    return ok;
+  }).catch(function () { return false; }).then(function () { if (typeof cb === "function") cb(); });
+}
+applyBadgesData(BADGE_FALLBACK);   // 내장 fallback 먼저 (data/badges.json 로드 전에도 도감 13종 그대로)
+// 누적 개수 → 티어: 마지막 단계(기본 500) 까지는 BADGE_TIERS · 그 이후는 stepAfter(기본 100) 단위 무한(600, 700, …)
+function badgeTier(count) {
+  const n = Math.max(0, Math.floor(Number(count) || 0));
+  const first = BADGE_TIERS.length ? BADGE_TIERS[0] : 1;
+  const maxTier = BADGE_TIERS.length ? BADGE_TIERS[BADGE_TIERS.length - 1] : 0;
+  const step = (BADGE_STEP_AFTER > 0) ? BADGE_STEP_AFTER : 100;
+  if (n < 1) return { unlocked: false, tier: 0, next: first, count: n };
+  if (n >= maxTier && maxTier > 0) {
+    let tier = Math.floor(n / step) * step;
+    if (tier < maxTier) tier = maxTier;
+    return { unlocked: true, tier: tier, next: tier + step, count: n };
+  }
+  let tier = 0, next = maxTier || first;
+  for (let i = 0; i < BADGE_TIERS.length; i++) {
+    if (n >= BADGE_TIERS[i]) tier = BADGE_TIERS[i];
+    else { next = BADGE_TIERS[i]; break; }
+  }
+  return { unlocked: true, tier: tier, next: next, count: n };
+}
+// 뽑기에서 상품 당첨으로 받은 0P 요청 쿠폰 수 (그날) — 상품 당첨 라운드 판정용
+function drawItemCpnCountOn(stateMap, day) {
+  const s = stateMap || {};
+  let n = 0;
+  Object.keys(s).forEach(function (k) {
+    if (k.indexOf("cpn_") !== 0) return;
+    const c = parseCpnValue(s[k]);
+    if (!c) return;
+    if (c.date === day && c.cost === 0 && c.state !== "cancel") n++;
+  });
+  return n;
+}
+// 하루 뽑기 기록(draw_<day>) → 이득 / 손해 / 본전 횟수
+//   · 실제 라운드 기록(padj_drawcost_ / padj_draw_ / draw_ft_use_)이 있으면 라운드별로 정확 집계
+//   · 단일 레거시 draw_<day> 만 있으면 그 code 와 기본 가격(drawCfg.price)으로 1회 판정
+//   · 이득 = 상품 당첨 또는 pt > cost · 손해 = 상품 아님 && pt < cost · 본전(pt === cost)은 둘 다 제외
+function drawDayOutcomes(stateMap, day) {
+  const s = stateMap || {};
+  const rec = parseDrawValue(s["draw_" + day]);
+  if (!rec || !(rec.count > 0)) return { gain: 0, loss: 0, tie: 0 };
+  const count = rec.count;
+  const cfg = drawCfg(s);
+  const lastCode = String(rec.code || "");
+  const lastIsItem = !!lastCode && lastCode !== "miss" && !DRAW_PT_AMOUNTS[lastCode];
+  const perRound = [];
+  let hasRoundRecord = false;
+  for (let n = 1; n <= count; n++) {
+    const free = freeDrawTicketTruthy(s[freeDrawTicketUseKey(day, n)]);
+    const costVal = s["padj_drawcost_" + day + "_" + n];
+    const winVal = s["padj_draw_" + day + "_" + n];
+    const hasCost = costVal !== undefined && String(costVal) !== "";
+    const hasWin = winVal !== undefined && String(winVal) !== "";
+    if (free || hasCost || hasWin) hasRoundRecord = true;
+    perRound.push({ n: n, free: free, costVal: costVal, hasCost: hasCost, winVal: winVal, hasWin: hasWin });
+  }
+  let gain = 0, loss = 0, tie = 0;
+  if (!hasRoundRecord) {
+    const cost = cfg.price;
+    const pt = DRAW_PT_AMOUNTS[lastCode] || 0;
+    if (lastIsItem || pt > cost) gain++;
+    else if (pt < cost) loss++;
+    else tie++;
+    return { gain: gain, loss: loss, tie: tie };
+  }
+  const items = {};
+  let itemLeft = drawItemCpnCountOn(s, day);
+  if (lastIsItem && itemLeft > 0) { items[count] = true; itemLeft--; }
+  for (let n = count - 1; n >= 1 && itemLeft > 0; n--) {
+    if (!perRound[n - 1].hasWin && !perRound[n - 1].free) { items[n] = true; itemLeft--; }
+  }
+  for (let n = 1; n <= count; n++) {
+    const r = perRound[n - 1];
+    let cost = cfg.price;
+    if (r.free) cost = 0;
+    else if (r.hasCost) {
+      const pj = parsePadjValue(r.costVal);
+      if (pj && pj.delta) cost = Math.abs(pj.delta);
+    }
+    let pt = 0;
+    if (r.hasWin) {
+      const pw = parsePadjValue(r.winVal);
+      if (pw && pw.delta > 0) pt = pw.delta;
+    } else if (n === count && DRAW_PT_AMOUNTS[lastCode]) {
+      pt = DRAW_PT_AMOUNTS[lastCode];
+    }
+    if (items[n] || pt > cost) gain++;
+    else if (pt < cost) loss++;
+    else tie++;
+  }
+  return { gain: gain, loss: loss, tie: tie };
+}
+function badgeContext(stateMap) {
+  const s = stateMap || {};
+  const goal = getMasteryGoal(s);
+  // 영어 책별 마스터 진도 → 100% 클리어한 책 목록 · 가장 가까운 책 · 영어 마스터 수
+  const clearedBooks = [];
+  let nearestBook = null;
+  let engMastered = 0;
+  if (typeof BOOKS !== "undefined" && Array.isArray(BOOKS) && BOOKS.length) {
+    for (let i = 0; i < BOOKS.length; i++) {
+      const b = BOOKS[i];
+      const bp = bookProgress(s, b.id);
+      engMastered += bp.done;
+      const pct = bp.total > 0 ? Math.round((bp.done / bp.total) * 100) : 0;
+      if (bp.total > 0 && bp.done >= bp.total) clearedBooks.push({ id: b.id, name: b.name, done: bp.done, total: bp.total, pct: 100 });
+      else if (bp.total > 0 && (!nearestBook || pct > nearestBook.pct)) nearestBook = { id: b.id, name: b.name, done: bp.done, total: bp.total, pct: pct };
+    }
+  } else {
+    Object.keys(s).forEach(function (k) {
+      if (k.indexOf("em_") !== 0 || k.indexOf("em_hj_") === 0) return;
+      if (emCountOf(s, k.slice(3)) >= goal) engMastered++;
+    });
+  }
+  // 한자 마스터 수 — 활성 한자(HANJA_ITEMS active !== false)만
+  let hanjaMastered = 0, hanjaTotal = 0;
+  if (typeof HANJA_ITEMS !== "undefined" && Array.isArray(HANJA_ITEMS)) {
+    for (let i = 0; i < HANJA_ITEMS.length; i++) {
+      const it = HANJA_ITEMS[i];
+      if (!it || it.active === false) continue;
+      hanjaTotal++;
+      if (emMastered(s, it.id)) hanjaMastered++;
+    }
+  }
+  // 뽑기 집계 — draw_<날짜> 만 (draw_ft_* 키 제외!) · 누적 횟수 · 상품 당첨 수 · 이득/손해
+  let drawTotal = 0, drawItemWins = 0, drawGain = 0, drawLoss = 0;
+  Object.keys(s).forEach(function (k) {
+    if (!/^draw_\d{4}-\d{2}-\d{2}$/.test(k)) return;
+    const day = k.slice(5);
+    const rec = parseDrawValue(s[k]);
+    if (!rec || !(rec.count > 0)) return;
+    drawTotal += rec.count;
+    const code = String(rec.code || "");
+    if (code && code !== "miss" && !DRAW_PT_AMOUNTS[code]) drawItemWins++;
+    const oc = drawDayOutcomes(s, day);
+    drawGain += oc.gain;
+    drawLoss += oc.loss;
+  });
+  // 누적 출석 — padj_att_<날짜> distinct 날짜 수 · 최장 연속 일수
+  const attDates = [];
+  Object.keys(s).forEach(function (k) {
+    if (!/^padj_att_\d{4}-\d{2}-\d{2}$/.test(k)) return;
+    if (!freeDrawTicketTruthy(s[k])) return;
+    attDates.push(k.slice(9));
+  });
+  attDates.sort();
+  let loginStreakMax = 0, run = 0, prev = "";
+  for (let i = 0; i < attDates.length; i++) {
+    if (i === 0) run = 1;
+    else run = (diffDateDays(prev, attDates[i]) === 1) ? (run + 1) : 1;
+    if (run > loginStreakMax) loginStreakMax = run;
+    prev = attDates[i];
+  }
+  // 수학 연산 수행 — mgc_<날짜> 의 solved 합계
+  let mathSolved = 0;
+  Object.keys(s).forEach(function (k) {
+    if (!/^mgc_\d{4}-\d{2}-\d{2}$/.test(k)) return;
+    mathSolved += parseMgcValue(s[k]).solved;
+  });
+  const tk = freeDrawTicketStats(s);
+  return {
+    goal: goal, engMastered: engMastered, hanjaMastered: hanjaMastered, hanjaTotal: hanjaTotal, masteredTotal: engMastered + hanjaMastered,
+    booksCleared: clearedBooks.length, clearedBooks: clearedBooks, nearestBook: nearestBook,
+    mathSolved: mathSolved, loginTotal: attDates.length, loginStreakMax: loginStreakMax,
+    ticketsEarned: tk.earned, ticketsUsed: tk.used, ticketsHeld: tk.held,
+    drawTotal: drawTotal, drawItemWins: drawItemWins, drawGain: drawGain, drawLoss: drawLoss
+  };
+}
+function computeBadges(stateMap, ctx) {
+  const c = ctx || badgeContext(stateMap);
+  const badges = [];
+  let earned = 0;
+  for (let i = 0; i < BADGE_DEFS.length; i++) {
+    const d = BADGE_DEFS[i];
+    const fn = BADGE_METRICS[d.metric];
+    let val = 0;
+    try { val = fn ? (Number(fn(c)) || 0) : 0; } catch (e) { val = 0; }
+    if (d.kind === "tier") {
+      const t = badgeTier(val);
+      if (t.unlocked) earned++;
+      badges.push({ id: d.id, type: "tier", emoji: d.emoji, name: d.name, cheer: d.cheer, hint: d.hint, earned: t.unlocked, count: t.count, tier: t.tier, next: t.next });
+    } else {
+      const ok = val >= 1;
+      if (ok) earned++;
+      badges.push({ id: d.id, type: "once", emoji: d.emoji, name: d.name, cheer: d.cheer, hint: d.hint, earned: ok, count: val });
+    }
+  }
+  return { earned: earned, total: BADGE_DEFS.length, badges: badges, ctx: c };
+}
+/* ----- 📦 data/levels.json · data/draw.json 로더 (data/badges.json · books · hanja · reviews 와 같은 패턴) -----
+   · applyLevelsData(data) → LEVEL_TIERS(배열 in-place) · LEVEL_*_CHOICES(객체 in-place) — LEVEL 블록의 const 는 그대로 두고 내용만 교체(블록 바이트 동일 유지)
+   · applyDrawData(data) → DRAW_DEFAULTS · DRAW_BASE · DRAW_PT_AMOUNTS · DRAW_TIER_LABELS · DRAW_PT_FACES (DRAW 블록의 const 그대로 in-place 교체)
+   · loadLevelsData(cb) · loadDrawData(cb): fetch('./data/…json?v=…', {cache:'no-cache'}) → 성공 시 localStorage 캐시(sean_cache_levels_v1 · sean_cache_draw_v1) → 실패 시 캐시 유지 · 캐시도 없으면 내장 fallback(블록 안 초기값) 그대로 */
+const DATA_LEVELS_URL = "./data/levels.json";
+const DATA_LEVELS_CACHE = "sean_cache_levels_v1";
+const DATA_DRAW_URL = "./data/draw.json";
+const DATA_DRAW_CACHE = "sean_cache_draw_v1";
+let LEVELS_LOADED = false;
+let DRAW_DATA_LOADED = false;
+function replaceObjectKeys(target, src) {
+  Object.keys(target).forEach(function (k) { delete target[k]; });
+  Object.keys(src).forEach(function (k) { target[k] = src[k]; });
+  return target;
+}
+function applyLevelsData(data) {
+  if (!data || !Array.isArray(data.tiers)) return false;
+  const tiers = [];
+  for (let i = 0; i < data.tiers.length; i++) {
+    const t = data.tiers[i];
+    if (!t || !t.key || !t.name || !isFinite(Number(t.from))) continue;
+    tiers.push(t);
+  }
+  if (!tiers.length) return false;
+  LEVEL_TIERS.splice.apply(LEVEL_TIERS, [0, LEVEL_TIERS.length].concat(tiers));
+  const ch = data.choices || {};
+  if (ch.hs && typeof ch.hs === "object") replaceObjectKeys(LEVEL_HS_CHOICES, ch.hs);
+  if (ch.uni && typeof ch.uni === "object") replaceObjectKeys(LEVEL_UNI_CHOICES, ch.uni);
+  if (ch.daycare && typeof ch.daycare === "object") replaceObjectKeys(LEVEL_DAYCARE_CHOICES, ch.daycare);
+  if (ch.kinder && typeof ch.kinder === "object") replaceObjectKeys(LEVEL_KINDER_CHOICES, ch.kinder);
+  if (ch.job && typeof ch.job === "object") replaceObjectKeys(LEVEL_JOB_CHOICES, ch.job);
+  LEVELS_LOADED = true;
+  return true;
+}
+function loadLevelsData(cb) {
+  const cached = dataCacheRead(DATA_LEVELS_CACHE);
+  if (cached) applyLevelsData(cached);
+  if (typeof Promise === "undefined" || typeof fetch !== "function") { if (typeof cb === "function") cb(); return; }
+  dataFetchJson(DATA_LEVELS_URL + "?v=" + Date.now()).then(function (obj) {
+    const ok = applyLevelsData(obj);
+    if (ok) dataCacheWrite(DATA_LEVELS_CACHE, obj);
+    return ok;
+  }).catch(function () { return false; }).then(function () { if (typeof cb === "function") cb(); });
+}
+function applyDrawData(data) {
+  if (!data || !data.base || typeof data.base !== "object") return false;
+  const b = data.base;
+  const bt = ["rich", "mid", "low"], fk = ["miss", "pt10", "pt20", "pt30", "item"];
+  for (let i = 0; i < bt.length; i++) {
+    const t = b[bt[i]];
+    if (!t || typeof t !== "object") return false;
+    for (let j = 0; j < fk.length; j++) if (!isFinite(Number(t[fk[j]]))) return false;
+  }
+  replaceObjectKeys(DRAW_BASE, b);
+  const d = data.defaults;
+  if (d && typeof d === "object") {
+    if (isFinite(Number(d.price))) DRAW_DEFAULTS.price = Number(d.price);
+    if (isFinite(Number(d.max))) DRAW_DEFAULTS.max = Number(d.max);
+    if (isFinite(Number(d.rich))) DRAW_DEFAULTS.rich = Number(d.rich);
+    if (isFinite(Number(d.itemPct))) DRAW_DEFAULTS.itemPct = Number(d.itemPct);
+  }
+  if (data.ptAmounts && typeof data.ptAmounts === "object") replaceObjectKeys(DRAW_PT_AMOUNTS, data.ptAmounts);
+  if (data.tierLabels && typeof data.tierLabels === "object") replaceObjectKeys(DRAW_TIER_LABELS, data.tierLabels);
+  if (Array.isArray(data.ptFaces) && data.ptFaces.length) DRAW_PT_FACES.splice.apply(DRAW_PT_FACES, [0, DRAW_PT_FACES.length].concat(data.ptFaces));
+  DRAW_DATA_LOADED = true;
+  return true;
+}
+function loadDrawData(cb) {
+  const cached = dataCacheRead(DATA_DRAW_CACHE);
+  if (cached) applyDrawData(cached);
+  if (typeof Promise === "undefined" || typeof fetch !== "function") { if (typeof cb === "function") cb(); return; }
+  dataFetchJson(DATA_DRAW_URL + "?v=" + Date.now()).then(function (obj) {
+    const ok = applyDrawData(obj);
+    if (ok) dataCacheWrite(DATA_DRAW_CACHE, obj);
+    return ok;
+  }).catch(function () { return false; }).then(function () { if (typeof cb === "function") cb(); });
+}
+// [TICKET-END]
+
+/* =====================================================================
    [TASKS-START] 과제 종류·수량·요일 설정 (v3.1) — index.html · parent.html 공통
    - cfg_epic_count: "1"|"2"|"3" (기본 2) → epic1..epicN 슬롯 동적 생성
    - cfg_t_<id>: "on|제목|요일7자리" — 내장 과제 epic1~3 · hanja · guk · math · eng (요일은 월~일 순 1/0)
@@ -3731,7 +4207,8 @@ function buildDrawSettingsCard(st, today) {
     el("button", { class: "btn btn-primary", id: "saveDrawSettingsBtn", text: "뽑기 설정 저장", onclick: saveDrawSettings }),
     el("div", { class: "draw-settings-live", id: "drawSettingsLive", text: drawSettingsLiveText(cfg) }),
     el("div", { class: "draw-settings-preview", id: "drawSettingsPreview" }, [drawSettingsTableNode(st, cfg)]),
-    el("div", { class: "muted", id: "drawSettingsToday", text: "오늘: " + ds.count + "/" + ds.max + "회 참여" + (ds.last && ds.last.count > 0 ? " · 결과 " + drawCodeText(ds.last.code, ds.last.label, st) : " · 아직 안 뽑았어요") })
+    el("div", { class: "muted", id: "drawSettingsToday", text: "오늘: " + ds.count + "/" + ds.max + "회 참여" + (ds.last && ds.last.count > 0 ? " · 결과 " + drawCodeText(ds.last.code, ds.last.label, st) : " · 아직 안 뽑았어요") }),
+    el("div", { class: "muted", id: "drawSettingsTicket", text: "🎟️ 보유 무료 뽑기권 " + freeDrawTickets(st) + "장 (4탭 올클리어 하루 1장 · 티켓 있으면 다음 뽑기 0P!)" })
   ]);
 }
 function saveDrawSettings() {
@@ -4176,6 +4653,14 @@ function buildManage() {
       const dr = parseDrawValue(st["draw_" + today]);
       if (!dr || !(dr.count > 0)) return null;
       return el("div", { class: "muted", id: "todayDrawLine", text: "🎰 오늘 뽑기: " + dr.count + "/" + drawCfg(st).max + "회 참여 · 결과 " + drawCodeText(dr.code, dr.label, st) });
+    })(),
+    (function () {
+      const tk = freeDrawTicketStats(st);
+      return el("div", { class: "muted", id: "parentFreeTicketLine", text: "🎟️ 보유 무료 뽑기권 " + tk.held + "장 (누적 " + tk.earned + "장 획득 · " + tk.used + "장 사용 · 4탭 올클리어 하루 1장)" });
+    })(),
+    (function () {
+      const bd = computeBadges(st);
+      return el("div", { class: "muted", id: "parentBadgeLine", text: "🏅 획득 배지 " + bd.earned + "/" + bd.total + " · 달성: " + bd.badges.filter(function (b) { return b.earned; }).map(function (b) { return b.emoji + " " + b.name; }).join(", ") + (bd.earned ? "" : "아직 없음 — 첫 마스터를 노려 봐요!") });
     })()
   ]);
 
@@ -4805,7 +5290,8 @@ function buildManage() {
   ]);
 
   // 전체 포인트 내역 원장 — v3.7.5: 사용·적립 시간순 통합 (최신 200건 → 더 보기)
-  const ledger = pointsLedger(st);
+  // v3.7.8: 무료 뽑기권 지급/사용(0P) 행도 같은 리스트에 합쳐요
+  const ledger = ledgerWithFreeDrawTickets(st);
   const ledgerShown = Math.max(200, _intVal(state.ledgerShown) || 200);
   const ledgerRows = ledger.slice(0, ledgerShown).map(ledgerRowNode);
   const ledgerMore = Math.max(0, ledger.length - ledgerRows.length);
@@ -4926,6 +5412,9 @@ window.addEventListener("storage", function (ev) {
 });
 const urlCfgApplied = applyUrlConfig();
 if (!cfgApi()) ensureDefaultsAndRollover();
+loadBadgesData(function () { render(); });   // v3.7.8: data/badges.json (캐시 있으면 첫 렌더부터 반영 · 실패 시 내장 fallback)
+loadLevelsData(function () { render(); });   // v3.7.8: data/levels.json (성장 레벨 상수)
+loadDrawData(function () { render(); });   // v3.7.8: data/draw.json (뽑기 확률표 상수)
 render();
 loadStudyData(function () { render(); });   // v3.7.5: data/*.json 로드 후 다시 렌더 (캐시 있으면 첫 렌더부터 정확)
 sync.lastAt = Number(lsGet(CFG.last) || 0) || 0;

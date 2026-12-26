@@ -1,0 +1,268 @@
+{
+  "version": 1,
+  "tiers": [
+    {
+      "key": "baby",
+      "emoji": "👶",
+      "name": "아기",
+      "from": 1,
+      "to": 10
+    },
+    {
+      "key": "daycare",
+      "emoji": "🧸",
+      "name": "어린이집",
+      "from": 11,
+      "to": 25,
+      "dynamic": "daycare",
+      "banner": "🧸 어린이집 선택!"
+    },
+    {
+      "key": "kinder",
+      "emoji": "🎨",
+      "name": "유치원",
+      "from": 26,
+      "to": 40,
+      "dynamic": "kinder",
+      "banner": "🎒 유치원 선택!"
+    },
+    {
+      "key": "elem",
+      "emoji": "🏫",
+      "name": "초등학교",
+      "from": 41,
+      "to": 55
+    },
+    {
+      "key": "giftelem",
+      "emoji": "🌟",
+      "name": "영재초등학교",
+      "from": 56,
+      "to": 70,
+      "banner": "🎊 영재초등학교로 전학 갔습니다!"
+    },
+    {
+      "key": "middle",
+      "emoji": "📚",
+      "name": "중학교",
+      "from": 71,
+      "to": 120
+    },
+    {
+      "key": "high",
+      "emoji": "🎓",
+      "name": "고등학교",
+      "from": 121,
+      "to": 170,
+      "dynamic": "hs",
+      "banner": "🎓 고등학교 진학 선택!"
+    },
+    {
+      "key": "univ",
+      "emoji": "🎓",
+      "name": "대학교",
+      "from": 171,
+      "to": 205,
+      "dynamic": "uni"
+    },
+    {
+      "key": "transfer",
+      "emoji": "🎓",
+      "name": "편입 도전",
+      "from": 206,
+      "to": 240,
+      "dynamic": "tr"
+    },
+    {
+      "key": "harvard_ms",
+      "emoji": "🎓",
+      "name": "하버드 석사과정",
+      "from": 241,
+      "to": 290,
+      "banner": "🎉 하버드 석사과정 입학!"
+    },
+    {
+      "key": "harvard_phd",
+      "emoji": "👨‍🔬",
+      "name": "하버드 박사과정",
+      "from": 291,
+      "to": 350,
+      "banner": "🏅 하버드 박사과정 진입!"
+    },
+    {
+      "key": "worker",
+      "emoji": "💼",
+      "name": "사회인",
+      "from": 351,
+      "to": 430,
+      "dynamic": "job",
+      "banner": "💼 직업 선택!"
+    },
+    {
+      "key": "boss",
+      "emoji": "🏆",
+      "name": "사장님",
+      "from": 431,
+      "to": 530
+    },
+    {
+      "key": "chairman",
+      "emoji": "👑",
+      "name": "회장님",
+      "from": 531,
+      "to": 650,
+      "banner": "🎊 그룹 회장님 취임!"
+    },
+    {
+      "key": "world_hero",
+      "emoji": "🌏",
+      "name": "세계 영웅",
+      "from": 651,
+      "to": 800
+    },
+    {
+      "key": "space_hero",
+      "emoji": "🛸",
+      "name": "우주 영웅",
+      "from": 801,
+      "to": 980
+    },
+    {
+      "key": "pioneer",
+      "emoji": "🚀",
+      "name": "우주 개척자",
+      "from": 981,
+      "to": 1200
+    },
+    {
+      "key": "galaxy_hero",
+      "emoji": "🌠",
+      "name": "은하 영웅",
+      "from": 1201,
+      "to": 1500
+    },
+    {
+      "key": "legend",
+      "emoji": "🌌",
+      "name": "은하 전설",
+      "from": 1501,
+      "to": 0
+    }
+  ],
+  "choices": {
+    "hs": {
+      "gifted": {
+        "emoji": "🔬",
+        "name": "영재고"
+      },
+      "sci": {
+        "emoji": "🧪",
+        "name": "과학고"
+      },
+      "lang": {
+        "emoji": "🌍",
+        "name": "외고"
+      }
+    },
+    "uni": {
+      "snu": {
+        "emoji": "🦅",
+        "name": "서울대"
+      },
+      "yonsei": {
+        "emoji": "💙",
+        "name": "연세대"
+      },
+      "korea": {
+        "emoji": "🐯",
+        "name": "고려대"
+      },
+      "cau": {
+        "emoji": "🐉",
+        "name": "중앙대"
+      },
+      "sogang": {
+        "emoji": "🔴",
+        "name": "서강대"
+      },
+      "khu": {
+        "emoji": "🦁",
+        "name": "경희대"
+      },
+      "skku": {
+        "emoji": "🌿",
+        "name": "성균관대"
+      }
+    },
+    "daycare": {
+      "hyerim": {
+        "emoji": "🧸",
+        "name": "혜림 어린이집"
+      },
+      "deungchon": {
+        "emoji": "🧸",
+        "name": "등촌 어린이집"
+      },
+      "haengbok": {
+        "emoji": "🧸",
+        "name": "행복한나무 어린이집"
+      }
+    },
+    "kinder": {
+      "inhye": {
+        "emoji": "🎒",
+        "name": "인혜 유치원"
+      },
+      "english": {
+        "emoji": "🔤",
+        "name": "영어유치원"
+      }
+    },
+    "job": {
+      "photo": {
+        "emoji": "📸",
+        "name": "사진가"
+      },
+      "teacher": {
+        "emoji": "🧑‍🏫",
+        "name": "선생님"
+      },
+      "painter": {
+        "emoji": "🎨",
+        "name": "화가"
+      },
+      "police": {
+        "emoji": "🚓",
+        "name": "경찰"
+      },
+      "soldier": {
+        "emoji": "🪖",
+        "name": "군인"
+      },
+      "soccer": {
+        "emoji": "⚽",
+        "name": "축구선수"
+      },
+      "pharmacist": {
+        "emoji": "💊",
+        "name": "약사"
+      },
+      "doctor": {
+        "emoji": "🩺",
+        "name": "의사"
+      },
+      "scientist": {
+        "emoji": "🔬",
+        "name": "과학자"
+      },
+      "cs": {
+        "emoji": "💻",
+        "name": "컴퓨터공학자"
+      },
+      "cardev": {
+        "emoji": "🚗",
+        "name": "자동차개발자"
+      }
+    }
+  }
+}

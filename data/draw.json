@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "defaults": {
+    "price": 30,
+    "max": 1,
+    "rich": 250,
+    "itemPct": 20
+  },
+  "base": {
+    "rich": {
+      "miss": 0,
+      "pt10": 25,
+      "pt20": 25,
+      "pt30": 36,
+      "item": 14
+    },
+    "mid": {
+      "miss": 0,
+      "pt10": 15,
+      "pt20": 25,
+      "pt30": 40,
+      "item": 20
+    },
+    "low": {
+      "miss": 0,
+      "pt10": 10,
+      "pt20": 20,
+      "pt30": 40,
+      "item": 30
+    }
+  },
+  "ptAmounts": {
+    "pt10": 10,
+    "pt20": 20,
+    "pt30": 30
+  },
+  "tierLabels": {
+    "rich": "많음",
+    "mid": "보통",
+    "low": "적음"
+  },
+  "ptFaces": [
+    {
+      "key": "pt10",
+      "emoji": "🍬",
+      "label": "+10P",
+      "pts": 10
+    },
+    {
+      "key": "pt20",
+      "emoji": "⭐",
+      "label": "+20P",
+      "pts": 20
+    },
+    {
+      "key": "pt30",
+      "emoji": "✨",
+      "label": "+30P",
+      "pts": 30
+    }
+  ]
+}
