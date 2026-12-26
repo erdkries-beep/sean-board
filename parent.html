@@ -3484,6 +3484,7 @@ function listMomMessages(stateMap) {
     const v = s[k];
     if (k.indexOf("padj_") === 0) {
       if (k === "padj_start" || k.indexOf("padj_att_") === 0) return;
+      if (k.indexOf("padj_badge_") === 0) return;   // v3.8: 배지 달성 보상은 엄마 선물/쪽지가 아니에요
       const pj = parsePadjValue(v);
       if (pj.delta <= 0) return;
       const mts = k.match(/^padj_(\d+)_/);
