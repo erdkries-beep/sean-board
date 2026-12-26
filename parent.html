@@ -242,7 +242,7 @@ const CFG = {
   last: "seanboard_last_sync",
   hanjaStart: "seanboard_hanja_start"
 };
-const FLAG_PREFIXES = ["daily_", "chk_eng_", "star_", "box_", "mgp_", "mgc_", "wgp_", "wgc_", "egp_", "bp_", "cpn_", "cpnp_", "padj_", "def_", "ad_", "cd_", "carry_", "bonus_", "cfg_", "wk_", "dia_", "dia_sp_", "gt_", "gt_auto_", "em_", "eng_book", "eng_off_", "note_", "ytgate_", "ccgate_", "lv_", "draw_", "rstart"];
+const FLAG_PREFIXES = ["daily_", "chk_eng_", "star_", "box_", "mgp_", "mgc_", "wgp_", "wgc_", "egp_", "bp_", "hjp_", "cpn_", "cpnp_", "padj_", "def_", "ad_", "cd_", "carry_", "bonus_", "cfg_", "wk_", "dia_", "dia_sp_", "gt_", "gt_auto_", "em_", "eng_book", "eng_off_", "note_", "ytgate_", "ccgate_", "lv_", "draw_", "rstart"];
 const ROUTINES = [
   { id: "epic1", label: "Epic1" },
   { id: "epic2", label: "Epic2" },
@@ -341,7 +341,7 @@ const ROUTINE_IDS = ["epic1", "epic2", "epic3", "hanja", "guk", "math", "eng"];
 // ×5 스케일 확정 기본값 (한자·에픽 5P, 윤선생 25P, 국어·수학 10P) — parent.html 밸런스 설정에서 언제든 수정
 const ROUTINE_DEFAULTS = { epic1: 5, epic2: 5, epic3: 5, hanja: 5, guk: 10, math: 10, eng: 25 };
 // ⚠️ seedScaleDefaults 는 '값이 없는 키만' 채웁니다 — 이미 저장된 값(예: 엄마가 바꾼 cfg_e_cap=50)은 절대 덮지 않습니다.
-const SCALE_DEFAULTS = { cfg_r_epic1: "5", cfg_r_epic2: "5", cfg_r_epic3: "5", cfg_r_hanja: "5", cfg_r_guk: "10", cfg_r_math: "10", cfg_r_eng: "25", cfg_e_quiz: "1", cfg_e_spell: "2", cfg_e_sent: "2", cfg_e_gram: "2", cfg_eng_chk: "1", cfg_m_cap: "30", cfg_wp_pts: "5", cfg_wp_max: "4", cfg_e_cap: "30", cfg_em_goal: "1", cfg_att: "10", cfg_neg_dia_step: "500", cfg_book_max: "5", cfg_comic_max: "1", cfg_love: "5", cfg_love_max: "2", cfg_dad: "5", cfg_dad_max: "2", cpnp_yt30: "80", cpnp_game30: "100", cpnp_hanja_skip: "60", cpnp_epic_skip: "60", cpnp_eng_skip: "200", cpnp_all_skip: "50", cfg_cc_mallang: "on|🍡|말랑꾹 10분|25|0|1|0" };
+const SCALE_DEFAULTS = { cfg_r_epic1: "5", cfg_r_epic2: "5", cfg_r_epic3: "5", cfg_r_hanja: "5", cfg_r_guk: "10", cfg_r_math: "10", cfg_r_eng: "25", cfg_e_quiz: "1", cfg_e_spell: "2", cfg_e_sent: "2", cfg_e_gram: "2", cfg_eng_chk: "1", cfg_m_cap: "30", cfg_wp_pts: "5", cfg_wp_max: "4", cfg_e_cap: "30", cfg_hj_cap: "10", cfg_em_goal: "1", cfg_att: "10", cfg_neg_dia_step: "500", cfg_book_max: "5", cfg_comic_max: "1", cfg_love: "5", cfg_love_max: "2", cfg_dad: "5", cfg_dad_max: "2", cpnp_yt30: "80", cpnp_game30: "100", cpnp_hanja_skip: "60", cpnp_epic_skip: "60", cpnp_eng_skip: "200", cpnp_all_skip: "50", cfg_cc_mallang: "on|🍡|말랑꾹 10분|25|0|1|0" };
 function routineDefPts(taskId) {
   return Object.prototype.hasOwnProperty.call(ROUTINE_DEFAULTS, taskId) ? ROUTINE_DEFAULTS[taskId] : 10;
 }
@@ -831,6 +831,7 @@ function mathPointsForLevel(level, stateMap) {
 // 일일 포인트 상한 (0으로 두면 그날 적립 0P)
 function mathDailyCap(stateMap) { return cfgNum(stateMap, "cfg_m_cap", 30); }
 function englishDailyCap(stateMap) { return cfgNum(stateMap, "cfg_e_cap", 30); }
+function hanjaDailyCap(stateMap) { return cfgNum(stateMap, "cfg_hj_cap", 10); }
 // v3.2 문장제 도전! — cfg_wp_pts(문제당, 기본 5P) × cfg_wp_max(하루 문제 수, 기본 4) = 하루 20P
 // wgp_<YYYY-MM-DD> = 오늘 누적 포인트(상한 wordProblemDailyCap) · wgc_<YYYY-MM-DD> = "s<푼수>c<맞힘>" (Sheets 안전 · mgc_ 와 같은 파서)
 function wordProblemPts(stateMap) { return cfgNum(stateMap, "cfg_wp_pts", 5); }
@@ -852,7 +853,7 @@ function calcPoints(stateMap) {
   const cp = bonusPts(s, "comic");
   const lp = bonusPts(s, "love");
   const dp = bonusPts(s, "dad");
-  let daily = 0, bookN = 0, comicN = 0, loveN = 0, dadN = 0, box = 0, mgp = 0, egp = 0, wgp = 0, bpall = 0, engChkN = 0, padj = 0;
+  let daily = 0, bookN = 0, comicN = 0, loveN = 0, dadN = 0, box = 0, mgp = 0, egp = 0, wgp = 0, bpall = 0, hjp = 0, engChkN = 0, padj = 0;
   Object.keys(s).forEach(function (k) {
     const v = String(s[k]);
     if (k.indexOf("daily_") === 0 && v === "1" && /^daily_\d{4}-\d{2}-\d{2}_/.test(k)) {
@@ -877,14 +878,15 @@ function calcPoints(stateMap) {
     if (/^egp_\d{4}-\d{2}-\d{2}$/.test(k)) { egp += _intVal(v); return; }
     if (/^wgp_\d{4}-\d{2}-\d{2}$/.test(k)) { wgp += _intVal(v); return; }
     if (/^bp_\d{4}-\d{2}-\d{2}$/.test(k)) { bpall += _intVal(v); return; }   // v3.5 🔥 열공 보너스(무한)
+    if (/^hjp_\d{4}-\d{2}-\d{2}$/.test(k)) { hjp += _intVal(v); return; }   // v3.7.5 한자 탭 정답 포인트
     if (k.indexOf("padj_") === 0) { padj += _intVal(String(v).split(":")[0]); return; }
   });
   const bonus = bookN * bp + comicN * cp + loveN * lp + dadN * dp;
   const engReview = engChkN * engReviewPts(s);
-  const total = daily + bonus + box + mgp + egp + wgp + bpall + engReview + padj;
+  const total = daily + bonus + box + mgp + egp + wgp + bpall + hjp + engReview + padj;
   let spent = 0;
   cpnList(s).forEach(function (c) { if (c.state === "req" || c.state === "used") spent += c.cost; });
-  return { daily: daily, bonus: bonus, box: box, mgp: mgp, egp: egp, wgp: wgp, bonusAll: bpall, engReview: engReview, padj: padj, total: total, spent: spent, available: total - spent };
+  return { daily: daily, bonus: bonus, box: box, mgp: mgp, egp: egp, wgp: wgp, hjp: hjp, bonusAll: bpall, engReview: engReview, padj: padj, total: total, spent: spent, available: total - spent };
 }
 function subjectDayDone(s, sub, day) {
   const st = s || {};
@@ -1099,6 +1101,13 @@ function pointsLedger(stateMap) {
       if (amt) out.push({ ts: dateKeyTs(m[1]) + 3, date: m[1], label: "문장제 도전!", amount: amt, kind: "word" });
       return;
     }
+    if (k.indexOf("hjp_") === 0) {   // v3.7.5 한자 탭 정답 포인트
+      const m = k.match(/^hjp_(\d{4}-\d{2}-\d{2})$/);
+      if (!m) return;
+      const amt = _intVal(v);
+      if (amt) out.push({ ts: dateKeyTs(m[1]) + 3, date: m[1], label: "한자 퀴즈", amount: amt, kind: "hanja" });
+      return;
+    }
     if (k.indexOf("bp_") === 0) {   // v3.5 🔥 올클리어 열공 보너스
       const m = k.match(/^bp_(\d{4}-\d{2}-\d{2})$/);
       if (!m) return;
@@ -1139,33 +1148,41 @@ function pointsLedger(stateMap) {
     const engAmt = engChkN * engReviewPts(s);
     if (engAmt) out.push({ ts: 0, date: "", label: "영어 리뷰" + (engChkN > 1 ? " ×" + engChkN : ""), amount: engAmt, kind: "engReview" });
   }
-  out.sort(function (a, b) { return (b.ts - a.ts) || (a.label < b.label ? -1 : 1); });
+  // v3.7.5: 사용(-)·적립(+) 시간순 통합 정렬 — 날짜 내림차순 → 같은 날 ts 내림차순 (날짜 뒤섞임 방지)
+  out.sort(function (a, b) {
+    const ad = a.date || "", bd = b.date || "";
+    if (ad !== bd) return ad < bd ? 1 : -1;
+    if (b.ts !== a.ts) return b.ts - a.ts;
+    return a.label < b.label ? -1 : 1;
+  });
   return out;
 }
 // [POINTS-END]
 
 /* =====================================================================
    [DRAW-START] v3.4 하루 1번 동적 뽑기 기계 (가챠 쿠폰) — index.html · parent.html 공통
+   - v3.7.5 초달콤 (꽝 없음! 최소 +10P · 상품 기본 20%) — DRAW_BASE miss: 0 · DRAW_DEFAULTS.itemPct: 20
    - 가격 cfg_draw_price(기본 30P) · 하루 횟수 cfg_draw_max(기본 1) · ON/OFF cfg_draw_on(기본 1)
    - 뽑기 직전 보유 포인트(balanceBefore) 로 3구간 자동 밸런스:
-       많음(≥ cfg_draw_rich, 기본 250P): 꽝 45% · +10P 28% · +20P 16% · +30P 7% · 상품 4%
-       보통(100 ~ rich-1P)             : 꽝 35% · +10P 28% · +20P 20% · +30P 10% · 상품 7%(= cfg_draw_item_pct)
-       적음(< 100P)                    : 꽝 20% · +10P 25% · +20P 25% · +30P 18% · 상품 12%
+       많음(≥ cfg_draw_rich, 기본 250P): 꽝 0% · +10P·+20P·+30P (25:25:36 비율) · 상품 = itemPct × 4/7 (기본 20 → 11.4%)
+       보통(100 ~ rich-1P)             : 꽝 0% · +10P 15% · +20P 25% · +30P 40% · 상품 = cfg_draw_item_pct (기본 20%)
+       적음(< 100P)                    : 꽝 0% · +10P·+20P·+30P (10:20:40 비율) · 상품 = itemPct × 12/7 (기본 20 → 34.3%)
      rich 상품% = itemPct × 4/7 · low 상품% = itemPct × 12/7 (각 100% 상한) · 비상품 확률은 원래 비율 그대로 (100 − 상품%) 에 스케일
    - 상품 풀: COUPONS 보상(yt30 · game30) + ON 커스텀 쿠폰(cfg_cc_*) 중 price > 0 · 가중치 = 1 / (price × price)
-     ON 상품이 0개면 상품 몫을 꽝에 흡수 → 항상 합계 100%
+     ON 상품이 0개면 상품 몫을 꽝에 흡수 → 항상 합계 100% · 풀이 비면 꽝이 다시 생김(pool.length === 0 fallback)
+   - 스핀 페이스: DRAW_BASE 에 꽝(miss)이 없고 pool.length > 0 이면 '꽝' 면 제외 (아이 혼란 방지)
    - 표시 확률(%)은 소수 1자리 최대잔여법 → 합계 정확히 100.0%
    - 기록(Sheets 안전 · ':' 없는 draw_ 값):
        draw_<YYYY-MM-DD>                = "<count>|<code>|<label>"  (예: "1|miss|꽝" · "1|pt20|+20P" · "1|cc_mallang|말랑꾹 10분")
        padj_drawcost_<YYYY-MM-DD>_<n>   = "-<price>:<date>:하루 1번 뽑기 참여"
        padj_draw_<YYYY-MM-DD>_<n>       = "+<pts>:<date>:하루 1번 뽑기 당첨"  (상품 당첨은 0P 요청 쿠폰 cpn_<ts>_<rand> = "<id>:0:<date>:req")
    ===================================================================== */
-const DRAW_DEFAULTS = { price: 30, max: 1, rich: 250, itemPct: 7 };
+const DRAW_DEFAULTS = { price: 30, max: 1, rich: 250, itemPct: 20 };
 const DRAW_LOW_CUTOFF = 100;
 const DRAW_BASE = {
-  rich: { miss: 45, pt10: 28, pt20: 16, pt30: 7, item: 4 },
-  mid: { miss: 35, pt10: 28, pt20: 20, pt30: 10, item: 7 },
-  low: { miss: 20, pt10: 25, pt20: 25, pt30: 18, item: 12 }
+  rich: { miss: 0, pt10: 25, pt20: 25, pt30: 36, item: 14 },
+  mid: { miss: 0, pt10: 15, pt20: 25, pt30: 40, item: 20 },
+  low: { miss: 0, pt10: 10, pt20: 20, pt30: 40, item: 30 }
 };
 const DRAW_PT_AMOUNTS = { pt10: 10, pt20: 20, pt30: 30 };
 const DRAW_TIER_LABELS = { rich: "많음", mid: "보통", low: "적음" };
@@ -1314,9 +1331,12 @@ function drawPctText(p) {
   const n = Math.round((Number(p) || 0) * 10) / 10;
   return (n === 0 ? "0" : String(n)) + "%";
 }
-function drawSpinFaces(stateMap) {
-  const faces = [{ emoji: "💨", label: "꽝" }].concat(DRAW_PT_FACES.map(function (f) { return { emoji: f.emoji, label: f.label }; }));
-  drawPool(stateMap || {}).forEach(function (it) { faces.push({ emoji: it.emoji, label: it.name }); });
+function drawSpinFaces(stateMap, poolOverride) {
+  const pool = (poolOverride && typeof poolOverride.length === "number") ? poolOverride : drawPool(stateMap || {});
+  const anyMiss = DRAW_BASE.rich.miss > 0 || DRAW_BASE.mid.miss > 0 || DRAW_BASE.low.miss > 0 || pool.length === 0;   // v3.7.5: 초달콤(꽝 0%) + 상품 있으면 꽝 면 제외 · 상품 0개면 상품 몫이 꽝이 되니 유지
+  const faces = DRAW_PT_FACES.map(function (f) { return { emoji: f.emoji, label: f.label }; });
+  if (anyMiss) faces.unshift({ emoji: "💨", label: "꽝" });
+  pool.forEach(function (it) { faces.push({ emoji: it.emoji, label: it.name }); });
   return faces;
 }
 function parseDrawValue(v) {
@@ -1720,392 +1740,97 @@ function preloadFutureDoneCount(stateMap, today) {
 // [TASKS-END]
 
 /* =====================================================================
-   [ENGLISH-START] Sean Board v3 — 윤선생 6권 주간 책(이번 주 1권) · 단어/문장/문법
+   [ENGLISH-START] Sean Board v3 — 윤선생 7권 주간 책(이번 주 1권) · 단어/문장/문법
    - index.html 과 parent.html 이 완전히 같은 데이터/계산을 사용합니다.
    - eng_book(기본 lsa2) · cfg_em_goal(1~5, 기본 1) · cfg_e_gram(기본 2P)
    ===================================================================== */
-const BOOK_IDS = ["lsa1", "lsa2", "rtc1", "rtc2", "rtc3", "wt1"];
-const DEFAULT_ENG_BOOK = "lsa2";
-const BOOKS = [
-  {
-    id: "lsa1", name: "Listening & Speaking Trek A 1", short: "L&S A1", sub: "Unit 1~2",
-    words: [
-      {"id": "lsa1_hi", "en": "hi", "ko": "안녕", "tip": "Unit 1 p.1 New Words"},
-      {"id": "lsa1_what", "en": "what", "ko": "무엇", "tip": "Unit 1 p.1"},
-      {"id": "lsa1_your", "en": "your", "ko": "너의", "tip": "Unit 1 p.1"},
-      {"id": "lsa1_name", "en": "name", "ko": "이름", "tip": "Unit 1 p.1"},
-      {"id": "lsa1_hello", "en": "hello", "ko": "안녕, 안녕하세요", "tip": "Unit 1 p.1"},
-      {"id": "lsa1_night", "en": "night", "ko": "밤", "tip": "Unit 1 p.1"},
-      {"id": "lsa1_good", "en": "good", "ko": "좋은", "tip": "Unit 1 p.1"},
-      {"id": "lsa1_my", "en": "my", "ko": "나의", "tip": "Unit 1 p.1"},
-      {"id": "lsa1_I", "en": "I", "ko": "나", "tip": "Unit 1 p.1"},
-      {"id": "lsa1_come", "en": "come", "ko": "오다", "tip": "Unit 1 p.1"},
-      {"id": "lsa1_here", "en": "here", "ko": "여기로", "tip": "Unit 1 p.1"},
-      {"id": "lsa1_mom", "en": "mom", "ko": "엄마", "tip": "Unit 1 p.1"},
-      {"id": "lsa1_you", "en": "you", "ko": "너", "tip": "Unit 1 p.1"},
-      {"id": "lsa1_see", "en": "see", "ko": "보다, 만나다", "tip": "Unit 1 p.1"},
-      {"id": "lsa1_morning", "en": "morning", "ko": "아침", "tip": "Unit 1 p.1"},
-      {"id": "lsa1_OK", "en": "OK", "ko": "알았어", "tip": "Unit 1 p.1"},
-      {"id": "lsa1_how", "en": "how", "ko": "어떻게", "tip": "Unit 2 p.13"},
-      {"id": "lsa1_fine", "en": "fine", "ko": "좋은", "tip": "Unit 2 p.13"},
-      {"id": "lsa1_this", "en": "this", "ko": "이것, 이 사람", "tip": "Unit 2 p.13"},
-      {"id": "lsa1_nice", "en": "nice", "ko": "즐거운, 멋진", "tip": "Unit 2 p.13"},
-      {"id": "lsa1_meet", "en": "meet", "ko": "만나다", "tip": "Unit 2 p.13"},
-      {"id": "lsa1_too", "en": "too", "ko": "-도 (또한)", "tip": "Unit 2 p.13"},
-      {"id": "lsa1_bye", "en": "bye", "ko": "잘 가", "tip": "Unit 2 p.13"},
-      {"id": "lsa1_goodmorning", "en": "good morning", "ko": "안녕 (아침 인사)", "tip": "Unit 2 p.13"},
-      {"id": "lsa1_class", "en": "class", "ko": "반 (학생들)", "tip": "Unit 2 p.13"},
-      {"id": "lsa1_Miss", "en": "Miss", "ko": "-씨, -양", "tip": "Unit 2 p.13"},
-      {"id": "lsa1_good-bye", "en": "good-bye", "ko": "안녕 (작별 인사)", "tip": "Unit 2 p.13"},
-      {"id": "lsa1_have", "en": "have", "ko": "(시간 등을) 보내다", "tip": "Unit 2 p.13"},
-      {"id": "lsa1_day", "en": "day", "ko": "하루", "tip": "Unit 2 p.13"},
-      {"id": "lsa1_friend", "en": "friend", "ko": "친구", "tip": "Unit 2 p.13"},
-      {"id": "lsa1_thank", "en": "thank", "ko": "고마워하다", "tip": "Unit 2 p.13"},
-      {"id": "lsa1_seeyou", "en": "see you", "ko": "잘 가, 또 봐", "tip": "Unit 2 p.13"},
-    ],
-    sentences: [
-      {"id": "lsa1_s1", "ko": "네 이름은 뭐니?", "words": ["What's", "your", "name?"], "tip": "p.6 1번 · 이름은 대문자"},
-      {"id": "lsa1_s2", "ko": "내 이름은 잭이야.", "words": ["My", "name's", "Jack."], "tip": "p.6 2번"},
-      {"id": "lsa1_s3", "ko": "얘는 내 친구 토비야.", "words": ["This", "is", "my", "friend", "Toby."], "tip": "p.6 3번"},
-      {"id": "lsa1_s4", "ko": "잘 자, 리사.", "words": ["Good", "night,", "Lisa."], "tip": "p.6 4번"},
-      {"id": "lsa1_s5", "ko": "좋은 아침이야!", "words": ["Good", "morning!"], "tip": "p.11 1번"},
-      {"id": "lsa1_s6", "ko": "아침에 봐.", "words": ["See", "you", "in", "the", "morning."], "tip": "p.11 2번"},
-      {"id": "lsa1_s7", "ko": "여기로 오렴, 리사.", "words": ["Come", "here,", "Lisa."], "tip": "p.11 4번"},
-      {"id": "lsa1_s8", "ko": "만나서 반가워.", "words": ["Nice", "to", "meet", "you."], "tip": "p.18 1번"},
-      {"id": "lsa1_s9", "ko": "잘 가, 마이크.", "words": ["Good-bye,", "Mike."], "tip": "p.18 2번"},
-      {"id": "lsa1_s10", "ko": "좋은 하루 보내!", "words": ["Have", "a", "nice", "day!"], "tip": "p.18 3번"},
-      {"id": "lsa1_s11", "ko": "잘 지내니?", "words": ["How", "are", "you?"], "tip": "p.25 4번"},
-      {"id": "lsa1_s12", "ko": "난 잘 지내, 고마워.", "words": ["I'm", "fine,", "thanks."], "tip": "p.25 5번"},
-      {"id": "lsa1_s13", "ko": "안녕하세요, 켈리 선생님!", "words": ["Good", "morning,", "Miss", "Kelly."], "tip": "p.25 2번 · Miss는 대문자"},
-      {"id": "lsa1_s14", "ko": "나도 만나서 반가워.", "words": ["Nice", "to", "meet", "you,", "too."], "tip": "p.25 1번"},
-      {"id": "lsa1_s15", "ko": "좋은 아침이에요, 여러분.", "words": ["Good", "morning,", "class."], "tip": "p.25 Dictation 1"},
-    ],
-    grammar: [
-      {"id": "lsa1_g1", "tag": "이름 첫 글자 대문자", "q": "\"Good morning, ______.\" — 선생님을 부를 때", "choices": ["Miss Kelly", "miss kelly"], "ans": 0, "exp": "사람 이름과 이름 앞에 붙는 Miss도 첫 글자를 대문자로 써요. Miss Kelly!"},
-      {"id": "lsa1_g2", "tag": "이름 첫 글자 대문자", "q": "맞는 문장은?", "choices": ["This is my friend, Toby.", "This is my friend, toby.", "this is my friend, Toby."], "ans": 0, "exp": "사람 이름 Toby와 문장 첫 글자 This는 꼭 대문자로 써요."},
-      {"id": "lsa1_g3", "tag": "Who's / What's", "q": "\"______ your name?\" — 네 이름은 뭐니?", "choices": ["What's", "Who's"], "ans": 0, "exp": "'무엇'을 물을 때는 What's! 이름이 무엇인지 물으니 What's your name?이에요."},
-      {"id": "lsa1_g4", "tag": "Who's / What's", "q": "\"______ she?\" — 그녀는 누구니?", "choices": ["Who's", "What's"], "ans": 0, "exp": "사람이 누구인지 물을 때는 Who's(Who is)를 써요."},
-      {"id": "lsa1_g5", "tag": "Yes / No", "q": "\"Is this your pencil?\" — 맞으면?", "choices": ["Yes, it is.", "No, it isn't."], "ans": 0, "exp": "맞다고 답할 때는 Yes, it is. 아니라고 답할 때는 No, it isn't."},
-      {"id": "lsa1_g6", "tag": "어순", "q": "올바른 질문은?", "choices": ["Is this your computer?", "This is your computer?", "Is your this computer?"], "ans": 0, "exp": "질문할 때는 Is가 맨 앞으로 와요: Is this your computer?"},
-      {"id": "lsa1_g7", "tag": "명령문", "q": "\"______ up the picture.\" — 사진을 집어 올리세요.", "choices": ["Pick", "Put"], "ans": 0, "exp": "pick up = 집어 올리다, put down = 내려놓다. 올리려면 Pick up!"},
-      {"id": "lsa1_g8", "tag": "명령문", "q": "\"______ down the picture.\" — 사진을 내려놓으세요.", "choices": ["Put", "Pick"], "ans": 0, "exp": "put down = 내려놓다. 내려놓으려면 Put down the picture!"},
-    ]
-  },
-  {
-    id: "lsa2", name: "Listening & Speaking Trek A 2", short: "L&S A2", sub: "Unit 3~4",
-    words: [
-      {"id": "desk", "en": "desk", "ko": "책상", "tip": "cest → d-e-s-k", "distract": ["c", "t", "b"]},
-      {"id": "bag", "en": "bag", "ko": "가방", "tip": "bug → b-a-g", "distract": ["u", "d", "p"]},
-      {"id": "pencil", "en": "pencil", "ko": "연필", "tip": "첫 글자 p, 뜻: 연필", "distract": ["r", "b", "d"]},
-      {"id": "family", "en": "family", "ko": "가족", "tip": "fymily → f-a-m-i-l-y", "distract": ["e", "b", "n"]},
-      {"id": "dad", "en": "dad", "ko": "아빠", "tip": "dd → d-a-d", "distract": ["b", "p", "u"]},
-      {"id": "yes", "en": "yes", "ko": "응, 네", "tip": "yess → y-e-s", "distract": ["a", "z", "t"]},
-      {"id": "come", "en": "come", "ko": "오다", "tip": "kome → c-o-m-e", "distract": ["k", "a", "n"]},
-      {"id": "she", "en": "she", "ko": "그녀", "tip": "p.3 단어", "distract": ["c", "b", "d"]},
-      {"id": "he", "en": "he", "ko": "그", "tip": "p.3 단어", "distract": ["n", "b", "d"]},
-      {"id": "picture", "en": "picture", "ko": "사진, 그림", "tip": "p.3 단어", "distract": ["b", "k", "a"]},
-      {"id": "mom", "en": "mom", "ko": "엄마", "tip": "p.3 단어", "distract": ["n", "w", "a"]},
-      {"id": "pick_up", "en": "pick up", "ko": "집어 올리다", "tip": "p.3 단어", "distract": ["b", "d", "t"]},
-      {"id": "put_down", "en": "put down", "ko": "내려놓다", "tip": "p.3 단어", "distract": ["b", "p", "n"]},
-      {"id": "friend", "en": "friend", "ko": "친구", "tip": "끝 글자 d!", "distract": ["t", "b", "a"]},
-      {"id": "fine", "en": "fine", "ko": "좋은", "tip": "p.3 단어", "distract": ["v", "a", "p"]},
-      {"id": "sister", "en": "sister", "ko": "여자 형제", "tip": "p.30 빈칸", "distract": ["c", "a", "r"]},
-      {"id": "brother", "en": "brother", "ko": "남자 형제", "tip": "p.30 빈칸", "distract": ["d", "p", "a"]},
-      {"id": "afternoon", "en": "afternoon", "ko": "오후", "tip": "", "distract": ["b", "d", "m"]},
-      {"id": "kid", "en": "kid", "ko": "어린이", "tip": "p.29 숨은 단어", "distract": ["b", "c", "p"]},
-      {"id": "room", "en": "room", "ko": "방", "tip": "", "distract": ["n", "a", "p"]},
-      {"id": "please", "en": "please", "ko": "제발", "tip": "", "distract": ["b", "i", "d"]},
-      {"id": "sit", "en": "sit", "ko": "앉다", "tip": "", "distract": ["c", "e", "d"]},
-      {"id": "down", "en": "down", "ko": "아래로", "tip": "", "distract": ["b", "m", "p"]},
-      {"id": "dog", "en": "dog", "ko": "개", "tip": "", "distract": ["b", "p", "q"]},
-      {"id": "in", "en": "in", "ko": "안에", "tip": "", "distract": ["m", "u", "e"]},
-      {"id": "computer", "en": "computer", "ko": "컴퓨터", "tip": "", "distract": ["k", "a", "b"]},
-      {"id": "eraser", "en": "eraser", "ko": "지우개", "tip": "", "distract": ["i", "a", "c"]},
-      {"id": "chair", "en": "chair", "ko": "의자", "tip": "", "distract": ["k", "e", "n"]},
-      {"id": "stand", "en": "stand", "ko": "서다", "tip": "", "distract": ["b", "p", "e"]},
-      {"id": "up", "en": "up", "ko": "위로", "tip": "", "distract": ["b", "d", "a"]},
-      {"id": "and", "en": "and", "ko": "그리고", "tip": "", "distract": ["b", "m", "e"]},
-      {"id": "my", "en": "my", "ko": "나의", "tip": "", "distract": ["n", "i", "w"]},
-      {"id": "who", "en": "who", "ko": "누구", "tip": "Who = 누구", "distract": ["m", "v", "a"]},
-      {"id": "meet", "en": "meet", "ko": "만나다", "tip": "", "distract": ["n", "a", "d"]},
-    ],
-    sentences: [
-      {"id": "s1", "ko": "이것은 네 컴퓨터니?", "words": ["Is", "this", "your", "computer?"], "tip": "p.17 1번 · Is가 먼저!"},
-      {"id": "s2", "ko": "그리고 이건 나야.", "words": ["And", "this", "is", "me."], "tip": "p.24 5번 · And가 먼저!"},
-      {"id": "s3", "ko": "이 분은 나의 아빠야.", "words": ["This", "is", "my", "dad."], "tip": "p.24 4번 · dad에 a!"},
-      {"id": "s4", "ko": "이 사람은 내 여자 형제야.", "words": ["This", "is", "my", "sister."], "tip": "p.30 3번"},
-      {"id": "s5", "ko": "이 사람은 내 남자 형제야.", "words": ["This", "is", "my", "brother."], "tip": "p.30 4번"},
-      {"id": "s6", "ko": "저게 네 가방이니?", "words": ["Is", "that", "your", "bag?"], "tip": "끝에 물음표 ?"},
-      {"id": "s7", "ko": "그녀는 누구니?", "words": ["Who's", "she?"], "tip": "Who = 누구"},
-      {"id": "s8", "ko": "사진을 집어 올리세요.", "words": ["Pick", "up", "the", "picture."], "tip": "p.31 2번"},
-      {"id": "s9", "ko": "사진을 내려놓으세요.", "words": ["Put", "down", "the", "picture."], "tip": "p.31 3번"},
-      {"id": "s10", "ko": "들어오렴, 얘들아.", "words": ["Come", "in,", "kids."], "tip": "Come은 C!"},
-    ],
-    grammar: [
-      {"id": "lsa2_g1", "tag": "Who's / What's", "q": "\"______ she?\" — 그녀는 누구니?", "choices": ["Who's", "What's"], "ans": 0, "exp": "사람을 가리키며 누구인지 물을 때는 Who's! Who's she? = 그녀는 누구니?"},
-      {"id": "lsa2_g2", "tag": "Who's / What's", "q": "\"______ this?\" — 이것은 무엇이니?", "choices": ["What's", "Who's"], "ans": 0, "exp": "물건이나 것의 이름을 물을 때는 What's! What's this? = 이것은 무엇이니?"},
-      {"id": "lsa2_g3", "tag": "소유격 my", "q": "This is ______ dad. (나의 아빠)", "choices": ["my", "me"], "ans": 0, "exp": "'나의'는 my! '나'는 I, '나를'은 me예요."},
-      {"id": "lsa2_g4", "tag": "This is / Is this", "q": "올바른 질문은?", "choices": ["Is this your bag?", "This is your bag?", "Is your this bag?"], "ans": 0, "exp": "질문할 때는 Is가 맨 앞으로 와요: Is this your bag?"},
-      {"id": "lsa2_g5", "tag": "Yes / No", "q": "\"Is that your bag?\" — 아니면?", "choices": ["No, it isn't.", "Yes, it is."], "ans": 0, "exp": "'아니야'라고 답할 때는 No, it isn't. '응'이면 Yes, it is."},
-      {"id": "lsa2_g6", "tag": "대문자", "q": "맞는 문장은?", "choices": ["Come in, kids.", "come in, kids.", "Come In, kids."], "ans": 0, "exp": "문장 첫 글자 Come만 대문자로! 나머지 in은 소문자예요."},
-      {"id": "lsa2_g7", "tag": "명령문", "q": "\"______ up the picture.\" — 사진을 집어 올리세요.", "choices": ["Pick", "Put"], "ans": 0, "exp": "pick up = 집어 올리다! '집어 올리세요'는 Pick up the picture."},
-      {"id": "lsa2_g8", "tag": "And 먼저", "q": "올바른 문장은?", "choices": ["And this is me.", "this is And me.", "And this is Me."], "ans": 0, "exp": "And가 문장 맨 앞이니 And this is me. 첫 글자 And만 대문자예요!"},
-    ]
-  },
-  {
-    id: "rtc1", name: "Reading Trek C 1", short: "Reading C1", sub: "Unit 1~2",
-    words: [
-      {"id": "rtc1_season", "en": "season", "ko": "계절", "tip": "p.2 Words to Know"},
-      {"id": "rtc1_spring", "en": "spring", "ko": "봄", "tip": "p.2 Words to Know"},
-      {"id": "rtc1_summer", "en": "summer", "ko": "여름", "tip": "p.2 Words to Know"},
-      {"id": "rtc1_fall", "en": "fall", "ko": "가을", "tip": "p.2 Words to Know"},
-      {"id": "rtc1_winter", "en": "winter", "ko": "겨울", "tip": "p.2 Words to Know"},
-      {"id": "rtc1_feast", "en": "feast", "ko": "연회, 잔치", "tip": "p.2 Words to Know"},
-      {"id": "rtc1_favorite", "en": "favorite", "ko": "가장 좋아하는", "tip": "p.37 Review"},
-      {"id": "rtc1_play", "en": "play", "ko": "놀다", "tip": "p.37 Review"},
-      {"id": "rtc1_smell", "en": "smell", "ko": "냄새를 맡다", "tip": "p.37 Review"},
-      {"id": "rtc1_flower", "en": "flower", "ko": "꽃", "tip": "p.37 Review"},
-      {"id": "rtc1_swim", "en": "swim", "ko": "수영하다", "tip": "p.37 Review"},
-      {"id": "rtc1_pool", "en": "pool", "ko": "수영장", "tip": "p.37 Review"},
-      {"id": "rtc1_leaf", "en": "leaf", "ko": "나뭇잎 (복수 leaves)", "tip": "p.37 Review"},
-      {"id": "rtc1_rake", "en": "rake", "ko": "갈퀴(로 모으다)", "tip": "p.37 Review"},
-      {"id": "rtc1_kite", "en": "kite", "ko": "연", "tip": "p.37 Review"},
-      {"id": "rtc1_hear", "en": "hear", "ko": "(소리를) 듣다", "tip": "p.37 Review"},
-      {"id": "rtc1_window", "en": "window", "ko": "창문", "tip": "p.26 Words to Know"},
-      {"id": "rtc1_build", "en": "build", "ko": "짓다", "tip": "p.26 Words to Know"},
-      {"id": "rtc1_snowman", "en": "snowman", "ko": "눈사람", "tip": "p.26 Words to Know"},
-      {"id": "rtc1_snowangel", "en": "snow angel", "ko": "눈 천사", "tip": "p.26 Words to Know"},
-      {"id": "rtc1_melt", "en": "melt", "ko": "녹다", "tip": "p.26 Words to Know"},
-      {"id": "rtc1_draw", "en": "draw", "ko": "그리다", "tip": "p.26 Words to Know"},
-      {"id": "rtc1_snow", "en": "snow", "ko": "눈", "tip": "p.27 이야기"},
-      {"id": "rtc1_snowballfight", "en": "snowball fight", "ko": "눈싸움", "tip": "p.30 Word Box"},
-      {"id": "rtc1_wakeup", "en": "wake up", "ko": "잠에서 깨다", "tip": "p.27 이야기"},
-      {"id": "rtc1_outside", "en": "outside", "ko": "밖에, 밖으로", "tip": "p.27 이야기"},
-      {"id": "rtc1_warm", "en": "warm", "ko": "따뜻한", "tip": "p.28 이야기"},
-      {"id": "rtc1_sun", "en": "sun", "ko": "태양, 해", "tip": "p.28 이야기"},
-      {"id": "rtc1_picture", "en": "picture", "ko": "그림", "tip": "p.29 이야기"},
-      {"id": "rtc1_sad", "en": "sad", "ko": "슬픈", "tip": "p.28 이야기"},
-      {"id": "rtc1_yell", "en": "yell", "ko": "소리치다", "tip": "p.27 이야기"},
-    ],
-    sentences: [
-      {"id": "rtc1_s1", "ko": "내가 가장 좋아하는 계절은 겨울이에요.", "words": ["My", "favorite", "season", "is", "winter."], "tip": "p.15 1번"},
-      {"id": "rtc1_s2", "ko": "우리는 나뭇잎 속에서 놀아요.", "words": ["We", "play", "in", "the", "leaves."], "tip": "p.15 2번 · leaves"},
-      {"id": "rtc1_s3", "ko": "우리는 나뭇잎을 갈퀴로 모아요.", "words": ["We", "rake", "the", "leaves."], "tip": "p.15 3번"},
-      {"id": "rtc1_s4", "ko": "내 남동생이 가장 좋아하는 계절은 가을이에요.", "words": ["My", "brother's", "favorite", "season", "is", "fall."], "tip": "p.15 4번 · 소유격 's"},
-      {"id": "rtc1_s5", "ko": "우리는 눈에서 놀아요.", "words": ["We", "play", "in", "the", "snow."], "tip": "p.15 5번"},
-      {"id": "rtc1_s6", "ko": "우리는 꽃 냄새를 맡아요.", "words": ["We", "smell", "the", "flowers."], "tip": "p.15 Dictation 2"},
-      {"id": "rtc1_s7", "ko": "계절은 네 개가 있어요.", "words": ["There", "are", "four", "seasons."], "tip": "p.13 · There are"},
-      {"id": "rtc1_s8", "ko": "따뜻한 태양이 눈을 녹여요.", "words": ["The", "warm", "sun", "melts", "the", "snow."], "tip": "p.35 1번 · 3인칭 -s"},
-      {"id": "rtc1_s9", "ko": "앤디는 겨울 내내 눈에서 놀아요.", "words": ["Andy", "plays", "in", "the", "snow", "all", "winter."], "tip": "p.35 2번"},
-      {"id": "rtc1_s10", "ko": "어느 날, 따뜻한 태양이 나와요.", "words": ["One", "day,", "the", "warm", "sun", "comes", "out."], "tip": "p.35 3번"},
-      {"id": "rtc1_s11", "ko": "앤디는 옷을 입고 밖으로 달려 나가요.", "words": ["Andy", "gets", "dressed", "and", "runs", "outside."], "tip": "p.35 4번"},
-      {"id": "rtc1_s12", "ko": "앤디는 눈 천사 그림을 그려요.", "words": ["Andy", "draws", "a", "picture", "of", "a", "snow", "angel."], "tip": "p.35 5번"},
-    ],
-    grammar: [
-      {"id": "rtc1_g1", "tag": "소유격 's", "q": "My ______ favorite season is spring. (엄마)", "choices": ["mom's", "moms", "mom"], "ans": 0, "exp": "사람 이름 끝에 's를 붙이면 '~의'라는 뜻! mom + 's → mom's. My mom's favorite season = 엄마가 가장 좋아하는 계절."},
-      {"id": "rtc1_g2", "tag": "소유격 's", "q": "It's Anna ______ scarf. (안나의 스카프)", "choices": ["'s", "s", "'"], "ans": 0, "exp": "Anna's scarf = 안나의 스카프! 이름 뒤에는 아포스트로피와 s('s)를 붙여요."},
-      {"id": "rtc1_g3", "tag": "소유격 's", "q": "They're my ______ gloves. (아빠의 장갑)", "choices": ["father's", "fathers"], "ans": 0, "exp": "father + 's → father's '아빠의'. 아빠 한 사람의 것이라 's를 붙여요."},
-      {"id": "rtc1_g4", "tag": "3인칭 -s", "q": "Andy ______ up one day. (wake)", "choices": ["wakes", "wake"], "ans": 0, "exp": "Andy는 나도 너도 아닌 다른 사람 한 명(3인칭 단수)! wake + s → wakes."},
-      {"id": "rtc1_g5", "tag": "3인칭 -s", "q": "I ______ in the snow all winter. (play)", "choices": ["play", "plays"], "ans": 0, "exp": "I(나)는 3인칭 단수가 아니라서 동사원형 play를 그대로 써요."},
-      {"id": "rtc1_g6", "tag": "3인칭 -s", "q": "The warm sun ______ the snow. (melt)", "choices": ["melts", "melt"], "ans": 0, "exp": "The warm sun은 다른 한 가지(3인칭 단수)라서 melt + s → melts."},
-      {"id": "rtc1_g7", "tag": "3인칭 -s", "q": "They ______ a snowman. (build)", "choices": ["build", "builds"], "ans": 0, "exp": "They(그들)는 복수 주어라서 동사원형 build를 그대로 써요."},
-      {"id": "rtc1_g8", "tag": "-s 소리", "q": "동사 뒤 -s가 /z/로 소리 나는 단어는?", "choices": ["yells", "gets", "looks"], "ans": 0, "exp": "yells는 /z/ 소리! gets, looks는 /s/ 소리로 들려요."},
-      {"id": "rtc1_g9", "tag": "-s 소리", "q": "동사 뒤 -s가 /s/로 소리 나는 단어는?", "choices": ["wakes", "yells", "builds"], "ans": 0, "exp": "wakes는 /s/ 소리! yells와 builds는 /z/ 소리예요."},
-    ]
-  },
-  {
-    id: "rtc2", name: "Reading Trek C 2", short: "Reading C2", sub: "Unit 3~4",
-    words: [
-      {"id": "rtc2_brother", "en": "brother", "ko": "남자 형제", "tip": "Unit 3 p.1 New Words"},
-      {"id": "rtc2_grow", "en": "grow", "ko": "자라다", "tip": "Unit 3 p.1"},
-      {"id": "rtc2_smile", "en": "smile", "ko": "웃다, 미소 짓다", "tip": "Unit 3 p.1"},
-      {"id": "rtc2_mouth", "en": "mouth", "ko": "입", "tip": "Unit 3 p.1"},
-      {"id": "rtc2_crawl", "en": "crawl", "ko": "기다", "tip": "Unit 3 p.1"},
-      {"id": "rtc2_birthday", "en": "birthday", "ko": "생일", "tip": "Unit 3 p.1"},
-      {"id": "rtc2_happy", "en": "happy", "ko": "행복한", "tip": "Unit 3 p.1"},
-      {"id": "rtc2_fast", "en": "fast", "ko": "빠르게", "tip": "Unit 3 p.1"},
-      {"id": "rtc2_say", "en": "say", "ko": "말하다", "tip": "Unit 3 p.2"},
-      {"id": "rtc2_open", "en": "open", "ko": "열다", "tip": "Unit 3 p.2"},
-      {"id": "rtc2_cry", "en": "cry", "ko": "울다", "tip": "Unit 3 p.2"},
-      {"id": "rtc2_come", "en": "come", "ko": "오다", "tip": "Unit 3 p.2"},
-      {"id": "rtc2_here", "en": "here", "ko": "여기에", "tip": "Unit 3 p.2"},
-      {"id": "rtc2_eat", "en": "eat", "ko": "먹다", "tip": "Unit 3 p.2"},
-      {"id": "rtc2_cute", "en": "cute", "ko": "귀여운", "tip": "Unit 3 p.2"},
-      {"id": "rtc2_new", "en": "new", "ko": "새로운", "tip": "Unit 3 p.2"},
-      {"id": "rtc2_walkingstick", "en": "walking stick", "ko": "대벌레", "tip": "Unit 4 p.2 New Words"},
-      {"id": "rtc2_branch", "en": "branch", "ko": "나뭇가지", "tip": "Unit 4 p.2"},
-      {"id": "rtc2_caterpillar", "en": "caterpillar", "ko": "애벌레", "tip": "Unit 4 p.2"},
-      {"id": "rtc2_leaf", "en": "leaf", "ko": "나뭇잎", "tip": "Unit 4 p.2"},
-      {"id": "rtc2_frog", "en": "frog", "ko": "개구리", "tip": "Unit 4 p.2"},
-      {"id": "rtc2_rock", "en": "rock", "ko": "바위", "tip": "Unit 4 p.2"},
-      {"id": "rtc2_looklike", "en": "look like", "ko": "~처럼 보이다", "tip": "Unit 4 p.2"},
-      {"id": "rtc2_green", "en": "green", "ko": "초록색의", "tip": "Unit 4 p.2"},
-      {"id": "rtc2_hide", "en": "hide", "ko": "숨다", "tip": "Unit 4 p.1"},
-      {"id": "rtc2_lookfor", "en": "look for", "ko": "~을 찾다", "tip": "Unit 4 p.1"},
-      {"id": "rtc2_food", "en": "food", "ko": "먹이, 음식", "tip": "Unit 4 p.1"},
-      {"id": "rtc2_on", "en": "on", "ko": "~위에", "tip": "Unit 4 p.1"},
-      {"id": "rtc2_flyaway", "en": "fly away", "ko": "날아가다", "tip": "Unit 4 p.1"},
-      {"id": "rtc2_safe", "en": "safe", "ko": "안전한", "tip": "Unit 4 p.1"},
-      {"id": "rtc2_see", "en": "see", "ko": "보다", "tip": "Unit 4 p.1"},
-      {"id": "rtc2_bird", "en": "bird", "ko": "새", "tip": "Unit 4 p.1"},
-    ],
-    sentences: [
-      {"id": "rtc2_s1", "ko": "나에게 새 아기 남동생이 생겼어요.", "words": ["I", "have", "a", "new", "baby", "brother."], "tip": "p.14 Dictation 1"},
-      {"id": "rtc2_s2", "ko": "그의 이름은 피터예요.", "words": ["His", "name", "is", "Peter."], "tip": "p.14 Dictation 2"},
-      {"id": "rtc2_s3", "ko": "피터는 우리를 향해 웃어요.", "words": ["Peter", "smiles", "at", "us."], "tip": "p.22 1번"},
-      {"id": "rtc2_s4", "ko": "나는 말해요, \"생일 축하해, 피터!\"", "words": ["I", "say,", "\"Happy", "birthday,", "Peter!\""], "tip": "p.14 2번 · 큰따옴표"},
-      {"id": "rtc2_s5", "ko": "아빠는 말해요, \"여기로 오렴, 피터.\"", "words": ["Dad", "says,", "\"Come", "here,", "Peter.\""], "tip": "p.14 5번 · 큰따옴표"},
-      {"id": "rtc2_s6", "ko": "피터는 더 커지고 있어요.", "words": ["Peter", "is", "getting", "bigger."], "tip": "p.22 3번"},
-      {"id": "rtc2_s7", "ko": "피터는 아빠에게 기어 가요.", "words": ["Peter", "crawls", "to", "Dad."], "tip": "p.14 4번"},
-      {"id": "rtc2_s8", "ko": "대벌레 완다는 나뭇가지 위에 숨어요.", "words": ["Wanda", "the", "Walking", "Stick", "hides", "on", "a", "branch."], "tip": "p.34 2번"},
-      {"id": "rtc2_s9", "ko": "나는 나뭇가지처럼 보여요.", "words": ["I", "look", "like", "a", "branch."], "tip": "p.34 3번"},
-      {"id": "rtc2_s10", "ko": "여러분은 완다가 보이나요?", "words": ["Can", "you", "see", "Wanda?"], "tip": "p.34 4번"},
-      {"id": "rtc2_s11", "ko": "애벌레 캐시는 나뭇잎 위에 숨어요.", "words": ["Cathy", "the", "Caterpillar", "hides", "on", "a", "leaf."], "tip": "p.34 5번"},
-      {"id": "rtc2_s12", "ko": "빌리 새는 나를 볼 수 없어요.", "words": ["Billy", "the", "Bird", "can't", "see", "me."], "tip": "p.30 · can't"},
-      {"id": "rtc2_s13", "ko": "개구리 프레디는 바위 위에 숨어요.", "words": ["Freddy", "the", "Frog", "hides", "on", "a", "rock."], "tip": "p.30"},
-    ],
-    grammar: [
-      {"id": "rtc2_g1", "tag": "큰따옴표 \" \"", "q": "Dad says, ______Smile, Peter.______", "choices": ["\"Smile, Peter.\"", "Smile, Peter."], "ans": 0, "exp": "누군가 한 말을 그대로 전할 때는 앞뒤에 큰따옴표 \" \"를 찍어요: Dad says, \"Smile, Peter.\""},
-      {"id": "rtc2_g2", "tag": "큰따옴표 \" \"", "q": "I say, \"I have a new baby brother.\" — 말한 부분을 감싸는 표시는?", "choices": ["큰따옴표 \" \"", "물음표 ?", "쉼표 ,"], "ans": 0, "exp": "말한 내용 전체를 큰따옴표 \" \"로 감싸요."},
-      {"id": "rtc2_g3", "tag": "3인칭 -s", "q": "Peter ______ at us. (smile)", "choices": ["smiles", "smile"], "ans": 0, "exp": "Peter는 한 사람(3인칭 단수)이라 smile + s → smiles."},
-      {"id": "rtc2_g4", "tag": "3인칭 -s", "q": "Peter ______ to Dad. (crawl)", "choices": ["crawls", "crawl"], "ans": 0, "exp": "Peter는 3인칭 단수! crawl + s → crawls."},
-      {"id": "rtc2_g5", "tag": "3인칭 -s", "q": "Peter ______ his mouth. (open)", "choices": ["opens", "open"], "ans": 0, "exp": "주어 Peter가 3인칭 단수라서 open + s → opens."},
-      {"id": "rtc2_g6", "tag": "복수 주어", "q": "They ______ at the zoo. (walk)", "choices": ["walk", "walks"], "ans": 0, "exp": "They(그들)는 복수 주어라서 동사원형 walk를 그대로 써요."},
-      {"id": "rtc2_g7", "tag": "can't", "q": "Billy the Bird ______ see me. (볼 수 없어요)", "choices": ["can't", "can"], "ans": 0, "exp": "can(할 수 있다)에 not을 붙이면 can't! '볼 수 없어요' = can't see."},
-      {"id": "rtc2_g8", "tag": "doesn't", "q": "He ______ see Wanda. (보지 못해요)", "choices": ["doesn't", "don't"], "ans": 0, "exp": "He 같은 3인칭 단수 뒤에는 does not → doesn't를 써요."},
-      {"id": "rtc2_g9", "tag": "hides", "q": "동사 hide(숨다)의 3인칭 단수는?", "choices": ["hides", "hids", "hidees"], "ans": 0, "exp": "e로 끝나는 동사는 s만 붙여요. hide → hides!"},
-    ]
-  },
-  {
-    id: "rtc3", name: "Reading Trek C 3", short: "Reading C3", sub: "Unit 5~6",
-    words: [
-      {"id": "rtc3_shrimp", "en": "shrimp", "ko": "새우", "tip": "Unit 5 p.1 New Words"},
-      {"id": "rtc3_worm", "en": "worm", "ko": "벌레", "tip": "Unit 5 p.1"},
-      {"id": "rtc3_king", "en": "king", "ko": "왕", "tip": "Unit 5 p.1"},
-      {"id": "rtc3_sea", "en": "sea", "ko": "바다", "tip": "Unit 5 p.1"},
-      {"id": "rtc3_fish", "en": "fish", "ko": "물고기", "tip": "Unit 5 p.1"},
-      {"id": "rtc3_seal", "en": "seal", "ko": "바다표범", "tip": "Unit 5 p.1"},
-      {"id": "rtc3_nextday", "en": "next day", "ko": "다음 날", "tip": "Unit 5 p.1"},
-      {"id": "rtc3_ocean", "en": "ocean", "ko": "해양, 바다", "tip": "Unit 5 p.1"},
-      {"id": "rtc3_for", "en": "for", "ko": "~을 위해", "tip": "Unit 5 p.2"},
-      {"id": "rtc3_dinner", "en": "dinner", "ko": "저녁 식사", "tip": "Unit 5 p.2"},
-      {"id": "rtc3_big", "en": "big", "ko": "큰", "tip": "Unit 5 p.2"},
-      {"id": "rtc3_small", "en": "small", "ko": "작은", "tip": "Unit 5 p.2"},
-      {"id": "rtc3_see", "en": "see", "ko": "보다", "tip": "Unit 5 p.2"},
-      {"id": "rtc3_want", "en": "want", "ko": "원하다", "tip": "Unit 5 p.2"},
-      {"id": "rtc3_say", "en": "say", "ko": "말하다", "tip": "Unit 5 p.2"},
-      {"id": "rtc3_swim", "en": "swim", "ko": "수영하다", "tip": "Unit 5 p.2"},
-      {"id": "rtc3_coralreef", "en": "coral reef", "ko": "산호초", "tip": "Unit 6 p.1 New Words"},
-      {"id": "rtc3_clownfish", "en": "clownfish", "ko": "흰동가리", "tip": "Unit 6 p.1"},
-      {"id": "rtc3_octopus", "en": "octopus", "ko": "문어", "tip": "Unit 6 p.1"},
-      {"id": "rtc3_claw", "en": "claw", "ko": "집게발", "tip": "Unit 6 p.1"},
-      {"id": "rtc3_shell", "en": "shell", "ko": "등딱지", "tip": "Unit 6 p.1"},
-      {"id": "rtc3_eel", "en": "eel", "ko": "뱀장어", "tip": "Unit 6 p.1"},
-      {"id": "rtc3_livein", "en": "live in", "ko": "~에 살다", "tip": "Unit 6 p.1"},
-      {"id": "rtc3_home", "en": "home", "ko": "집", "tip": "Unit 6 p.1"},
-      {"id": "rtc3_animal", "en": "animal", "ko": "동물", "tip": "Unit 6 p.2"},
-      {"id": "rtc3_eight", "en": "eight", "ko": "여덟 (개의)", "tip": "Unit 6 p.2"},
-      {"id": "rtc3_orange", "en": "orange", "ko": "주황색(의)", "tip": "Unit 6 p.2"},
-      {"id": "rtc3_turtle", "en": "turtle", "ko": "거북", "tip": "Unit 6 p.2"},
-      {"id": "rtc3_lobster", "en": "lobster", "ko": "바닷가재", "tip": "Unit 6 p.2"},
-      {"id": "rtc3_hard", "en": "hard", "ko": "딱딱한", "tip": "Unit 6 p.2"},
-      {"id": "rtc3_long", "en": "long", "ko": "기다란", "tip": "Unit 6 p.2"},
-      {"id": "rtc3_hide", "en": "hide", "ko": "숨다", "tip": "Unit 6 p.2"},
-    ],
-    sentences: [
-      {"id": "rtc3_s1", "ko": "저녁 식사로 난 저 벌레를 원해.", "words": ["I", "want", "that", "worm", "for", "dinner."], "tip": "p.19 · want"},
-      {"id": "rtc3_s2", "ko": "새우가 벌레를 봐요.", "words": ["A", "shrimp", "sees", "a", "worm."], "tip": "p.21 · 3인칭 -s"},
-      {"id": "rtc3_s3", "ko": "작은 물고기가 새우를 먹어요.", "words": ["The", "small", "fish", "eats", "the", "shrimp."], "tip": "p.16"},
-      {"id": "rtc3_s4", "ko": "바다표범이 큰 물고기를 먹어요.", "words": ["The", "seal", "eats", "the", "big", "fish."], "tip": "p.38 Dictation 1"},
-      {"id": "rtc3_s5", "ko": "다음 날, 큰 물고기가 작은 물고기를 봐요.", "words": ["The", "next", "day,", "a", "big", "fish", "sees", "the", "small", "fish."], "tip": "p.38 Dictation 2"},
-      {"id": "rtc3_s6", "ko": "나는 바다의 왕이야.", "words": ["I", "am", "the", "king", "of", "the", "sea."], "tip": "p.16"},
-      {"id": "rtc3_s7", "ko": "바다표범이 바다 속에서 헤엄을 쳐요.", "words": ["The", "seal", "swims", "in", "the", "ocean."], "tip": "p.21"},
-      {"id": "rtc3_s8", "ko": "이 동물은 여덟 개의 다리를 가지고 있어요.", "words": ["This", "animal", "has", "eight", "legs."], "tip": "p.34 3번"},
-      {"id": "rtc3_s9", "ko": "이 동물은 딱딱한 등딱지를 가지고 있어요.", "words": ["This", "animal", "has", "a", "hard", "shell."], "tip": "p.34 4번"},
-      {"id": "rtc3_s10", "ko": "무슨 동물일까요?", "words": ["What", "animal", "is", "it?"], "tip": "p.34 2번"},
-      {"id": "rtc3_s11", "ko": "여러분은 그들을 볼 수 있나요?", "words": ["Can", "you", "see", "them?"], "tip": "p.34 Dictation 4"},
-      {"id": "rtc3_s12", "ko": "산호초는 많은 동물들의 집이랍니다.", "words": ["The", "coral", "reef", "is", "home", "to", "many", "animals."], "tip": "p.34 5번"},
-      {"id": "rtc3_s13", "ko": "산호초는 바다에서 자라요.", "words": ["Coral", "reefs", "grow", "in", "the", "ocean."], "tip": "p.34 Dictation 1"},
-    ],
-    grammar: [
-      {"id": "rtc3_g1", "tag": "3인칭 -s", "q": "The shrimp ______ a worm. (see)", "choices": ["sees", "see"], "ans": 0, "exp": "The shrimp(새우 한 마리)는 3인칭 단수! see + s → sees."},
-      {"id": "rtc3_g2", "tag": "3인칭 -s", "q": "A big fish ______ the small fish. (see)", "choices": ["sees", "see"], "ans": 0, "exp": "A big fish는 '한 마리'라서 3인칭 단수 → sees."},
-      {"id": "rtc3_g3", "tag": "복수 주어", "q": "The shrimps ______ a worm. (see)", "choices": ["see", "sees"], "ans": 0, "exp": "shrimps처럼 -s가 붙은 복수 주어는 동사원형 see를 그대로 써요."},
-      {"id": "rtc3_g4", "tag": "복수 주어", "q": "I ______ in the ocean. (swim)", "choices": ["swim", "swims"], "ans": 0, "exp": "I(나), you, 복수 주어에는 동사원형을 그대로! I swim."},
-      {"id": "rtc3_g5", "tag": "3인칭 -s", "q": "The next day, a seal ______ in the ocean. (swim)", "choices": ["swims", "swim"], "ans": 0, "exp": "a seal(바다표범 한 마리)는 3인칭 단수라 swim + s → swims."},
-      {"id": "rtc3_g6", "tag": "3인칭 -s", "q": "He ______ the shrimp for dinner. (want)", "choices": ["wants", "want"], "ans": 0, "exp": "He는 3인칭 단수 → want + s → wants."},
-      {"id": "rtc3_g7", "tag": "has / have", "q": "This animal ______ eight legs.", "choices": ["has", "have"], "ans": 0, "exp": "This animal은 한 마리(3인칭 단수)라서 have가 아니라 has를 써요."},
-      {"id": "rtc3_g8", "tag": "3인칭 -s", "q": "A big fish ______ behind the rock. (hide)", "choices": ["hides", "hide"], "ans": 0, "exp": "A big fish는 3인칭 단수 → hide + s → hides."},
-      {"id": "rtc3_g9", "tag": "3인칭 -s", "q": "The small fish ______ for food. (look)", "choices": ["looks", "look"], "ans": 0, "exp": "The small fish는 한 마리 → look + s → looks."},
-    ]
-  },
-  {
-    id: "wt1", name: "Writing Trek 1", short: "Writing 1", sub: "Unit 1~4",
-    words: [
-      {"id": "wt1_name", "en": "name", "ko": "이름", "tip": "Unit 1 p.2 Learning Words"},
-      {"id": "wt1_third", "en": "third", "ko": "세 번째의", "tip": "Unit 1 p.2"},
-      {"id": "wt1_grade", "en": "grade", "ko": "학년", "tip": "Unit 1 p.2"},
-      {"id": "wt1_soccer", "en": "soccer", "ko": "축구", "tip": "Unit 1 p.2"},
-      {"id": "wt1_baseball", "en": "baseball", "ko": "야구", "tip": "Unit 1 p.2"},
-      {"id": "wt1_fun", "en": "fun", "ko": "재미있는", "tip": "Unit 1 p.2"},
-      {"id": "wt1_dancing", "en": "dancing", "ko": "춤추기", "tip": "Unit 1 p.37 Review"},
-      {"id": "wt1_hobby", "en": "hobby", "ko": "취미", "tip": "Unit 1 p.37 Review"},
-      {"id": "wt1_tall", "en": "tall", "ko": "키가 큰", "tip": "Unit 2 p.7 Learning Words"},
-      {"id": "wt1_hair", "en": "hair", "ko": "머리카락", "tip": "Unit 2 p.7"},
-      {"id": "wt1_black", "en": "black", "ko": "검은색의", "tip": "Unit 2 p.7"},
-      {"id": "wt1_short", "en": "short", "ko": "짧은, 키가 작은", "tip": "Unit 2 p.7"},
-      {"id": "wt1_brown", "en": "brown", "ko": "갈색의", "tip": "Unit 2 p.7"},
-      {"id": "wt1_red", "en": "red", "ko": "빨간색의", "tip": "Unit 2 p.7"},
-      {"id": "wt1_height", "en": "height", "ko": "키, 높이", "tip": "Unit 2 p.37 Review"},
-      {"id": "wt1_color", "en": "color", "ko": "색깔", "tip": "Unit 2 p.37 Review"},
-      {"id": "wt1_family", "en": "family", "ko": "가족", "tip": "Unit 3 p.20 Learning Words"},
-      {"id": "wt1_father", "en": "father", "ko": "아버지", "tip": "Unit 3 p.20"},
-      {"id": "wt1_mother", "en": "mother", "ko": "어머니", "tip": "Unit 3 p.20"},
-      {"id": "wt1_brother", "en": "brother", "ko": "형, 오빠, 남동생", "tip": "Unit 3 p.20"},
-      {"id": "wt1_loud", "en": "loud", "ko": "시끄러운", "tip": "Unit 3 p.20"},
-      {"id": "wt1_sister", "en": "sister", "ko": "언니, 누나, 여동생", "tip": "Unit 3 p.20"},
-      {"id": "wt1_handsome", "en": "handsome", "ko": "잘 생긴, 멋진", "tip": "Unit 3 p.37 Review"},
-      {"id": "wt1_cute", "en": "cute", "ko": "귀여운", "tip": "Unit 3 p.37 Review"},
-      {"id": "wt1_live", "en": "live", "ko": "살다", "tip": "Unit 4 p.27 Learning Words"},
-      {"id": "wt1_house", "en": "house", "ko": "집", "tip": "Unit 4 p.27"},
-      {"id": "wt1_small", "en": "small", "ko": "작은", "tip": "Unit 4 p.27"},
-      {"id": "wt1_bedroom", "en": "bedroom", "ko": "침실", "tip": "Unit 4 p.27"},
-      {"id": "wt1_yard", "en": "yard", "ko": "마당", "tip": "Unit 4 p.27"},
-      {"id": "wt1_flower", "en": "flower", "ko": "꽃", "tip": "Unit 4 p.27"},
-      {"id": "wt1_city", "en": "city", "ko": "도시", "tip": "Unit 4 p.37 Review"},
-      {"id": "wt1_size", "en": "size", "ko": "크기", "tip": "Unit 4 p.37 Review"},
-    ],
-    sentences: [
-      {"id": "wt1_s1", "ko": "나는 10살이에요.", "words": ["I", "am", "ten", "years", "old."], "tip": "p.5 1번 · 대문자 I"},
-      {"id": "wt1_s2", "ko": "내 이름은 우람이에요.", "words": ["My", "name", "is", "Wooram."], "tip": "p.5 2번 · 이름 대문자"},
-      {"id": "wt1_s3", "ko": "나는 축구와 야구를 좋아해요.", "words": ["I", "like", "soccer", "and", "baseball."], "tip": "p.5 3번"},
-      {"id": "wt1_s4", "ko": "나는 3학년이에요.", "words": ["I", "am", "in", "the", "third", "grade."], "tip": "p.5 4번"},
-      {"id": "wt1_s5", "ko": "그것들은 재미있어요.", "words": ["They", "are", "fun."], "tip": "p.5 5번"},
-      {"id": "wt1_s6", "ko": "내 머리는 짧아요.", "words": ["My", "hair", "is", "short."], "tip": "p.11 1번"},
-      {"id": "wt1_s7", "ko": "그녀의 머리카락은 빨간색이에요.", "words": ["Her", "hair", "is", "red."], "tip": "p.11 3번"},
-      {"id": "wt1_s8", "ko": "그녀의 눈은 갈색이에요.", "words": ["Her", "eyes", "are", "brown."], "tip": "p.11 4번"},
-      {"id": "wt1_s9", "ko": "우리 가족을 만나 보세요!", "words": ["Meet", "my", "family!"], "tip": "p.23 1번"},
-      {"id": "wt1_s10", "ko": "이 분은 나의 아버지입니다.", "words": ["This", "is", "my", "father."], "tip": "p.23 2번"},
-      {"id": "wt1_s11", "ko": "우리 가족은 다섯 명이에요.", "words": ["There", "are", "five", "people", "in", "my", "family."], "tip": "p.23 5번"},
-      {"id": "wt1_s12", "ko": "나는 서울에 살아요.", "words": ["I", "live", "in", "Seoul."], "tip": "p.31 1번 · 서울은 대문자"},
-      {"id": "wt1_s13", "ko": "그것에는 세 개의 침실이 있어요.", "words": ["It", "has", "three", "bedrooms."], "tip": "p.31 5번"},
-      {"id": "wt1_s14", "ko": "많은 꽃들이 있죠.", "words": ["There", "are", "many", "flowers."], "tip": "p.31 3번"},
-      {"id": "wt1_s15", "ko": "나는 우리 집이 정말 좋아요.", "words": ["I", "love", "my", "house."], "tip": "p.31 4번"},
-    ],
-    grammar: [
-      {"id": "wt1_g1", "tag": "대문자 규칙 · I", "q": "______ am in the third grade.", "choices": ["I", "i"], "ans": 0, "exp": "영어에서 '나'는 언제나 대문자 I로 써요! 문장 중간에 있어도 I는 늘 대문자예요."},
-      {"id": "wt1_g2", "tag": "대문자 규칙 · I", "q": "맞는 문장은?", "choices": ["I am ten years old.", "i am ten years old.", "I Am ten years old."], "ans": 0, "exp": "'나'는 대문자 I, 문장 첫 글자만 대문자! Am이 아니라 소문자 am이에요."},
-      {"id": "wt1_g3", "tag": "대문자 규칙 · 문장 첫 글자", "q": "______ hair is black.", "choices": ["My", "my"], "ans": 0, "exp": "문장의 첫 단어는 첫 글자를 꼭 대문자로 써요. My hair is black."},
-      {"id": "wt1_g4", "tag": "대문자 규칙 · 문장 첫 글자", "q": "맞는 문장은?", "choices": ["Her hair is red.", "her hair is red.", "Her hair Is red."], "ans": 0, "exp": "문장 첫 글자 Her는 대문자, is는 소문자! 첫 단어만 대문자로 시작해요."},
-      {"id": "wt1_g5", "tag": "대문자 규칙 · 이름", "q": "______ is my brother.", "choices": ["Boram", "boram"], "ans": 0, "exp": "사람 이름의 첫 글자는 대문자로 써요. Boram is my brother."},
-      {"id": "wt1_g6", "tag": "대문자 규칙 · 이름", "q": "맞는 문장은?", "choices": ["Jiwon is my sister.", "jiwon is my sister.", "Jiwon is my Sister."], "ans": 0, "exp": "사람 이름 Jiwon은 대문자로 시작해요. sister는 보통 명사라 소문자!"},
-      {"id": "wt1_g7", "tag": "대문자 규칙 · 지명", "q": "I live in ______.", "choices": ["Seoul", "seoul"], "ans": 0, "exp": "도시·나라 이름 같은 장소 이름은 대문자로 시작해요. Seoul, Busan, Korea, California!"},
-      {"id": "wt1_g8", "tag": "대문자 규칙 · 지명", "q": "맞는 문장은?", "choices": ["I am from Korea.", "I am from korea.", "i am from Korea."], "ans": 0, "exp": "I는 대문자, 장소 이름 Korea도 대문자! 문장 첫 글자와 이름·장소는 늘 대문자예요."},
-      {"id": "wt1_g9", "tag": "대문자 규칙 · 지명", "q": "My house is in ______.", "choices": ["Busan", "busan"], "ans": 0, "exp": "Busan(부산)은 장소 이름이라서 첫 글자를 대문자로 써요."},
-      {"id": "wt1_g10", "tag": "there are", "q": "______ five people in my family.", "choices": ["There are", "There is"], "ans": 0, "exp": "사람이 다섯 명(복수)이라서 There are를 써요. 하나면 There is!"},
-    ]
-  },
-];
+/* v3.7.5: 문제 데이터는 data/books.json (index.html · parent.html 공유 로더 — 바이트 동일)
+   - applyBooksData(obj): JSON(또는 캐시)을 BOOKS · BOOK_IDS · DEFAULT_ENG_BOOK 에 주입 (QuickJS 테스트는 JSON 을 그대로 주입)
+   - loadBooksData(): fetch('./data/books.json?v=...', {cache:'no-cache'}) → 성공 시 localStorage 캐시(sean_cache_books_v1) · 실패 시 캐시 유지
+   - 하드코딩 데이터 없음 → 새 책/유닛 추가는 data/books.json 만 고치면 돼요 (HTML 재배포 불필요) */
+const DATA_BOOKS_URL = "./data/books.json";
+const DATA_BOOKS_CACHE = "sean_cache_books_v1";
+let DEFAULT_ENG_BOOK = "lsa2";
+let BOOK_IDS = [];
+let BOOKS = [];
+let BOOKS_LOADED = false;
+const DATA_REVIEWS_URL = "./data/reviews.json";
+const DATA_REVIEWS_CACHE = "sean_cache_reviews_v1";
+let ENG_CHECKS = [];
+function applyBooksData(obj) {
+  if (!obj || !Array.isArray(obj.books)) return false;
+  const books = obj.books.filter(function (b) { return b && b.id && Array.isArray(b.words) && Array.isArray(b.sentences) && Array.isArray(b.grammar); });
+  if (!books.length) return false;
+  BOOKS = books;
+  BOOK_IDS = books.map(function (b) { return String(b.id); });
+  if (obj.defaultBook && BOOK_IDS.indexOf(String(obj.defaultBook)) !== -1) DEFAULT_ENG_BOOK = String(obj.defaultBook);
+  BOOKS_LOADED = true;
+  return true;
+}
+function dataCacheRead(key) {
+  try {
+    let raw = null;
+    if (typeof storeGet === "function") raw = storeGet(key);
+    else if (typeof lsGet === "function") raw = lsGet(key);
+    else if (typeof localStorage !== "undefined") raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+function dataCacheWrite(key, obj) {
+  try {
+    const raw = JSON.stringify(obj);
+    if (typeof storeSet === "function") storeSet(key, raw);
+    else if (typeof lsSet === "function") lsSet(key, raw);
+    else if (typeof localStorage !== "undefined") localStorage.setItem(key, raw);
+  } catch (e) {}
+}
+function dataFetchJson(url) {
+  if (typeof fetch !== "function") return Promise.reject(new Error("fetch unavailable"));
+  return fetch(url, { cache: "no-cache" }).then(function (r) {
+    if (!r || !r.ok) throw new Error("http " + (r ? r.status : "?"));
+    return r.json();
+  });
+}
+function loadBooksData() {
+  const cached = dataCacheRead(DATA_BOOKS_CACHE);
+  if (cached) applyBooksData(cached);
+  return dataFetchJson(DATA_BOOKS_URL + "?v=" + Date.now()).then(function (obj) {
+    const ok = applyBooksData(obj);
+    if (ok) dataCacheWrite(DATA_BOOKS_CACHE, obj);
+    return ok;
+  }).catch(function () { return false; });
+}
+function applyReviewsData(obj) {
+  if (!obj || !Array.isArray(obj.englishReviews)) return false;
+  const items = obj.englishReviews.filter(function (x) { return x && x.id; });
+  if (!items.length) return false;
+  ENG_CHECKS.splice(0, ENG_CHECKS.length);
+  for (let i = 0; i < items.length; i++) ENG_CHECKS.push({ id: String(items[i].id), title: String(items[i].title || ""), sub: String(items[i].sub || ""), added: String(items[i].added || ""), due: String(items[i].due || "") });
+  return true;
+}
+// v3.7.5: 영어 리뷰 총 개수 — data/reviews.json 개수 그대로 (기존 8 + rtc4 4 = 12)
+function engReviewTotalCount() { return (typeof ENG_CHECKS !== "undefined" && ENG_CHECKS && ENG_CHECKS.length) ? ENG_CHECKS.length : ENG_REVIEW_TOTAL; }
+// v3.7.5: cfg_eng_due 가 없을 때 fallback — 미완료 영어 리뷰 중 가장 빠른 due (YYYY-MM-DD)
+function engReviewEarliestDue(stateMap) {
+  const s = stateMap || {};
+  let best = "";
+  for (let i = 0; i < ENG_CHECKS.length; i++) {
+    const c = ENG_CHECKS[i];
+    if (!c || !c.due) continue;
+    if (String(s[c.id]) === "1") continue;
+    if (!best || c.due < best) best = c.due;
+  }
+  return best;
+}
+function loadReviewsData() {
+  const cached = dataCacheRead(DATA_REVIEWS_CACHE);
+  if (cached) applyReviewsData(cached);
+  return dataFetchJson(DATA_REVIEWS_URL + "?v=" + Date.now()).then(function (obj) {
+    const ok = applyReviewsData(obj);
+    if (ok) dataCacheWrite(DATA_REVIEWS_CACHE, obj);
+    return ok;
+  }).catch(function () { return false; });
+}
 function bookById(id) {
   for (let i = 0; i < BOOKS.length; i++) if (BOOKS[i].id === id) return BOOKS[i];
   return null;
@@ -2204,6 +1929,9 @@ function getEngReviewDue(stateMap) {
     const m = parseInt(raw.slice(4, 6), 10), d = parseInt(raw.slice(6, 8), 10);
     if (m >= 1 && m <= 12 && d >= 1 && d <= 31) return raw;
   }
+  // v3.7.5: 시트 값 cfg_eng_due 가 없으면 reviews.json 미완료 항목의 가장 빠른 due 를 fallback 으로
+  const earliest = engReviewEarliestDue(stateMap);
+  if (earliest && /^\d{4}-\d{2}-\d{2}$/.test(earliest)) return earliest.replace(/-/g, "");
   return ENG_REVIEW_DUE_DEFAULT;
 }
 function engReviewDueDateKey(stateMap) {
@@ -2221,8 +1949,8 @@ function engReviewDueInfo(stateMap, today) {
   const dueDate = engReviewDueDateKey(s);
   const day = (today && /^\d{4}-\d{2}-\d{2}$/.test(String(today))) ? String(today) : todayKey();
   const daysLeft = diffDateDays(day, dueDate);
-  const done = Math.min(ENG_REVIEW_TOTAL, engReviewDoneCount(s));
-  const total = ENG_REVIEW_TOTAL;
+  const total = engReviewTotalCount();
+  const done = Math.min(total, engReviewDoneCount(s));
   const allDone = done >= total;
   const dueLabel = Number(due.slice(4, 6)) + "/" + Number(due.slice(6, 8));
   let tier, badge;
@@ -2234,7 +1962,7 @@ function engReviewDueInfo(stateMap, today) {
   else { tier = "calm"; badge = "D-" + daysLeft + " · " + dueLabel + "까지"; }
   return { due: due, dueDate: dueDate, dueLabel: dueLabel, daysLeft: daysLeft, done: done, total: total, allDone: allDone, tier: tier, badge: badge };
 }
-// ---- v3.1: 6권 고르게 라운드 로빈 출제 풀 + Instant Mixed (card · quiz · spell · sent · gram) ----
+// ---- v3.1: 7권 고르게 라운드 로빈 출제 풀 + Instant Mixed (card · quiz · spell · sent · gram) ----
 function _rrShuffle(a) {
   const x = (a || []).slice();
   for (let i = x.length - 1; i > 0; i--) {
@@ -2279,7 +2007,7 @@ function buildModeQueues(stateMap) {
   };
 }
 const MIXED_MODES = ["card", "quiz", "spell", "sent", "gram"];
-// 5가지 모드 + 6권을 고르게 섞은 즉석 혼합 문제 목록: [{mode:"card"|"quiz"|"spell"|"sent"|"gram", item}]
+// 5가지 모드 + 7권을 고르게 섞은 즉석 혼합 문제 목록: [{mode:"card"|"quiz"|"spell"|"sent"|"gram", item}]
 function buildMixedQuestions(stateMap) {
   const s = stateMap || {};
   const mq = buildModeQueues(s);
@@ -2334,6 +2062,82 @@ function applyEasyCombo(stateMap, today, mode, itemId) {
   return out;
 }
 // [ENGLISH-END]
+
+/* =====================================================================
+   [HANJA-START] v3.7.5 한자 탭 — 기탄한자 B단계 (index.html · parent.html 공통 — 바이트 동일)
+   - 데이터는 data/hanja.json (items · upcoming · notes) → applyHanjaData(obj) 로 주입 · localStorage 캐시(sean_cache_hanja_v1)
+   - 마스터 키는 영어와 같은 em_hj_<id> (cfg_em_goal 1~5회 공통 · bumpMastery / dropMasteryOnce / pickLowestMasteryPool 재사용)
+   - 오늘 한자 포인트 hjp_<YYYY-MM-DD> (+1P/정답 · 일일 상한 cfg_hj_cap 기본 10P · FLAG_PREFIXES "hjp_")
+   - HANJA_NOTES: 📦 한자 보따리(육서 4 형성 등 원리 이야기) — 읽기용 카드 · 퀴즈/마스터 분모(10자)에 넣지 않음
+     · 나중에 육서 1~3 등 사진이 오면 data/hanja.json notes 배열에 append 만 하면 돼요
+   ===================================================================== */
+const DATA_HANJA_URL = "./data/hanja.json";
+const DATA_HANJA_CACHE = "sean_cache_hanja_v1";
+let HANJA_ITEMS = [];
+let UPCOMING_HANJA = [];
+let HANJA_NOTES = [];
+let HANJA_LOADED = false;
+function applyHanjaData(obj) {
+  if (!obj || !Array.isArray(obj.items)) return false;
+  const items = obj.items.filter(function (x) { return x && x.id && x.char; });
+  if (!items.length) return false;
+  HANJA_ITEMS = items;
+  UPCOMING_HANJA = Array.isArray(obj.upcoming) ? obj.upcoming : [];
+  HANJA_NOTES = Array.isArray(obj.notes) ? obj.notes : [];
+  HANJA_LOADED = true;
+  return true;
+}
+function loadHanjaData() {
+  const cached = dataCacheRead(DATA_HANJA_CACHE);
+  if (cached) applyHanjaData(cached);
+  return dataFetchJson(DATA_HANJA_URL + "?v=" + Date.now()).then(function (obj) {
+    const ok = applyHanjaData(obj);
+    if (ok) dataCacheWrite(DATA_HANJA_CACHE, obj);
+    return ok;
+  }).catch(function () { return false; });
+}
+function loadStudyData(cb) {
+  if (typeof Promise === "undefined") return;
+  const done = function () { if (typeof cb === "function") cb(); };
+  Promise.all([loadBooksData(), loadHanjaData(), loadReviewsData()]).then(done, done);
+}
+function hanjaActiveList() {
+  const out = [];
+  for (let i = 0; i < HANJA_ITEMS.length; i++) if (HANJA_ITEMS[i].active !== false) out.push(HANJA_ITEMS[i]);
+  return out;
+}
+function hanjaById(id) {
+  for (let i = 0; i < HANJA_ITEMS.length; i++) if (HANJA_ITEMS[i].id === id) return HANJA_ITEMS[i];
+  return null;
+}
+function hanjaNoteById(id) {
+  for (let i = 0; i < HANJA_NOTES.length; i++) if (HANJA_NOTES[i].id === id) return HANJA_NOTES[i];
+  return null;
+}
+function hanjaMasteredCount(stateMap) {
+  const list = hanjaActiveList();
+  let n = 0;
+  for (let i = 0; i < list.length; i++) if (emMastered(stateMap || {}, list[i].id)) n++;
+  return n;
+}
+function hanjaMasteryProgress(stateMap) {
+  const list = hanjaActiveList();
+  const done = hanjaMasteredCount(stateMap);
+  return { done: done, total: list.length, allMastered: list.length > 0 && done >= list.length };
+}
+function hanjaPointsToday(stateMap, today) {
+  const s = stateMap || {};
+  const day = (today && /^\d{4}-\d{2}-\d{2}$/.test(String(today))) ? String(today) : todayKey();
+  return Math.max(0, _intVal(s["hjp_" + day]));
+}
+function hanjaRemainingToday(stateMap, today) {
+  const s = stateMap || {};
+  const day = (today && /^\d{4}-\d{2}-\d{2}$/.test(String(today))) ? String(today) : todayKey();
+  return Math.max(0, hanjaDailyCap(s) - _intVal(s["hjp_" + day]));
+}
+// 📦 한자 보따리(원리 카드) 작성 도우미 — notes 배열에 붙이기만 하면 cards·mix 에 자동으로 섞여요
+function hanjaNotesList() { return (typeof HANJA_NOTES !== "undefined" && Array.isArray(HANJA_NOTES)) ? HANJA_NOTES : []; }
+// [HANJA-END]
 
 /* [GITAN-START] 수학 숙제 목표 (남은 날수로 자동 배분) — gt_goal "t<총쪽>d<마감YYYYMMDD>s<시작YYYYMMDD>" · gt_done "<정수>" */
 function parseGtGoalValue(v) {
@@ -2983,7 +2787,7 @@ function todayBonusMax(stateMap) {
 }
 function todayEngReviewMax(stateMap) {
   const s = stateMap || {};
-  const rem = Math.max(0, ENG_REVIEW_TOTAL - engReviewDoneCount(s));
+  const rem = Math.max(0, engReviewTotalCount() - engReviewDoneCount(s));
   return rem * engReviewPts(s);
 }
 function todayMaxPoints(stateMap, today) {
@@ -3181,7 +2985,7 @@ function el(tag, attrs, children) {
 const sync = { state: "local", busy: false, again: false, timer: null, lastError: "", lastAt: 0, lastTry: 0 };
 let syncIntervalId = null;
 let bootDone = false;
-const state = { tab: "summary", walletAmount: 0, walletDate: "", walletMemo: "", pGtDuePick: "", pGtDueCustom: "" };
+const state = { tab: "summary", walletAmount: 0, walletDate: "", walletMemo: "", pGtDuePick: "", pGtDueCustom: "", ledgerShown: 200 };
 
 function cfgApi() { return (lsGet(CFG.api) || "").trim(); }
 function cfgKey() { return lsGet(CFG.key) || ""; }
@@ -3887,7 +3691,7 @@ function buildDrawSettingsCard(st, today) {
   const onBtn = el("button", { class: "cc-on " + (cfg.on ? "on" : "off"), id: "drawOnToggle", text: cfg.on ? "ON" : "OFF", title: "아이 화면 ⭐ 쿠폰 상점에 하루 1번 뽑기 보이기 ON/OFF", onclick: toggleDrawOn });
   return el("section", { class: "card", id: "drawSettingsCard" }, [
     el("h2", { class: "card-title" }, ["🎰 하루 1번 뽑기 설정", el("small", { text: (cfg.on ? "ON" : "OFF") + " · " + cfg.price + "P · 하루 " + cfg.max + "회" })]),
-    el("p", { class: "muted", text: "아이 화면 ⭐ 쿠폰 상점의 🎰 하루 1번 뽑기! — 뽑기 직전 보유 포인트로 3구간 밸런스가 자동 적용돼요. (많음: 꽝 45% · +10P 28% · +20P 16% · +30P 7% · 상품 4% / 보통: 꽝 35% · +10P 28% · +20P 20% · +30P 10% · 상품 " + cfg.itemPct + "% / 적음: 꽝 20% · +10P 25% · +20P 25% · +30P 18% · 상품 " + drawPctText(drawTierItemPct("low", cfg.itemPct)) + ") · 상품은 지금 상점의 보상 쿠폰(유튜브·게임) + ON 커스텀 쿠폰 전부, 가중치 1/가격² (비쌀수록 아주 드묾) · ON 상품이 0개면 상품 몫은 꽝에 흡수돼요." }),
+    el("p", { class: "muted", text: "아이 화면 ⭐ 쿠폰 상점의 🎰 하루 1번 뽑기! — 뽑기 직전 보유 포인트로 3구간 밸런스가 자동 적용돼요. (v3.7.5 초달콤: 꽝 없음 0% · 최소 +10P! / 많음: +10P·+20P·+30P 25:25:36 비율 · 상품 " + drawPctText(drawTierItemPct("rich", cfg.itemPct)) + " / 보통: +10P 15% · +20P 25% · +30P 40% · 상품 " + cfg.itemPct + "% / 적음: +10P·+20P·+30P 10:20:40 비율 · 상품 " + drawPctText(drawTierItemPct("low", cfg.itemPct)) + ") · 상품은 지금 상점의 보상 쿠폰(유튜브·게임) + ON 커스텀 쿠폰 전부, 가중치 1/가격² (비쌀수록 아주 드묾) · ON 상품이 0개면 상품 몫은 꽝에 흡수돼요." }),
     el("div", { class: "crule-head" }, [el("span", { text: "🎰 하루 1번 뽑기 (가챠 쿠폰)" }), onBtn]),
     el("div", { class: "draw-set-grid" }, [
       drawNumberField("cfg_draw_price", "가격 (P)", cfg.price, 0, 99999),
@@ -4175,10 +3979,13 @@ function ledgerRowNode(en) {
   const amtTxt = en.amount > 0 ? "+" + en.amount + "P" : en.amount < 0 ? en.amount + "P" : "0P";
   const mmdd = String(en.date || "").slice(5).replace("-", "/");
   const gift = en.kind === "adjust" && en.amount > 0;
-  return el("div", { class: "ledger-row" }, [
+  // v3.7.5: 쿠폰 행 상태 배지 (요청됨 · 엄마 확인 대기 / 사용 완료 / 취소/환불)
+  const stBadge = en.state === "req" ? "요청됨 · 엄마 확인 대기" : en.state === "used" ? "사용 완료" : en.state === "cancel" ? "취소/환불" : "";
+  return el("div", { class: "ledger-row" + (en.state ? " cpn-" + en.state : "") }, [
     el("span", { class: "ledger-left" }, [
       el("span", { class: "ledger-date", text: mmdd || "-" }),
-      el("span", { class: "ledger-name", text: (gift ? "💌 " : "") + en.label })
+      el("span", { class: "ledger-name", text: (gift ? "💌 " : "") + en.label }),
+      stBadge ? el("span", { class: "ledger-state " + en.state, text: stBadge }) : null
     ]),
     el("span", { class: "ledger-amt " + amtCls, text: amtTxt })
   ]);
@@ -4342,7 +4149,7 @@ function buildManage() {
         el("div", { class: "ach-track" }, [el("div", { class: "ach-fill", style: "width:" + t.rate30 + "%" })])
       ]);
     })),
-    el("h3", { class: "dia-subtitle", text: "영어 성취도 (6권 전체 " + ach.english.total + "개)" }),
+    el("h3", { class: "dia-subtitle", text: "영어 성취도 (" + BOOKS.length + "권 전체 " + ach.english.total + "개)" }),
     el("div", { class: "ach-bar-row" }, [
       el("div", { class: "ach-bar-head" }, [
         el("span", { class: "ach-bar-name", text: "전체 마스터" }),
@@ -4621,7 +4428,7 @@ function buildManage() {
     ])
   ]);
 
-  // 🎓 영어 마스터 — 6권 단어·문장·문법 전체 (책별 묶음 · 다시 출제)
+  // 🎓 영어 마스터 — 7권 단어·문장·문법 전체 (책별 묶음 · 다시 출제)
   const emAll = Object.keys(st).filter(function (k) { return k.indexOf("em_") === 0; })
     .map(function (k) { const id = k.slice(3); return { key: k, id: id, n: emCountOf(st, id), info: engItemInfo(id), mastered: emMastered(st, id) }; })
     .sort(function (a, b) { return b.n - a.n || (a.id < b.id ? -1 : 1); });
@@ -4667,7 +4474,7 @@ function buildManage() {
     el("h2", { class: "card-title" }, ["🎓 영어 마스터 (단어·문장·문법 전부)", el("small", { text: "기준 " + emGoal + "회 · 제외 " + emMasteredList.length + "개" })]),
     emGroups.length ? el("div", { style: "display:flex;flex-direction:column;gap:8px" }, emGroups)
       : el("p", { class: "empty", text: "아직 기록된 영어 항목이 없어요. 퀴즈를 맞히면 여기에 책별로 쌓여요." }),
-    el("p", { class: "muted", text: "지금 마스터 기준: " + emGoal + "회 (⚡ 빠른 복습 = 1회 · 🔍 꼼꼼 모드 = 3회 — 위 📚 이번 주 영어 책 카드에서 바꿔요). 진행 중: " + (emProgressList.length ? emProgressList.slice(0, 12).map(function (x) { return x.id + " " + x.n + "/" + emGoal; }).join(" · ") + (emProgressList.length > 12 ? " 외 " + (emProgressList.length - 12) + "개" : "") : "없음") + " · 「다시 출제」를 누르면 em_ 값이 0이 되어 퀴즈에 다시 나와요." })
+    el("p", { class: "muted", text: "지금 마스터 기준: " + emGoal + "회 — 영어·한자 공통 (⚡ 빠른 복습 = 1회 · 🔍 꼼꼼 모드 = 3회 — 위 📚 이번 주 영어 책 카드에서 바꿔요). 진행 중: " + (emProgressList.length ? emProgressList.slice(0, 12).map(function (x) { return x.id + " " + x.n + "/" + emGoal; }).join(" · ") + (emProgressList.length > 12 ? " 외 " + (emProgressList.length - 12) + "개" : "") : "없음") + " · 「다시 출제」를 누르면 em_ 값이 0이 되어 퀴즈에 다시 나와요." })
   ]);
 
   const carryCard = el("section", { class: "card" }, [
@@ -4939,11 +4746,15 @@ function buildManage() {
     el("p", { class: "muted", text: "아이 화면(index.html)과 같은 시트·같은 키를 써요. 링크를 새 기기에서 한 번 열면 자동으로 연결돼요." })
   ]);
 
-  // 전체 포인트 내역 원장
+  // 전체 포인트 내역 원장 — v3.7.5: 사용·적립 시간순 통합 (최신 200건 → 더 보기)
   const ledger = pointsLedger(st);
-  const ledgerCard = el("section", { class: "card" }, [
-    el("h2", { class: "card-title" }, ["⭐ 포인트 내역 (전체)", el("small", { text: ledger.length + "건 · 합계 " + p.total + "P" })]),
-    el("div", { class: "ledger" }, ledger.length ? ledger.slice(0, 200).map(ledgerRowNode) : [el("p", { class: "empty", text: "내역이 없어요." })])
+  const ledgerShown = Math.max(200, _intVal(state.ledgerShown) || 200);
+  const ledgerRows = ledger.slice(0, ledgerShown).map(ledgerRowNode);
+  const ledgerMore = Math.max(0, ledger.length - ledgerRows.length);
+  const ledgerCard = el("section", { class: "card", id: "ledgerCard" }, [
+    el("h2", { class: "card-title" }, ["⭐ 포인트 내역 (사용 · 적립 시간순)", el("small", { text: ledger.length + "건 · 합계 " + p.total + "P" })]),
+    el("div", { class: "ledger" }, ledger.length ? ledgerRows : [el("p", { class: "empty", text: "내역이 없어요." })]),
+    ledgerMore > 0 ? el("button", { class: "btn btn-secondary", id: "parentLedgerMoreBtn", style: "width:100%", text: "이전 내역 더 보기 (남은 " + ledgerMore + "건)", onclick: function () { state.ledgerShown = ledgerRows.length + 200; render(); } }) : null
   ]);
 
   // 📚 이번 주 영어 책 (1주 1권) — 책별 마스터 진행 + 이번 주 책 지정 + 마스터 기준 토글 + 영어 리뷰 마감일
@@ -4966,13 +4777,14 @@ function buildManage() {
   });
   const engBookCard = el("section", { class: "card", id: "engBookCard" }, [
     el("h2", { class: "card-title" }, ["📚 이번 주 영어 책 (1주 1권)", el("small", { text: "이번 주: " + bookShortName(ebWeekly) })]),
+    !BOOKS_LOADED ? el("p", { class: "muted", id: "parentDataLoading", text: "문제 데이터를 다시 불러오고 있어요 — 잠시 후 자동으로 새로 그려져요." }) : null,
     el("div", { class: "row", style: "gap:6px" }, [
       el("button", { class: "btn " + (goalNow === 1 ? "btn-warn" : "btn-secondary"), id: "goalFastBtn", style: "flex:1", text: "⚡ 빠른 복습 (1회)", onclick: function () { setMasteryGoal(1); } }),
       el("button", { class: "btn " + (goalNow === 3 ? "btn-warn" : "btn-secondary"), id: "goalStrictBtn", style: "flex:1", text: "🔍 꼼꼼 모드 (3회)", onclick: function () { setMasteryGoal(3); } })
     ]),
-    el("p", { class: "muted", text: goalNow === 1 ? "지금은 ⚡ 빠른 복습 모드 — 1번 맞히면 통과! 밀린 책 빨리 털기용이에요. 나중에 🔍 꼼꼼 모드로 바꿔도 em_ 기록은 그대로 이어져요." : "지금은 " + (goalNow === 3 ? "🔍 꼼꼼 모드" : "기준 " + goalNow + "회") + " — " + goalNow + "번 맞혀야 마스터! 1번 맞힌 항목은 퀴즈에 계속 나와요." }),
+    el("p", { class: "muted", text: (goalNow === 1 ? "지금은 ⚡ 빠른 복습 모드 — 1번 맞히면 통과! 밀린 책 빨리 털기용이에요. 나중에 🔍 꼼꼼 모드로 바꿔도 em_ 기록은 그대로 이어져요." : "지금은 " + (goalNow === 3 ? "🔍 꼼꼼 모드" : "기준 " + goalNow + "회") + " — " + goalNow + "번 맞혀야 마스터! 1번 맞힌 항목은 퀴즈에 계속 나와요.") + " · 영어·한자 공통 기준이에요 (한자 탭 em_hj_ 도 같은 기준)." }),
     el("div", { class: "book-list" }, bookRows),
-    el("h3", { class: "dia-subtitle", text: "영어 리뷰 마감일 (cfg_eng_due)" }),
+    el("h3", { class: "dia-subtitle", text: "영어 리뷰 마감일 (cfg_eng_due · 없으면 미완료 리뷰의 가장 빠른 due)" }),
     el("div", { class: "row" }, [
       el("input", { id: "engDueInput", type: "date", value: engReviewDueDateKey(st), style: "flex:1" }),
       el("button", { class: "btn btn-primary", id: "engDueSaveBtn", text: "저장", onclick: function () { const i = document.getElementById("engDueInput"); saveEngDue(i ? i.value : ""); } })
@@ -5038,6 +4850,7 @@ window.addEventListener("storage", function (ev) {
 const urlCfgApplied = applyUrlConfig();
 if (!cfgApi()) ensureDefaultsAndRollover();
 render();
+loadStudyData(function () { render(); });   // v3.7.5: data/*.json 로드 후 다시 렌더 (캐시 있으면 첫 렌더부터 정확)
 sync.lastAt = Number(lsGet(CFG.last) || 0) || 0;
 if (cfgApi()) {
   syncNow(false);

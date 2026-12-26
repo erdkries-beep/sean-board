@@ -127,7 +127,7 @@ html, body {
 .nav-tabs {
   flex-shrink: 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
   background: rgba(12, 42, 78, 0.22);
   padding: 4px;
@@ -1105,7 +1105,7 @@ html, body {
   .coin-pill.mega-bump { animation: none; }
 }
 
-/* ===== v3: 6권 주간 책 · 문법 퀴즈 (라이트 모드 전용) ===== */
+/* ===== v3: 7권 주간 책 · 문법 퀴즈 (라이트 모드 전용) ===== */
 .eng-menu-card { overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .eng-menu-card .mode-grid { flex: none; }
 .book-head { flex-shrink: 0; display: flex; flex-direction: column; gap: 5px; }
@@ -1137,6 +1137,32 @@ html, body {
 .board-card.eng-quiz-card .action-row { position: sticky; bottom: 0; z-index: 2; flex-shrink: 0; background: var(--card); padding: 8px 0 10px; margin-top: 2px; border-top: 1px solid var(--line); }
 .today-sec-head-eng { flex-wrap: wrap; row-gap: 3px; }
 .today-book-chip { flex-shrink: 0; border: none; cursor: pointer; background: #EFE9FF; color: #4B32A8; font-family: "Pretendard Variable", "Pretendard", sans-serif; }
+
+/* ===== v3.7.5: 한자 탭 (🃏 카드 · ❓ 훈·음 · 👀 한자 찾기 · 📦 한자 보따리) ===== */
+.hj-char { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(64px, 21vw, 96px); line-height: 1.05; color: var(--ink); text-align: center; }
+.hj-char-quiz { font-size: clamp(56px, 18vw, 84px); }
+.hj-prompt-label { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(26px, 8vw, 34px); line-height: 1.2; color: var(--ink); text-align: center; }
+.hj-char-flip { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+.hj-hun { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 21px; color: var(--ink); text-align: center; }
+.hj-tip { font-size: 13px; font-weight: 700; color: var(--ink-muted); text-align: center; word-break: keep-all; }
+.hj-choice-char { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 30px; text-align: center; }
+.hj-note { display: flex; flex-direction: column; gap: 8px; background: var(--card-soft); border: 2px solid var(--line); border-radius: 16px; padding: 12px; }
+.hj-note-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.hj-note-pill { padding: 2px 8px; border-radius: 999px; background: #FFF3BF; color: #7A5200; font-size: 11px; font-weight: 800; white-space: nowrap; }
+.hj-note-title { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 18px; color: var(--ink); }
+.hj-note-body { font-size: 14px; font-weight: 700; color: var(--ink); line-height: 1.5; word-break: keep-all; }
+.hj-note-ex-list { display: flex; flex-direction: column; gap: 6px; }
+.hj-note-ex { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 8px 10px; }
+.hj-note-ex-char { flex-shrink: 0; width: 52px; text-align: center; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 34px; line-height: 1.1; color: var(--ink); }
+.hj-note-ex-body { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.hj-note-ex-label { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 15px; color: var(--ink); }
+.hj-note-ex-line { font-size: 12.5px; font-weight: 700; color: var(--ink-muted); line-height: 1.35; word-break: keep-all; }
+.inf-type-pill.hanja { background: #FFF3BF; color: #7A5200; border-color: #F0C419; }
+/* v3.7.5: 포인트 내역 시간순 통합 — 쿠폰 상태 배지 */
+.ledger-state { margin-left: 5px; padding: 1px 6px; border-radius: 999px; background: var(--card-soft); border: 1px solid var(--line); font-size: 10px; font-weight: 800; color: var(--ink-muted); white-space: nowrap; }
+.ledger-state.req { background: #FFF3BF; color: #7A5200; }
+.ledger-state.used { background: var(--mint-soft); color: #0B7A5E; }
+.ledger-state.cancel { background: #FFE3E3; color: #A61E4D; }
 
 /* ===== v3.1: 탭 점수 배지 · 발음 🔊 · 즉석 혼합 영어 · 마감 경고 · 쪽지/선물 · 미루기/면제 ===== */
 .nav-tab { flex-direction: column; gap: 0; line-height: 1.05; padding: 3px 2px; }
@@ -1385,7 +1411,7 @@ button.bonus-chip { cursor: pointer; min-height: 32px; }
 
 <script src="quotes.js?v=3.2"></script>
 <script>
-/* v3: 6권 주간 책 데이터(BOOKS · BOOK_IDS)는 아래 [ENGLISH-START] 블록에서 관리합니다. */
+/* v3: 7권 주간 책 데이터(BOOKS · BOOK_IDS)는 아래 [ENGLISH-START] 블록에서 관리합니다. */
 
 const DAILY_TASKS = [
   { id: "epic1", title: "Epic! 영어책 1권 읽기" },
@@ -1414,16 +1440,7 @@ function dailyFlagKey(id) { return `daily_${todayKey()}_${id}`; }
 function dailyDoneCount() { return dailyCompletedCount(readLocalFlags(), todayKey()); }
 const ROUTINE_LABEL = { epic1: "Epic 1권", epic2: "Epic 2권", epic3: "Epic 3권", hanja: "한자", guk: "기탄국어", math: "수학 숙제", eng: "윤선생 패드수업" };
 
-const ENG_CHECKS = [
-  { id: "chk_eng_p2", title: "p.2 desk·bag 고치고 pencil 뜻 쓰기", sub: "cest→desk · bug→bag · 연필" },
-  { id: "chk_eng_p3", title: "p.3 빨간 동그라미 8단어 쓰기", sub: "she, he, picture, mom, pick up, put down, friend, fine" },
-  { id: "chk_eng_p17", title: "p.17 1번 어순 · Yes · Come 고치기", sub: "Is this your computer? · yess→Yes · kome→Come" },
-  { id: "chk_eng_p22", title: "p.22 Who / What 뜻 구분하기", sub: "Who = 누구 · What = 무엇" },
-  { id: "chk_eng_p24", title: "p.24 4번 dad · 5번 And this is me.", sub: "dd→dad · this is And me.→And this is me." },
-  { id: "chk_eng_p29", title: "p.29 줄글 단어 찾기 동그라미", sub: "brother, dad, sister (그리고 kid!)" },
-  { id: "chk_eng_p30", title: "p.30 가족 빈칸 3개 채우기", sub: "dad · sister · brother" },
-  { id: "chk_eng_p33", title: "p.33 family 고치기 & Test 체크", sub: "fymily→family · 오른쪽 Test 칸" }
-];
+/* v3.7.5: ENG_CHECKS (영어 리뷰 8항목) 는 data/reviews.json 에서 불러와요 — [ENGLISH-START] 공유 블록의 applyReviewsData 참고 */
 
 /* =====================================================================
    [POINTS-START] 포인트 · 쿠폰 상점 · 내일로 미루기 · 누적 이월 (순수 계산)
@@ -1473,7 +1490,7 @@ const ROUTINE_IDS = ["epic1", "epic2", "epic3", "hanja", "guk", "math", "eng"];
 // ×5 스케일 확정 기본값 (한자·에픽 5P, 윤선생 25P, 국어·수학 10P) — parent.html 밸런스 설정에서 언제든 수정
 const ROUTINE_DEFAULTS = { epic1: 5, epic2: 5, epic3: 5, hanja: 5, guk: 10, math: 10, eng: 25 };
 // ⚠️ seedScaleDefaults 는 '값이 없는 키만' 채웁니다 — 이미 저장된 값(예: 엄마가 바꾼 cfg_e_cap=50)은 절대 덮지 않습니다.
-const SCALE_DEFAULTS = { cfg_r_epic1: "5", cfg_r_epic2: "5", cfg_r_epic3: "5", cfg_r_hanja: "5", cfg_r_guk: "10", cfg_r_math: "10", cfg_r_eng: "25", cfg_e_quiz: "1", cfg_e_spell: "2", cfg_e_sent: "2", cfg_e_gram: "2", cfg_eng_chk: "1", cfg_m_cap: "30", cfg_wp_pts: "5", cfg_wp_max: "4", cfg_e_cap: "30", cfg_em_goal: "1", cfg_att: "10", cfg_neg_dia_step: "500", cfg_book_max: "5", cfg_comic_max: "1", cfg_love: "5", cfg_love_max: "2", cfg_dad: "5", cfg_dad_max: "2", cpnp_yt30: "80", cpnp_game30: "100", cpnp_hanja_skip: "60", cpnp_epic_skip: "60", cpnp_eng_skip: "200", cpnp_all_skip: "50", cfg_cc_mallang: "on|🍡|말랑꾹 10분|25|0|1|0" };
+const SCALE_DEFAULTS = { cfg_r_epic1: "5", cfg_r_epic2: "5", cfg_r_epic3: "5", cfg_r_hanja: "5", cfg_r_guk: "10", cfg_r_math: "10", cfg_r_eng: "25", cfg_e_quiz: "1", cfg_e_spell: "2", cfg_e_sent: "2", cfg_e_gram: "2", cfg_eng_chk: "1", cfg_m_cap: "30", cfg_wp_pts: "5", cfg_wp_max: "4", cfg_e_cap: "30", cfg_hj_cap: "10", cfg_em_goal: "1", cfg_att: "10", cfg_neg_dia_step: "500", cfg_book_max: "5", cfg_comic_max: "1", cfg_love: "5", cfg_love_max: "2", cfg_dad: "5", cfg_dad_max: "2", cpnp_yt30: "80", cpnp_game30: "100", cpnp_hanja_skip: "60", cpnp_epic_skip: "60", cpnp_eng_skip: "200", cpnp_all_skip: "50", cfg_cc_mallang: "on|🍡|말랑꾹 10분|25|0|1|0" };
 function routineDefPts(taskId) {
   return Object.prototype.hasOwnProperty.call(ROUTINE_DEFAULTS, taskId) ? ROUTINE_DEFAULTS[taskId] : 10;
 }
@@ -1963,6 +1980,7 @@ function mathPointsForLevel(level, stateMap) {
 // 일일 포인트 상한 (0으로 두면 그날 적립 0P)
 function mathDailyCap(stateMap) { return cfgNum(stateMap, "cfg_m_cap", 30); }
 function englishDailyCap(stateMap) { return cfgNum(stateMap, "cfg_e_cap", 30); }
+function hanjaDailyCap(stateMap) { return cfgNum(stateMap, "cfg_hj_cap", 10); }
 // v3.2 문장제 도전! — cfg_wp_pts(문제당, 기본 5P) × cfg_wp_max(하루 문제 수, 기본 4) = 하루 20P
 // wgp_<YYYY-MM-DD> = 오늘 누적 포인트(상한 wordProblemDailyCap) · wgc_<YYYY-MM-DD> = "s<푼수>c<맞힘>" (Sheets 안전 · mgc_ 와 같은 파서)
 function wordProblemPts(stateMap) { return cfgNum(stateMap, "cfg_wp_pts", 5); }
@@ -1984,7 +2002,7 @@ function calcPoints(stateMap) {
   const cp = bonusPts(s, "comic");
   const lp = bonusPts(s, "love");
   const dp = bonusPts(s, "dad");
-  let daily = 0, bookN = 0, comicN = 0, loveN = 0, dadN = 0, box = 0, mgp = 0, egp = 0, wgp = 0, bpall = 0, engChkN = 0, padj = 0;
+  let daily = 0, bookN = 0, comicN = 0, loveN = 0, dadN = 0, box = 0, mgp = 0, egp = 0, wgp = 0, bpall = 0, hjp = 0, engChkN = 0, padj = 0;
   Object.keys(s).forEach(function (k) {
     const v = String(s[k]);
     if (k.indexOf("daily_") === 0 && v === "1" && /^daily_\d{4}-\d{2}-\d{2}_/.test(k)) {
@@ -2009,14 +2027,15 @@ function calcPoints(stateMap) {
     if (/^egp_\d{4}-\d{2}-\d{2}$/.test(k)) { egp += _intVal(v); return; }
     if (/^wgp_\d{4}-\d{2}-\d{2}$/.test(k)) { wgp += _intVal(v); return; }
     if (/^bp_\d{4}-\d{2}-\d{2}$/.test(k)) { bpall += _intVal(v); return; }   // v3.5 🔥 열공 보너스(무한)
+    if (/^hjp_\d{4}-\d{2}-\d{2}$/.test(k)) { hjp += _intVal(v); return; }   // v3.7.5 한자 탭 정답 포인트
     if (k.indexOf("padj_") === 0) { padj += _intVal(String(v).split(":")[0]); return; }
   });
   const bonus = bookN * bp + comicN * cp + loveN * lp + dadN * dp;
   const engReview = engChkN * engReviewPts(s);
-  const total = daily + bonus + box + mgp + egp + wgp + bpall + engReview + padj;
+  const total = daily + bonus + box + mgp + egp + wgp + bpall + hjp + engReview + padj;
   let spent = 0;
   cpnList(s).forEach(function (c) { if (c.state === "req" || c.state === "used") spent += c.cost; });
-  return { daily: daily, bonus: bonus, box: box, mgp: mgp, egp: egp, wgp: wgp, bonusAll: bpall, engReview: engReview, padj: padj, total: total, spent: spent, available: total - spent };
+  return { daily: daily, bonus: bonus, box: box, mgp: mgp, egp: egp, wgp: wgp, hjp: hjp, bonusAll: bpall, engReview: engReview, padj: padj, total: total, spent: spent, available: total - spent };
 }
 function subjectDayDone(s, sub, day) {
   const st = s || {};
@@ -2231,6 +2250,13 @@ function pointsLedger(stateMap) {
       if (amt) out.push({ ts: dateKeyTs(m[1]) + 3, date: m[1], label: "문장제 도전!", amount: amt, kind: "word" });
       return;
     }
+    if (k.indexOf("hjp_") === 0) {   // v3.7.5 한자 탭 정답 포인트
+      const m = k.match(/^hjp_(\d{4}-\d{2}-\d{2})$/);
+      if (!m) return;
+      const amt = _intVal(v);
+      if (amt) out.push({ ts: dateKeyTs(m[1]) + 3, date: m[1], label: "한자 퀴즈", amount: amt, kind: "hanja" });
+      return;
+    }
     if (k.indexOf("bp_") === 0) {   // v3.5 🔥 올클리어 열공 보너스
       const m = k.match(/^bp_(\d{4}-\d{2}-\d{2})$/);
       if (!m) return;
@@ -2271,33 +2297,41 @@ function pointsLedger(stateMap) {
     const engAmt = engChkN * engReviewPts(s);
     if (engAmt) out.push({ ts: 0, date: "", label: "영어 리뷰" + (engChkN > 1 ? " ×" + engChkN : ""), amount: engAmt, kind: "engReview" });
   }
-  out.sort(function (a, b) { return (b.ts - a.ts) || (a.label < b.label ? -1 : 1); });
+  // v3.7.5: 사용(-)·적립(+) 시간순 통합 정렬 — 날짜 내림차순 → 같은 날 ts 내림차순 (날짜 뒤섞임 방지)
+  out.sort(function (a, b) {
+    const ad = a.date || "", bd = b.date || "";
+    if (ad !== bd) return ad < bd ? 1 : -1;
+    if (b.ts !== a.ts) return b.ts - a.ts;
+    return a.label < b.label ? -1 : 1;
+  });
   return out;
 }
 // [POINTS-END]
 
 /* =====================================================================
    [DRAW-START] v3.4 하루 1번 동적 뽑기 기계 (가챠 쿠폰) — index.html · parent.html 공통
+   - v3.7.5 초달콤 (꽝 없음! 최소 +10P · 상품 기본 20%) — DRAW_BASE miss: 0 · DRAW_DEFAULTS.itemPct: 20
    - 가격 cfg_draw_price(기본 30P) · 하루 횟수 cfg_draw_max(기본 1) · ON/OFF cfg_draw_on(기본 1)
    - 뽑기 직전 보유 포인트(balanceBefore) 로 3구간 자동 밸런스:
-       많음(≥ cfg_draw_rich, 기본 250P): 꽝 45% · +10P 28% · +20P 16% · +30P 7% · 상품 4%
-       보통(100 ~ rich-1P)             : 꽝 35% · +10P 28% · +20P 20% · +30P 10% · 상품 7%(= cfg_draw_item_pct)
-       적음(< 100P)                    : 꽝 20% · +10P 25% · +20P 25% · +30P 18% · 상품 12%
+       많음(≥ cfg_draw_rich, 기본 250P): 꽝 0% · +10P·+20P·+30P (25:25:36 비율) · 상품 = itemPct × 4/7 (기본 20 → 11.4%)
+       보통(100 ~ rich-1P)             : 꽝 0% · +10P 15% · +20P 25% · +30P 40% · 상품 = cfg_draw_item_pct (기본 20%)
+       적음(< 100P)                    : 꽝 0% · +10P·+20P·+30P (10:20:40 비율) · 상품 = itemPct × 12/7 (기본 20 → 34.3%)
      rich 상품% = itemPct × 4/7 · low 상품% = itemPct × 12/7 (각 100% 상한) · 비상품 확률은 원래 비율 그대로 (100 − 상품%) 에 스케일
    - 상품 풀: COUPONS 보상(yt30 · game30) + ON 커스텀 쿠폰(cfg_cc_*) 중 price > 0 · 가중치 = 1 / (price × price)
-     ON 상품이 0개면 상품 몫을 꽝에 흡수 → 항상 합계 100%
+     ON 상품이 0개면 상품 몫을 꽝에 흡수 → 항상 합계 100% · 풀이 비면 꽝이 다시 생김(pool.length === 0 fallback)
+   - 스핀 페이스: DRAW_BASE 에 꽝(miss)이 없고 pool.length > 0 이면 '꽝' 면 제외 (아이 혼란 방지)
    - 표시 확률(%)은 소수 1자리 최대잔여법 → 합계 정확히 100.0%
    - 기록(Sheets 안전 · ':' 없는 draw_ 값):
        draw_<YYYY-MM-DD>                = "<count>|<code>|<label>"  (예: "1|miss|꽝" · "1|pt20|+20P" · "1|cc_mallang|말랑꾹 10분")
        padj_drawcost_<YYYY-MM-DD>_<n>   = "-<price>:<date>:하루 1번 뽑기 참여"
        padj_draw_<YYYY-MM-DD>_<n>       = "+<pts>:<date>:하루 1번 뽑기 당첨"  (상품 당첨은 0P 요청 쿠폰 cpn_<ts>_<rand> = "<id>:0:<date>:req")
    ===================================================================== */
-const DRAW_DEFAULTS = { price: 30, max: 1, rich: 250, itemPct: 7 };
+const DRAW_DEFAULTS = { price: 30, max: 1, rich: 250, itemPct: 20 };
 const DRAW_LOW_CUTOFF = 100;
 const DRAW_BASE = {
-  rich: { miss: 45, pt10: 28, pt20: 16, pt30: 7, item: 4 },
-  mid: { miss: 35, pt10: 28, pt20: 20, pt30: 10, item: 7 },
-  low: { miss: 20, pt10: 25, pt20: 25, pt30: 18, item: 12 }
+  rich: { miss: 0, pt10: 25, pt20: 25, pt30: 36, item: 14 },
+  mid: { miss: 0, pt10: 15, pt20: 25, pt30: 40, item: 20 },
+  low: { miss: 0, pt10: 10, pt20: 20, pt30: 40, item: 30 }
 };
 const DRAW_PT_AMOUNTS = { pt10: 10, pt20: 20, pt30: 30 };
 const DRAW_TIER_LABELS = { rich: "많음", mid: "보통", low: "적음" };
@@ -2446,9 +2480,12 @@ function drawPctText(p) {
   const n = Math.round((Number(p) || 0) * 10) / 10;
   return (n === 0 ? "0" : String(n)) + "%";
 }
-function drawSpinFaces(stateMap) {
-  const faces = [{ emoji: "💨", label: "꽝" }].concat(DRAW_PT_FACES.map(function (f) { return { emoji: f.emoji, label: f.label }; }));
-  drawPool(stateMap || {}).forEach(function (it) { faces.push({ emoji: it.emoji, label: it.name }); });
+function drawSpinFaces(stateMap, poolOverride) {
+  const pool = (poolOverride && typeof poolOverride.length === "number") ? poolOverride : drawPool(stateMap || {});
+  const anyMiss = DRAW_BASE.rich.miss > 0 || DRAW_BASE.mid.miss > 0 || DRAW_BASE.low.miss > 0 || pool.length === 0;   // v3.7.5: 초달콤(꽝 0%) + 상품 있으면 꽝 면 제외 · 상품 0개면 상품 몫이 꽝이 되니 유지
+  const faces = DRAW_PT_FACES.map(function (f) { return { emoji: f.emoji, label: f.label }; });
+  if (anyMiss) faces.unshift({ emoji: "💨", label: "꽝" });
+  pool.forEach(function (it) { faces.push({ emoji: it.emoji, label: it.name }); });
   return faces;
 }
 function parseDrawValue(v) {
@@ -2852,392 +2889,97 @@ function preloadFutureDoneCount(stateMap, today) {
 // [TASKS-END]
 
 /* =====================================================================
-   [ENGLISH-START] Sean Board v3 — 윤선생 6권 주간 책(이번 주 1권) · 단어/문장/문법
+   [ENGLISH-START] Sean Board v3 — 윤선생 7권 주간 책(이번 주 1권) · 단어/문장/문법
    - index.html 과 parent.html 이 완전히 같은 데이터/계산을 사용합니다.
    - eng_book(기본 lsa2) · cfg_em_goal(1~5, 기본 1) · cfg_e_gram(기본 2P)
    ===================================================================== */
-const BOOK_IDS = ["lsa1", "lsa2", "rtc1", "rtc2", "rtc3", "wt1"];
-const DEFAULT_ENG_BOOK = "lsa2";
-const BOOKS = [
-  {
-    id: "lsa1", name: "Listening & Speaking Trek A 1", short: "L&S A1", sub: "Unit 1~2",
-    words: [
-      {"id": "lsa1_hi", "en": "hi", "ko": "안녕", "tip": "Unit 1 p.1 New Words"},
-      {"id": "lsa1_what", "en": "what", "ko": "무엇", "tip": "Unit 1 p.1"},
-      {"id": "lsa1_your", "en": "your", "ko": "너의", "tip": "Unit 1 p.1"},
-      {"id": "lsa1_name", "en": "name", "ko": "이름", "tip": "Unit 1 p.1"},
-      {"id": "lsa1_hello", "en": "hello", "ko": "안녕, 안녕하세요", "tip": "Unit 1 p.1"},
-      {"id": "lsa1_night", "en": "night", "ko": "밤", "tip": "Unit 1 p.1"},
-      {"id": "lsa1_good", "en": "good", "ko": "좋은", "tip": "Unit 1 p.1"},
-      {"id": "lsa1_my", "en": "my", "ko": "나의", "tip": "Unit 1 p.1"},
-      {"id": "lsa1_I", "en": "I", "ko": "나", "tip": "Unit 1 p.1"},
-      {"id": "lsa1_come", "en": "come", "ko": "오다", "tip": "Unit 1 p.1"},
-      {"id": "lsa1_here", "en": "here", "ko": "여기로", "tip": "Unit 1 p.1"},
-      {"id": "lsa1_mom", "en": "mom", "ko": "엄마", "tip": "Unit 1 p.1"},
-      {"id": "lsa1_you", "en": "you", "ko": "너", "tip": "Unit 1 p.1"},
-      {"id": "lsa1_see", "en": "see", "ko": "보다, 만나다", "tip": "Unit 1 p.1"},
-      {"id": "lsa1_morning", "en": "morning", "ko": "아침", "tip": "Unit 1 p.1"},
-      {"id": "lsa1_OK", "en": "OK", "ko": "알았어", "tip": "Unit 1 p.1"},
-      {"id": "lsa1_how", "en": "how", "ko": "어떻게", "tip": "Unit 2 p.13"},
-      {"id": "lsa1_fine", "en": "fine", "ko": "좋은", "tip": "Unit 2 p.13"},
-      {"id": "lsa1_this", "en": "this", "ko": "이것, 이 사람", "tip": "Unit 2 p.13"},
-      {"id": "lsa1_nice", "en": "nice", "ko": "즐거운, 멋진", "tip": "Unit 2 p.13"},
-      {"id": "lsa1_meet", "en": "meet", "ko": "만나다", "tip": "Unit 2 p.13"},
-      {"id": "lsa1_too", "en": "too", "ko": "-도 (또한)", "tip": "Unit 2 p.13"},
-      {"id": "lsa1_bye", "en": "bye", "ko": "잘 가", "tip": "Unit 2 p.13"},
-      {"id": "lsa1_goodmorning", "en": "good morning", "ko": "안녕 (아침 인사)", "tip": "Unit 2 p.13"},
-      {"id": "lsa1_class", "en": "class", "ko": "반 (학생들)", "tip": "Unit 2 p.13"},
-      {"id": "lsa1_Miss", "en": "Miss", "ko": "-씨, -양", "tip": "Unit 2 p.13"},
-      {"id": "lsa1_good-bye", "en": "good-bye", "ko": "안녕 (작별 인사)", "tip": "Unit 2 p.13"},
-      {"id": "lsa1_have", "en": "have", "ko": "(시간 등을) 보내다", "tip": "Unit 2 p.13"},
-      {"id": "lsa1_day", "en": "day", "ko": "하루", "tip": "Unit 2 p.13"},
-      {"id": "lsa1_friend", "en": "friend", "ko": "친구", "tip": "Unit 2 p.13"},
-      {"id": "lsa1_thank", "en": "thank", "ko": "고마워하다", "tip": "Unit 2 p.13"},
-      {"id": "lsa1_seeyou", "en": "see you", "ko": "잘 가, 또 봐", "tip": "Unit 2 p.13"},
-    ],
-    sentences: [
-      {"id": "lsa1_s1", "ko": "네 이름은 뭐니?", "words": ["What's", "your", "name?"], "tip": "p.6 1번 · 이름은 대문자"},
-      {"id": "lsa1_s2", "ko": "내 이름은 잭이야.", "words": ["My", "name's", "Jack."], "tip": "p.6 2번"},
-      {"id": "lsa1_s3", "ko": "얘는 내 친구 토비야.", "words": ["This", "is", "my", "friend", "Toby."], "tip": "p.6 3번"},
-      {"id": "lsa1_s4", "ko": "잘 자, 리사.", "words": ["Good", "night,", "Lisa."], "tip": "p.6 4번"},
-      {"id": "lsa1_s5", "ko": "좋은 아침이야!", "words": ["Good", "morning!"], "tip": "p.11 1번"},
-      {"id": "lsa1_s6", "ko": "아침에 봐.", "words": ["See", "you", "in", "the", "morning."], "tip": "p.11 2번"},
-      {"id": "lsa1_s7", "ko": "여기로 오렴, 리사.", "words": ["Come", "here,", "Lisa."], "tip": "p.11 4번"},
-      {"id": "lsa1_s8", "ko": "만나서 반가워.", "words": ["Nice", "to", "meet", "you."], "tip": "p.18 1번"},
-      {"id": "lsa1_s9", "ko": "잘 가, 마이크.", "words": ["Good-bye,", "Mike."], "tip": "p.18 2번"},
-      {"id": "lsa1_s10", "ko": "좋은 하루 보내!", "words": ["Have", "a", "nice", "day!"], "tip": "p.18 3번"},
-      {"id": "lsa1_s11", "ko": "잘 지내니?", "words": ["How", "are", "you?"], "tip": "p.25 4번"},
-      {"id": "lsa1_s12", "ko": "난 잘 지내, 고마워.", "words": ["I'm", "fine,", "thanks."], "tip": "p.25 5번"},
-      {"id": "lsa1_s13", "ko": "안녕하세요, 켈리 선생님!", "words": ["Good", "morning,", "Miss", "Kelly."], "tip": "p.25 2번 · Miss는 대문자"},
-      {"id": "lsa1_s14", "ko": "나도 만나서 반가워.", "words": ["Nice", "to", "meet", "you,", "too."], "tip": "p.25 1번"},
-      {"id": "lsa1_s15", "ko": "좋은 아침이에요, 여러분.", "words": ["Good", "morning,", "class."], "tip": "p.25 Dictation 1"},
-    ],
-    grammar: [
-      {"id": "lsa1_g1", "tag": "이름 첫 글자 대문자", "q": "\"Good morning, ______.\" — 선생님을 부를 때", "choices": ["Miss Kelly", "miss kelly"], "ans": 0, "exp": "사람 이름과 이름 앞에 붙는 Miss도 첫 글자를 대문자로 써요. Miss Kelly!"},
-      {"id": "lsa1_g2", "tag": "이름 첫 글자 대문자", "q": "맞는 문장은?", "choices": ["This is my friend, Toby.", "This is my friend, toby.", "this is my friend, Toby."], "ans": 0, "exp": "사람 이름 Toby와 문장 첫 글자 This는 꼭 대문자로 써요."},
-      {"id": "lsa1_g3", "tag": "Who's / What's", "q": "\"______ your name?\" — 네 이름은 뭐니?", "choices": ["What's", "Who's"], "ans": 0, "exp": "'무엇'을 물을 때는 What's! 이름이 무엇인지 물으니 What's your name?이에요."},
-      {"id": "lsa1_g4", "tag": "Who's / What's", "q": "\"______ she?\" — 그녀는 누구니?", "choices": ["Who's", "What's"], "ans": 0, "exp": "사람이 누구인지 물을 때는 Who's(Who is)를 써요."},
-      {"id": "lsa1_g5", "tag": "Yes / No", "q": "\"Is this your pencil?\" — 맞으면?", "choices": ["Yes, it is.", "No, it isn't."], "ans": 0, "exp": "맞다고 답할 때는 Yes, it is. 아니라고 답할 때는 No, it isn't."},
-      {"id": "lsa1_g6", "tag": "어순", "q": "올바른 질문은?", "choices": ["Is this your computer?", "This is your computer?", "Is your this computer?"], "ans": 0, "exp": "질문할 때는 Is가 맨 앞으로 와요: Is this your computer?"},
-      {"id": "lsa1_g7", "tag": "명령문", "q": "\"______ up the picture.\" — 사진을 집어 올리세요.", "choices": ["Pick", "Put"], "ans": 0, "exp": "pick up = 집어 올리다, put down = 내려놓다. 올리려면 Pick up!"},
-      {"id": "lsa1_g8", "tag": "명령문", "q": "\"______ down the picture.\" — 사진을 내려놓으세요.", "choices": ["Put", "Pick"], "ans": 0, "exp": "put down = 내려놓다. 내려놓으려면 Put down the picture!"},
-    ]
-  },
-  {
-    id: "lsa2", name: "Listening & Speaking Trek A 2", short: "L&S A2", sub: "Unit 3~4",
-    words: [
-      {"id": "desk", "en": "desk", "ko": "책상", "tip": "cest → d-e-s-k", "distract": ["c", "t", "b"]},
-      {"id": "bag", "en": "bag", "ko": "가방", "tip": "bug → b-a-g", "distract": ["u", "d", "p"]},
-      {"id": "pencil", "en": "pencil", "ko": "연필", "tip": "첫 글자 p, 뜻: 연필", "distract": ["r", "b", "d"]},
-      {"id": "family", "en": "family", "ko": "가족", "tip": "fymily → f-a-m-i-l-y", "distract": ["e", "b", "n"]},
-      {"id": "dad", "en": "dad", "ko": "아빠", "tip": "dd → d-a-d", "distract": ["b", "p", "u"]},
-      {"id": "yes", "en": "yes", "ko": "응, 네", "tip": "yess → y-e-s", "distract": ["a", "z", "t"]},
-      {"id": "come", "en": "come", "ko": "오다", "tip": "kome → c-o-m-e", "distract": ["k", "a", "n"]},
-      {"id": "she", "en": "she", "ko": "그녀", "tip": "p.3 단어", "distract": ["c", "b", "d"]},
-      {"id": "he", "en": "he", "ko": "그", "tip": "p.3 단어", "distract": ["n", "b", "d"]},
-      {"id": "picture", "en": "picture", "ko": "사진, 그림", "tip": "p.3 단어", "distract": ["b", "k", "a"]},
-      {"id": "mom", "en": "mom", "ko": "엄마", "tip": "p.3 단어", "distract": ["n", "w", "a"]},
-      {"id": "pick_up", "en": "pick up", "ko": "집어 올리다", "tip": "p.3 단어", "distract": ["b", "d", "t"]},
-      {"id": "put_down", "en": "put down", "ko": "내려놓다", "tip": "p.3 단어", "distract": ["b", "p", "n"]},
-      {"id": "friend", "en": "friend", "ko": "친구", "tip": "끝 글자 d!", "distract": ["t", "b", "a"]},
-      {"id": "fine", "en": "fine", "ko": "좋은", "tip": "p.3 단어", "distract": ["v", "a", "p"]},
-      {"id": "sister", "en": "sister", "ko": "여자 형제", "tip": "p.30 빈칸", "distract": ["c", "a", "r"]},
-      {"id": "brother", "en": "brother", "ko": "남자 형제", "tip": "p.30 빈칸", "distract": ["d", "p", "a"]},
-      {"id": "afternoon", "en": "afternoon", "ko": "오후", "tip": "", "distract": ["b", "d", "m"]},
-      {"id": "kid", "en": "kid", "ko": "어린이", "tip": "p.29 숨은 단어", "distract": ["b", "c", "p"]},
-      {"id": "room", "en": "room", "ko": "방", "tip": "", "distract": ["n", "a", "p"]},
-      {"id": "please", "en": "please", "ko": "제발", "tip": "", "distract": ["b", "i", "d"]},
-      {"id": "sit", "en": "sit", "ko": "앉다", "tip": "", "distract": ["c", "e", "d"]},
-      {"id": "down", "en": "down", "ko": "아래로", "tip": "", "distract": ["b", "m", "p"]},
-      {"id": "dog", "en": "dog", "ko": "개", "tip": "", "distract": ["b", "p", "q"]},
-      {"id": "in", "en": "in", "ko": "안에", "tip": "", "distract": ["m", "u", "e"]},
-      {"id": "computer", "en": "computer", "ko": "컴퓨터", "tip": "", "distract": ["k", "a", "b"]},
-      {"id": "eraser", "en": "eraser", "ko": "지우개", "tip": "", "distract": ["i", "a", "c"]},
-      {"id": "chair", "en": "chair", "ko": "의자", "tip": "", "distract": ["k", "e", "n"]},
-      {"id": "stand", "en": "stand", "ko": "서다", "tip": "", "distract": ["b", "p", "e"]},
-      {"id": "up", "en": "up", "ko": "위로", "tip": "", "distract": ["b", "d", "a"]},
-      {"id": "and", "en": "and", "ko": "그리고", "tip": "", "distract": ["b", "m", "e"]},
-      {"id": "my", "en": "my", "ko": "나의", "tip": "", "distract": ["n", "i", "w"]},
-      {"id": "who", "en": "who", "ko": "누구", "tip": "Who = 누구", "distract": ["m", "v", "a"]},
-      {"id": "meet", "en": "meet", "ko": "만나다", "tip": "", "distract": ["n", "a", "d"]},
-    ],
-    sentences: [
-      {"id": "s1", "ko": "이것은 네 컴퓨터니?", "words": ["Is", "this", "your", "computer?"], "tip": "p.17 1번 · Is가 먼저!"},
-      {"id": "s2", "ko": "그리고 이건 나야.", "words": ["And", "this", "is", "me."], "tip": "p.24 5번 · And가 먼저!"},
-      {"id": "s3", "ko": "이 분은 나의 아빠야.", "words": ["This", "is", "my", "dad."], "tip": "p.24 4번 · dad에 a!"},
-      {"id": "s4", "ko": "이 사람은 내 여자 형제야.", "words": ["This", "is", "my", "sister."], "tip": "p.30 3번"},
-      {"id": "s5", "ko": "이 사람은 내 남자 형제야.", "words": ["This", "is", "my", "brother."], "tip": "p.30 4번"},
-      {"id": "s6", "ko": "저게 네 가방이니?", "words": ["Is", "that", "your", "bag?"], "tip": "끝에 물음표 ?"},
-      {"id": "s7", "ko": "그녀는 누구니?", "words": ["Who's", "she?"], "tip": "Who = 누구"},
-      {"id": "s8", "ko": "사진을 집어 올리세요.", "words": ["Pick", "up", "the", "picture."], "tip": "p.31 2번"},
-      {"id": "s9", "ko": "사진을 내려놓으세요.", "words": ["Put", "down", "the", "picture."], "tip": "p.31 3번"},
-      {"id": "s10", "ko": "들어오렴, 얘들아.", "words": ["Come", "in,", "kids."], "tip": "Come은 C!"},
-    ],
-    grammar: [
-      {"id": "lsa2_g1", "tag": "Who's / What's", "q": "\"______ she?\" — 그녀는 누구니?", "choices": ["Who's", "What's"], "ans": 0, "exp": "사람을 가리키며 누구인지 물을 때는 Who's! Who's she? = 그녀는 누구니?"},
-      {"id": "lsa2_g2", "tag": "Who's / What's", "q": "\"______ this?\" — 이것은 무엇이니?", "choices": ["What's", "Who's"], "ans": 0, "exp": "물건이나 것의 이름을 물을 때는 What's! What's this? = 이것은 무엇이니?"},
-      {"id": "lsa2_g3", "tag": "소유격 my", "q": "This is ______ dad. (나의 아빠)", "choices": ["my", "me"], "ans": 0, "exp": "'나의'는 my! '나'는 I, '나를'은 me예요."},
-      {"id": "lsa2_g4", "tag": "This is / Is this", "q": "올바른 질문은?", "choices": ["Is this your bag?", "This is your bag?", "Is your this bag?"], "ans": 0, "exp": "질문할 때는 Is가 맨 앞으로 와요: Is this your bag?"},
-      {"id": "lsa2_g5", "tag": "Yes / No", "q": "\"Is that your bag?\" — 아니면?", "choices": ["No, it isn't.", "Yes, it is."], "ans": 0, "exp": "'아니야'라고 답할 때는 No, it isn't. '응'이면 Yes, it is."},
-      {"id": "lsa2_g6", "tag": "대문자", "q": "맞는 문장은?", "choices": ["Come in, kids.", "come in, kids.", "Come In, kids."], "ans": 0, "exp": "문장 첫 글자 Come만 대문자로! 나머지 in은 소문자예요."},
-      {"id": "lsa2_g7", "tag": "명령문", "q": "\"______ up the picture.\" — 사진을 집어 올리세요.", "choices": ["Pick", "Put"], "ans": 0, "exp": "pick up = 집어 올리다! '집어 올리세요'는 Pick up the picture."},
-      {"id": "lsa2_g8", "tag": "And 먼저", "q": "올바른 문장은?", "choices": ["And this is me.", "this is And me.", "And this is Me."], "ans": 0, "exp": "And가 문장 맨 앞이니 And this is me. 첫 글자 And만 대문자예요!"},
-    ]
-  },
-  {
-    id: "rtc1", name: "Reading Trek C 1", short: "Reading C1", sub: "Unit 1~2",
-    words: [
-      {"id": "rtc1_season", "en": "season", "ko": "계절", "tip": "p.2 Words to Know"},
-      {"id": "rtc1_spring", "en": "spring", "ko": "봄", "tip": "p.2 Words to Know"},
-      {"id": "rtc1_summer", "en": "summer", "ko": "여름", "tip": "p.2 Words to Know"},
-      {"id": "rtc1_fall", "en": "fall", "ko": "가을", "tip": "p.2 Words to Know"},
-      {"id": "rtc1_winter", "en": "winter", "ko": "겨울", "tip": "p.2 Words to Know"},
-      {"id": "rtc1_feast", "en": "feast", "ko": "연회, 잔치", "tip": "p.2 Words to Know"},
-      {"id": "rtc1_favorite", "en": "favorite", "ko": "가장 좋아하는", "tip": "p.37 Review"},
-      {"id": "rtc1_play", "en": "play", "ko": "놀다", "tip": "p.37 Review"},
-      {"id": "rtc1_smell", "en": "smell", "ko": "냄새를 맡다", "tip": "p.37 Review"},
-      {"id": "rtc1_flower", "en": "flower", "ko": "꽃", "tip": "p.37 Review"},
-      {"id": "rtc1_swim", "en": "swim", "ko": "수영하다", "tip": "p.37 Review"},
-      {"id": "rtc1_pool", "en": "pool", "ko": "수영장", "tip": "p.37 Review"},
-      {"id": "rtc1_leaf", "en": "leaf", "ko": "나뭇잎 (복수 leaves)", "tip": "p.37 Review"},
-      {"id": "rtc1_rake", "en": "rake", "ko": "갈퀴(로 모으다)", "tip": "p.37 Review"},
-      {"id": "rtc1_kite", "en": "kite", "ko": "연", "tip": "p.37 Review"},
-      {"id": "rtc1_hear", "en": "hear", "ko": "(소리를) 듣다", "tip": "p.37 Review"},
-      {"id": "rtc1_window", "en": "window", "ko": "창문", "tip": "p.26 Words to Know"},
-      {"id": "rtc1_build", "en": "build", "ko": "짓다", "tip": "p.26 Words to Know"},
-      {"id": "rtc1_snowman", "en": "snowman", "ko": "눈사람", "tip": "p.26 Words to Know"},
-      {"id": "rtc1_snowangel", "en": "snow angel", "ko": "눈 천사", "tip": "p.26 Words to Know"},
-      {"id": "rtc1_melt", "en": "melt", "ko": "녹다", "tip": "p.26 Words to Know"},
-      {"id": "rtc1_draw", "en": "draw", "ko": "그리다", "tip": "p.26 Words to Know"},
-      {"id": "rtc1_snow", "en": "snow", "ko": "눈", "tip": "p.27 이야기"},
-      {"id": "rtc1_snowballfight", "en": "snowball fight", "ko": "눈싸움", "tip": "p.30 Word Box"},
-      {"id": "rtc1_wakeup", "en": "wake up", "ko": "잠에서 깨다", "tip": "p.27 이야기"},
-      {"id": "rtc1_outside", "en": "outside", "ko": "밖에, 밖으로", "tip": "p.27 이야기"},
-      {"id": "rtc1_warm", "en": "warm", "ko": "따뜻한", "tip": "p.28 이야기"},
-      {"id": "rtc1_sun", "en": "sun", "ko": "태양, 해", "tip": "p.28 이야기"},
-      {"id": "rtc1_picture", "en": "picture", "ko": "그림", "tip": "p.29 이야기"},
-      {"id": "rtc1_sad", "en": "sad", "ko": "슬픈", "tip": "p.28 이야기"},
-      {"id": "rtc1_yell", "en": "yell", "ko": "소리치다", "tip": "p.27 이야기"},
-    ],
-    sentences: [
-      {"id": "rtc1_s1", "ko": "내가 가장 좋아하는 계절은 겨울이에요.", "words": ["My", "favorite", "season", "is", "winter."], "tip": "p.15 1번"},
-      {"id": "rtc1_s2", "ko": "우리는 나뭇잎 속에서 놀아요.", "words": ["We", "play", "in", "the", "leaves."], "tip": "p.15 2번 · leaves"},
-      {"id": "rtc1_s3", "ko": "우리는 나뭇잎을 갈퀴로 모아요.", "words": ["We", "rake", "the", "leaves."], "tip": "p.15 3번"},
-      {"id": "rtc1_s4", "ko": "내 남동생이 가장 좋아하는 계절은 가을이에요.", "words": ["My", "brother's", "favorite", "season", "is", "fall."], "tip": "p.15 4번 · 소유격 's"},
-      {"id": "rtc1_s5", "ko": "우리는 눈에서 놀아요.", "words": ["We", "play", "in", "the", "snow."], "tip": "p.15 5번"},
-      {"id": "rtc1_s6", "ko": "우리는 꽃 냄새를 맡아요.", "words": ["We", "smell", "the", "flowers."], "tip": "p.15 Dictation 2"},
-      {"id": "rtc1_s7", "ko": "계절은 네 개가 있어요.", "words": ["There", "are", "four", "seasons."], "tip": "p.13 · There are"},
-      {"id": "rtc1_s8", "ko": "따뜻한 태양이 눈을 녹여요.", "words": ["The", "warm", "sun", "melts", "the", "snow."], "tip": "p.35 1번 · 3인칭 -s"},
-      {"id": "rtc1_s9", "ko": "앤디는 겨울 내내 눈에서 놀아요.", "words": ["Andy", "plays", "in", "the", "snow", "all", "winter."], "tip": "p.35 2번"},
-      {"id": "rtc1_s10", "ko": "어느 날, 따뜻한 태양이 나와요.", "words": ["One", "day,", "the", "warm", "sun", "comes", "out."], "tip": "p.35 3번"},
-      {"id": "rtc1_s11", "ko": "앤디는 옷을 입고 밖으로 달려 나가요.", "words": ["Andy", "gets", "dressed", "and", "runs", "outside."], "tip": "p.35 4번"},
-      {"id": "rtc1_s12", "ko": "앤디는 눈 천사 그림을 그려요.", "words": ["Andy", "draws", "a", "picture", "of", "a", "snow", "angel."], "tip": "p.35 5번"},
-    ],
-    grammar: [
-      {"id": "rtc1_g1", "tag": "소유격 's", "q": "My ______ favorite season is spring. (엄마)", "choices": ["mom's", "moms", "mom"], "ans": 0, "exp": "사람 이름 끝에 's를 붙이면 '~의'라는 뜻! mom + 's → mom's. My mom's favorite season = 엄마가 가장 좋아하는 계절."},
-      {"id": "rtc1_g2", "tag": "소유격 's", "q": "It's Anna ______ scarf. (안나의 스카프)", "choices": ["'s", "s", "'"], "ans": 0, "exp": "Anna's scarf = 안나의 스카프! 이름 뒤에는 아포스트로피와 s('s)를 붙여요."},
-      {"id": "rtc1_g3", "tag": "소유격 's", "q": "They're my ______ gloves. (아빠의 장갑)", "choices": ["father's", "fathers"], "ans": 0, "exp": "father + 's → father's '아빠의'. 아빠 한 사람의 것이라 's를 붙여요."},
-      {"id": "rtc1_g4", "tag": "3인칭 -s", "q": "Andy ______ up one day. (wake)", "choices": ["wakes", "wake"], "ans": 0, "exp": "Andy는 나도 너도 아닌 다른 사람 한 명(3인칭 단수)! wake + s → wakes."},
-      {"id": "rtc1_g5", "tag": "3인칭 -s", "q": "I ______ in the snow all winter. (play)", "choices": ["play", "plays"], "ans": 0, "exp": "I(나)는 3인칭 단수가 아니라서 동사원형 play를 그대로 써요."},
-      {"id": "rtc1_g6", "tag": "3인칭 -s", "q": "The warm sun ______ the snow. (melt)", "choices": ["melts", "melt"], "ans": 0, "exp": "The warm sun은 다른 한 가지(3인칭 단수)라서 melt + s → melts."},
-      {"id": "rtc1_g7", "tag": "3인칭 -s", "q": "They ______ a snowman. (build)", "choices": ["build", "builds"], "ans": 0, "exp": "They(그들)는 복수 주어라서 동사원형 build를 그대로 써요."},
-      {"id": "rtc1_g8", "tag": "-s 소리", "q": "동사 뒤 -s가 /z/로 소리 나는 단어는?", "choices": ["yells", "gets", "looks"], "ans": 0, "exp": "yells는 /z/ 소리! gets, looks는 /s/ 소리로 들려요."},
-      {"id": "rtc1_g9", "tag": "-s 소리", "q": "동사 뒤 -s가 /s/로 소리 나는 단어는?", "choices": ["wakes", "yells", "builds"], "ans": 0, "exp": "wakes는 /s/ 소리! yells와 builds는 /z/ 소리예요."},
-    ]
-  },
-  {
-    id: "rtc2", name: "Reading Trek C 2", short: "Reading C2", sub: "Unit 3~4",
-    words: [
-      {"id": "rtc2_brother", "en": "brother", "ko": "남자 형제", "tip": "Unit 3 p.1 New Words"},
-      {"id": "rtc2_grow", "en": "grow", "ko": "자라다", "tip": "Unit 3 p.1"},
-      {"id": "rtc2_smile", "en": "smile", "ko": "웃다, 미소 짓다", "tip": "Unit 3 p.1"},
-      {"id": "rtc2_mouth", "en": "mouth", "ko": "입", "tip": "Unit 3 p.1"},
-      {"id": "rtc2_crawl", "en": "crawl", "ko": "기다", "tip": "Unit 3 p.1"},
-      {"id": "rtc2_birthday", "en": "birthday", "ko": "생일", "tip": "Unit 3 p.1"},
-      {"id": "rtc2_happy", "en": "happy", "ko": "행복한", "tip": "Unit 3 p.1"},
-      {"id": "rtc2_fast", "en": "fast", "ko": "빠르게", "tip": "Unit 3 p.1"},
-      {"id": "rtc2_say", "en": "say", "ko": "말하다", "tip": "Unit 3 p.2"},
-      {"id": "rtc2_open", "en": "open", "ko": "열다", "tip": "Unit 3 p.2"},
-      {"id": "rtc2_cry", "en": "cry", "ko": "울다", "tip": "Unit 3 p.2"},
-      {"id": "rtc2_come", "en": "come", "ko": "오다", "tip": "Unit 3 p.2"},
-      {"id": "rtc2_here", "en": "here", "ko": "여기에", "tip": "Unit 3 p.2"},
-      {"id": "rtc2_eat", "en": "eat", "ko": "먹다", "tip": "Unit 3 p.2"},
-      {"id": "rtc2_cute", "en": "cute", "ko": "귀여운", "tip": "Unit 3 p.2"},
-      {"id": "rtc2_new", "en": "new", "ko": "새로운", "tip": "Unit 3 p.2"},
-      {"id": "rtc2_walkingstick", "en": "walking stick", "ko": "대벌레", "tip": "Unit 4 p.2 New Words"},
-      {"id": "rtc2_branch", "en": "branch", "ko": "나뭇가지", "tip": "Unit 4 p.2"},
-      {"id": "rtc2_caterpillar", "en": "caterpillar", "ko": "애벌레", "tip": "Unit 4 p.2"},
-      {"id": "rtc2_leaf", "en": "leaf", "ko": "나뭇잎", "tip": "Unit 4 p.2"},
-      {"id": "rtc2_frog", "en": "frog", "ko": "개구리", "tip": "Unit 4 p.2"},
-      {"id": "rtc2_rock", "en": "rock", "ko": "바위", "tip": "Unit 4 p.2"},
-      {"id": "rtc2_looklike", "en": "look like", "ko": "~처럼 보이다", "tip": "Unit 4 p.2"},
-      {"id": "rtc2_green", "en": "green", "ko": "초록색의", "tip": "Unit 4 p.2"},
-      {"id": "rtc2_hide", "en": "hide", "ko": "숨다", "tip": "Unit 4 p.1"},
-      {"id": "rtc2_lookfor", "en": "look for", "ko": "~을 찾다", "tip": "Unit 4 p.1"},
-      {"id": "rtc2_food", "en": "food", "ko": "먹이, 음식", "tip": "Unit 4 p.1"},
-      {"id": "rtc2_on", "en": "on", "ko": "~위에", "tip": "Unit 4 p.1"},
-      {"id": "rtc2_flyaway", "en": "fly away", "ko": "날아가다", "tip": "Unit 4 p.1"},
-      {"id": "rtc2_safe", "en": "safe", "ko": "안전한", "tip": "Unit 4 p.1"},
-      {"id": "rtc2_see", "en": "see", "ko": "보다", "tip": "Unit 4 p.1"},
-      {"id": "rtc2_bird", "en": "bird", "ko": "새", "tip": "Unit 4 p.1"},
-    ],
-    sentences: [
-      {"id": "rtc2_s1", "ko": "나에게 새 아기 남동생이 생겼어요.", "words": ["I", "have", "a", "new", "baby", "brother."], "tip": "p.14 Dictation 1"},
-      {"id": "rtc2_s2", "ko": "그의 이름은 피터예요.", "words": ["His", "name", "is", "Peter."], "tip": "p.14 Dictation 2"},
-      {"id": "rtc2_s3", "ko": "피터는 우리를 향해 웃어요.", "words": ["Peter", "smiles", "at", "us."], "tip": "p.22 1번"},
-      {"id": "rtc2_s4", "ko": "나는 말해요, \"생일 축하해, 피터!\"", "words": ["I", "say,", "\"Happy", "birthday,", "Peter!\""], "tip": "p.14 2번 · 큰따옴표"},
-      {"id": "rtc2_s5", "ko": "아빠는 말해요, \"여기로 오렴, 피터.\"", "words": ["Dad", "says,", "\"Come", "here,", "Peter.\""], "tip": "p.14 5번 · 큰따옴표"},
-      {"id": "rtc2_s6", "ko": "피터는 더 커지고 있어요.", "words": ["Peter", "is", "getting", "bigger."], "tip": "p.22 3번"},
-      {"id": "rtc2_s7", "ko": "피터는 아빠에게 기어 가요.", "words": ["Peter", "crawls", "to", "Dad."], "tip": "p.14 4번"},
-      {"id": "rtc2_s8", "ko": "대벌레 완다는 나뭇가지 위에 숨어요.", "words": ["Wanda", "the", "Walking", "Stick", "hides", "on", "a", "branch."], "tip": "p.34 2번"},
-      {"id": "rtc2_s9", "ko": "나는 나뭇가지처럼 보여요.", "words": ["I", "look", "like", "a", "branch."], "tip": "p.34 3번"},
-      {"id": "rtc2_s10", "ko": "여러분은 완다가 보이나요?", "words": ["Can", "you", "see", "Wanda?"], "tip": "p.34 4번"},
-      {"id": "rtc2_s11", "ko": "애벌레 캐시는 나뭇잎 위에 숨어요.", "words": ["Cathy", "the", "Caterpillar", "hides", "on", "a", "leaf."], "tip": "p.34 5번"},
-      {"id": "rtc2_s12", "ko": "빌리 새는 나를 볼 수 없어요.", "words": ["Billy", "the", "Bird", "can't", "see", "me."], "tip": "p.30 · can't"},
-      {"id": "rtc2_s13", "ko": "개구리 프레디는 바위 위에 숨어요.", "words": ["Freddy", "the", "Frog", "hides", "on", "a", "rock."], "tip": "p.30"},
-    ],
-    grammar: [
-      {"id": "rtc2_g1", "tag": "큰따옴표 \" \"", "q": "Dad says, ______Smile, Peter.______", "choices": ["\"Smile, Peter.\"", "Smile, Peter."], "ans": 0, "exp": "누군가 한 말을 그대로 전할 때는 앞뒤에 큰따옴표 \" \"를 찍어요: Dad says, \"Smile, Peter.\""},
-      {"id": "rtc2_g2", "tag": "큰따옴표 \" \"", "q": "I say, \"I have a new baby brother.\" — 말한 부분을 감싸는 표시는?", "choices": ["큰따옴표 \" \"", "물음표 ?", "쉼표 ,"], "ans": 0, "exp": "말한 내용 전체를 큰따옴표 \" \"로 감싸요."},
-      {"id": "rtc2_g3", "tag": "3인칭 -s", "q": "Peter ______ at us. (smile)", "choices": ["smiles", "smile"], "ans": 0, "exp": "Peter는 한 사람(3인칭 단수)이라 smile + s → smiles."},
-      {"id": "rtc2_g4", "tag": "3인칭 -s", "q": "Peter ______ to Dad. (crawl)", "choices": ["crawls", "crawl"], "ans": 0, "exp": "Peter는 3인칭 단수! crawl + s → crawls."},
-      {"id": "rtc2_g5", "tag": "3인칭 -s", "q": "Peter ______ his mouth. (open)", "choices": ["opens", "open"], "ans": 0, "exp": "주어 Peter가 3인칭 단수라서 open + s → opens."},
-      {"id": "rtc2_g6", "tag": "복수 주어", "q": "They ______ at the zoo. (walk)", "choices": ["walk", "walks"], "ans": 0, "exp": "They(그들)는 복수 주어라서 동사원형 walk를 그대로 써요."},
-      {"id": "rtc2_g7", "tag": "can't", "q": "Billy the Bird ______ see me. (볼 수 없어요)", "choices": ["can't", "can"], "ans": 0, "exp": "can(할 수 있다)에 not을 붙이면 can't! '볼 수 없어요' = can't see."},
-      {"id": "rtc2_g8", "tag": "doesn't", "q": "He ______ see Wanda. (보지 못해요)", "choices": ["doesn't", "don't"], "ans": 0, "exp": "He 같은 3인칭 단수 뒤에는 does not → doesn't를 써요."},
-      {"id": "rtc2_g9", "tag": "hides", "q": "동사 hide(숨다)의 3인칭 단수는?", "choices": ["hides", "hids", "hidees"], "ans": 0, "exp": "e로 끝나는 동사는 s만 붙여요. hide → hides!"},
-    ]
-  },
-  {
-    id: "rtc3", name: "Reading Trek C 3", short: "Reading C3", sub: "Unit 5~6",
-    words: [
-      {"id": "rtc3_shrimp", "en": "shrimp", "ko": "새우", "tip": "Unit 5 p.1 New Words"},
-      {"id": "rtc3_worm", "en": "worm", "ko": "벌레", "tip": "Unit 5 p.1"},
-      {"id": "rtc3_king", "en": "king", "ko": "왕", "tip": "Unit 5 p.1"},
-      {"id": "rtc3_sea", "en": "sea", "ko": "바다", "tip": "Unit 5 p.1"},
-      {"id": "rtc3_fish", "en": "fish", "ko": "물고기", "tip": "Unit 5 p.1"},
-      {"id": "rtc3_seal", "en": "seal", "ko": "바다표범", "tip": "Unit 5 p.1"},
-      {"id": "rtc3_nextday", "en": "next day", "ko": "다음 날", "tip": "Unit 5 p.1"},
-      {"id": "rtc3_ocean", "en": "ocean", "ko": "해양, 바다", "tip": "Unit 5 p.1"},
-      {"id": "rtc3_for", "en": "for", "ko": "~을 위해", "tip": "Unit 5 p.2"},
-      {"id": "rtc3_dinner", "en": "dinner", "ko": "저녁 식사", "tip": "Unit 5 p.2"},
-      {"id": "rtc3_big", "en": "big", "ko": "큰", "tip": "Unit 5 p.2"},
-      {"id": "rtc3_small", "en": "small", "ko": "작은", "tip": "Unit 5 p.2"},
-      {"id": "rtc3_see", "en": "see", "ko": "보다", "tip": "Unit 5 p.2"},
-      {"id": "rtc3_want", "en": "want", "ko": "원하다", "tip": "Unit 5 p.2"},
-      {"id": "rtc3_say", "en": "say", "ko": "말하다", "tip": "Unit 5 p.2"},
-      {"id": "rtc3_swim", "en": "swim", "ko": "수영하다", "tip": "Unit 5 p.2"},
-      {"id": "rtc3_coralreef", "en": "coral reef", "ko": "산호초", "tip": "Unit 6 p.1 New Words"},
-      {"id": "rtc3_clownfish", "en": "clownfish", "ko": "흰동가리", "tip": "Unit 6 p.1"},
-      {"id": "rtc3_octopus", "en": "octopus", "ko": "문어", "tip": "Unit 6 p.1"},
-      {"id": "rtc3_claw", "en": "claw", "ko": "집게발", "tip": "Unit 6 p.1"},
-      {"id": "rtc3_shell", "en": "shell", "ko": "등딱지", "tip": "Unit 6 p.1"},
-      {"id": "rtc3_eel", "en": "eel", "ko": "뱀장어", "tip": "Unit 6 p.1"},
-      {"id": "rtc3_livein", "en": "live in", "ko": "~에 살다", "tip": "Unit 6 p.1"},
-      {"id": "rtc3_home", "en": "home", "ko": "집", "tip": "Unit 6 p.1"},
-      {"id": "rtc3_animal", "en": "animal", "ko": "동물", "tip": "Unit 6 p.2"},
-      {"id": "rtc3_eight", "en": "eight", "ko": "여덟 (개의)", "tip": "Unit 6 p.2"},
-      {"id": "rtc3_orange", "en": "orange", "ko": "주황색(의)", "tip": "Unit 6 p.2"},
-      {"id": "rtc3_turtle", "en": "turtle", "ko": "거북", "tip": "Unit 6 p.2"},
-      {"id": "rtc3_lobster", "en": "lobster", "ko": "바닷가재", "tip": "Unit 6 p.2"},
-      {"id": "rtc3_hard", "en": "hard", "ko": "딱딱한", "tip": "Unit 6 p.2"},
-      {"id": "rtc3_long", "en": "long", "ko": "기다란", "tip": "Unit 6 p.2"},
-      {"id": "rtc3_hide", "en": "hide", "ko": "숨다", "tip": "Unit 6 p.2"},
-    ],
-    sentences: [
-      {"id": "rtc3_s1", "ko": "저녁 식사로 난 저 벌레를 원해.", "words": ["I", "want", "that", "worm", "for", "dinner."], "tip": "p.19 · want"},
-      {"id": "rtc3_s2", "ko": "새우가 벌레를 봐요.", "words": ["A", "shrimp", "sees", "a", "worm."], "tip": "p.21 · 3인칭 -s"},
-      {"id": "rtc3_s3", "ko": "작은 물고기가 새우를 먹어요.", "words": ["The", "small", "fish", "eats", "the", "shrimp."], "tip": "p.16"},
-      {"id": "rtc3_s4", "ko": "바다표범이 큰 물고기를 먹어요.", "words": ["The", "seal", "eats", "the", "big", "fish."], "tip": "p.38 Dictation 1"},
-      {"id": "rtc3_s5", "ko": "다음 날, 큰 물고기가 작은 물고기를 봐요.", "words": ["The", "next", "day,", "a", "big", "fish", "sees", "the", "small", "fish."], "tip": "p.38 Dictation 2"},
-      {"id": "rtc3_s6", "ko": "나는 바다의 왕이야.", "words": ["I", "am", "the", "king", "of", "the", "sea."], "tip": "p.16"},
-      {"id": "rtc3_s7", "ko": "바다표범이 바다 속에서 헤엄을 쳐요.", "words": ["The", "seal", "swims", "in", "the", "ocean."], "tip": "p.21"},
-      {"id": "rtc3_s8", "ko": "이 동물은 여덟 개의 다리를 가지고 있어요.", "words": ["This", "animal", "has", "eight", "legs."], "tip": "p.34 3번"},
-      {"id": "rtc3_s9", "ko": "이 동물은 딱딱한 등딱지를 가지고 있어요.", "words": ["This", "animal", "has", "a", "hard", "shell."], "tip": "p.34 4번"},
-      {"id": "rtc3_s10", "ko": "무슨 동물일까요?", "words": ["What", "animal", "is", "it?"], "tip": "p.34 2번"},
-      {"id": "rtc3_s11", "ko": "여러분은 그들을 볼 수 있나요?", "words": ["Can", "you", "see", "them?"], "tip": "p.34 Dictation 4"},
-      {"id": "rtc3_s12", "ko": "산호초는 많은 동물들의 집이랍니다.", "words": ["The", "coral", "reef", "is", "home", "to", "many", "animals."], "tip": "p.34 5번"},
-      {"id": "rtc3_s13", "ko": "산호초는 바다에서 자라요.", "words": ["Coral", "reefs", "grow", "in", "the", "ocean."], "tip": "p.34 Dictation 1"},
-    ],
-    grammar: [
-      {"id": "rtc3_g1", "tag": "3인칭 -s", "q": "The shrimp ______ a worm. (see)", "choices": ["sees", "see"], "ans": 0, "exp": "The shrimp(새우 한 마리)는 3인칭 단수! see + s → sees."},
-      {"id": "rtc3_g2", "tag": "3인칭 -s", "q": "A big fish ______ the small fish. (see)", "choices": ["sees", "see"], "ans": 0, "exp": "A big fish는 '한 마리'라서 3인칭 단수 → sees."},
-      {"id": "rtc3_g3", "tag": "복수 주어", "q": "The shrimps ______ a worm. (see)", "choices": ["see", "sees"], "ans": 0, "exp": "shrimps처럼 -s가 붙은 복수 주어는 동사원형 see를 그대로 써요."},
-      {"id": "rtc3_g4", "tag": "복수 주어", "q": "I ______ in the ocean. (swim)", "choices": ["swim", "swims"], "ans": 0, "exp": "I(나), you, 복수 주어에는 동사원형을 그대로! I swim."},
-      {"id": "rtc3_g5", "tag": "3인칭 -s", "q": "The next day, a seal ______ in the ocean. (swim)", "choices": ["swims", "swim"], "ans": 0, "exp": "a seal(바다표범 한 마리)는 3인칭 단수라 swim + s → swims."},
-      {"id": "rtc3_g6", "tag": "3인칭 -s", "q": "He ______ the shrimp for dinner. (want)", "choices": ["wants", "want"], "ans": 0, "exp": "He는 3인칭 단수 → want + s → wants."},
-      {"id": "rtc3_g7", "tag": "has / have", "q": "This animal ______ eight legs.", "choices": ["has", "have"], "ans": 0, "exp": "This animal은 한 마리(3인칭 단수)라서 have가 아니라 has를 써요."},
-      {"id": "rtc3_g8", "tag": "3인칭 -s", "q": "A big fish ______ behind the rock. (hide)", "choices": ["hides", "hide"], "ans": 0, "exp": "A big fish는 3인칭 단수 → hide + s → hides."},
-      {"id": "rtc3_g9", "tag": "3인칭 -s", "q": "The small fish ______ for food. (look)", "choices": ["looks", "look"], "ans": 0, "exp": "The small fish는 한 마리 → look + s → looks."},
-    ]
-  },
-  {
-    id: "wt1", name: "Writing Trek 1", short: "Writing 1", sub: "Unit 1~4",
-    words: [
-      {"id": "wt1_name", "en": "name", "ko": "이름", "tip": "Unit 1 p.2 Learning Words"},
-      {"id": "wt1_third", "en": "third", "ko": "세 번째의", "tip": "Unit 1 p.2"},
-      {"id": "wt1_grade", "en": "grade", "ko": "학년", "tip": "Unit 1 p.2"},
-      {"id": "wt1_soccer", "en": "soccer", "ko": "축구", "tip": "Unit 1 p.2"},
-      {"id": "wt1_baseball", "en": "baseball", "ko": "야구", "tip": "Unit 1 p.2"},
-      {"id": "wt1_fun", "en": "fun", "ko": "재미있는", "tip": "Unit 1 p.2"},
-      {"id": "wt1_dancing", "en": "dancing", "ko": "춤추기", "tip": "Unit 1 p.37 Review"},
-      {"id": "wt1_hobby", "en": "hobby", "ko": "취미", "tip": "Unit 1 p.37 Review"},
-      {"id": "wt1_tall", "en": "tall", "ko": "키가 큰", "tip": "Unit 2 p.7 Learning Words"},
-      {"id": "wt1_hair", "en": "hair", "ko": "머리카락", "tip": "Unit 2 p.7"},
-      {"id": "wt1_black", "en": "black", "ko": "검은색의", "tip": "Unit 2 p.7"},
-      {"id": "wt1_short", "en": "short", "ko": "짧은, 키가 작은", "tip": "Unit 2 p.7"},
-      {"id": "wt1_brown", "en": "brown", "ko": "갈색의", "tip": "Unit 2 p.7"},
-      {"id": "wt1_red", "en": "red", "ko": "빨간색의", "tip": "Unit 2 p.7"},
-      {"id": "wt1_height", "en": "height", "ko": "키, 높이", "tip": "Unit 2 p.37 Review"},
-      {"id": "wt1_color", "en": "color", "ko": "색깔", "tip": "Unit 2 p.37 Review"},
-      {"id": "wt1_family", "en": "family", "ko": "가족", "tip": "Unit 3 p.20 Learning Words"},
-      {"id": "wt1_father", "en": "father", "ko": "아버지", "tip": "Unit 3 p.20"},
-      {"id": "wt1_mother", "en": "mother", "ko": "어머니", "tip": "Unit 3 p.20"},
-      {"id": "wt1_brother", "en": "brother", "ko": "형, 오빠, 남동생", "tip": "Unit 3 p.20"},
-      {"id": "wt1_loud", "en": "loud", "ko": "시끄러운", "tip": "Unit 3 p.20"},
-      {"id": "wt1_sister", "en": "sister", "ko": "언니, 누나, 여동생", "tip": "Unit 3 p.20"},
-      {"id": "wt1_handsome", "en": "handsome", "ko": "잘 생긴, 멋진", "tip": "Unit 3 p.37 Review"},
-      {"id": "wt1_cute", "en": "cute", "ko": "귀여운", "tip": "Unit 3 p.37 Review"},
-      {"id": "wt1_live", "en": "live", "ko": "살다", "tip": "Unit 4 p.27 Learning Words"},
-      {"id": "wt1_house", "en": "house", "ko": "집", "tip": "Unit 4 p.27"},
-      {"id": "wt1_small", "en": "small", "ko": "작은", "tip": "Unit 4 p.27"},
-      {"id": "wt1_bedroom", "en": "bedroom", "ko": "침실", "tip": "Unit 4 p.27"},
-      {"id": "wt1_yard", "en": "yard", "ko": "마당", "tip": "Unit 4 p.27"},
-      {"id": "wt1_flower", "en": "flower", "ko": "꽃", "tip": "Unit 4 p.27"},
-      {"id": "wt1_city", "en": "city", "ko": "도시", "tip": "Unit 4 p.37 Review"},
-      {"id": "wt1_size", "en": "size", "ko": "크기", "tip": "Unit 4 p.37 Review"},
-    ],
-    sentences: [
-      {"id": "wt1_s1", "ko": "나는 10살이에요.", "words": ["I", "am", "ten", "years", "old."], "tip": "p.5 1번 · 대문자 I"},
-      {"id": "wt1_s2", "ko": "내 이름은 우람이에요.", "words": ["My", "name", "is", "Wooram."], "tip": "p.5 2번 · 이름 대문자"},
-      {"id": "wt1_s3", "ko": "나는 축구와 야구를 좋아해요.", "words": ["I", "like", "soccer", "and", "baseball."], "tip": "p.5 3번"},
-      {"id": "wt1_s4", "ko": "나는 3학년이에요.", "words": ["I", "am", "in", "the", "third", "grade."], "tip": "p.5 4번"},
-      {"id": "wt1_s5", "ko": "그것들은 재미있어요.", "words": ["They", "are", "fun."], "tip": "p.5 5번"},
-      {"id": "wt1_s6", "ko": "내 머리는 짧아요.", "words": ["My", "hair", "is", "short."], "tip": "p.11 1번"},
-      {"id": "wt1_s7", "ko": "그녀의 머리카락은 빨간색이에요.", "words": ["Her", "hair", "is", "red."], "tip": "p.11 3번"},
-      {"id": "wt1_s8", "ko": "그녀의 눈은 갈색이에요.", "words": ["Her", "eyes", "are", "brown."], "tip": "p.11 4번"},
-      {"id": "wt1_s9", "ko": "우리 가족을 만나 보세요!", "words": ["Meet", "my", "family!"], "tip": "p.23 1번"},
-      {"id": "wt1_s10", "ko": "이 분은 나의 아버지입니다.", "words": ["This", "is", "my", "father."], "tip": "p.23 2번"},
-      {"id": "wt1_s11", "ko": "우리 가족은 다섯 명이에요.", "words": ["There", "are", "five", "people", "in", "my", "family."], "tip": "p.23 5번"},
-      {"id": "wt1_s12", "ko": "나는 서울에 살아요.", "words": ["I", "live", "in", "Seoul."], "tip": "p.31 1번 · 서울은 대문자"},
-      {"id": "wt1_s13", "ko": "그것에는 세 개의 침실이 있어요.", "words": ["It", "has", "three", "bedrooms."], "tip": "p.31 5번"},
-      {"id": "wt1_s14", "ko": "많은 꽃들이 있죠.", "words": ["There", "are", "many", "flowers."], "tip": "p.31 3번"},
-      {"id": "wt1_s15", "ko": "나는 우리 집이 정말 좋아요.", "words": ["I", "love", "my", "house."], "tip": "p.31 4번"},
-    ],
-    grammar: [
-      {"id": "wt1_g1", "tag": "대문자 규칙 · I", "q": "______ am in the third grade.", "choices": ["I", "i"], "ans": 0, "exp": "영어에서 '나'는 언제나 대문자 I로 써요! 문장 중간에 있어도 I는 늘 대문자예요."},
-      {"id": "wt1_g2", "tag": "대문자 규칙 · I", "q": "맞는 문장은?", "choices": ["I am ten years old.", "i am ten years old.", "I Am ten years old."], "ans": 0, "exp": "'나'는 대문자 I, 문장 첫 글자만 대문자! Am이 아니라 소문자 am이에요."},
-      {"id": "wt1_g3", "tag": "대문자 규칙 · 문장 첫 글자", "q": "______ hair is black.", "choices": ["My", "my"], "ans": 0, "exp": "문장의 첫 단어는 첫 글자를 꼭 대문자로 써요. My hair is black."},
-      {"id": "wt1_g4", "tag": "대문자 규칙 · 문장 첫 글자", "q": "맞는 문장은?", "choices": ["Her hair is red.", "her hair is red.", "Her hair Is red."], "ans": 0, "exp": "문장 첫 글자 Her는 대문자, is는 소문자! 첫 단어만 대문자로 시작해요."},
-      {"id": "wt1_g5", "tag": "대문자 규칙 · 이름", "q": "______ is my brother.", "choices": ["Boram", "boram"], "ans": 0, "exp": "사람 이름의 첫 글자는 대문자로 써요. Boram is my brother."},
-      {"id": "wt1_g6", "tag": "대문자 규칙 · 이름", "q": "맞는 문장은?", "choices": ["Jiwon is my sister.", "jiwon is my sister.", "Jiwon is my Sister."], "ans": 0, "exp": "사람 이름 Jiwon은 대문자로 시작해요. sister는 보통 명사라 소문자!"},
-      {"id": "wt1_g7", "tag": "대문자 규칙 · 지명", "q": "I live in ______.", "choices": ["Seoul", "seoul"], "ans": 0, "exp": "도시·나라 이름 같은 장소 이름은 대문자로 시작해요. Seoul, Busan, Korea, California!"},
-      {"id": "wt1_g8", "tag": "대문자 규칙 · 지명", "q": "맞는 문장은?", "choices": ["I am from Korea.", "I am from korea.", "i am from Korea."], "ans": 0, "exp": "I는 대문자, 장소 이름 Korea도 대문자! 문장 첫 글자와 이름·장소는 늘 대문자예요."},
-      {"id": "wt1_g9", "tag": "대문자 규칙 · 지명", "q": "My house is in ______.", "choices": ["Busan", "busan"], "ans": 0, "exp": "Busan(부산)은 장소 이름이라서 첫 글자를 대문자로 써요."},
-      {"id": "wt1_g10", "tag": "there are", "q": "______ five people in my family.", "choices": ["There are", "There is"], "ans": 0, "exp": "사람이 다섯 명(복수)이라서 There are를 써요. 하나면 There is!"},
-    ]
-  },
-];
+/* v3.7.5: 문제 데이터는 data/books.json (index.html · parent.html 공유 로더 — 바이트 동일)
+   - applyBooksData(obj): JSON(또는 캐시)을 BOOKS · BOOK_IDS · DEFAULT_ENG_BOOK 에 주입 (QuickJS 테스트는 JSON 을 그대로 주입)
+   - loadBooksData(): fetch('./data/books.json?v=...', {cache:'no-cache'}) → 성공 시 localStorage 캐시(sean_cache_books_v1) · 실패 시 캐시 유지
+   - 하드코딩 데이터 없음 → 새 책/유닛 추가는 data/books.json 만 고치면 돼요 (HTML 재배포 불필요) */
+const DATA_BOOKS_URL = "./data/books.json";
+const DATA_BOOKS_CACHE = "sean_cache_books_v1";
+let DEFAULT_ENG_BOOK = "lsa2";
+let BOOK_IDS = [];
+let BOOKS = [];
+let BOOKS_LOADED = false;
+const DATA_REVIEWS_URL = "./data/reviews.json";
+const DATA_REVIEWS_CACHE = "sean_cache_reviews_v1";
+let ENG_CHECKS = [];
+function applyBooksData(obj) {
+  if (!obj || !Array.isArray(obj.books)) return false;
+  const books = obj.books.filter(function (b) { return b && b.id && Array.isArray(b.words) && Array.isArray(b.sentences) && Array.isArray(b.grammar); });
+  if (!books.length) return false;
+  BOOKS = books;
+  BOOK_IDS = books.map(function (b) { return String(b.id); });
+  if (obj.defaultBook && BOOK_IDS.indexOf(String(obj.defaultBook)) !== -1) DEFAULT_ENG_BOOK = String(obj.defaultBook);
+  BOOKS_LOADED = true;
+  return true;
+}
+function dataCacheRead(key) {
+  try {
+    let raw = null;
+    if (typeof storeGet === "function") raw = storeGet(key);
+    else if (typeof lsGet === "function") raw = lsGet(key);
+    else if (typeof localStorage !== "undefined") raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+function dataCacheWrite(key, obj) {
+  try {
+    const raw = JSON.stringify(obj);
+    if (typeof storeSet === "function") storeSet(key, raw);
+    else if (typeof lsSet === "function") lsSet(key, raw);
+    else if (typeof localStorage !== "undefined") localStorage.setItem(key, raw);
+  } catch (e) {}
+}
+function dataFetchJson(url) {
+  if (typeof fetch !== "function") return Promise.reject(new Error("fetch unavailable"));
+  return fetch(url, { cache: "no-cache" }).then(function (r) {
+    if (!r || !r.ok) throw new Error("http " + (r ? r.status : "?"));
+    return r.json();
+  });
+}
+function loadBooksData() {
+  const cached = dataCacheRead(DATA_BOOKS_CACHE);
+  if (cached) applyBooksData(cached);
+  return dataFetchJson(DATA_BOOKS_URL + "?v=" + Date.now()).then(function (obj) {
+    const ok = applyBooksData(obj);
+    if (ok) dataCacheWrite(DATA_BOOKS_CACHE, obj);
+    return ok;
+  }).catch(function () { return false; });
+}
+function applyReviewsData(obj) {
+  if (!obj || !Array.isArray(obj.englishReviews)) return false;
+  const items = obj.englishReviews.filter(function (x) { return x && x.id; });
+  if (!items.length) return false;
+  ENG_CHECKS.splice(0, ENG_CHECKS.length);
+  for (let i = 0; i < items.length; i++) ENG_CHECKS.push({ id: String(items[i].id), title: String(items[i].title || ""), sub: String(items[i].sub || ""), added: String(items[i].added || ""), due: String(items[i].due || "") });
+  return true;
+}
+// v3.7.5: 영어 리뷰 총 개수 — data/reviews.json 개수 그대로 (기존 8 + rtc4 4 = 12)
+function engReviewTotalCount() { return (typeof ENG_CHECKS !== "undefined" && ENG_CHECKS && ENG_CHECKS.length) ? ENG_CHECKS.length : ENG_REVIEW_TOTAL; }
+// v3.7.5: cfg_eng_due 가 없을 때 fallback — 미완료 영어 리뷰 중 가장 빠른 due (YYYY-MM-DD)
+function engReviewEarliestDue(stateMap) {
+  const s = stateMap || {};
+  let best = "";
+  for (let i = 0; i < ENG_CHECKS.length; i++) {
+    const c = ENG_CHECKS[i];
+    if (!c || !c.due) continue;
+    if (String(s[c.id]) === "1") continue;
+    if (!best || c.due < best) best = c.due;
+  }
+  return best;
+}
+function loadReviewsData() {
+  const cached = dataCacheRead(DATA_REVIEWS_CACHE);
+  if (cached) applyReviewsData(cached);
+  return dataFetchJson(DATA_REVIEWS_URL + "?v=" + Date.now()).then(function (obj) {
+    const ok = applyReviewsData(obj);
+    if (ok) dataCacheWrite(DATA_REVIEWS_CACHE, obj);
+    return ok;
+  }).catch(function () { return false; });
+}
 function bookById(id) {
   for (let i = 0; i < BOOKS.length; i++) if (BOOKS[i].id === id) return BOOKS[i];
   return null;
@@ -3336,6 +3078,9 @@ function getEngReviewDue(stateMap) {
     const m = parseInt(raw.slice(4, 6), 10), d = parseInt(raw.slice(6, 8), 10);
     if (m >= 1 && m <= 12 && d >= 1 && d <= 31) return raw;
   }
+  // v3.7.5: 시트 값 cfg_eng_due 가 없으면 reviews.json 미완료 항목의 가장 빠른 due 를 fallback 으로
+  const earliest = engReviewEarliestDue(stateMap);
+  if (earliest && /^\d{4}-\d{2}-\d{2}$/.test(earliest)) return earliest.replace(/-/g, "");
   return ENG_REVIEW_DUE_DEFAULT;
 }
 function engReviewDueDateKey(stateMap) {
@@ -3353,8 +3098,8 @@ function engReviewDueInfo(stateMap, today) {
   const dueDate = engReviewDueDateKey(s);
   const day = (today && /^\d{4}-\d{2}-\d{2}$/.test(String(today))) ? String(today) : todayKey();
   const daysLeft = diffDateDays(day, dueDate);
-  const done = Math.min(ENG_REVIEW_TOTAL, engReviewDoneCount(s));
-  const total = ENG_REVIEW_TOTAL;
+  const total = engReviewTotalCount();
+  const done = Math.min(total, engReviewDoneCount(s));
   const allDone = done >= total;
   const dueLabel = Number(due.slice(4, 6)) + "/" + Number(due.slice(6, 8));
   let tier, badge;
@@ -3366,7 +3111,7 @@ function engReviewDueInfo(stateMap, today) {
   else { tier = "calm"; badge = "D-" + daysLeft + " · " + dueLabel + "까지"; }
   return { due: due, dueDate: dueDate, dueLabel: dueLabel, daysLeft: daysLeft, done: done, total: total, allDone: allDone, tier: tier, badge: badge };
 }
-// ---- v3.1: 6권 고르게 라운드 로빈 출제 풀 + Instant Mixed (card · quiz · spell · sent · gram) ----
+// ---- v3.1: 7권 고르게 라운드 로빈 출제 풀 + Instant Mixed (card · quiz · spell · sent · gram) ----
 function _rrShuffle(a) {
   const x = (a || []).slice();
   for (let i = x.length - 1; i > 0; i--) {
@@ -3411,7 +3156,7 @@ function buildModeQueues(stateMap) {
   };
 }
 const MIXED_MODES = ["card", "quiz", "spell", "sent", "gram"];
-// 5가지 모드 + 6권을 고르게 섞은 즉석 혼합 문제 목록: [{mode:"card"|"quiz"|"spell"|"sent"|"gram", item}]
+// 5가지 모드 + 7권을 고르게 섞은 즉석 혼합 문제 목록: [{mode:"card"|"quiz"|"spell"|"sent"|"gram", item}]
 function buildMixedQuestions(stateMap) {
   const s = stateMap || {};
   const mq = buildModeQueues(s);
@@ -3466,6 +3211,464 @@ function applyEasyCombo(stateMap, today, mode, itemId) {
   return out;
 }
 // [ENGLISH-END]
+
+/* =====================================================================
+   [HANJA-START] v3.7.5 한자 탭 — 기탄한자 B단계 (index.html · parent.html 공통 — 바이트 동일)
+   - 데이터는 data/hanja.json (items · upcoming · notes) → applyHanjaData(obj) 로 주입 · localStorage 캐시(sean_cache_hanja_v1)
+   - 마스터 키는 영어와 같은 em_hj_<id> (cfg_em_goal 1~5회 공통 · bumpMastery / dropMasteryOnce / pickLowestMasteryPool 재사용)
+   - 오늘 한자 포인트 hjp_<YYYY-MM-DD> (+1P/정답 · 일일 상한 cfg_hj_cap 기본 10P · FLAG_PREFIXES "hjp_")
+   - HANJA_NOTES: 📦 한자 보따리(육서 4 형성 등 원리 이야기) — 읽기용 카드 · 퀴즈/마스터 분모(10자)에 넣지 않음
+     · 나중에 육서 1~3 등 사진이 오면 data/hanja.json notes 배열에 append 만 하면 돼요
+   ===================================================================== */
+const DATA_HANJA_URL = "./data/hanja.json";
+const DATA_HANJA_CACHE = "sean_cache_hanja_v1";
+let HANJA_ITEMS = [];
+let UPCOMING_HANJA = [];
+let HANJA_NOTES = [];
+let HANJA_LOADED = false;
+function applyHanjaData(obj) {
+  if (!obj || !Array.isArray(obj.items)) return false;
+  const items = obj.items.filter(function (x) { return x && x.id && x.char; });
+  if (!items.length) return false;
+  HANJA_ITEMS = items;
+  UPCOMING_HANJA = Array.isArray(obj.upcoming) ? obj.upcoming : [];
+  HANJA_NOTES = Array.isArray(obj.notes) ? obj.notes : [];
+  HANJA_LOADED = true;
+  return true;
+}
+function loadHanjaData() {
+  const cached = dataCacheRead(DATA_HANJA_CACHE);
+  if (cached) applyHanjaData(cached);
+  return dataFetchJson(DATA_HANJA_URL + "?v=" + Date.now()).then(function (obj) {
+    const ok = applyHanjaData(obj);
+    if (ok) dataCacheWrite(DATA_HANJA_CACHE, obj);
+    return ok;
+  }).catch(function () { return false; });
+}
+function loadStudyData(cb) {
+  if (typeof Promise === "undefined") return;
+  const done = function () { if (typeof cb === "function") cb(); };
+  Promise.all([loadBooksData(), loadHanjaData(), loadReviewsData()]).then(done, done);
+}
+function hanjaActiveList() {
+  const out = [];
+  for (let i = 0; i < HANJA_ITEMS.length; i++) if (HANJA_ITEMS[i].active !== false) out.push(HANJA_ITEMS[i]);
+  return out;
+}
+function hanjaById(id) {
+  for (let i = 0; i < HANJA_ITEMS.length; i++) if (HANJA_ITEMS[i].id === id) return HANJA_ITEMS[i];
+  return null;
+}
+function hanjaNoteById(id) {
+  for (let i = 0; i < HANJA_NOTES.length; i++) if (HANJA_NOTES[i].id === id) return HANJA_NOTES[i];
+  return null;
+}
+function hanjaMasteredCount(stateMap) {
+  const list = hanjaActiveList();
+  let n = 0;
+  for (let i = 0; i < list.length; i++) if (emMastered(stateMap || {}, list[i].id)) n++;
+  return n;
+}
+function hanjaMasteryProgress(stateMap) {
+  const list = hanjaActiveList();
+  const done = hanjaMasteredCount(stateMap);
+  return { done: done, total: list.length, allMastered: list.length > 0 && done >= list.length };
+}
+function hanjaPointsToday(stateMap, today) {
+  const s = stateMap || {};
+  const day = (today && /^\d{4}-\d{2}-\d{2}$/.test(String(today))) ? String(today) : todayKey();
+  return Math.max(0, _intVal(s["hjp_" + day]));
+}
+function hanjaRemainingToday(stateMap, today) {
+  const s = stateMap || {};
+  const day = (today && /^\d{4}-\d{2}-\d{2}$/.test(String(today))) ? String(today) : todayKey();
+  return Math.max(0, hanjaDailyCap(s) - _intVal(s["hjp_" + day]));
+}
+// 📦 한자 보따리(원리 카드) 작성 도우미 — notes 배열에 붙이기만 하면 cards·mix 에 자동으로 섞여요
+function hanjaNotesList() { return (typeof HANJA_NOTES !== "undefined" && Array.isArray(HANJA_NOTES)) ? HANJA_NOTES : []; }
+// [HANJA-END]
+
+/* =====================================================================
+   v3.7.5: 한자 탭 (상단 4탭: 오늘 · 영어 · 수학 · 한자) — index.html 전용 UI
+   - 메뉴: 한자 마스터 N/10 · 오늘 한자 포인트 X/10P · 🃏 한자 카드 / ❓ 훈·음 맞추기 / 👀 한자 찾기 / 🔀 섞어 풀기 / 📦 한자 보따리
+   - 정답 +1P (hjp_<날짜> · cfg_hj_cap 기본 10P 상한) + em_hj_ 마스터 +1 (cfg_em_goal 1~5회 · 영어와 공통)
+   - 오답/패스 시 em_hj_ 마스터 -1 · 정답 후 2300ms 자동 다음 문제
+   - 미마스터 우선 → 전부 마스터면 전체 10자 복습 (낮은 점수 우선) + "🎉 10자 모두 마스터! 지금은 복습 모드로 계속 나와요"
+   - 무한모드(inf): hj_read · hj_pick · hj_card
+   - 📦 한자 보따리(HANJA_NOTES): 읽기용 원리 카드 — cards 한 바퀴 끝·복습 모드·마스터 후 mix 에 1장씩 섞임 (점수/차감 없음)
+   ===================================================================== */
+function hjClearAutoTimer() { if (state.hjAutoTimer) { try { clearTimeout(state.hjAutoTimer); } catch (e) {} } state.hjAutoTimer = null; }
+function hjQuestionToken() {
+  if (state.tab === "inf") return "inf|" + (state.infSeq || 0) + "|" + state.infType + "|" + (state.infItem ? (state.infItem.id || "") : "");
+  if (state.tab !== "hanja") return "";
+  return "hanja|" + (state.hjView || "") + "|" + (state.hjIdx || 0) + "|" + (state.hjItem ? (state.hjItem.id || "") : (state.hjNote ? state.hjNote.id : "")) + "|" + (state.hjMode || "");
+}
+function scheduleHjAutoNext(fn) {
+  hjClearAutoTimer();
+  const tok = hjQuestionToken();
+  state.hjAutoTimer = setTimeout(function () {
+    state.hjAutoTimer = null;
+    if (hjQuestionToken() !== tok) return;
+    try { fn(); } catch (e) {}
+  }, 2300);
+}
+function hanjaTabPool(stateMap) {   // pickLowestMasteryPool 그대로: 미마스터 우선 → 전부 마스터면 전체 10자 복습 → em_hj_ 가장 낮은 티어
+  return pickLowestMasteryPool(shuffle(hanjaActiveList()));
+}
+function dataLoadingNode(idSuffix) {
+  return el("div", { class: "eg-cap-note", id: "dataLoadingNote" + (idSuffix || "") }, [
+    el("span", { text: "문제 데이터를 다시 불러오고 있어요" }),
+    el("button", { type: "button", class: "mini-link", text: " 다시 시도", onclick: function () { loadStudyData(function () { render(); }); } })
+  ]);
+}
+const HJ_NOTE_EVERY = 3;   // 복습 모드에서 한자 3자마다 한자 보따리 1장
+function hanjaCardsQueue(stateMap) {
+  const st = stateMap || readLocalFlags();
+  const base = hanjaTabPool(st);
+  const notes = hanjaNotesList();
+  const allM = hanjaMasteryProgress(st).allMastered;
+  const out = [];
+  for (let i = 0; i < base.length; i++) out.push({ type: "char", id: base[i].id });
+  if (!notes.length) return out;
+  if (allM) {
+    const mixed = [];
+    let ni = 0;
+    for (let i = 0; i < out.length; i++) {
+      mixed.push(out[i]);
+      if ((i + 1) % HJ_NOTE_EVERY === 0) { mixed.push({ type: "note", noteId: notes[ni % notes.length].id }); ni++; }
+    }
+    if (mixed.length && mixed[mixed.length - 1].type !== "note") mixed.push({ type: "note", noteId: notes[ni % notes.length].id });
+    return mixed;
+  }
+  out.push({ type: "note", noteId: notes[0].id });   // 한 바퀴 끝에 1장 보따리
+  return out;
+}
+function hanjaMixedQueue(stateMap) {
+  const st = stateMap || readLocalFlags();
+  const base = hanjaTabPool(st);
+  const notes = hanjaNotesList();
+  const allM = hanjaMasteryProgress(st).allMastered;
+  const out = [];
+  let ni = 0;
+  for (let i = 0; i < base.length; i++) {
+    out.push({ type: "char", id: base[i].id, mode: (Math.random() < 0.5 ? "read" : "pick") });
+    if (notes.length && allM && (i + 1) % HJ_NOTE_EVERY === 0) { out.push({ type: "note", noteId: notes[ni % notes.length].id }); ni++; }
+  }
+  if (notes.length && allM && out.length && out[out.length - 1].type !== "note") out.push({ type: "note", noteId: notes[0].id });
+  return out;
+}
+function prepareHanjaQuestion(item, mode) {
+  hjClearAutoTimer();
+  state.hjItem = item;
+  state.hjNote = null;
+  state.hjMode = mode === "pick" ? "pick" : "read";
+  state.hjPicked = null;
+  state.hjAward = null;
+  state.emDropped = false;   // v3.7.4: 새 문제 인스턴스마다 오답/패스 -1 가드 리셋
+  state.hjSeq = (state.hjSeq || 0) + 1;
+  state.hjCounted = false;
+  const key = state.hjMode === "pick" ? "char" : "label";
+  const others = shuffle(hanjaActiveList().filter(function (x) { return item && x.id !== item.id; })).slice(0, 2);
+  const opts = (item ? [item] : []).concat(others);
+  state.hjChoices = shuffle(opts.map(function (x) { return { text: x[key], ok: !!item && x.id === item.id, id: x.id }; }));
+}
+function loadHanjaAt(idx) {
+  const entry = state.hjItems[idx];
+  if (!entry) return;
+  if (entry.type === "note") {
+    state.hjItem = null; state.hjNote = hanjaNoteById(entry.noteId); state.hjMode = "note"; state.hjPicked = null; state.hjAward = null;
+    state.hjShownKey = "hjnote:" + (state.hjLoadSeq || 0) + ":" + (entry.noteId || ""); state.hjShownAt = Date.now();
+    return;
+  }
+  if (state.hjView === "cards") {
+    state.hjItem = hanjaById(entry.id); state.hjNote = null; state.hjMode = "card"; state.hjAward = null;
+    state.hjCardFlip = false;
+    state.hjShownKey = "hjcards:" + (state.hjLoadSeq || 0) + ":" + entry.id;
+    state.hjShownAt = Date.now();
+    state.hjCounted = false;
+    return;
+  }
+  prepareHanjaQuestion(hanjaById(entry.id), entry.mode || (state.hjView === "pick" ? "pick" : "read"));
+}
+function startHanjaCards() {
+  hjClearAutoTimer();
+  state.tab = "hanja"; state.hjView = "cards";
+  state.hjItems = hanjaCardsQueue(readLocalFlags());
+  state.hjIdx = 0; state.hjLoadSeq = (state.hjLoadSeq || 0) + 1; state.score = 0;
+  loadHanjaAt(0);
+  render();
+}
+function startHanjaQuiz(view) {
+  hjClearAutoTimer();
+  state.tab = "hanja"; state.hjView = view === "pick" ? "pick" : view === "mix" ? "mix" : "read";
+  if (state.hjView === "mix") state.hjItems = hanjaMixedQueue(readLocalFlags());
+  else state.hjItems = hanjaTabPool(readLocalFlags()).map(function (x) { return { type: "char", id: x.id, mode: state.hjView }; });
+  state.hjIdx = 0; state.hjLoadSeq = (state.hjLoadSeq || 0) + 1; state.score = 0;
+  loadHanjaAt(0);
+  render();
+}
+function hjAdvance() {
+  hjClearAutoTimer();
+  if (state.tab === "hanja" && (state.hjView === "read" || state.hjView === "pick" || state.hjView === "mix")) {
+    state.hjIdx++;
+    if (state.hjIdx >= state.hjItems.length) { startHanjaQuiz(state.hjView); return; }
+    loadHanjaAt(state.hjIdx); render(); return;
+  }
+  // cards: 한 바퀴 끝 → 현재 마스터 진도로 새 큐
+  state.hjIdx++;
+  if (state.hjIdx >= state.hjItems.length) {
+    state.hjItems = hanjaCardsQueue(readLocalFlags()); state.hjLoadSeq = (state.hjLoadSeq || 0) + 1; state.hjIdx = 0;
+  }
+  loadHanjaAt(state.hjIdx); render();
+}
+function awardHanjaPts() {
+  const today = todayKey();
+  const st = readLocalFlags();
+  const cap = hanjaDailyCap(st);
+  const cur = _intVal(st["hjp_" + today]);
+  if (state.hjCounted) return { awarded: false, pts: 0, cap: cap, capped: false, reason: "same_instance" };
+  state.hjCounted = true;
+  const got = cappedAdd(cur, 1, cap);
+  if (got > 0) {
+    setVal("hjp_" + today, String(cur + got));
+    if (typeof showPointPop === "function") showPointPop(got, "한자");
+  }
+  return { awarded: got > 0, pts: got, cap: cap, capped: got === 0, reason: got > 0 ? "ok" : "cap" };
+}
+function hjAwardNote(a) {
+  if (!a) return null;
+  if (a.pts > 0) return el("span", { class: "eg-gain", text: " · +" + a.pts + "P!" });
+  if (a.reason === "cap") return el("span", { class: "eg-note", text: " · 오늘 한자 포인트 완료 (" + a.cap + "P)" });
+  if (a.reason === "too_fast") return el("span", { class: "eg-note", text: " · 1.5초 이상 보고 눌러 주세요" });
+  if (a.reason === "same_instance") return el("span", { class: "eg-note", text: " · 이미 받은 문제예요" });
+  return el("span", { class: "eg-note", text: " · 0P" });
+}
+function hanjaNoteNode(note) {
+  const exs = (note.examples || []).map(function (ex) {
+    return el("div", { class: "hj-note-ex" }, [
+      el("div", { class: "hj-note-ex-char", text: ex.char }),
+      el("div", { class: "hj-note-ex-body" }, [
+        el("div", { class: "hj-note-ex-label", text: ex.label }),
+        el("div", { class: "hj-note-ex-line", text: "뜻: " + (ex.meaning || "") }),
+        el("div", { class: "hj-note-ex-line", text: "소리: " + (ex.sound || "") })
+      ])
+    ]);
+  });
+  return el("div", { class: "hj-note", id: "hanjaNoteCard" }, [
+    el("div", { class: "hj-note-head" }, [el("span", { class: "hj-note-pill", text: "📦 한자 보따리" }), el("span", { class: "hj-note-title", text: note.title || "" })]),
+    el("div", { class: "hj-note-body", text: note.body || "" }),
+    el("div", { class: "hj-note-ex-list" }, exs)
+  ]);
+}
+function renderHanjaNoteView() {
+  const notes = hanjaNotesList();
+  return el("div", { class: "board-card eng-menu-card", id: "hanjaNoteView" }, [
+    renderHjHeader("← 한자", function () { hjClearAutoTimer(); state.hjView = "menu"; render(); }),
+    notes.length ? el("div", {}, notes.map(function (n) { return hanjaNoteNode(n); })) : el("p", { class: "empty", text: "한자 보따리가 아직 없어요." }),
+    el("p", { class: "shop-note", text: "읽기만 하는 원리 이야기예요 — 퀴즈 점수·마스터와는 상관없어요." })
+  ]);
+}
+function renderHjHeader(backLabel, onBack) {
+  const total = state.hjItems.length;
+  const pct = total ? Math.round(((Math.min(state.hjIdx, total - 1) + 1) / total) * 100) : 0;
+  return el("div", { class: "row-between" }, [
+    el("button", { class: "back-inline", id: "hjBackBtn", text: backLabel, onclick: onBack }),
+    el("div", { class: "prog-track" }, [el("div", { class: "prog-fill", style: `width:${pct}%` })]),
+    el("span", { class: "prog-txt", text: `${Math.min(state.hjIdx + 1, total)}/${total}` })
+  ]);
+}
+function renderHanjaMenu() {
+  const st = readLocalFlags();
+  const prog = hanjaMasteryProgress(st);
+  const pct = prog.total ? Math.round((prog.done / prog.total) * 100) : 0;
+  const cap = hanjaDailyCap(st);
+  const today = todayKey();
+  const pts = hanjaPointsToday(st, today);
+  const goal = getMasteryGoal(st);
+  const rvi = prog.allMastered ? ("🎉 " + prog.total + "자 모두 마스터! 지금은 복습 모드로 계속 나와요") : "";
+  const upcoming = UPCOMING_HANJA || [];
+  const upTxt = upcoming.length ? ("B단계 2집 이번 주 예정: " + upcoming.map(function (u) { return u.char + " (" + (u.label || "") + ")"; }).join(" · ")) : "";
+  const notes = hanjaNotesList();
+  return el("div", { class: "board-card eng-menu-card", id: "hanjaMenuCard" }, [
+    el("div", { class: "book-head" }, [
+      el("div", { class: "book-title-row" }, [
+        el("span", { class: "book-title", id: "hanjaMasterTxt", text: "🈶 한자 마스터 " + prog.done + " / " + prog.total }),
+        el("span", { class: "book-mode-pill" + (goal === 1 ? " fast" : ""), title: "영어·한자 공통 마스터 기준 (cfg_em_goal) — 엄마 관리 페이지에서 바꿔요", text: goal === 1 ? "⚡ 1회 통과" : ("🔍 " + goal + "회 마스터") })
+      ]),
+      el("div", { class: "book-prog-track" }, [el("div", { class: "book-prog-fill", style: "width:" + pct + "%" })]),
+      el("div", { class: "book-prog-txt", id: "hanjaProgTxt", text: "한자 마스터 " + prog.done + " / " + prog.total + " · 오늘 한자 포인트 " + pts + " / " + cap + "P" })
+    ]),
+    (!HANJA_LOADED || !HANJA_ITEMS.length) ? dataLoadingNode("Hj") : null,
+    el("div", { class: "mode-grid mode-grid-5" }, [
+      el("button", { class: "mode-btn mode-cards", id: "hjCardsBtn", onclick: startHanjaCards }, [
+        el("div", { class: "mode-title", text: "🃏 한자 카드" }),
+        el("div", { class: "mode-desc", text: "큰 한자 + 훈·음·예시 한자어\n한자 " + prog.done + "/" + prog.total })
+      ]),
+      el("button", { class: "mode-btn mode-quiz", id: "hjReadBtn", onclick: function () { startHanjaQuiz("read"); } }, [
+        el("div", { class: "mode-title" }, ["❓ 훈·음 맞추기", el("span", { class: "mode-pt", text: "+1P" })]),
+        el("div", { class: "mode-desc", text: "한자를 보고 훈·음을 골라요\n남은 한자 " + Math.max(0, prog.total - prog.done) + "개" })
+      ]),
+      el("button", { class: "mode-btn mode-gram", id: "hjPickBtn", onclick: function () { startHanjaQuiz("pick"); } }, [
+        el("div", { class: "mode-title" }, ["👀 한자 찾기", el("span", { class: "mode-pt", text: "+1P" })]),
+        el("div", { class: "mode-desc", text: "훈·음을 보고 한자를 찾아요\n남은 한자 " + Math.max(0, prog.total - prog.done) + "개" })
+      ]),
+      el("button", { class: "mode-btn mode-sentence", id: "hjMixBtn", onclick: function () { startHanjaQuiz("mix"); } }, [
+        el("div", { class: "mode-title" }, ["🔀 섞어 풀기", el("span", { class: "mode-pt", text: "+1P" })]),
+        el("div", { class: "mode-desc", text: "찾기 + 맞추기 섞어서\n남은 한자 " + Math.max(0, prog.total - prog.done) + "개" })
+      ])
+    ]),
+    rvi ? el("div", { class: "eg-cap-note", id: "hanjaReviewNote", text: rvi }) : null,
+    pts >= cap ? el("div", { class: "eg-cap-note", id: "hanjaCapNote", text: "오늘 한자 포인트 " + cap + "/" + cap + "P 완료! 한자 카드·퀴즈는 계속 볼 수 있어요" }) : null,
+    el("button", { class: "btn btn-secondary", id: "hjNoteBtn", style: "width:100%", text: notes.length ? ("📦 한자 보따리 · " + (notes[0].title || "원리 이야기") + " 보기") : "📦 한자 보따리", onclick: function () { state.hjView = "note"; render(); } }),
+    upTxt ? el("div", { class: "shop-note", id: "hanjaUpcomingBox", text: upTxt }) : null
+  ]);
+}
+function hanjaCardView(c, inf) {
+  const cardKey = inf ? ("inf:" + (state.infSeq || 0) + ":" + c.id) : ("hjcards:" + (state.hjLoadSeq || 0) + ":" + c.id);
+  if (state.hjShownKey !== cardKey) { state.hjShownKey = cardKey; state.hjShownAt = Date.now(); state.hjCardFlip = false; }
+  if (inf && state.cardShownKey !== cardKey) { state.cardShownKey = cardKey; state.cardShownAt = Date.now(); }   // tryBonusCard 1.5초 가드용
+  const flip = !!state.hjCardFlip;
+  const mCnt = emCount(c.id);
+  const goal = getMasteryGoal(readLocalFlags());
+  const mastered = mCnt >= goal;
+  const top = inf ? [infTopBar("hj_card")] : [renderHjHeader("← 한자", function () { hjClearAutoTimer(); state.hjView = "menu"; render(); })];
+  const nextBtn = inf
+    ? el("button", { class: "btn btn-primary", id: "hjCardNextBtn", text: "다음 문제 →", onclick: function () {
+        if (state.tab !== "inf" || state.infItem !== c) return;   // 같은 카드에서 중복 클릭 가드
+        const allClearBefore = isAllClearToday(readLocalFlags(), todayKey());
+        const res = tryBonusCard(c, allClearBefore);
+        state.infAward = { pts: res.counted ? (res.awarded || 1) : 0, reason: res.reason || "" };
+        if (!res.counted && res.reason === "too_fast") { render(); return; }   // 1.5초 가드: 아직 머무름
+        playTone(res.counted ? "ok" : "tap");
+        infNext();
+      } })
+    : el("button", { class: "btn btn-primary", id: "hjCardNextBtn", text: "다음 →", onclick: function () {
+        const waited = Date.now() - (state.hjShownAt || 0);
+        if (waited >= 1500) state.hjAward = awardHanjaPts();
+        else state.hjAward = { pts: 0, cap: hanjaDailyCap(readLocalFlags()), reason: "too_fast" };
+        hjAdvance();
+      } });
+  return el("div", { class: "board-card eng-quiz-card" + (inf ? " infinite-card" : ""), id: inf ? "infiniteCard" : "hanjaCardsCard" }, top.concat([
+    el("div", { class: "flash-box hj-flash", role: "button", tabindex: "0", id: "hjFlashBox", onclick: function () { state.hjCardFlip = !state.hjCardFlip; render(); } }, [
+      el("span", { class: "badge-note", text: (c.group || "한자") + (c.ex ? (" · " + c.ex) : "") }),
+      mCnt > 0 ? el("span", { class: "master-badge" + (mastered ? " full" : ""), text: (mastered ? "🏅 마스터 " : "마스터 ") + mCnt + "/" + goal }) : null,
+      el("div", { class: "hj-char", text: c.char }),
+      flip ? el("div", { class: "hj-char-flip" }, [
+        el("div", { class: "hj-hun", text: (c.label || ((c.hun || "") + " " + (c.eum || ""))) }),
+        el("div", { class: "hj-tip", text: c.tip || "" })
+      ]) : el("div", { class: "flash-sub", text: "눌러서 훈·음 보기" })
+    ]),
+    inf && state.infAward && state.infAward.reason === "same_card"
+      ? el("div", { class: "feedback pass", text: "같은 한자가 이어 나와서 0P · 다음 한자로 넘어가요!" })
+      : (inf ? el("div", { class: "feedback ok", text: "1.5초 이상 보고 누르면 🔥 +1P!" }) : null),
+    el("div", { class: "action-row" }, [
+      inf ? null : el("button", { class: "btn btn-secondary", text: "← 이전", onclick: function () { hjClearAutoTimer(); state.hjIdx = (state.hjIdx - 1 + state.hjItems.length) % state.hjItems.length; state.hjLoadSeq = (state.hjLoadSeq || 0) + 1; loadHanjaAt(state.hjIdx); render(); } }),
+      nextBtn
+    ])
+  ]));
+}
+function renderHanjaCards() {
+  const inf = isInfinite();
+  if (inf) {
+    const c = state.infItem;
+    if (!c) return renderInfiniteGuard();
+    return hanjaCardView(c, true);
+  }
+  if (!state.hjItems.length) return el("div", { class: "board-card" }, [renderHjHeader("← 한자", function () { hjClearAutoTimer(); state.hjView = "menu"; render(); }), el("p", { class: "empty", text: "한자 카드가 아직 없어요. 데이터를 불러오는 중이에요." })]);
+  if (state.hjIdx >= state.hjItems.length) state.hjIdx = 0;
+  const entry = state.hjItems[state.hjIdx];
+  if (entry && entry.type === "note") {
+    const note = hanjaNoteById(entry.noteId);
+    if (!note) { hjAdvance(); return el("div", {}); }
+    return el("div", { class: "board-card eng-quiz-card", id: "hanjaCardsCard" }, [
+      renderHjHeader("← 한자", function () { hjClearAutoTimer(); state.hjView = "menu"; render(); }),
+      hanjaNoteNode(note),
+      el("div", { class: "action-row" }, [
+        el("button", { class: "btn btn-secondary", text: "한자 메뉴로", onclick: function () { hjClearAutoTimer(); state.hjView = "menu"; render(); } }),
+        el("button", { class: "btn btn-primary", id: "hjNoteNextBtn", text: "다음 →", onclick: hjAdvance })
+      ])
+    ]);
+  }
+  const c = hanjaById(entry.id);
+  if (!c) { hjAdvance(); return el("div", {}); }
+  return hanjaCardView(c, false);
+}
+function renderHanjaQuiz() {
+  const inf = isInfinite();
+  if (!inf && !state.hjItems.length) return el("div", { class: "board-card" }, [renderHjHeader("← 한자", function () { hjClearAutoTimer(); state.hjView = "menu"; render(); }), el("p", { class: "empty", text: "한자 문제가 아직 없어요. 데이터를 불러오는 중이에요." })]);
+  const c = inf ? state.infItem : state.hjItem;
+  if (!c) { if (inf) return renderInfiniteGuard(); return el("div", { class: "board-card" }); }
+  const mode = state.hjMode === "pick" ? "pick" : "read";
+  const picked = state.hjPicked;
+  const answered = picked !== null;
+  const passed = picked === "__pass__";
+  const correctIdx = state.hjChoices.findIndex(function (x) { return x.ok; });
+  const correctText = correctIdx >= 0 ? state.hjChoices[correctIdx].text : (mode === "pick" ? c.char : c.label);
+  const ok = answered && !passed && !!(state.hjChoices[picked] && state.hjChoices[picked].ok);
+  const pass = function () {
+    if (answered) return;
+    hjClearAutoTimer();
+    dropMasteryOnce(c.id);
+    state.hjPicked = "__pass__"; state.hjAward = null; playTone("tap");
+    render();
+  };
+  const next = function () {
+    hjClearAutoTimer();
+    if (inf) { infNext(); return; }
+    hjAdvance();
+  };
+  const top = inf ? [infTopBar(state.infType)] : [renderHjHeader("← 한자", function () { hjClearAutoTimer(); state.hjView = "menu"; render(); })];
+  const promptNode = mode === "pick"
+    ? el("div", { class: "hj-prompt-label", text: c.label || "" })
+    : el("div", { class: "hj-char hj-char-quiz", text: c.char });
+  return el("div", { class: "board-card eng-quiz-card" + (inf ? " infinite-card" : ""), id: inf ? "infiniteCard" : "hanjaQuizCard" }, top.concat([
+    el("div", { class: "quiz-body gram-body" }, [
+      el("span", { class: "gram-tag", text: mode === "pick" ? "👀 한자 찾기 · 훈·음을 보고 한자 고르기" : "❓ 훈·음 맞추기 · 한자를 보고 훈·음 고르기" }),
+      promptNode,
+      el("div", { class: "gram-q", style: "font-size:16px;text-align:center;", text: mode === "pick" ? "이 훈·음을 가진 한자는?" : "이 한자의 훈·음은?" }),
+      el("div", { class: "gram-choices hj-choices" }, state.hjChoices.map(function (ch, i) {
+        let cls = "gram-choice" + (mode === "pick" ? " hj-choice-char" : "");
+        if (answered) { if (ch.ok) cls += " ok"; else if (!passed && i === picked) cls += " bad"; }
+        return el("button", { class: cls, text: ch.text, disabled: answered, onclick: function () {
+          if (answered) return;
+          state.hjPicked = i;
+          const isOk = !!ch.ok;
+          if (isOk) {
+            const allClearBefore = isAllClearToday(readLocalFlags(), todayKey());
+            if (inf) {
+              state.score++; playTone("ok"); state.infAward = infAwardOk(state.infType, c.id, allClearBefore);
+              bumpMastery(c.id);
+            } else {
+              state.score++; playTone("ok"); state.hjAward = awardHanjaPts();
+              bumpMastery(c.id);
+            }
+          } else { state.hjAward = null; playTone("bad"); dropMasteryOnce(c.id); }
+          render();
+          if (isOk) scheduleHjAutoNext(next);
+        } });
+      }))
+    ]),
+    answered && ok ? el("div", { class: "gram-exp ok" }, [
+      el("span", { class: "gram-exp-title", text: "🎉 정답! " + c.char + " — " + c.label }),
+      el("span", { class: "gram-exp-text", text: (c.ex ? ("예: " + c.ex + " · ") : "") + (c.tip || "") }),
+      inf ? infAwardNote(state.infAward) : hjAwardNote(state.hjAward)
+    ]) : null,
+    answered && !ok ? el("div", { class: "gram-exp " + (passed ? "pass" : "wrong") }, [
+      el("span", { class: "gram-exp-title", text: passed ? ("💡 정답은 「" + correctText + "」 (패스 · 0P)") : "💡 괜찮아요! 이렇게 기억해요" }),
+      el("span", { class: "gram-exp-text", text: c.char + " — " + c.label + (c.ex ? (" · 예: " + c.ex) : "") + (c.tip ? (" · " + c.tip) : "") })
+    ]) : null,
+    answered
+      ? el("div", { class: "action-row" }, [el("button", { class: "btn btn-primary", id: "hjNextBtn", text: "다음 문제 →" + (ok ? " (잠시 후 자동)" : ""), onclick: next })])
+      : el("div", { class: "action-row" }, [el("button", { class: "btn btn-secondary", id: "hjPassBtn", text: "모르겠어요 · 패스 →", title: "정답을 알려 주고 넘어가요 (0P)", onclick: pass })])
+  ]));
+}
+function renderHanja() {
+  if (state.hjView === "cards") return renderHanjaCards();
+  if (state.hjView === "read" || state.hjView === "pick" || state.hjView === "mix") return renderHanjaQuiz();
+  if (state.hjView === "note") return renderHanjaNoteView();
+  return renderHanjaMenu();
+}
+
 
 /* [GITAN-START] 수학 숙제 목표 (남은 날수로 자동 배분) — gt_goal "t<총쪽>d<마감YYYYMMDD>s<시작YYYYMMDD>" · gt_done "<정수>" */
 function parseGtGoalValue(v) {
@@ -4115,7 +4318,7 @@ function todayBonusMax(stateMap) {
 }
 function todayEngReviewMax(stateMap) {
   const s = stateMap || {};
-  const rem = Math.max(0, ENG_REVIEW_TOTAL - engReviewDoneCount(s));
+  const rem = Math.max(0, engReviewTotalCount() - engReviewDoneCount(s));
   return rem * engReviewPts(s);
 }
 function todayMaxPoints(stateMap, today) {
@@ -4721,7 +4924,7 @@ const CFG = {
   last: "seanboard_last_sync",
   hanjaStart: "seanboard_hanja_start"   // 이 기기 전용 표시 설정 (동기화 대상 아님)
 };
-const FLAG_PREFIXES = ["daily_", "chk_eng_", "star_", "box_", "mgp_", "mgc_", "wgp_", "wgc_", "egp_", "bp_", "cpn_", "cpnp_", "padj_", "def_", "ad_", "cd_", "carry_", "bonus_", "cfg_", "wk_", "dia_", "dia_sp_", "gt_", "gt_auto_", "em_", "eng_book", "eng_off_", "note_", "ytgate_", "ccgate_", "lv_", "draw_", "rstart"];
+const FLAG_PREFIXES = ["daily_", "chk_eng_", "star_", "box_", "mgp_", "mgc_", "wgp_", "wgc_", "egp_", "bp_", "hjp_", "cpn_", "cpnp_", "padj_", "def_", "ad_", "cd_", "carry_", "bonus_", "cfg_", "wk_", "dia_", "dia_sp_", "gt_", "gt_auto_", "em_", "eng_book", "eng_off_", "note_", "ytgate_", "ccgate_", "lv_", "draw_", "rstart"];
 
 function isFlagKey(k) {
   for (let i = 0; i < FLAG_PREFIXES.length; i++) {
@@ -4956,10 +5159,14 @@ const state = {
   infType: "", infItem: null, infSeq: 0, infCounted: false, infAward: null,
   infLastCardId: "", infLastWordId: "", infLastSentId: "", infLastGramId: "", infWpLastKey: "",
   // v3.7.4: 오답/패스 시 em_ 마스터 -1 (문제 인스턴스당 1번만) · 미마스터/낮은 점수 우선 출제
-  emDropped: false
+  emDropped: false,
+  // v3.7.5: 한자 탭 (menu | cards | read | pick | mix | note) + 무한모드 한자 + 포인트 내역 더 보기
+  hjView: "menu", hjItems: [], hjIdx: 0, hjItem: null, hjNote: null, hjMode: "", hjPicked: null, hjChoices: [],
+  hjAward: null, hjCardFlip: false, hjSeq: 0, hjCounted: false, hjShownAt: 0, hjShownKey: "", hjAutoTimer: null, hjLoadSeq: 0,
+  infLastHanjaId: "", infHjCardId: "", shopLedgerShown: 30
 };
 
-// v3.1: 아이 화면은 항상 6권 전체("__all")에서 고르게 출제
+// v3.1: 아이 화면은 항상 7권 전체("__all")에서 고르게 출제
 function curBookId() { return "__all"; }
 function curBook() { return null; }
 
@@ -5245,7 +5452,7 @@ function englishReviewInfo(stateMap) {
   if (remG === 0) parts.push("문법");
   return {
     remW: remW, remS: remS, remG: remG, allMastered: allMastered, anyReview: anyReview,
-    note: allMastered ? "🎉 6권 모두 마스터! 지금은 복습 모드로 계속 나와요"
+    note: allMastered ? ("🎉 " + BOOKS.length + "권 모두 마스터! 지금은 복습 모드로 계속 나와요")
       : (anyReview ? ("🎉 " + parts.join("·") + " 마스터! 지금은 복습 모드로 계속 나와요") : "")
   };
 }
@@ -5309,7 +5516,7 @@ function loadQuiz() { prepareQuiz(state.items[state.idx]); }
 function loadSentence() { prepareSentence(state.items[state.idx]); }
 function loadGrammar() { prepareGrammar(state.items[state.idx]); }
 
-// 개별 모드(목록에서 고른 경우) — 6권 라운드 로빈 풀
+// 개별 모드(목록에서 고른 경우) — 7권 라운드 로빈 풀
 function startSpell() {
   clearEngAutoTimer();
   state.engView = "spell";
@@ -5357,7 +5564,7 @@ function startGrammar() {
   render();
 }
 
-/* ----- v3.1: Instant Mixed 영어 (card · quiz · spell · sent · gram · 6권 라운드 로빈) ----- */
+/* ----- v3.1: Instant Mixed 영어 (card · quiz · spell · sent · gram · 7권 라운드 로빈) ----- */
 // v3.3.1: 영어 정답 후 2.3초 자동 다음 문제 — 타이머는 state.engAutoTimer 하나만 유지하고 탭/뷰/문제 이동·수동 클릭 시 취소
 function engQuestionToken() {
   if (state.tab === "inf") return "inf|" + (state.infSeq || 0) + "|" + state.infType + "|" + (state.infItem ? (state.infItem.id || state.infItem.en || state.infItem.key || "") : "");   // v3.7.2: 무한모드 자동 다음 토큰
@@ -5468,7 +5675,7 @@ function startMixed(keepIfActive) {
   if (pool.length) loadMixedAt(0);
   render();
 }
-// v3.7.4: 즉석 혼합 영어 — 마스터 진도 반영(미마스터 → 전체 풀 복습 · em_ 낮은 순) + 6권 라운드 로빈
+// v3.7.4: 즉석 혼합 영어 — 마스터 진도 반영(미마스터 → 전체 풀 복습 · em_ 낮은 순) + 7권 라운드 로빈
 function buildMixedQuestionsV374(stateMap) {
   const st = stateMap || readLocalFlags();
   const pools = {
@@ -5609,8 +5816,8 @@ function renderMixedCelebration() {
     renderMixedTop(""),
     el("div", { class: "done-box" }, [
       el("div", { style: "font-size:56px;line-height:1", text: "🎉" }),
-      el("h2", { class: "done-title", text: "🎉 6권 모두 마스터했어요!" }),
-      el("p", { class: "done-sub", text: "6권 " + prog.total + "개를 모두 " + goal + "번씩 맞혔어요! 정말 대단해요!" }),
+      el("h2", { class: "done-title", text: "🎉 " + BOOKS.length + "권 모두 마스터했어요!" }),
+      el("p", { class: "done-sub", text: BOOKS.length + "권 " + prog.total + "개를 모두 " + goal + "번씩 맞혔어요! 정말 대단해요!" }),
       el("div", { class: "action-row", style: "width:100%" }, [
         el("button", { class: "btn btn-primary", text: "단어 카드 보기", onclick: startCards }),
         el("button", { class: "btn btn-secondary", text: "목록 보기", onclick: function () { clearEngAutoTimer(); state.engView = "menu"; render(); } })
@@ -5849,14 +6056,15 @@ function renderBonusBar() {
   return null;
 }
 
-// ===== v3.7.2: 🔥 무한모드 — 영어(5종) + 수학(2종) 섞어 무한 출제 (과목 선택 없이 바로 시작 · 1개마다 +1P → bp_<날짜>) =====
-//   · 7종류 가방(bag)을 섞되 같은 종류 연속 금지 · 같은 과목(영어/수학) 3연속 금지 → 영어·수학이 자연스럽게 섞여 나와요
-//   · 점수: recordBonusAll / tryBonusCard / recordEnglishBonusOnce 를 그대로 재사용 (새 동기화 키 0 · bp_<날짜> 만 +1P · egp_/mgp_/wgp_ 미터치)
-const INF_TYPES = ["card", "quiz", "spell", "sent", "gram", "math", "word"];
-const INF_CAT = { card: "eng", quiz: "eng", spell: "eng", sent: "eng", gram: "eng", math: "math", word: "math" };
+// ===== v3.7.2 / v3.7.5: 🔥 무한모드 — 영어(5종) + 수학(2종) + 한자(3종) 섞어 무한 출제 (과목 선택 없이 바로 시작 · 1개마다 +1P → bp_<날짜>) =====
+//   · 10종류 가방(bag)을 섞되 같은 종류 연속 금지 · 같은 과목(영어/수학/한자) 3연속 금지 → 골고루 섞여 나와요
+//   · 점수: recordBonusAll / tryBonusCard / recordEnglishBonusOnce 를 그대로 재사용 (새 동기화 키 0 · bp_<날짜> 만 +1P · egp_/mgp_/wgp_/hjp_ 미터치)
+const INF_TYPES = ["card", "quiz", "spell", "sent", "gram", "math", "word", "hj_read", "hj_pick", "hj_card"];
+const INF_CAT = { card: "eng", quiz: "eng", spell: "eng", sent: "eng", gram: "eng", math: "math", word: "math", hj_read: "hanja", hj_pick: "hanja", hj_card: "hanja" };
 const INF_TYPE_LABEL = {
   card: "🃏 단어카드", quiz: "🇺🇸 영어 뜻", spell: "🔤 스펠링", sent: "🧩 문장 순서",
-  gram: "📏 문법", math: "🔢 식 연산", word: "📝 문장제"
+  gram: "📏 문법", math: "🔢 식 연산", word: "📝 문장제",
+  hj_read: "🈶 한자 훈·음", hj_pick: "👀 한자 찾기", hj_card: "🃏 한자 카드"
 };
 function isInfinite() { return state.tab === "inf"; }
 function infRefillBag() { state.infBag = shuffle(INF_TYPES.slice()); }
@@ -5892,7 +6100,7 @@ function infTopBar(type) {
   const today = todayKey();
   const got = bonusPointsToday(readLocalFlags(), today);
   const flash = state.bonusFlash === "pop";
-  const cat = INF_CAT[type] === "math" ? " math" : " eng";
+  const cat = INF_CAT[type] === "math" ? " math" : (INF_CAT[type] === "hanja" ? " hanja" : " eng");
   return el("div", { class: "inf-top", id: "infTopBar" }, [
     el("button", { type: "button", class: "inf-exit", id: "infExitBtn", text: "← 나가기", title: "무한모드 나가기 (오늘 탭으로)", onclick: infExit }),
     el("span", { class: "inf-type-pill" + cat, id: "infTypePill", text: "🔥 무한모드 · " + (INF_TYPE_LABEL[type] || "") }),
@@ -6004,6 +6212,21 @@ function pickNextInfiniteItem() {
   } else if (type === "word") {
     infNewWordProblem();
     item = state.wpQ;
+  } else if (type === "hj_read" || type === "hj_pick" || type === "hj_card") {   // v3.7.5: 한자 3종 (em_hj_ 미마스터 → 복습 · 낮은 점수 우선)
+    const pool = pickLowestMasteryPool(shuffle(hanjaActiveList()));
+    let c = null;
+    for (let i = 0; i < 30 && pool.length; i++) {
+      const cand = pool[Math.floor(Math.random() * pool.length)];
+      if (type === "hj_card" && (cand.id === state.infHjCardId || cand.id === (state.lastBonusCardId || ""))) continue;
+      if (type !== "hj_card" && cand.id === state.infLastHanjaId) continue;
+      c = cand; break;
+    }
+    if (!c && pool.length) c = pool[Math.floor(Math.random() * pool.length)];
+    item = c;
+    if (c) {
+      if (type === "hj_card") { state.infHjCardId = c.id; state.hjCardFlip = false; }
+      else { state.infLastHanjaId = c.id; prepareHanjaQuestion(c, type === "hj_read" ? "read" : "pick"); }
+    }
   }
   state.infItem = item;
   return { type: type, item: item };
@@ -6017,6 +6240,7 @@ function startInfinite() {
   state.infType = ""; state.infItem = null; state.infSeq = 0;
   state.infCounted = false; state.infAward = null;
   state.infLastCardId = ""; state.infLastWordId = ""; state.infLastSentId = ""; state.infLastGramId = "";
+  state.infLastHanjaId = ""; state.infHjCardId = "";   // v3.7.5: 한자 연속 방지 가드 리셋
   state.cardShownKey = ""; state.cardShownAt = 0;   // 첫 카드도 1.5초 타이머를 새로 시작
   if (!isAllClearToday(readLocalFlags(), todayKey())) { render(); return; }
   pickNextInfiniteItem();
@@ -6041,7 +6265,7 @@ function renderInfiniteGuard() {
     el("div", { class: "done-box" }, [
       el("div", { style: "font-size:54px;line-height:1", text: "🔒" }),
       el("h2", { class: "done-title", text: "아직 무한모드를 열 수 없어요" }),
-      el("p", { class: "done-sub", text: "오늘 3탭(오늘 · 영어 · 연산도전!)을 모두 완료하면 🔥 무한모드가 열려요!" }),
+      el("p", { class: "done-sub", text: "오늘 3탭(오늘 · 영어 · 수학)을 모두 완료하면 🔥 무한모드가 열려요!" }),
       el("div", { class: "action-row", style: "width:100%" }, [
         el("button", { class: "btn btn-primary", id: "infGuardBackBtn", text: "← 오늘로", onclick: infExit })
       ])
@@ -6154,6 +6378,8 @@ function renderInfinite() {
   if (state.infType === "gram") return renderGrammar();
   if (state.infType === "math") return renderInfMath();
   if (state.infType === "word") return renderInfWord();
+  if (state.infType === "hj_card") return renderHanjaCards();   // v3.7.5: 무한모드 한자 카드
+  if (state.infType === "hj_read" || state.infType === "hj_pick") return renderHanjaQuiz();   // v3.7.5: 무한모드 한자 퀴즈
   return renderInfiniteGuard();
 }
 
@@ -6168,11 +6394,14 @@ function renderTabs() {
   const remToday = todayRemainingPoints(st, today);
   const remEng = englishRemainingToday(st, today);
   const remMath = mathRemainingToday(st, today);
+  const remHanja = hanjaRemainingToday(st, today);
   const bonusTitle = isAllClearToday(st, today) ? " · 🔥 열공 보너스 타임 진행 중!" : "";
+  // v3.7.5: 상단 4탭 — 오늘 · 영어 · 수학 · 한자 ("연산도전!" → "수학" 짧게 · 360px 120% 가로 넘침 0)
   const tabs = [
     { id: "check", main: "오늘", sub: navRemainLabel(remToday), title: "오늘 남은 과제 포인트 (보너스·영어 리뷰 별도)" },
     { id: "eng", main: "영어", sub: navRemainLabel(remEng), title: "오늘 영어 남은 포인트 (하루 최대 " + englishDailyCap(st) + "P)" },
-    { id: "math", main: "연산도전!", sub: navRemainLabel(remMath), title: "오늘 연산·문장제 남은 포인트 (하루 최대 " + mathTabTotalPts(st) + "P)" }
+    { id: "math", main: "수학", sub: navRemainLabel(remMath), title: "오늘 연산·문장제 남은 포인트 (하루 최대 " + mathTabTotalPts(st) + "P)" },
+    { id: "hanja", main: "한자", sub: navRemainLabel(remHanja), title: "오늘 한자 남은 포인트 (하루 최대 " + hanjaDailyCap(st) + "P)" }
   ];
   const activeTab = state.tab === "inf" ? "check" : state.tab;   // v3.7.2: 무한모드에서도 오늘 탭이 활성 표시
   return el("div", { class: "nav-tabs" }, tabs.map(t => el("button", {
@@ -6181,9 +6410,11 @@ function renderTabs() {
     onclick: () => {
       clearEngAutoTimer();   // v3.3.1: 탭 이동 시 예약된 자동 다음 문제 취소
       clearMathAutoTimer();  // v3.7.3: 탭 이동 시 예약된 수학 자동 전환 취소
+      hjClearAutoTimer();    // v3.7.5: 탭 이동 시 예약된 한자 자동 전환 취소
       const wasSame = state.tab === t.id;
       state.tab = t.id;
       if (t.id === "eng") { startMixed(wasSame && state.engView === "mixed"); return; }
+      if (t.id === "hanja") { state.hjView = "menu"; state.hjItem = null; state.hjNote = null; render(); return; }
       render();
     }
   }, [
@@ -6236,6 +6467,7 @@ function renderEngMenu() {
       el("div", { class: "book-prog-track" }, [el("div", { class: "book-prog-fill", style: "width:" + pct + "%" })]),
       el("div", { class: "book-prog-txt", text: "전체 마스터 " + prog.done + " / " + prog.total + " · 단어 " + prog.words.done + "/" + prog.words.total + " · 문장 " + prog.sentences.done + "/" + prog.sentences.total + " · 문법 " + prog.grammar.done + "/" + prog.grammar.total })
     ]),
+    !BOOKS_LOADED ? dataLoadingNode("Eng") : null,
     el("div", { class: "mode-grid mode-grid-5" }, [
       el("button", { class: "mode-btn mode-cards", onclick: startCards }, [
         el("div", { class: "mode-title", text: "단어 카드" }),
@@ -7031,7 +7263,7 @@ function renderChecklist() {
   const engDone = engDoneCount();
   const due = engReviewDueInfo(st, today);
   const engTierCls = due.tier === "warn" ? " eng-warn" : due.tier === "urgent" ? " eng-urgent" : due.tier === "over" ? " eng-over" : "";
-  const engItems = ENG_CHECKS.map(c => ({ id: c.id, title: c.title, sub: c.sub, done: getFlag(c.id) }));
+  const engItems = ENG_CHECKS.map(c => ({ id: c.id, title: c.title, sub: c.sub + ((c.due && !getFlag(c.id)) ? (" · ~" + Number(c.due.slice(5, 7)) + "/" + Number(c.due.slice(8, 10)) + "까지") : ""), done: getFlag(c.id) }));   // v3.7.5: 미완료 항목에 ~MM/DD 마감 표시
   const engSorted = engItems.filter(it => !it.done).concat(engItems.filter(it => it.done));
   const engList = el("div", { class: "chk-list", id: "engReviewList" }, engSorted.map(it => el("button", {
     class: "chk-item" + (it.done ? " done" : engTierCls),
@@ -8217,7 +8449,8 @@ function showBoxCelebration(amt) {
 
 /* ----- v3.4 🎰 하루 1번 뽑기 (상점 카드 · 스핀 슬롯 · 결과 공개 팝업) ----- */
 function drawProbTableNode(probs) {
-  const rows = probs.entries.map(function (e) {
+  // v3.7.5 초달콤: 꽝이 0%면 확률표에서 꽝 줄을 숨겨요 (아이 화면 — 꽝 없음!)
+  const rows = probs.entries.filter(function (e) { return !(e.type === "miss" && !(e.pct > 0)); }).map(function (e) {
     return el("tr", { class: "draw-prob-row", "data-draw-key": e.key }, [
       el("td", { text: e.emoji + " " + e.label + (e.type === "item" ? (" (" + e.price + "P 상품)") : "") }),
       el("td", { text: drawPctText(e.pct) })
@@ -8367,10 +8600,13 @@ function ledgerRowNode(en) {
   const amtCls = en.amount > 0 ? "plus" : en.amount < 0 ? "minus" : "zero";
   const amtTxt = en.amount > 0 ? "+" + en.amount + "P" : en.amount < 0 ? en.amount + "P" : "0P";
   const mmdd = String(en.date || "").slice(5).replace("-", "/");
-  return el("div", { class: "ledger-row" }, [
+  // v3.7.5: 통합 시간순 내역 — 쿠폰 행에는 상태 배지(요청됨 · 엄마 확인 대기 / 사용 완료 / 취소/환불)
+  const stBadge = en.state === "req" ? "요청됨 · 엄마 확인 대기" : en.state === "used" ? "사용 완료" : en.state === "cancel" ? "취소/환불" : "";
+  return el("div", { class: "ledger-row" + (en.state ? " cpn-" + en.state : "") }, [
     el("span", { class: "ledger-left" }, [
       el("span", { class: "ledger-date", text: mmdd || "-" }),
-      el("span", { class: "ledger-name", text: en.label })
+      el("span", { class: "ledger-name", text: en.label }),
+      stBadge ? el("span", { class: "ledger-state " + en.state, text: stBadge }) : null
     ]),
     el("span", { class: "ledger-amt " + amtCls, text: amtTxt })
   ]);
@@ -8465,18 +8701,18 @@ function buildShopModal() {
     ]);
   });
 
-  const cpnRows = cpnList(st).slice(0, 20).map(function (c) {
-    const badge = c.state === "req" ? "요청됨 · 엄마 확인 대기" : c.state === "used" ? "사용 완료" : "취소됨";
-    return el("div", { class: "shop-row " + c.state }, [
-      el("span", { class: "shop-row-name" }, [
-        cpnDisplayName(c, st) + " · " + c.cost + "P ",
-        el("span", { class: "shop-row-meta", text: c.date })
-      ]),
-      el("span", { class: "shop-badge " + c.state, text: badge })
-    ]);
-  });
-
-  const ledger = pointsLedger(st).slice(0, 30).map(ledgerRowNode);
+  // v3.7.5: 사용(-)·적립(+) 시간순 통합 리스트 — 최신 30건 + 더 보기 · 대기 중(req) 쿠폰만 상단 알림 카드
+  const ledgerAll = pointsLedger(st);
+  const ledgerShown = Math.max(30, _intVal(state.shopLedgerShown) || 30);
+  const ledger = ledgerAll.slice(0, ledgerShown).map(ledgerRowNode);
+  const ledgerMore = Math.max(0, ledgerAll.length - ledgerShown);
+  const pendingCpns = cpnList(st).filter(function (c) { return c.state === "req"; });
+  const pendingNote = pendingCpns.length ? el("div", { class: "shop-row req", id: "shopPendingNote" }, [
+    el("span", { class: "shop-row-name" }, [
+      "⏳ 엄마 확인 대기 중인 쿠폰 " + pendingCpns.length + "개 · " + pendingCpns.slice(0, 2).map(function (c) { return cpnDisplayName(c, st) + " (" + c.cost + "P)"; }).join(", ") + (pendingCpns.length > 2 ? " 외 " + (pendingCpns.length - 2) + "개" : "")
+    ]),
+    el("span", { class: "shop-badge req", text: "요청됨 · 엄마 확인 대기" })
+  ]) : null;
   const dia = calcDiamonds(st, today);
   // 최근 무한쇼핑권 사용 내역 + 다이아 선물(메시지) 내역
   const diaSpRows = dia.spentList.filter(function (x) { return !x.canceled; }).slice(0, 5).map(function (x) {
@@ -8521,11 +8757,11 @@ function buildShopModal() {
     buildShopDrawCard(st, p, today),
     el("div", { class: "shop-grid" }, shopCards),
     allSkipCard,
-    el("h3", { class: "shop-section-title", text: "내 쿠폰 · 미루기 · 자동 차감" }),
-    cpnRows.length ? el("div", { class: "shop-list" }, cpnRows) : el("p", { class: "shop-note", text: "아직 사용한 쿠폰이 없어요." }),
-    el("p", { class: "shop-note", text: "사용 완료·취소/환불은 엄마 관리 페이지에서 해요." }),
-    el("h3", { class: "shop-section-title", text: "포인트 내역 (읽기 전용)" }),
-    el("div", { class: "shop-list" }, ledger),
+    pendingNote,
+    el("h3", { class: "shop-section-title", text: "⭐ 포인트 내역 (사용 · 적립 시간순)" }),
+    ledger.length ? el("div", { class: "shop-list", id: "shopLedgerList" }, ledger) : el("p", { class: "shop-note", text: "내역이 없어요." }),
+    ledgerMore > 0 ? el("button", { class: "btn btn-secondary", id: "shopLedgerMoreBtn", style: "width:100%", text: "이전 내역 더 보기 (남은 " + ledgerMore + "건)", onclick: function () { state.shopLedgerShown = ledgerShown + 30; openShop(); } }) : null,
+    el("p", { class: "shop-note", text: "사용(-)과 적립(+)이 한 줄로 시간순이에요 · 쿠폰 상태(요청됨 · 엄마 확인 대기 → 사용 완료 / 취소·환불)는 엄마 관리 페이지에서 바뀌어요." }),
     el("p", { class: "shop-note", text: "행운 상자 10~50P (10P 50% · 20P 30% · 30P 15% · 50P 5%) · 루틴은 과목별로 달라요(오늘 탭의 +XXP 참고) · 줄글책 +" + bonusPts(st, "book") + "P · 만화책 +" + bonusPts(st, "comic") + "P · 엄마 사랑해 +" + bonusPts(st, "love") + "P · 아빠 사랑해 +" + bonusPts(st, "dad") + "P · 연산 쉬움 +" + mathPointsForLevel("easy", st) + "P / 보통 +" + mathPointsForLevel("normal", st) + "P / 도전 +" + mathPointsForLevel("hard", st) + "P · 문장제 +" + wordProblemPts(st) + "P (하루 " + wordProblemMax(st) + "문제) · 영어 뜻 퀴즈/단어 카드 +1P(2개당) · 스펠링 +" + englishQuizPts(st, "spell") + "P / 문장 +" + englishQuizPts(st, "sentence") + "P / 문법 +" + englishQuizPts(st, "gram") + "P" })
   ];
   const backdrop = el("div", { class: "modal-backdrop" }, [
@@ -8551,6 +8787,7 @@ function closeModal() {
   const root = document.getElementById("modal-root");
   if (root) root.replaceChildren();
   modalOpen = false;
+  state.shopLedgerShown = 30;   // v3.7.5: 포인트 내역은 다시 열 때 최신 30건부터
 }
 /* ----- v3.3 인생 성장 RPG: 슬림 XP 바 · 스포일러 방지 성장 지도 · 레벨업/진학 팝업 ----- */
 function openModalNode(node) {
@@ -9403,7 +9640,8 @@ function render() {
   const stage = el("div", { class: "stage" });
   if (state.tab === "check") stage.appendChild(renderChecklist());
   else if (state.tab === "math") stage.appendChild(renderMath());
-  else if (state.tab === "inf") stage.appendChild(renderInfinite());   // v3.7.2: 🔥 무한모드 (영어+수학 섞어 무한 출제)
+  else if (state.tab === "inf") stage.appendChild(renderInfinite());   // v3.7.2: 🔥 무한모드 (영어+수학+한자 섞어 무한 출제)
+  else if (state.tab === "hanja") stage.appendChild(renderHanja());   // v3.7.5: 한자 탭
   else if (state.engView === "mixed") stage.appendChild(renderMixedStage());
   else if (state.engView === "spell") stage.appendChild(renderSpell());
   else if (state.engView === "quiz") stage.appendChild(renderQuiz());
@@ -9433,6 +9671,7 @@ state.genLastKey = lsGet("math_gen_last_key") || "";
 state.wpLastKey = lsGet("wp_last_key") || "";
 newGenQuestion();
 render();
+loadStudyData(function () { render(); });   // v3.7.5: data/books.json · hanja.json · reviews.json 로드 후 다시 렌더 (캐시 있으면 첫 렌더부터 정확)
 initSync();
 if (urlCfgApplied) showToast("공유 링크로 시트 동기화를 연결했어요", "ok");
 </script>

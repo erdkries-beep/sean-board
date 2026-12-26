@@ -1,0 +1,88 @@
+{
+  "englishReviews": [
+    {
+      "id": "chk_eng_p2",
+      "title": "p.2 desk·bag 고치고 pencil 뜻 쓰기",
+      "sub": "cest→desk · bug→bag · 연필",
+      "added": "2026-12-25",
+      "due": "2027-01-01"
+    },
+    {
+      "id": "chk_eng_p3",
+      "title": "p.3 빨간 동그라미 8단어 쓰기",
+      "sub": "she, he, picture, mom, pick up, put down, friend, fine",
+      "added": "2026-12-25",
+      "due": "2027-01-01"
+    },
+    {
+      "id": "chk_eng_p17",
+      "title": "p.17 1번 어순 · Yes · Come 고치기",
+      "sub": "Is this your computer? · yess→Yes · kome→Come",
+      "added": "2026-12-25",
+      "due": "2027-01-01"
+    },
+    {
+      "id": "chk_eng_p22",
+      "title": "p.22 Who / What 뜻 구분하기",
+      "sub": "Who = 누구 · What = 무엇",
+      "added": "2026-12-25",
+      "due": "2027-01-01"
+    },
+    {
+      "id": "chk_eng_p24",
+      "title": "p.24 4번 dad · 5번 And this is me.",
+      "sub": "dd→dad · this is And me.→And this is me.",
+      "added": "2026-12-25",
+      "due": "2027-01-01"
+    },
+    {
+      "id": "chk_eng_p29",
+      "title": "p.29 줄글 단어 찾기 동그라미",
+      "sub": "brother, dad, sister (그리고 kid!)",
+      "added": "2026-12-25",
+      "due": "2027-01-01"
+    },
+    {
+      "id": "chk_eng_p30",
+      "title": "p.30 가족 빈칸 3개 채우기",
+      "sub": "dad · sister · brother",
+      "added": "2026-12-25",
+      "due": "2027-01-01"
+    },
+    {
+      "id": "chk_eng_p33",
+      "title": "p.33 family 고치기 & Test 체크",
+      "sub": "fymily→family · 오른쪽 Test 칸",
+      "added": "2026-12-25",
+      "due": "2027-01-01"
+    },
+    {
+      "id": "chk_eng_rtc4_sf1",
+      "title": "C4 p.14 1번 문장 다시 쓰기",
+      "sub": "\"Mom needs our help,\" says Dad. · 따옴표 · help에 s 붙이지 않기",
+      "added": "2026-12-26",
+      "due": "2027-01-02"
+    },
+    {
+      "id": "chk_eng_rtc4_away",
+      "title": "C4 p.14 Dictation 3 away 철자 확인",
+      "sub": "We put the clothes away.",
+      "added": "2026-12-26",
+      "due": "2027-01-02"
+    },
+    {
+      "id": "chk_eng_rtc4_spell",
+      "title": "C4 laundry · cold 깔끔하게 다시 쓰기",
+      "sub": "빨래(laundry) · 감기(cold)",
+      "added": "2026-12-26",
+      "due": "2027-01-02"
+    },
+    {
+      "id": "chk_eng_rtc4_words",
+      "title": "C4 New Words 뜻 · 띄어쓰기 확인",
+      "sub": "dry = 말리다 · put away (치우다)",
+      "added": "2026-12-26",
+      "due": "2027-01-02"
+    }
+  ]
+}
