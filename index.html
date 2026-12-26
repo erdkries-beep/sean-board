@@ -780,6 +780,19 @@ html, body {
 .draw-prob-table th:last-child, .draw-prob-table td:last-child { text-align: right; white-space: nowrap; font-weight: 800; }
 .draw-prob-table .draw-prob-sum td { color: #0B7A5E; font-weight: 800; }
 .draw-modal { display: flex; flex-direction: column; gap: 8px; text-align: center; }
+/* v3.13: 뽑기 인앱 확인 모달 (브라우저 confirm 대체) */
+.draw-confirm-modal { gap: 10px; }
+.draw-confirm-emoji { font-size: 46px; line-height: 1; text-align: center; }
+.draw-confirm-lead { margin: 0; font-size: 15px; font-weight: 700; color: var(--ink); line-height: 1.45; text-align: center; word-break: keep-all; }
+.draw-confirm-info { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 14px; background: var(--card-soft); border: 2px solid var(--line); }
+.draw-confirm-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13.5px; font-weight: 800; line-height: 1.35; }
+.draw-confirm-label { color: var(--ink-muted); white-space: nowrap; }
+.draw-confirm-val { color: var(--ink); text-align: right; min-width: 0; overflow-wrap: anywhere; }
+.draw-confirm-actions .draw-confirm-btn { flex: 1; min-height: 52px; padding: 8px 12px; font-size: 18px; font-weight: 800; border-radius: 14px; }
+/* v3.13: 보유(:held) 쿠폰 목록 */
+.held-coupons { display: flex; flex-direction: column; gap: 6px; }
+.held-coupon-row { border: 1.5px solid #F0C419; background: #FFF9DB; }
+.held-use-btn { flex-shrink: 0; min-height: 30px; padding: 2px 10px; font-size: 12px; }
 .draw-reel { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 132px; padding: 10px; border-radius: 16px; border: 3px dashed #E0A800; background: #FFF9DB; overflow: hidden; }
 .draw-reel-emoji { font-size: 52px; line-height: 1; }
 .draw-reel-label { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(16px, 5vw, 20px); color: #4A3200; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
@@ -6958,7 +6971,8 @@ const state = {
   hjAward: null, hjCardFlip: false, hjSeq: 0, hjCounted: false, hjShownAt: 0, hjShownKey: "", hjAutoTimer: null, hjLoadSeq: 0,
   hjCardShownAt: 0, hjComboFlash: "", hjComboFlashSeq: 0,
   infLastHanjaId: "", infHjCardId: "", shopLedgerShown: 30,
-  badgeNewHighlight: []   // v3.7.9: 이번 도감 열람 동안만 .is-new 강조할 배지 ID 목록 (모달 닫으면 비움)
+  badgeNewHighlight: [],   // v3.7.9: 이번 도감 열람 동안만 .is-new 강조할 배지 ID 목록 (모달 닫으면 비움)
+  drawStarting: false, drawConfirmOpen: false, drawConfirmCancel: null   // v3.13: 뽑기 확인 모달(중복 열기·더블탭 방지 · ESC/배경 취소 콜백)
 };
 
 // v3.1: 아이 화면은 항상 7권 전체("__all")에서 고르게 출제
@@ -10692,7 +10706,7 @@ function drawCloseTimers() {
   if (state.drawEndTimer) { clearTimeout(state.drawEndTimer); state.drawEndTimer = null; }
 }
 function drawStartUI() {
-  if (state.drawStarting) return;
+  if (state.drawStarting || state.drawConfirmOpen) return;
   const today = todayKey();
   const st0 = readLocalFlags();
   const ds0 = drawStatusV378(st0, today);
@@ -10703,10 +10717,65 @@ function drawStartUI() {
     openShop();
     return;
   }
-  const msg = ds0.useFree
-    ? "🎟️ 무료 뽑기권으로 뽑기!\n4탭 올클리어로 받은 무료 뽑기권 1장을 써서 0P로 도전할까요?\n(지금 " + ds0.balance + "P 그대로 · 무료 뽑기권 " + ds0.tickets + "장 → " + (ds0.tickets - 1) + "장 · 오늘 " + ds0.remaining + "/" + ds0.max + " 남음)"
-    : "🎰 하루 1번 뽑기!\n" + ds0.price + "P를 쓰고 도전할까요?\n(지금 " + ds0.balance + "P → 뽑기 후 " + (ds0.balance - ds0.price) + "P · 오늘 " + ds0.remaining + "/" + ds0.max + " 남음)";
-  if (!window.confirm(msg)) return;
+  openDrawConfirmModal(ds0);
+}
+// v3.13: 브라우저 confirm() 대신 인앱 뽑기 확인 모달 — 취소 · 뽑기! · ESC/배경 = 취소 · 더블탭 안전
+function openDrawConfirmModal(ds0) {
+  if (state.drawConfirmOpen) return;
+  state.drawConfirmOpen = true;
+  let settled = false;
+  function settle(confirmed) {
+    if (settled) return;
+    settled = true;
+    state.drawConfirmCancel = null;
+    state.drawConfirmOpen = false;
+    if (modalOpen) closeModal();
+    if (confirmed) runDrawAfterConfirm();
+  }
+  state.drawConfirmCancel = function () { settle(false); };
+  const free = !!ds0.useFree;
+  const rows = [];
+  if (free) {
+    rows.push(el("div", { class: "draw-confirm-row" }, [
+      el("span", { class: "draw-confirm-label", text: "🎟️ 무료 뽑기권" }),
+      el("span", { class: "draw-confirm-val", text: ds0.tickets + "장 → " + Math.max(0, ds0.tickets - 1) + "장" })
+    ]));
+    rows.push(el("div", { class: "draw-confirm-row" }, [
+      el("span", { class: "draw-confirm-label", text: "⭐ 포인트" }),
+      el("span", { class: "draw-confirm-val", text: ds0.balance + "P 그대로 (0P)" })
+    ]));
+  } else {
+    rows.push(el("div", { class: "draw-confirm-row" }, [
+      el("span", { class: "draw-confirm-label", text: "⭐ 지금 포인트" }),
+      el("span", { class: "draw-confirm-val", text: ds0.balance + "P → 뽑기 후 " + Math.max(0, ds0.balance - ds0.price) + "P" })
+    ]));
+    rows.push(el("div", { class: "draw-confirm-row" }, [
+      el("span", { class: "draw-confirm-label", text: "🎰 사용 포인트" }),
+      el("span", { class: "draw-confirm-val", text: ds0.price + "P" })
+    ]));
+  }
+  rows.push(el("div", { class: "draw-confirm-row" }, [
+    el("span", { class: "draw-confirm-label", text: "오늘 남은 횟수" }),
+    el("span", { class: "draw-confirm-val", text: ds0.remaining + "/" + ds0.max + "번" })
+  ]));
+  const card = el("div", { class: "modal-card draw-modal draw-confirm-modal", id: "drawConfirmModal", role: "dialog", "aria-modal": "true", "aria-labelledby": "drawConfirmTitle" }, [
+    el("div", { class: "draw-confirm-emoji", text: free ? "🎟️" : "🎰" }),
+    el("h2", { class: "draw-reveal-title", id: "drawConfirmTitle", text: free ? "무료 뽑기권으로 도전!" : "하루 1번 뽑기!" }),
+    el("p", { class: "draw-confirm-lead", text: free ? "무료 뽑기권 1장을 써서 0P로 도전할까요?" : ds0.price + "P를 쓰고 도전할까요?" }),
+    el("div", { class: "draw-confirm-info" }, rows),
+    el("div", { class: "modal-actions draw-confirm-actions" }, [
+      el("button", { class: "btn btn-secondary draw-confirm-btn", id: "drawConfirmCancelBtn", text: "취소", onclick: function () { settle(false); } }),
+      el("button", { class: "btn btn-primary draw-confirm-btn", id: "drawConfirmOkBtn", text: "뽑기!", onclick: function () { settle(true); } })
+    ])
+  ]);
+  const back = el("div", { class: "modal-backdrop", id: "drawConfirmBackdrop" }, [card]);
+  back.addEventListener("click", function (ev) { if (ev.target === back) settle(false); });
+  openModalNode(back);
+  playTone("tap");
+}
+function runDrawAfterConfirm() {
+  if (state.drawStarting) return;
+  const today = todayKey();
   const st = readLocalFlags();
   state.drawStarting = true;
   let ex;
@@ -11477,6 +11546,13 @@ function closeModal() {
   modalOpen = false;
   state.shopLedgerShown = 30;   // v3.7.5: 포인트 내역은 다시 열 때 최신 30건부터
   state.badgeNewHighlight = [];   // v3.7.9: .is-new 강조는 이번 모달 열람 동안만
+  // v3.13: 뽑기 확인 모달이 ESC·배경 클릭 등으로 닫히면 '취소'로 정산
+  if (typeof state.drawConfirmCancel === "function") {
+    const cancelFn = state.drawConfirmCancel;
+    state.drawConfirmCancel = null;
+    state.drawConfirmOpen = false;
+    try { cancelFn(); } catch (e) {}
+  }
 }
 /* ----- v3.3 인생 성장 RPG: 슬림 XP 바 · 스포일러 방지 성장 지도 · 레벨업/진학 팝업 ----- */
 function openModalNode(node) {
