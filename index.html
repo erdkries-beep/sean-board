@@ -4745,7 +4745,7 @@ function renderHanjaMixedTop(mode) {
   return el("div", { class: "mix-top", id: "hjMixTop" }, [
     el("div", { class: "mix-top-left" }, [
       el("span", { class: "mix-master", id: "hjMixMasterTxt", text: "📖 국어·한자" }),
-      el("span", { class: "book-mode-pill" + (goal === 1 ? " fast" : ""), title: "영어·한자 공통 마스터 기준 (cfg_em_goal) — 엄마 관리 페이지에서 바꿔요", text: goal === 1 ? "⚡ 1회 통과" : ("🔍 " + goal + "회") }),
+      el("span", { class: "book-mode-pill" + (goal === 1 ? " fast" : ""), title: "영어·한자·국어 공통 마스터 기준 (cfg_em_goal) — 엄마 관리 페이지에서 바꿔요", text: goal === 1 ? "⚡ 1회 통과" : ("🔍 " + goal + "회") }),
       el("span", { class: "mix-mode-badge" + (cls ? " " + cls : ""), id: "hjMixModeBadge", text: label + ptsTxt })
     ]),
     el("button", { class: "mix-menu-btn", id: "hjMenuBtn", title: "모드 고르기 · 한자 메뉴", text: "한자 카드 ▾", onclick: function () { hjClearAutoTimer(); state.hjView = "menu"; render(); } }),
