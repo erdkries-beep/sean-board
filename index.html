@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sean Board">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Sean Board</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -1516,6 +1516,90 @@ button.bonus-chip { cursor: pointer; min-height: 32px; }
   .modal-card.badge-modal, .modal-card.shop-modal { max-width: 720px; }
   .badge-modal .badge-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .badge-celebrate-card { max-width: 420px; }
+}
+
+/* ===== v3.7.10 📊 헤더 메타(레벨 축약 배지 + 다이아·잔액·이번 주) · 수학 숙제 인라인 −/+ · 하단 카드 컴팩트 ===== */
+.top-bar { flex-wrap: wrap; row-gap: 4px; }
+.brand-title { order: 0; }
+.top-actions { order: 1; }
+.top-meta { order: 2; flex: 1 0 100%; display: flex; align-items: center; gap: 5px; min-width: 0; }
+.top-lv-badge { flex-shrink: 0; min-height: 24px; padding: 2px 9px; border: 1.5px solid #E0A800; border-radius: 999px; background: #FFF9DB; color: #6B4B00; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 12px; font-weight: 700; line-height: 1.2; white-space: nowrap; cursor: pointer; box-shadow: 0 2px 0 rgba(224, 168, 0, 0.45); }
+.top-lv-badge:active { transform: translateY(1px); box-shadow: none; }
+.top-dia-chip { flex: 1 1 auto; min-width: 0; width: auto; min-height: 24px; padding: 2px 9px; font-size: 11px; gap: 3px; line-height: 1.2; white-space: nowrap; overflow: hidden; }
+.chk-step-btn { flex-shrink: 0; min-width: 30px; height: 28px; padding: 0 6px; border: 1.5px solid #9FC5F0; border-radius: 8px; background: #FFFFFF; color: #174B84; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 18px; font-weight: 800; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 0 #C5DCF7; }
+.chk-step-btn:active { transform: translateY(2px); box-shadow: none; }
+.bonus-hint-main { font-weight: 800; }
+.bonus-hint-extra { display: inline-block; margin-left: 4px; font-size: 0.9em; font-weight: 600; color: #A98A4B; opacity: 0.85; white-space: nowrap; }
+.gt-compact.gt-wrap { gap: 4px; padding: 6px 9px; border: 2px solid var(--line); border-radius: 13px; background: var(--card-soft); }
+.gt-compact .gt-status { gap: 4px 6px; }
+.gt-compact .gt-progress { margin-left: 0; }
+.gt-compact .gt-reset-link { margin-left: auto; }
+
+/* v3.7.10 ⛶ 전체화면 토글 버튼 · 가로모드 2컬럼용 래퍼(세로모드에서는 기존 흐름 그대로 display:contents) */
+.fs-btn { font-family: "Pretendard Variable", "Pretendard", "Segoe UI Symbol", "Noto Sans Symbols 2", sans-serif; font-size: 17px; }
+.fs-btn.fs-on { background: #FFF3BF; box-shadow: 0 3px 0 #E0A800; }
+.quiz-top, .quiz-main, .quiz-side { display: contents; }
+@media (max-width: 520px) and (orientation: portrait) { .fs-btn { display: none; } }
+
+/* ===== v3.7.10 📱 태블릿 가로모드 (680px 이상 + landscape) — 전체화면 · 한자 카드 겹침 수정 · 퀴즈 2컬럼 · 오늘 탭 2컬럼 ===== */
+@media (orientation: landscape) and (min-width: 680px) {
+  .shell { max-width: 1120px; gap: 6px; padding-top: max(7px, env(safe-area-inset-top)); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  .nav-tab { min-height: 38px; }
+
+  /* 헤더 메타: 가로모드에서는 Sean Board 제목 오른쪽 같은 줄에 레벨 축약 배지 + 다이아·잔액·이번 주 */
+  .top-bar { flex-wrap: nowrap; gap: 8px; }
+  .top-meta { order: 1; flex: 1 1 auto; justify-content: flex-start; gap: 6px; }
+  .top-actions { order: 2; }
+  .top-lv-badge { min-height: 26px; padding: 2px 10px; }
+  .top-dia-chip { flex: 0 1 auto; min-height: 26px; padding: 2px 10px; font-size: 11.5px; }
+
+  /* 오늘 탭 2컬럼: 왼쪽 = 할 일 목록 + 줄글책·만화책·엄마아빠 사랑해 / 오른쪽 = 이번 주 영어 리뷰 (dense 로 두 열이 같은 줄부터 나란히) */
+  #todayBoard.today-has-eng { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; align-items: start; align-content: start; gap: 8px 16px; overflow-y: auto; }
+  #todayBoard.today-has-eng > * { grid-column: 1 / -1; min-width: 0; }
+  #todayBoard.today-has-eng > .chk-list { min-height: auto; }
+  #todayBoard.today-has-eng > .today-top-row,
+  #todayBoard.today-has-eng > .today-max-note,
+  #todayBoard.today-has-eng > .chk-list.daily,
+  #todayBoard.today-has-eng > .bonus-row { grid-column: 1; }
+  #todayBoard.today-has-eng > #engReviewHead,
+  #todayBoard.today-has-eng > #engReviewNote,
+  #todayBoard.today-has-eng > #engReviewList,
+  #todayBoard.today-has-eng > #engReviewDoneFold { grid-column: 2; }
+  #todayBoard.today-has-eng > #engReviewHead { flex-wrap: wrap; row-gap: 4px; }
+
+  /* 퀴즈·카드 2컬럼 그리드: 상단 진행바 전체 폭 · 아래 좌우 분할 */
+  .board-card.split-card { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); grid-template-rows: auto minmax(0, 1fr) auto auto; column-gap: 14px; row-gap: 6px; align-items: stretch; align-content: stretch; padding: 10px 12px 0; overflow-y: auto; overflow-x: hidden; }
+  .split-card > .quiz-top { grid-column: 1 / -1; grid-row: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .split-card > .quiz-top > * { flex-shrink: 0; min-width: 0; }
+
+  /* 한자 카드 / 영어 단어 카드: 왼쪽 큰 카드 · 오른쪽 안내 배너 + 버튼 (겹침 원천 차단) */
+  .split-card > .flash-box, .split-card > .mix-flash { grid-column: 1; grid-row: 2 / span 3; min-height: 0; padding: 10px 12px; gap: 4px; overflow-y: auto; overflow-x: hidden; }
+  .split-card > .feedback { grid-column: 2; grid-row: 3; align-self: end; padding: 7px 9px; font-size: 14px; line-height: 1.3; }
+  .split-card > .gram-exp { grid-column: 2; grid-row: 3; align-self: start; padding: 8px 10px; font-size: 13px; line-height: 1.4; gap: 2px; }
+  .split-card > .action-row { grid-column: 2; grid-row: 4; padding: 6px 0 9px; }
+
+  /* 선택형 퀴즈(한자 훈·음/찾기 · 영어 뜻/문법): 왼쪽 문제 · 오른쪽 보기 + 패스 버튼 */
+  .split-card > .quiz-cols { display: contents; }
+  .split-card > .quiz-cols > .quiz-main { grid-column: 1; grid-row: 2 / span 2; display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 8px; min-width: 0; min-height: 0; }
+  .split-card > .quiz-cols > .quiz-side { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; gap: 6px; align-self: start; min-width: 0; min-height: 0; }
+
+  /* 컴팩트 크기 — 태블릿 가로모드 낮은 높이에서도 한 화면에 */
+  .split-card .hj-char { font-size: clamp(54px, 15vh, 96px); }
+  .split-card .hj-char.hj-char-quiz { font-size: clamp(60px, 17vh, 108px); }
+  .split-card .hj-prompt-label { font-size: clamp(26px, 6vh, 38px); }
+  .split-card .hj-hun { font-size: 19px; }
+  .split-card .hj-ex, .split-card .hj-tip { font-size: 12.5px; }
+  .split-card .gram-tag { font-size: 11.5px; padding: 2px 9px; }
+  .split-card .gram-q { font-size: clamp(17px, 3.6vh, 23px); line-height: 1.25; }
+  .split-card .gram-choices { gap: 6px; }
+  .split-card .gram-choice { min-height: 42px; padding: 6px 11px; font-size: clamp(15px, 1.8vw, 17px); }
+  .split-card .gram-choice.hj-choice-char { min-height: 46px; padding: 4px 10px; font-size: clamp(24px, 5.4vh, 32px); }
+  .split-card .choices-grid { gap: 7px; }
+  .split-card .choice-btn { min-height: 48px; padding: 6px; font-size: clamp(17px, 2vw, 20px); }
+  .split-card .prompt-ko { font-size: clamp(28px, 5.6vh, 40px); }
+  .split-card .prompt-sub { font-size: 12.5px; }
+  .split-card .badge-note { font-size: 11.5px; padding: 2px 9px; }
+  .split-card .action-row .btn { min-height: 42px; padding: 6px 14px; font-size: 15.5px; }
 }
 </style>
 </head>
@@ -4402,7 +4486,8 @@ function hanjaCardView(c, inf) {
           }, 1300);
         }
       } });
-  return el("div", { class: "board-card eng-quiz-card" + (inf ? " infinite-card" : ""), id: inf ? "infiniteCard" : "hanjaCardsCard" }, top.concat([
+  return el("div", { class: "board-card eng-quiz-card split-card" + (inf ? " infinite-card" : ""), id: inf ? "infiniteCard" : "hanjaCardsCard" }, [
+    el("div", { class: "quiz-top" }, top),
     el("div", { class: "flash-box hj-flash", role: "button", tabindex: "0", id: "hjFlashBox", onclick: function () { state.hjCardFlip = !state.hjCardFlip; render(); } }, [
       el("span", { class: "badge-note", id: "hjCardBadge", text: (c.group || "한자") }),   // v3.7.7: 앞면에는 급수/출처만 (예시 한자어는 발음 스포일러 → 뒷면에만!)
       mCnt > 0 ? el("span", { class: "master-badge" + (mastered ? " full" : ""), text: (mastered ? "🏅 마스터 " : "마스터 ") + mCnt + "/" + goal }) : null,
@@ -4421,7 +4506,7 @@ function hanjaCardView(c, inf) {
       (inf || mixed) ? null : el("button", { class: "btn btn-secondary", text: "← 이전", onclick: function () { hjClearAutoTimer(); state.hjIdx = (state.hjIdx - 1 + state.hjItems.length) % state.hjItems.length; state.hjLoadSeq = (state.hjLoadSeq || 0) + 1; loadHanjaAt(state.hjIdx); render(); } }),
       nextBtn
     ])
-  ]));
+  ]);
 }
 function renderHanjaCards() {
   const inf = isInfinite();
@@ -4477,11 +4562,15 @@ function renderHanjaQuiz() {
   const promptNode = mode === "pick"
     ? el("div", { class: "hj-prompt-label", text: c.label || "" })
     : el("div", { class: "hj-char hj-char-quiz", text: c.char });
-  return el("div", { class: "board-card eng-quiz-card" + (inf ? " infinite-card" : ""), id: inf ? "infiniteCard" : "hanjaQuizCard" }, top.concat([
-    el("div", { class: "quiz-body gram-body" }, [
-      el("span", { class: "gram-tag", text: mode === "pick" ? "👀 한자 찾기 · 훈·음을 보고 한자 고르기" : "❓ 훈·음 맞추기 · 한자를 보고 훈·음 고르기" }),
-      promptNode,
-      el("div", { class: "gram-q", style: "font-size:16px;text-align:center;", text: mode === "pick" ? "이 훈·음을 가진 한자는?" : "이 한자의 훈·음은?" }),
+  return el("div", { class: "board-card eng-quiz-card split-card" + (inf ? " infinite-card" : ""), id: inf ? "infiniteCard" : "hanjaQuizCard" }, [
+    el("div", { class: "quiz-top" }, top),
+    el("div", { class: "quiz-body gram-body quiz-cols" }, [
+      el("div", { class: "quiz-main" }, [
+        el("span", { class: "gram-tag", text: mode === "pick" ? "👀 한자 찾기 · 훈·음을 보고 한자 고르기" : "❓ 훈·음 맞추기 · 한자를 보고 훈·음 고르기" }),
+        promptNode,
+        el("div", { class: "gram-q", style: "font-size:16px;text-align:center;", text: mode === "pick" ? "이 훈·음을 가진 한자는?" : "이 한자의 훈·음은?" })
+      ]),
+      el("div", { class: "quiz-side" }, [
       el("div", { class: "gram-choices hj-choices" }, state.hjChoices.map(function (ch, i) {
         let cls = "gram-choice" + (mode === "pick" ? " hj-choice-char" : "");
         if (answered) { if (ch.ok) cls += " ok"; else if (!passed && i === picked) cls += " bad"; }
@@ -4503,6 +4592,7 @@ function renderHanjaQuiz() {
           if (isOk) scheduleHjAutoNext(next);
         } });
       }))
+      ])
     ]),
     answered && ok ? el("div", { class: "gram-exp ok" }, [
       el("span", { class: "gram-exp-title", text: "🎉 정답! " + c.char + " — " + c.label }),
@@ -4516,7 +4606,7 @@ function renderHanjaQuiz() {
     answered
       ? el("div", { class: "action-row" }, [el("button", { class: "btn btn-primary", id: "hjNextBtn", text: "다음 문제 →" + (ok ? " (잠시 후 자동)" : ""), onclick: next })])
       : el("div", { class: "action-row" }, [el("button", { class: "btn btn-secondary", id: "hjPassBtn", text: "모르겠어요 · 패스 →", title: "정답을 알려 주고 넘어가요 (0P)", onclick: pass })])
-  ]));
+  ]);
 }
 function renderHanjaMixed() {   // v3.7.6: 한자 탭 기본 진입 — 한자 카드 · 훈·음 맞추기 · 한자 찾기 Instant Mixed
   if (!state.hjItems.length && hanjaActiveList().length) {
@@ -5913,7 +6003,12 @@ function dailySub(task, st, today) {
   const day = today || todayKey();
   if (task.id === "math") {
     const gt = calcGitanGoal(s, day);
-    if (gt && !gt.complete) return "오늘 목표 " + gt.todayGoal + "쪽 (" + gt.done + "/" + gt.total + "쪽 · 마감 " + gt.dueLabel + ")";
+    if (gt && !gt.complete) {
+      // v3.7.10: 마감 날짜(12/28) 대신 남은 일수로 표시 — calcGitanGoal 의 daysLeft 는 오늘 포함 카운트 (마감일 당일 = 1, 지난 날 = 0 이하)
+      const dLeft = gt.daysLeft;
+      const dueTxt = dLeft > 1 ? (dLeft + "일 남음") : (dLeft === 1 ? "오늘 마감" : (Math.abs(dLeft - 1) + "일 지남"));
+      return "오늘 목표 " + gt.todayGoal + "쪽 (" + gt.done + "/" + gt.total + "쪽 · " + dueTxt + ")";
+    }
     if (gt && gt.complete) return "🎉 " + gt.total + "쪽 완주!";
     return "오늘 몇 쪽 할지 정해 봐요";
   }
@@ -6685,17 +6780,19 @@ function renderMixedCard() {
     el("button", { class: "btn btn-secondary", id: "engPassBtn", text: "패스 →", title: "모르는 단어는 넘어가요 (0P)", onclick: pass })
   ]);
   if (inf) {
-    return el("div", { class: "board-card eng-quiz-card infinite-card", id: "infiniteCard" }, [
-      infTopBar("card"),
+    return el("div", { class: "board-card eng-quiz-card split-card infinite-card", id: "infiniteCard" }, [
+      el("div", { class: "quiz-top" }, [infTopBar("card")]),
       flashBox,
       el("div", { class: "feedback ok", id: "infCardFeedback", text: (state.infAward && state.infAward.reason === "same_card") ? "같은 단어가 이어 나와서 0P · 다음 단어로 넘어가요!" : "1.5초 이상 보고 누르면 🔥 +1P!" }),
       actionRow
     ]);
   }
-  return el("div", { class: "board-card eng-quiz-card" }, [
-    renderMixedTop("card"),
-    el("div", { class: "mix-prog" }, [el("div", { class: "mix-prog-fill", style: "width:" + (progPctAll(st)) + "%" })]),
-    el("div", { class: "row-between" }, [ mixedComboBadge(), el("span", { class: "eg-note", text: "단어 카드는 마스터 안 올라가요" }) ]),
+  return el("div", { class: "board-card eng-quiz-card split-card" }, [
+    el("div", { class: "quiz-top" }, [
+      renderMixedTop("card"),
+      el("div", { class: "mix-prog" }, [el("div", { class: "mix-prog-fill", style: "width:" + (progPctAll(st)) + "%" })]),
+      el("div", { class: "row-between" }, [ mixedComboBadge(), el("span", { class: "eg-note", text: "단어 카드는 마스터 안 올라가요" }) ])
+    ]),
     flashBox,
     el("div", { class: "feedback " + ((doneToday && !allClear) ? "pass" : "ok"), text: allClear ? ((doneToday ? "이미 본 단어도 🔥 보너스 타임엔 OK! " : "") + "1.5초 이상 보고 누르면 보너스 진행 +1") : (doneToday ? "오늘 이미 본 단어예요 · 콤보는 새 단어일 때만 올라가요" : "뜻을 떠올렸다면 알겠어요! 콤보 +1") }),
     actionRow
@@ -6728,14 +6825,92 @@ function renderMixedStage() {
   if (state.mixMode === "gram") return renderGrammar();
   return renderMixedCelebration();
 }
+/* ===== v3.7.10 ⛶ 전체화면 — 홈 화면 앱은 manifest "display":"fullscreen" 으로 바로 전체화면 · 일반 Chrome 탭은 첫 터치에 1회 자동 요청 + 헤더 ⛶ 버튼으로 언제든 수동 토글 ===== */
+function fsActive() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+function enterFullscreen() {
+  try {
+    const elFS = document.documentElement;
+    const fn = elFS.requestFullscreen || elFS.webkitRequestFullscreen;
+    if (!fn) return null;
+    const p = fn.call(elFS, { navigationUI: "hide" });
+    return (p && typeof p.then === "function") ? p : null;
+  } catch (e) { return null; }
+}
+function exitFullscreen() {
+  try {
+    const fn = document.exitFullscreen || document.webkitExitFullscreen;
+    if (!fn) return;
+    const p = fn.call(document);
+    if (p && typeof p.catch === "function") p.catch(function () {});
+  } catch (e) {}
+}
+function syncFsBtn() {
+  const b = document.getElementById("fsToggleBtn");
+  if (!b) return;
+  const on = fsActive();
+  b.classList.toggle("fs-on", on);
+  b.setAttribute("aria-pressed", on ? "true" : "false");
+  b.setAttribute("aria-label", on ? "전체화면 끄기" : "전체화면 켜기");
+  b.title = on ? "⛶ 전체화면 끄기" : "⛶ 전체화면 켜기";
+}
+function toggleFullscreen() {
+  if (fsActive()) { exitFullscreen(); }
+  else { const p = enterFullscreen(); if (p && p.catch) p.catch(function () {}); }
+  setTimeout(syncFsBtn, 150);
+  setTimeout(syncFsBtn, 600);
+}
+let fsAutoTries = 0;
+function tryAutoFullscreenOnFirstGesture() {
+  if (fsActive()) { fsAutoTries = 99; return; }
+  if (fsAutoTries >= 3) return;
+  try { if (window.matchMedia && window.matchMedia("(display-mode: fullscreen)").matches) { fsAutoTries = 99; return; } } catch (e) {}
+  fsAutoTries++;
+  const p = enterFullscreen();
+  if (p && p.then) p.then(function () { fsAutoTries = 99; }).catch(function () {});
+}
+function fsFirstGesture(ev) {
+  const t = ev && ev.target;
+  if (t && t.closest && t.closest("#fsToggleBtn")) { fsAutoTries = 99; return; }   // ⛶ 버튼 첫 터치는 수동 토글에 맡김
+  tryAutoFullscreenOnFirstGesture();
+}
+["pointerup", "touchend", "click"].forEach(function (evt) {
+  document.addEventListener(evt, fsFirstGesture, { once: true, capture: true, passive: true });
+});
+document.addEventListener("fullscreenchange", syncFsBtn);
+document.addEventListener("webkitfullscreenchange", syncFsBtn);
+
 function renderTop() {
   const stTop = readLocalFlags();
   const pts = calcPoints(stTop);
   const unseenMail = unseenMomMessages().length;
   const badgeTop = computeBadges(stTop);   // v3.7.8: 🏆 성배(비밀 도감) 버튼 — 💌 쪽지 아이콘 바로 오른쪽
   const badgeNewN = badgeNewRead().length;   // v3.7.9: 아직 도감에서 안 본 새 배지 → 🏆 흔들림 + NEW 점
+  // v3.7.10: 헤더 메타 — 레벨 축약 배지(Lv.{레벨} · {기존 이모지}{단계}) + 다이아 · 잔액 · 이번 주 N/5일
+  const topXp = calcStudyXp(stTop);
+  const topLv = levelInfo(topXp.xp, stTop);
+  const topDia = calcDiamonds(stTop, todayKey());
+  const topLvShort = "Lv." + topLv.lv + " · " + topLv.emoji + topLv.stage;
   return el("div", { class: "top-bar" }, [
     el("h1", { class: "brand-title", text: "Sean Board" }),
+    el("div", { class: "top-meta", id: "topMeta" }, [
+      el("button", {
+        type: "button", class: "top-lv-badge", id: "topLvBadge",
+        "aria-label": "레벨 " + topLv.lv + " · " + topLv.emoji + " " + topLv.stage + "단계 — 인생 성장 지도 열기",
+        title: topLv.label + " · 눌러서 레벨 자세히 보기",
+        text: topLvShort,
+        onclick: function (ev) { if (ev && ev.stopPropagation) ev.stopPropagation(); openGrowthMap(); }
+      }),
+      el("button", {
+        type: "button", class: "dia-chip top-dia-chip", id: "diaChip",
+        title: "다이아 & 무한쇼핑권 (눌러서 쿠폰 상점 열기)", onclick: openShop
+      }, [
+        el("span", { class: "dia-part dia-held", text: "💎 " + topDia.held + "개" }),
+        el("span", { class: "dia-chip-sep", text: "·" }),
+        el("span", { class: "dia-part dia-bal", text: "잔액 " + fmtWon(topDia.balanceWon) + "원" }),
+        el("span", { class: "dia-chip-sep", text: "·" }),
+        el("span", { class: "dia-part dia-week", text: "이번 주 " + topDia.weekDone + "/" + topDia.weekNeed + "일" })
+      ])
+    ]),
     el("div", { class: "top-actions" }, [
       el("button", {
         class: "icon-btn header-mail-btn" + (unseenMail > 0 ? " shimmer has-dot" : ""),
@@ -6777,6 +6952,15 @@ function renderTop() {
         el("span", { class: "sync-ico", text: "🔄" }),
         el("span", { class: "sync-dot" })
       ]),
+      el("button", {
+        class: "icon-btn fs-btn" + (fsActive() ? " fs-on" : ""),
+        id: "fsToggleBtn",
+        "aria-label": fsActive() ? "전체화면 끄기" : "전체화면 켜기",
+        "aria-pressed": fsActive() ? "true" : "false",
+        title: fsActive() ? "⛶ 전체화면 끄기" : "⛶ 전체화면 켜기",
+        text: "⛶",
+        onclick: function (ev) { if (ev && ev.stopPropagation) ev.stopPropagation(); toggleFullscreen(); }
+      }),
       el("button", {
         class: "icon-btn",
         id: "gearBtn",
@@ -6827,6 +7011,17 @@ function isAllClearToday(stateMap, today) {
   const s = stateMap || {};
   const day = (today && /^\d{4}-\d{2}-\d{2}$/.test(String(today))) ? String(today) : todayKey();
   return todayRemainingPoints(s, day) === 0 && englishRemainingToday(s, day) === 0 && mathRemainingToday(s, day) === 0 && hanjaRemainingToday(s, day) === 0;
+}
+// v3.7.10: 4탭 완료 배너용 — 아직 남은(미완료) 탭 이름들 (isAllClearToday 와 같은 판정 함수 사용)
+function allClearTabsLeft(stateMap, today) {
+  const s = stateMap || {};
+  const day = (today && /^\d{4}-\d{2}-\d{2}$/.test(String(today))) ? String(today) : todayKey();
+  const left = [];
+  if (todayRemainingPoints(s, day) > 0) left.push("오늘");
+  if (englishRemainingToday(s, day) > 0) left.push("영어");
+  if (mathRemainingToday(s, day) > 0) left.push("수학");
+  if (hanjaRemainingToday(s, day) > 0) left.push("한자");
+  return left;
 }
 function bonusProgressKey(today) { return "seanboard_bc_" + today; }
 function bonusProgressToday(today) {
@@ -7466,10 +7661,14 @@ function renderGrammar() {
     render();
   };
   const top = inf ? [infTopBar("gram")] : (mixed ? mixedTopChrome("gram") : [renderProgHeader("← 영어", () => { clearEngAutoTimer(); state.engView = "menu"; render(); })]);
-  return el("div", { class: "board-card eng-quiz-card" + (inf ? " infinite-card" : ""), id: inf ? "infiniteCard" : undefined }, top.concat([
-    el("div", { class: "quiz-body gram-body" }, [
-      el("span", { class: "gram-tag", text: g.tag }),
-      el("div", { class: "gram-q", text: g.q }),
+  return el("div", { class: "board-card eng-quiz-card split-card" + (inf ? " infinite-card" : ""), id: inf ? "infiniteCard" : undefined }, [
+    el("div", { class: "quiz-top" }, top),
+    el("div", { class: "quiz-body gram-body quiz-cols" }, [
+      el("div", { class: "quiz-main" }, [
+        el("span", { class: "gram-tag", text: g.tag }),
+        el("div", { class: "gram-q", text: g.q })
+      ]),
+      el("div", { class: "quiz-side" }, [
       el("div", { class: "gram-choices" }, state.gramChoices.map((c, i) => {
         let cls = "gram-choice";
         if (answered) { if (c.ok) cls += " ok"; else if (!passed && i === picked) cls += " bad"; }
@@ -7497,6 +7696,7 @@ function renderGrammar() {
           }
         });
       }))
+      ])
     ]),
     answered && ok ? el("div", { class: "gram-exp ok" }, [
       el("span", { class: "gram-exp-title" }, ["🎉 정답! " + correctText + " ", speakBtn(correctText)]),
@@ -7510,7 +7710,7 @@ function renderGrammar() {
     answered
       ? el("div", { class: "action-row" }, [el("button", { class: "btn btn-primary", id: "gramNextBtn", text: (mixLike ? "다음 문제 →" : (state.idx + 1 >= state.items.length ? "결과 보기" : "다음 문제 →")) + (ok ? " (잠시 후 자동)" : ""), onclick: next })])
       : el("div", { class: "action-row" }, [el("button", { class: "btn btn-secondary", id: "engPassBtn", text: "모르겠어요 · 패스 →", title: "정답을 알려 주고 넘어가요 (0P)", onclick: pass })])
-  ]));
+  ]);
 }
 
 function renderSpell() {
@@ -7660,13 +7860,17 @@ function renderQuiz() {
     render();
   };
   const top = inf ? [infTopBar("quiz")] : (mixed ? mixedTopChrome("quiz") : [renderProgHeader("← 영어", () => { clearEngAutoTimer(); state.engView = "menu"; render(); })]);
-  return el("div", { class: "board-card eng-quiz-card" + (inf ? " infinite-card" : ""), id: inf ? "infiniteCard" : undefined }, top.concat([
-    el("div", { class: "quiz-body" }, [
-      el("div", { class: "prompt-row" }, [
-        el("div", { class: "prompt-ko", text: w.ko }),
-        speakBtn(w.en)
+  return el("div", { class: "board-card eng-quiz-card split-card" + (inf ? " infinite-card" : ""), id: inf ? "infiniteCard" : undefined }, [
+    el("div", { class: "quiz-top" }, top),
+    el("div", { class: "quiz-body quiz-cols" }, [
+      el("div", { class: "quiz-main" }, [
+        el("div", { class: "prompt-row" }, [
+          el("div", { class: "prompt-ko", text: w.ko }),
+          speakBtn(w.en)
+        ]),
+        el("div", { class: "prompt-sub", text: "알맞은 영어 단어를 골라 주세요" })
       ]),
-      el("div", { class: "prompt-sub", text: "알맞은 영어 단어를 골라 주세요" }),
+      el("div", { class: "quiz-side" }, [
       el("div", { class: "choices-grid" }, state.quizChoices.map(c => {
         let cls = "choice-btn";
         if (ans) { if (c.id === w.id) cls += " ok"; else if (!passed && c.id === state.quizPicked) cls += " bad"; }
@@ -7697,6 +7901,7 @@ function renderQuiz() {
           }
         });
       }))
+      ])
     ]),
     ans ? el("div", { class: "feedback " + (ok ? "ok" : passed ? "pass" : "bad") }, [
       el("span", { text: (ok ? "정답! " : "정답: ") + w.en + (passed ? " (패스 · 0P) " : " ") }),
@@ -7705,7 +7910,7 @@ function renderQuiz() {
     ]) : null,
     ans ? el("div", { class: "action-row" }, [el("button", { class: "btn btn-primary", id: "quizNextBtn", text: (mixLike ? "다음 문제 →" : (state.idx + 1 >= state.items.length ? "결과 보기" : "다음 →")) + (ok ? " (잠시 후 자동)" : ""), onclick: next })])
       : el("div", { class: "action-row" }, [el("button", { class: "btn btn-secondary", id: "engPassBtn", text: "모르겠어요 · 패스 →", title: "정답을 알려 주고 넘어가요 (0P)", onclick: pass })])
-  ]));
+  ]);
 }
 
 function renderSentence() {
@@ -7804,8 +8009,8 @@ function renderCards() {
   const mCnt = emCount(w.id);
   const goal = getMasteryGoal(readLocalFlags());
   const mastered = mCnt >= goal;
-  return el("div", { class: "board-card" }, [
-    renderProgHeader("← 영어", () => { clearEngAutoTimer(); state.engView = "menu"; render(); }),
+  return el("div", { class: "board-card split-card" }, [
+    el("div", { class: "quiz-top" }, [renderProgHeader("← 영어", () => { clearEngAutoTimer(); state.engView = "menu"; render(); })]),
     el("div", { class: "flash-box", role: "button", tabindex: "0", onclick: () => { state.cardFlip = !state.cardFlip; render(); } }, [
       w.tip ? el("span", { class: "badge-note", text: w.tip }) : null,
       mCnt > 0 ? el("span", { class: "master-badge" + (mastered ? " full" : ""), text: (mastered ? "🏅 마스터 " : "마스터 ") + mCnt + "/" + goal }) : null,
@@ -7997,7 +8202,10 @@ function renderDailyList(today) {
       const pct = Math.max(0, Math.min(100, Math.round((gtToday.done / gtToday.total) * 100)));
       textKids.push(el("span", { class: "chk-prog", id: "mathInlineProg" }, [
         el("span", { class: "chk-prog-track" }, [el("span", { class: "chk-prog-fill", style: "width:" + pct + "%" })]),
-        el("span", { class: "chk-prog-label", text: gtToday.done + "/" + gtToday.total + "쪽" })
+        el("span", { class: "chk-prog-label", text: gtToday.done + "/" + gtToday.total + "쪽" }),
+        // v3.7.10: 수학 숙제 체크 항목 바로 옆 인라인 −/+ (아래 gtStep 과 같은 핸들러 · 부모 체크 토글은 stopPropagation 으로 차단)
+        el("button", { type: "button", class: "chk-step-btn", id: "mathInlineMinusBtn", "aria-label": "수학 숙제 1쪽 빼기", title: "1쪽 빼기", text: "−", onclick: function (ev) { ev.stopPropagation(); gtStep(-1); } }),
+        el("button", { type: "button", class: "chk-step-btn", id: "mathInlinePlusBtn", "aria-label": "수학 숙제 1쪽 더하기", title: "1쪽 더하기", text: "+", onclick: function (ev) { ev.stopPropagation(); gtStep(1); } })
       ]));
     }
     // v3.2.1: ⏭ 미루기 · 🎫 면제 · 😴 오늘은 없어요 알약을 과제 카드 안쪽 하단에 먼저 준비
@@ -8226,8 +8434,23 @@ function renderChecklist() {
     showToast("수학 숙제 " + total + "쪽 · " + dueV.slice(5).replace("-", "/") + "까지 → 오늘 목표 " + (g2 ? g2.todayGoal : "?") + "쪽!", "ok");
     render();
   }
+  // v3.2.1: 카테고리 전체가 완료되면 맨 아래 '✅ 완료한 과제 보기 (N)' 접이식으로 이동 (v3.7.10: 인라인 −/+ 중복 판단에도 사용)
+  const allDailyDone = (function () {
+    const idsToday = taskIdsForDay(st, today);
+    if (!idsToday.length) return false;
+    for (let i = 0; i < idsToday.length; i++) {
+      const tid = idsToday[i];
+      if (taskDoneOn(st, tid, today)) continue;
+      const sj = taskSubjOf(tid);
+      if (sj && st["def_" + today + "_" + sj] === "1") continue;
+      return false;
+    }
+    return true;
+  })();
   const gt = calcGitanGoal(st, today);
   const gitanFormMode = !gt || gt.complete || state.gtEdit;
+  // v3.7.10: 과제 목록의 「수학 숙제」 행에 인라인 −/+ 진행바가 보이면 하단 카드에서는 −/+ 를 중복 표시하지 않음
+  const mathInlineSteps = !!(gt && gitanIsMultiDay(gt)) && !allDailyDone && taskIdsForDay(st, today).indexOf("math") >= 0;
   let gitanGoalUI;
   if (gitanFormMode) {
     const editingActive = !!(gt && state.gtEdit && !gt.complete);
@@ -8262,21 +8485,21 @@ function renderChecklist() {
     ]);
   } else {
     const daysTxt = gt.overdue ? "마감 지남!" : (gt.daysLeft + "일 남음");
-    gitanGoalUI = el("div", { class: "gt-wrap" }, [
+    const gtStepBtns = mathInlineSteps ? [] : [
+      el("button", { class: "gt-step-btn", id: "gtMinusBtn", "aria-label": "1쪽 빼기", title: "1쪽 빼기", text: "-", onclick: function (ev) { ev.stopPropagation(); gtStep(-1); } }),
+      el("button", { class: "gt-step-btn", id: "gtPlusBtn", "aria-label": "1쪽 더하기", title: "1쪽 더하기", text: "+", onclick: function (ev) { ev.stopPropagation(); gtStep(1); } })
+    ];
+    // v3.7.10: 하단 수학 숙제 카드 — 중복 헤더·힌트·버튼을 덜어낸 컴팩트 박스 (목표 바꾸기는 여기 유지)
+    gitanGoalUI = el("div", { class: "gt-wrap gt-compact" }, [
       el("div", { class: "gt-status" }, [
         el("span", { class: "gt-line" + (gt.overdue ? " overdue" : ""), text: "총 " + gt.total + "쪽 · " + gt.dueLabel + "까지 · " + daysTxt }),
         el("span", { class: "gt-goal", text: "오늘 목표 " + gt.todayGoal + "쪽!" }),
-        el("span", { class: "gt-progress", text: gt.done + "/" + gt.total + "쪽" })
+        el("span", { class: "gt-progress", text: gt.done + "/" + gt.total + "쪽" }),
+        el("button", { class: "gt-reset-link", id: "gtResetBtn", text: "목표 바꾸기", onclick: function () { state.gtEdit = true; state.gtDuePick = gt.dueDate; render(); } })
       ]),
       el("div", { class: "gt-progress-row", id: "gtProgressRow" }, [
-        el("div", { class: "gt-progress-track" }, [el("div", { class: "gt-progress-fill", style: "width:" + Math.round((gt.done / gt.total) * 100) + "%" })]),
-        el("button", { class: "gt-step-btn", id: "gtMinusBtn", "aria-label": "1쪽 빼기", title: "1쪽 빼기", text: "-", onclick: function (ev) { ev.stopPropagation(); gtStep(-1); } }),
-        el("button", { class: "gt-step-btn", id: "gtPlusBtn", "aria-label": "1쪽 더하기", title: "1쪽 더하기", text: "+", onclick: function (ev) { ev.stopPropagation(); gtStep(1); } })
-      ]),
-      el("div", { class: "gt-foot-row" }, [
-        el("span", { class: "gt-foot-hint", text: "오늘 「수학 숙제」를 체크하면 오늘 목표만큼 저절로 올라가요" }),
-        el("button", { class: "gt-reset-link", id: "gtResetBtn", text: "목표 바꾸기", onclick: function () { state.gtEdit = true; state.gtDuePick = gt.dueDate; render(); } })
-      ])
+        el("div", { class: "gt-progress-track" }, [el("div", { class: "gt-progress-fill", style: "width:" + Math.round((gt.done / gt.total) * 100) + "%" })])
+      ].concat(gtStepBtns))
     ]);
   }
   function secHead(title, countTxt, ok) {
@@ -8334,30 +8557,28 @@ function renderChecklist() {
       el("span", { class: "today-sec-count" + (engPending.length === 0 ? " ok" : ""), id: "engReviewCount", text: engPending.length > 0 ? ("진행 중 " + engPending.length + "개 · " + engDone + "/" + ENG_CHECKS.length + " 완료") : (engDone + "/" + ENG_CHECKS.length + " 완료 ✓") })
     ]);
   })();
-  // v3.2.1: 카테고리 전체가 완료되면 맨 아래 '✅ 완료한 과제 보기 (N)' 접이식으로 이동
-  const allDailyDone = (function () {
-    const idsToday = taskIdsForDay(st, today);
-    if (!idsToday.length) return false;
-    for (let i = 0; i < idsToday.length; i++) {
-      const tid = idsToday[i];
-      if (taskDoneOn(st, tid, today)) continue;
-      const sj = taskSubjOf(tid);
-      if (sj && st["def_" + today + "_" + sj] === "1") continue;
-      return false;
-    }
-    return true;
-  })();
   const allEngReviewDone = ENG_CHECKS.length > 0 && engDone >= ENG_CHECKS.length;
   const mathCatDone = !!(gt && gt.complete);
   const completedCatCount = (allDailyDone ? 1 : 0) + (allEngReviewDone ? 1 : 0) + (mathCatDone ? 1 : 0);
   const dailyBlockNodes = [topRow, todayMaxTxt, renderDailyList(today), renderBonusRow(today)];
-  const engNoteNode = el("div", { class: "eng-note-row", text: "교재 복습 · 마감 " + due.dueLabel + "까지 · 완료할 때마다 +" + engPts + "P" });
+  const engNoteNode = el("div", { class: "eng-note-row", id: "engReviewNote", text: "교재 복습 · 마감 " + due.dueLabel + "까지 · 완료할 때마다 +" + engPts + "P" });
   const engBlockNodes = [engHeader, engNoteNode, engList, engDoneFold].filter(Boolean);
   const nodes = [];
+  // v3.7.10: 4탭 완료 배너 — 핵심 보상은 🎟️ 무료 뽑기권 +1장(주인공) · 🔥 무한 보너스 타임은 작게/옅게 덤으로 표시 (isAllClearToday 조건은 그대로)
   if (!isAllClearToday(st, today)) {
+    const leftTabs = allClearTabsLeft(st, today);
+    const nLeft = leftTabs.length;
+    let hintMain;
+    if (nLeft >= 4) hintMain = "오늘 · 영어 · 수학 · 한자 모두 완료하면 🎟️ 무료 뽑기권 +1장!";
+    else if (nLeft === 3) hintMain = leftTabs.join(" · ") + " 3개 남았어요! 🎟️ 무료 뽑기권 +1장까지 출발!";
+    else if (nLeft === 2) hintMain = leftTabs.join(" · ") + "만 더 하면 🎟️ 무료 뽑기권 +1장!";
+    else if (nLeft === 1) hintMain = "딱 하나! " + leftTabs[0] + "만 남았다, 화이팅! 🎟️ 무료 뽑기권 +1장!";
+    else hintMain = "오늘 · 영어 · 수학 · 한자 모두 완료하면 🎟️ 무료 뽑기권 +1장!";
     nodes.push(el("div", { class: "bonus-hint-row", id: "bonusHintRow" }, [
-      el("div", { class: "bonus-hint", id: "bonusHint", text: "4탭 모두 완료하면 🔥 무한 보너스 타임!" }),
-      el("div", { class: "bonus-hint ticket", id: "ticketBonusHint", text: "🎟️ 4탭 올클리어하면 무료 뽑기권 +1장!" })
+      el("div", { class: "bonus-hint ticket", id: "bonusHint" }, [
+        el("span", { class: "bonus-hint-main", text: hintMain }),
+        el("span", { class: "bonus-hint-extra", text: "🔥 무한 보너스 타임" })
+      ])
     ]));
   } else {
     nodes.push(el("div", { class: "bonus-hint allclear", id: "allClearTicketBanner", text: "✅ 4탭 올클리어! 🎟️ 무료 뽑기권 지급 완료" }));
@@ -8368,39 +8589,9 @@ function renderChecklist() {
   if (!allDailyDone) {
     dailyBlockNodes.forEach(function (n) { nodes.push(n); });
   }
-  if (!gitanFormMode && !mathCatDone) nodes.push(el("div", { class: "gt-wrap", id: "gitanBelowCard" }, gitanSectionNodes));
+  if (!gitanFormMode && !mathCatDone) nodes.push(el("div", { class: "gt-wrap", id: "gitanBelowCard" }, [gitanGoalUI]));
   if (allSkipSt === "used") nodes.push(el("div", { class: "allskip-banner used", text: "🌴 오늘 전체 면제 적용됨! 푹 쉬세요" }));
   else if (allSkipSt === "req") nodes.push(el("div", { class: "allskip-banner", text: "🌴 전체 면제 요청됨 · 엄마 확인 대기" }));
-  // v3.3: 인생 성장 RPG 슬림 XP 바 — 💎 칩 바 바로 위 (탭하면 스포일러 방지 성장 지도)
-  const studyXp = calcStudyXp(st);
-  const lvInfo = levelInfo(studyXp.xp, st);
-  const lvPending = levelPendingChoice(lvInfo.lv, st);
-  const xpBarKids = [
-    el("div", { class: "xp-bar-top" }, [
-      el("span", { class: "xp-bar-label", id: "xpBarLabel", text: lvInfo.label }),
-      el("span", { class: "xp-bar-next", id: "xpBarNext", text: "다음까지 " + lvInfo.toNext + " XP" })
-    ]),
-    el("div", { class: "xp-bar-track" }, [el("div", { class: "xp-bar-fill", style: "width:" + lvInfo.pct + "%" })])
-  ];
-  if (lvPending) {
-    xpBarKids.push(el("button", {
-      class: "xp-bar-pick", id: "xpPickBtn", type: "button",
-      text: lvPending === "daycare" ? "🧸 어린이집 선택하기" : lvPending === "kinder" ? "🎒 유치원 선택하기" : lvPending === "job" ? "💼 직업 선택하기" : "🎓 진학 선택하기",
-      onclick: function (ev) { if (ev && ev.stopPropagation) ev.stopPropagation(); openLevelChoiceModal(lvPending); }
-    }));
-  }
-  nodes.push(el("div", { class: "xp-bar-btn", id: "xpBarBtn", role: "button", tabindex: "0", "aria-label": "인생 성장 지도 열기", onclick: openGrowthMap }, xpBarKids));
-  nodes.push(el("div", { class: "dia-chip-row" }, [
-    el("button", {
-      class: "dia-chip", id: "diaChip", title: "다이아 & 무한쇼핑권 (눌러서 쿠폰 상점 열기)", onclick: openShop
-    }, [
-      el("span", { text: "💎 " + dia.held + "개" }),
-      el("span", { class: "dia-chip-sep", text: "·" }),
-      el("span", { text: "잔액 " + fmtWon(dia.balanceWon) + "원" }),
-      el("span", { class: "dia-chip-sep", text: "·" }),
-      el("span", { text: "이번 주 " + dia.weekDone + "/5일" })
-    ])
-  ]));
   if (negWarn) nodes.push(negWarn);
   if (!allEngReviewDone) {
     nodes.push(el("div", { class: "today-divider" }));
@@ -8433,7 +8624,7 @@ function renderChecklist() {
   if (preloadNode) nodes.push(preloadNode);
   // v3.2: 🌴 오늘 전체 면제는 오늘 탭 맨 아래로 (아플 때·여행 갈 때만!)
   nodes.push(el("div", { style: "display:flex;justify-content:center;margin-top:2px" }, [allSkipBtn]));
-  return el("div", { class: "board-card today-card", id: "todayBoard" }, nodes);
+  return el("div", { class: "board-card today-card" + (!allEngReviewDone ? " today-has-eng" : ""), id: "todayBoard" }, nodes);
 }
 
 /* ----- 연산도전! ----- */
