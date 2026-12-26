@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "title": "도전! 경시 문제",
+  "bonusPts": 5,
+  "schemaNote": "각 항목: { id, active, level, q, answer, choices(선택), explain, hint, priority }",
+  "items": []
+}
