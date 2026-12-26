@@ -7249,7 +7249,7 @@ function showBillArriveModal(amount, monday) {
   const won = fmtWon(n * BILL_UNIT_WON);
   const card = el("div", { class: "att-greet-card bill-arrive-card", role: "dialog", "aria-modal": "true", "aria-label": "월요일 용돈 도착" }, [
     el("div", { class: "att-greet-title", id: "billArriveTitle", text: "월요일 용돈 도착!" }),
-    el("img", { src: "assets/krw-1000-bill.png", class: "bill-ico bill-arrive-ico", alt: "천원 지폐" }),
+    el("img", { src: "assets/krw-1000-bill.png?v=6", class: "bill-ico bill-arrive-ico", alt: "천원 지폐" }),
     el("div", { class: "gift-amt", id: "billArriveAmt", text: "지폐 +" + n + "장 (+" + won + "원)" }),
     el("div", { class: "att-greet-sub", text: "이번 주 용돈이 지폐로 쏙 들어왔어요!" }),
     el("button", { class: "gift-ok", id: "billArriveOkBtn", text: "고마워요!", onclick: function (ev) { ev.stopPropagation(); closeBillArriveModal(); } }),
@@ -7963,7 +7963,7 @@ function renderTop() {
         title: "💸 지폐 " + topBills.available + "장 (" + fmtWon(topBills.available * BILL_UNIT_WON) + "원) · 💎 " + topDia.held + "개 · 이번 주 " + topDia.weekDone + "/" + topDia.weekNeed + "일 (눌러서 쿠폰 상점 열기)", onclick: openShop
       }, [
         el("span", { class: "dia-part bill-held", id: "topBillPart" }, [
-          el("img", { src: "assets/krw-1000-bill.png", class: "bill-ico bill-ico-top", alt: "천원" }),
+          el("img", { src: "assets/krw-1000-bill.png?v=6", class: "bill-ico bill-ico-top", alt: "천원" }),
           el("span", { class: "bill-held-num", id: "topBillNum", text: String(topBills.available) })
         ]),
         el("span", { class: "dia-chip-sep", text: "·" }),
@@ -11760,7 +11760,7 @@ function buildBillShopSection(st, today) {
     if (!can) btn.disabled = "disabled";
     return el("div", { class: "bill-coupon" + (can ? "" : " locked"), "data-bill-coupon": c.id }, [
       el("div", { class: "bill-coupon-top" }, [
-        el("img", { src: "assets/krw-1000-bill.png", class: "bill-ico bill-ico-md", alt: "천원" }),
+        el("img", { src: "assets/krw-1000-bill.png?v=6", class: "bill-ico bill-ico-md", alt: "천원" }),
         el("span", { class: "bill-coupon-cost", text: c.bills + "장" })
       ]),
       el("div", { class: "bill-coupon-name", text: c.name }),
@@ -11780,7 +11780,7 @@ function buildBillShopSection(st, today) {
       b.pending.length ? el("span", { class: "shop-badge req", id: "billShopPendingBadge", text: "요청 " + b.pending.length + "건" }) : null
     ]),
     el("div", { class: "bill-shop-head" }, [
-      el("img", { src: "assets/krw-1000-bill.png", class: "bill-ico", style: "height:44px", alt: "천원" }),
+      el("img", { src: "assets/krw-1000-bill.png?v=6", class: "bill-ico", style: "height:44px", alt: "천원" }),
       el("span", { class: "bill-shop-held", id: "billShopHeld", text: "보유 지폐 " + b.available + "장" }),
       el("span", { class: "bill-shop-won", id: "billShopWon", text: fmtWon(b.available * BILL_UNIT_WON) + "원" })
     ]),

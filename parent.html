@@ -4638,7 +4638,7 @@ function buildBillManageCard(st, today) {
   return el("section", { class: "card", id: "billManage" }, [
     el("h2", { class: "card-title" }, ["💸 지폐 용돈 관리", el("small", { text: "보유 " + b.available + "장 = " + fmtWon(availWon) + "원" })]),
     el("div", { class: "bill-admin-head" }, [
-      el("img", { src: "assets/krw-1000-bill.png", class: "bill-admin-ico", alt: "천원 지폐" }),
+      el("img", { src: "assets/krw-1000-bill.png?v=6", class: "bill-admin-ico", alt: "천원 지폐" }),
       el("div", { class: "bill-admin-main" }, [
         el("span", { class: "bill-admin-num", id: "billAdminHeld", text: "보유 " + b.available + "장 = " + fmtWon(availWon) + "원" }),
         el("span", { class: "bill-admin-won", text: "시작 " + b.start + " + 월요일 " + b.weekly + " + 조정 " + (b.adj >= 0 ? "+" : "") + b.adj + " − 사용 " + b.spent + "" })
