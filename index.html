@@ -2514,16 +2514,18 @@ function pointsLedger(stateMap) {
 
 /* =====================================================================
    [DRAW-START] v3.4 하루 1번 동적 뽑기 기계 (가챠 쿠폰) — index.html · parent.html 공통
-   - v3.7.5 초달콤 (꽝 없음! 최소 +10P · 상품 기본 20%) — DRAW_BASE miss: 0 · DRAW_DEFAULTS.itemPct: 20
+   - v3.8 고정 확률 (보유 포인트 구간과 관계없이 항상 같음 · 3구간 밸런스 없음 · 꽝 없음 0% · 최소 +10P)
+       유튜브 30분(yt30) 5% · 게임하기 30분(game30) 3% · 말랑꾹 10분(cc_mallang) 12%  → 상품 합계 20% 고정
+       +10P 15% · +20P 25% · +30P 40%  → 포인트 합계 80% 고정 (꽝 0%)
+       rich(≥ cfg_draw_rich, 기본 250P) · mid · low 모두 DRAW_BASE 동일 값 사용 (구간별 배율 없음)
+   - 고정 3종(DRAW_FIXED_ITEM_PCT)이 OFF 이거나 가격 0P 라서 풀에 없으면 그 몫은 포인트(pt10·pt20·pt30)로 흡수
+     → yt30 은 5% 를 넘지 않고 game30 은 3% 를 넘지 않음
+   - 그 밖에 추가한 커스텀 쿠폰(고정 목록에 없는 cc_*)은 가중치 1 / (price × price) 비율로
+     cfg_draw_item_pct(기본 20%) 안에서 몫을 받음 (그만큼 포인트에서 빠짐)
+   - 상품 풀: COUPONS 보상(yt30 · game30) + ON 커스텀 쿠폰(cfg_cc_*) 중 price > 0
    - 가격 cfg_draw_price(기본 30P) · 하루 횟수 cfg_draw_max(기본 1) · ON/OFF cfg_draw_on(기본 1)
-   - 뽑기 직전 보유 포인트(balanceBefore) 로 3구간 자동 밸런스:
-       많음(≥ cfg_draw_rich, 기본 250P): 꽝 0% · +10P·+20P·+30P (25:25:36 비율) · 상품 = itemPct × 4/7 (기본 20 → 11.4%)
-       보통(100 ~ rich-1P)             : 꽝 0% · +10P 15% · +20P 25% · +30P 40% · 상품 = cfg_draw_item_pct (기본 20%)
-       적음(< 100P)                    : 꽝 0% · +10P·+20P·+30P (10:20:40 비율) · 상품 = itemPct × 12/7 (기본 20 → 34.3%)
-     rich 상품% = itemPct × 4/7 · low 상품% = itemPct × 12/7 (각 100% 상한) · 비상품 확률은 원래 비율 그대로 (100 − 상품%) 에 스케일
-   - 상품 풀: COUPONS 보상(yt30 · game30) + ON 커스텀 쿠폰(cfg_cc_*) 중 price > 0 · 가중치 = 1 / (price × price)
-     ON 상품이 0개면 상품 몫을 꽝에 흡수 → 항상 합계 100% · 풀이 비면 꽝이 다시 생김(pool.length === 0 fallback)
-   - 스핀 페이스: DRAW_BASE 에 꽝(miss)이 없고 pool.length > 0 이면 '꽝' 면 제외 (아이 혼란 방지)
+   - 스핀 페이스: DRAW_BASE 에 꽝(miss)이 없으면 '꽝' 면 제외 (아이 혼란 방지)
+   - 아이 화면(index.html)에는 확률·티어 표시를 하지 않고, 엄마 화면(parent.html) 설정 카드에서만 보여요
    - 표시 확률(%)은 소수 1자리 최대잔여법 → 합계 정확히 100.0%
    - 기록(Sheets 안전 · ':' 없는 draw_ 값):
        draw_<YYYY-MM-DD>                = "<count>|<code>|<label>"  (예: "1|miss|꽝" · "1|pt20|+20P" · "1|cc_mallang|말랑꾹 10분")
@@ -2533,10 +2535,12 @@ function pointsLedger(stateMap) {
 const DRAW_DEFAULTS = { price: 30, max: 1, rich: 250, itemPct: 20 };
 const DRAW_LOW_CUTOFF = 100;
 const DRAW_BASE = {
-  rich: { miss: 0, pt10: 25, pt20: 25, pt30: 36, item: 14 },
+  rich: { miss: 0, pt10: 15, pt20: 25, pt30: 40, item: 20 },
   mid: { miss: 0, pt10: 15, pt20: 25, pt30: 40, item: 20 },
-  low: { miss: 0, pt10: 10, pt20: 20, pt30: 40, item: 30 }
+  low: { miss: 0, pt10: 15, pt20: 25, pt30: 40, item: 20 }
 };
+// v3.8 고정 상품 확률 (%) — 풀에 있는 상품만 이 값 그대로 적용 · 없으면 그 몫은 포인트로 흡수
+const DRAW_FIXED_ITEM_PCT = { yt30: 5, game30: 3, cc_mallang: 12 };
 const DRAW_PT_AMOUNTS = { pt10: 10, pt20: 20, pt30: 30 };
 const DRAW_TIER_LABELS = { rich: "많음", mid: "보통", low: "적음" };
 const DRAW_PT_FACES = [
@@ -2634,31 +2638,51 @@ function drawRoundPcts(entries) {
   }
   for (let i = 0; i < n; i++) entries[i].pct = units[i] / 10;
 }
+function drawFixedItemPct(id) {
+  const k = String(id === null || id === undefined ? "" : id);
+  const v = Number(DRAW_FIXED_ITEM_PCT[k]);
+  return (isFinite(v) && v > 0) ? Math.min(100, v) : 0;
+}
 function drawProbabilitiesForTier(stateMap, tier, cfgOverride, poolOverride) {
   const s = stateMap || {};
   const cfg = cfgOverride || drawCfg(s);
   const t = (tier === "rich" || tier === "mid" || tier === "low") ? tier : "mid";
-  const base = DRAW_BASE[t];
+  const base = DRAW_BASE.mid;   // v3.8: 고정 확률 — rich/mid/low 모두 같은 값 (구간 밸런스 없음)
   const pool = (poolOverride && typeof poolOverride.length === "number") ? poolOverride : drawPool(s);
-  const nominalItem = drawTierItemPct(t, cfg.itemPct);
+  const extraBudget = Math.max(0, Math.min(100, Number(cfg.itemPct) || 0));
+  let wsum = 0;
+  for (let i = 0; i < pool.length; i++) wsum += pool[i].weight;
+  const itemEntries = [];
+  let fixedSum = 0;
+  let extraSum = 0;
+  for (let i = 0; i < pool.length; i++) {
+    const it = pool[i];
+    const fp = drawFixedItemPct(it.id);
+    let raw = 0;
+    if (fp > 0) {
+      raw = fp;                              // 고정 3종: 풀에 있으면 항상 그 % 그대로 (이월·증폭 없음)
+      fixedSum += raw;
+    } else if (wsum > 0) {
+      raw = extraBudget * it.weight / wsum;  // 그 밖의 커스텀 쿠폰: 가중치 1/price² 비율
+      extraSum += raw;
+    }
+    if (raw > 0) itemEntries.push({ key: "item:" + it.id, type: "item", itemId: it.id, emoji: it.emoji, label: it.name, price: it.price, weight: it.weight, raw: raw });
+  }
+  let itemTotal = fixedSum + extraSum;
+  if (itemTotal > 100) {   // 안전 상한: 상품 합이 100% 를 넘으면 상품끼리 비례 축소
+    const k = 100 / itemTotal;
+    for (let i = 0; i < itemEntries.length; i++) itemEntries[i].raw *= k;
+    itemTotal = 100;
+  }
+  const pointBudget = Math.max(0, 100 - itemTotal);   // 빠진 상품 몫은 전부 포인트로 흡수 (꽝 0 유지)
   const nonSum = base.miss + base.pt10 + base.pt20 + base.pt30;
-  const scale = nonSum > 0 ? (100 - nominalItem) / nonSum : 0;
+  const scale = nonSum > 0 ? pointBudget / nonSum : 0;
   const entries = [
     { key: "miss", type: "miss", emoji: "💨", label: "꽝", raw: base.miss * scale },
     { key: "pt10", type: "pt", emoji: "🍬", label: "+10P", pts: 10, raw: base.pt10 * scale },
     { key: "pt20", type: "pt", emoji: "⭐", label: "+20P", pts: 20, raw: base.pt20 * scale },
     { key: "pt30", type: "pt", emoji: "✨", label: "+30P", pts: 30, raw: base.pt30 * scale }
-  ];
-  let wsum = 0;
-  for (let i = 0; i < pool.length; i++) wsum += pool[i].weight;
-  if (pool.length > 0 && nominalItem > 0 && wsum > 0) {
-    for (let i = 0; i < pool.length; i++) {
-      const it = pool[i];
-      entries.push({ key: "item:" + it.id, type: "item", itemId: it.id, emoji: it.emoji, label: it.name, price: it.price, weight: it.weight, raw: nominalItem * it.weight / wsum });
-    }
-  } else {
-    entries[0].raw += nominalItem;   // ON 상품 0개 → 상품 몫을 꽝에 흡수
-  }
+  ].concat(itemEntries);
   let total = 0;
   for (let i = 0; i < entries.length; i++) total += entries[i].raw;
   for (let i = 0; i < entries.length; i++) entries[i].raw = total > 0 ? entries[i].raw * 100 / total : 0;
@@ -2671,7 +2695,7 @@ function drawProbabilitiesForTier(stateMap, tier, cfgOverride, poolOverride) {
   }
   itemPct = Math.round(itemPct * 10) / 10;
   totalPct = Math.round(totalPct * 10) / 10;
-  return { tier: t, tierLabel: DRAW_TIER_LABELS[t], itemPctNominal: nominalItem, itemPct: itemPct, totalPct: totalPct, entries: entries, pool: pool };
+  return { tier: t, tierLabel: DRAW_TIER_LABELS[t], itemPctNominal: Math.round(itemTotal * 10) / 10, itemPct: itemPct, totalPct: totalPct, entries: entries, pool: pool };
 }
 function drawProbabilities(stateMap, balanceBefore, cfgOverride, poolOverride) {
   const cfg = cfgOverride || drawCfg(stateMap || {});
@@ -2686,7 +2710,7 @@ function drawPctText(p) {
 }
 function drawSpinFaces(stateMap, poolOverride) {
   const pool = (poolOverride && typeof poolOverride.length === "number") ? poolOverride : drawPool(stateMap || {});
-  const anyMiss = DRAW_BASE.rich.miss > 0 || DRAW_BASE.mid.miss > 0 || DRAW_BASE.low.miss > 0 || pool.length === 0;   // v3.7.5: 초달콤(꽝 0%) + 상품 있으면 꽝 면 제외 · 상품 0개면 상품 몫이 꽝이 되니 유지
+  const anyMiss = DRAW_BASE.rich.miss > 0 || DRAW_BASE.mid.miss > 0 || DRAW_BASE.low.miss > 0;   // v3.8: 꽝 0% 고정이면 상품 풀이 비어도 꽝 면 없음 (상품 몫은 포인트로 흡수)
   const faces = DRAW_PT_FACES.map(function (f) { return { emoji: f.emoji, label: f.label }; });
   if (anyMiss) faces.unshift({ emoji: "💨", label: "꽝" });
   pool.forEach(function (it) { faces.push({ emoji: it.emoji, label: it.name }); });
@@ -3292,6 +3316,7 @@ function applyDrawData(data) {
   }
   if (data.ptAmounts && typeof data.ptAmounts === "object") replaceObjectKeys(DRAW_PT_AMOUNTS, data.ptAmounts);
   if (data.tierLabels && typeof data.tierLabels === "object") replaceObjectKeys(DRAW_TIER_LABELS, data.tierLabels);
+  if (data.fixedItemPct && typeof data.fixedItemPct === "object") replaceObjectKeys(DRAW_FIXED_ITEM_PCT, data.fixedItemPct);
   if (Array.isArray(data.ptFaces) && data.ptFaces.length) DRAW_PT_FACES.splice.apply(DRAW_PT_FACES, [0, DRAW_PT_FACES.length].concat(data.ptFaces));
   DRAW_DATA_LOADED = true;
   return true;
@@ -9634,25 +9659,11 @@ function showBoxCelebration(amt) {
 }
 
 /* ----- v3.4 🎰 하루 1번 뽑기 (상점 카드 · 스핀 슬롯 · 결과 공개 팝업) ----- */
-function drawProbTableNode(probs) {
-  // v3.7.5 초달콤: 꽝이 0%면 확률표에서 꽝 줄을 숨겨요 (아이 화면 — 꽝 없음!)
-  const rows = probs.entries.filter(function (e) { return !(e.type === "miss" && !(e.pct > 0)); }).map(function (e) {
-    return el("tr", { class: "draw-prob-row", "data-draw-key": e.key }, [
-      el("td", { text: e.emoji + " " + e.label + (e.type === "item" ? (" (" + e.price + "P 상품)") : "") }),
-      el("td", { text: drawPctText(e.pct) })
-    ]);
-  });
-  rows.push(el("tr", { class: "draw-prob-sum" }, [el("td", { text: "합계" }), el("td", { text: drawPctText(probs.totalPct) })]));
-  return el("table", { class: "draw-prob-table", id: "drawProbTable" }, [
-    el("thead", {}, [el("tr", {}, [el("th", { text: "결과" }), el("th", { text: "확률" })])]),
-    el("tbody", {}, rows)
-  ]);
-}
 function buildShopDrawCard(st, p, today) {
   const cfg = drawCfg(st);
   if (!cfg.on) return null;
   const ds = drawStatusV378(st, today);
-  const probs = drawProbabilities(st, ds.balance);
+  // v3.8: 확률·티어표는 아이 화면에서 숨김 (엄마 화면 parent.html 설정 카드에서만 확인)
   const triesTxt = ds.remaining > 0 ? ("오늘 " + ds.remaining + "/" + ds.max + " 남음") : "오늘 완료 · 내일 다시!";
   let btnTxt = "🎰 뽑기 도전! (" + ds.price + "P)";
   if (ds.remaining <= 0) btnTxt = "오늘 완료 · 내일 다시!";
@@ -9661,11 +9672,6 @@ function buildShopDrawCard(st, p, today) {
   const btnAttrs = { class: "draw-btn", id: "shopDrawBtn", text: btnTxt, onclick: drawStartUI };
   if (!ds.canDraw) btnAttrs.disabled = true;
   const ticketBadge = ds.tickets >= 1 ? el("div", { class: "draw-ticket-badge", id: "shopDrawTicketBadge", text: "🎟️ 무료 뽑기권 " + ds.tickets + "장 보유 · 다음 뽑기 0P!" }) : null;
-  const details = el("details", { class: "draw-details", id: "drawProbDetails" }, [
-    el("summary", { text: "📊 지금 뽑기 확률 보기" }),
-    el("p", { class: "draw-prob-tier", id: "drawProbTier", text: "지금 적용되는 뽑기 확률이에요 (합계 100%)" }),
-    drawProbTableNode(probs)
-  ]);
   return el("div", { class: "draw-card" + (ds.tickets >= 1 ? " has-ticket" : ""), id: "shopDrawCard" }, [
     el("div", { class: "draw-head" }, [
       el("span", { class: "draw-title", text: "🎰 하루 1번 뽑기! (" + ds.price + "P)" }),
@@ -9677,8 +9683,7 @@ function buildShopDrawCard(st, p, today) {
     ]),
     ticketBadge,
     ds.last && ds.last.count > 0 ? el("div", { class: "draw-last", id: "shopDrawLast", text: "오늘 결과: " + drawCodeText(ds.last.code, ds.last.label, st) }) : null,
-    el("button", btnAttrs),
-    details
+    el("button", btnAttrs)
   ]);
 }
 function drawCloseTimers() {
