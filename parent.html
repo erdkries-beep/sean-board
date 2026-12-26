@@ -650,7 +650,7 @@ function parseCpnValue(v) {
   const cost = _intVal(parts[1]);
   const date = parts[2];
   const st = parts[3];
-  if (!id || (st !== "req" && st !== "used" && st !== "cancel")) return null;
+  if (!id || (st !== "req" && st !== "used" && st !== "cancel" && st !== "held")) return null;   // v3.13: held = 뽑기 상품 당첨으로 받은 보유 쿠폰 (아직 사용 전)
   return { id: id, cost: cost, date: date, state: st };
 }
 function cpnList(stateMap) {
@@ -1362,6 +1362,7 @@ function pointsLedger(stateMap) {
     if (k.indexOf("cpn_") === 0) {
       const c = parseCpnValue(v);
       if (!c) return;
+      if (c.state === "held") return;   // v3.13: 보유(미사용) 쿠폰은 사용·요청 내역에 넣지 않아요
       const mk = k.match(/^cpn_(\d+)_/);
       const ts = mk ? parseInt(mk[1], 10) : pointLedgerTs(s, k, dateKeyTs(c.date) + 5);
       let label, kind;
@@ -1662,7 +1663,7 @@ function drawApply(stateMap, day, result, opts) {
   let cpnKey = "";
   if (result.type === "item" && result.itemId) {
     cpnKey = drawNewCpnKey(s, opts);
-    writes[cpnKey] = String(result.itemId) + ":0:" + day + ":req";
+    writes[cpnKey] = String(result.itemId) + ":0:" + day + ":held";   // v3.13: 뽑기 상품 쿠폰은 보유(:held) — 「사용하기」를 눌러야 :req
   }
   writes["draw_" + day] = String(n) + "|" + String(result.code) + "|" + String(result.label).replace(/[|:\r\n]/g, " ").trim().slice(0, 40);
   return { ok: true, count: n, cpnKey: cpnKey, writes: writes, tier: drawTier(calcPoints(s).available, cfg.rich) };
@@ -1761,7 +1762,7 @@ function drawApplyV378(stateMap, day, result, opts) {
   let cpnKey = "";
   if (result.type === "item" && result.itemId) {
     cpnKey = drawNewCpnKey(s, opts);
-    writes[cpnKey] = String(result.itemId) + ":0:" + day + ":req";
+    writes[cpnKey] = String(result.itemId) + ":0:" + day + ":held";   // v3.13: 뽑기 상품 쿠폰은 보유(:held) — 「사용하기」를 눌러야 :req
   }
   writes["draw_" + day] = String(n) + "|" + String(result.code) + "|" + String(result.label).replace(/[|:\r\n]/g, " ").trim().slice(0, 40);
   return { ok: true, count: n, cpnKey: cpnKey, writes: writes, free: free };
@@ -6060,7 +6061,8 @@ function buildManage() {
   // 쿠폰 · 미루기 · 차감 요청 관리
   const allCpns = cpnList(st);
   const pend = allCpns.filter(function (c) { return c.state === "req"; });
-  const hist = allCpns.filter(function (c) { return c.state !== "req"; });
+  const heldCpns = allCpns.filter(function (c) { return c.state === "held"; });   // v3.13: 아이가 뽑기로 보유 중인 쿠폰 — 승인함·처리 내역에 넣지 않아요
+  const hist = allCpns.filter(function (c) { return c.state !== "req" && c.state !== "held"; });
   // v3.10: 💸 지폐 용돈 요청(bill_req_*)도 엄마 승인함(대기 목록 · 대기 건수)에 yt30 · game30 · cc_mallang 과 같은 자리로 함께 올라와요
   const billNow = calcBills(st, today);
   const billPend = billNow.pending.map(function (r) { return Object.assign({ isBill: true }, r); });
@@ -6087,7 +6089,7 @@ function buildManage() {
     ]);
   }
   const couponCard = el("section", { class: "card", id: "couponApproveCard" }, [
-    el("h2", { class: "card-title" }, ["쿠폰 · 미루기 · 차감 관리", el("small", { id: "couponPendingCount", text: "대기 " + pendAll.length + "건" + (billPend.length ? (" · 💸 지폐 " + billPend.length) : "") })]),
+    el("h2", { class: "card-title" }, ["쿠폰 · 미루기 · 차감 관리", el("small", { id: "couponPendingCount", text: "대기 " + pendAll.length + "건" + (billPend.length ? (" · 💸 지폐 " + billPend.length) : "") + (heldCpns.length ? (" · 🎟️ 아이 보유 " + heldCpns.length + "장") : "") })]),
     pendAll.length ? el("div", { class: "row", style: "flex-direction:column;align-items:stretch", id: "couponPendingList" }, pendAll.map(function (c) { return c.isBill ? billReqNode(c) : cpnNode(c, true); }))
       : el("p", { class: "empty", text: "대기 중인 쿠폰 요청이 없어요." }),
     el("p", { class: "muted", text: "사용 완료 = 아이가 요청한 쿠폰 승인 · 취소/환불 = 포인트 복구 (+ 내일로 미루기 취소 시 이월 해제, 자동 차감 취소 시 재차감 안 함). 🌴 오늘 전체 면제는 승인하면 오늘 모든 과제가 면제 처리되고 주간 다이아도 인정돼요!" }),

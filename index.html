@@ -2049,7 +2049,7 @@ function parseCpnValue(v) {
   const cost = _intVal(parts[1]);
   const date = parts[2];
   const st = parts[3];
-  if (!id || (st !== "req" && st !== "used" && st !== "cancel")) return null;
+  if (!id || (st !== "req" && st !== "used" && st !== "cancel" && st !== "held")) return null;   // v3.13: held = 뽑기 상품 당첨으로 받은 보유 쿠폰 (아직 사용 전)
   return { id: id, cost: cost, date: date, state: st };
 }
 function cpnList(stateMap) {
@@ -2761,6 +2761,7 @@ function pointsLedger(stateMap) {
     if (k.indexOf("cpn_") === 0) {
       const c = parseCpnValue(v);
       if (!c) return;
+      if (c.state === "held") return;   // v3.13: 보유(미사용) 쿠폰은 사용·요청 내역에 넣지 않아요
       const mk = k.match(/^cpn_(\d+)_/);
       const ts = mk ? parseInt(mk[1], 10) : pointLedgerTs(s, k, dateKeyTs(c.date) + 5);
       let label, kind;
@@ -3061,7 +3062,7 @@ function drawApply(stateMap, day, result, opts) {
   let cpnKey = "";
   if (result.type === "item" && result.itemId) {
     cpnKey = drawNewCpnKey(s, opts);
-    writes[cpnKey] = String(result.itemId) + ":0:" + day + ":req";
+    writes[cpnKey] = String(result.itemId) + ":0:" + day + ":held";   // v3.13: 뽑기 상품 쿠폰은 보유(:held) — 「사용하기」를 눌러야 :req
   }
   writes["draw_" + day] = String(n) + "|" + String(result.code) + "|" + String(result.label).replace(/[|:\r\n]/g, " ").trim().slice(0, 40);
   return { ok: true, count: n, cpnKey: cpnKey, writes: writes, tier: drawTier(calcPoints(s).available, cfg.rich) };
@@ -3160,7 +3161,7 @@ function drawApplyV378(stateMap, day, result, opts) {
   let cpnKey = "";
   if (result.type === "item" && result.itemId) {
     cpnKey = drawNewCpnKey(s, opts);
-    writes[cpnKey] = String(result.itemId) + ":0:" + day + ":req";
+    writes[cpnKey] = String(result.itemId) + ":0:" + day + ":held";   // v3.13: 뽑기 상품 쿠폰은 보유(:held) — 「사용하기」를 눌러야 :req
   }
   writes["draw_" + day] = String(n) + "|" + String(result.code) + "|" + String(result.label).replace(/[|:\r\n]/g, " ").trim().slice(0, 40);
   return { ok: true, count: n, cpnKey: cpnKey, writes: writes, free: free };
@@ -7067,7 +7068,7 @@ const state = {
   hjCardShownAt: 0, hjComboFlash: "", hjComboFlashSeq: 0,
   infLastHanjaId: "", infHjCardId: "", shopLedgerShown: 30,
   badgeNewHighlight: [],   // v3.7.9: 이번 도감 열람 동안만 .is-new 강조할 배지 ID 목록 (모달 닫으면 비움)
-  drawStarting: false, drawConfirmOpen: false, drawConfirmCancel: null   // v3.13: 뽑기 확인 모달(중복 열기·더블탭 방지 · ESC/배경 취소 콜백)
+  drawStarting: false, drawConfirmOpen: false, drawConfirmCancel: null, appConfirmCancel: null   // v3.13: 인앱 확인 모달 상태 (뽑기 · 쿠폰 사용 등)
 };
 
 // v3.1: 아이 화면은 항상 7권 전체("__all")에서 고르게 출제
@@ -11782,6 +11783,61 @@ function requestBillCoupon(id) {
   syncNow(false);
   openShop();
 }
+function requestUseHeldCoupon(key) {
+  const st = readLocalFlags();
+  const cur = st[key];
+  const c = parseCpnValue(cur);
+  if (!c || c.state !== "held") { showToast("이미 사용했거나 없는 쿠폰이에요", "warn"); openShop(); return; }
+  const today = todayKey();
+  setVal(key, c.id + ":" + c.cost + ":" + today + ":req");   // v3.13: :held → :req · 날짜는 오늘로 갱신 (엄마 확인 대기)
+  playTone("ok");
+  showToast("🎟️ " + couponName(c.id, st) + " 사용을 요청했어요! 엄마 확인을 기다려요", "ok");
+  syncNow(false);
+  openShop();
+}
+// v3.13: 보유 쿠폰 「사용하기」 인앱 확인 모달 (브라우저 confirm 대체 · ESC/배경 = 취소)
+function openUseCouponConfirmModal(c) {
+  if (!c || !c.key || state.appConfirmCancel) return;
+  let settled = false;
+  function settle(ok) {
+    if (settled) return;
+    settled = true;
+    state.appConfirmCancel = null;
+    if (modalOpen) closeModal();
+    if (ok) requestUseHeldCoupon(c.key);
+  }
+  state.appConfirmCancel = function () { settle(false); };
+  const st = readLocalFlags();
+  const name = couponName(c.id, st);
+  const em = couponEmoji(c.id, st);
+  const card = el("div", { class: "modal-card draw-modal draw-confirm-modal", id: "couponUseConfirmModal", role: "dialog", "aria-modal": "true", "aria-labelledby": "couponUseConfirmTitle" }, [
+    el("div", { class: "draw-confirm-emoji", text: em }),
+    el("h2", { class: "draw-reveal-title", id: "couponUseConfirmTitle", text: "🎟️ 쿠폰을 사용할까요?" }),
+    el("p", { class: "draw-confirm-lead", text: "「" + name + "」 쿠폰 1장을 오늘 사용 요청해요" }),
+    el("div", { class: "draw-confirm-info" }, [
+      el("div", { class: "draw-confirm-row" }, [
+        el("span", { class: "draw-confirm-label", text: "🎟️ 쿠폰" }),
+        el("span", { class: "draw-confirm-val", text: em + " " + name })
+      ]),
+      el("div", { class: "draw-confirm-row" }, [
+        el("span", { class: "draw-confirm-label", text: "📅 사용 날짜" }),
+        el("span", { class: "draw-confirm-val", text: todayKey() })
+      ]),
+      el("div", { class: "draw-confirm-row" }, [
+        el("span", { class: "draw-confirm-label", text: "상태" }),
+        el("span", { class: "draw-confirm-val", text: "엄마 확인 대기로 바뀌어요" })
+      ])
+    ]),
+    el("div", { class: "modal-actions draw-confirm-actions" }, [
+      el("button", { class: "btn btn-secondary draw-confirm-btn", id: "couponUseCancelBtn", text: "취소", onclick: function () { settle(false); } }),
+      el("button", { class: "btn btn-primary draw-confirm-btn", id: "couponUseOkBtn", text: "사용하기", onclick: function () { settle(true); } })
+    ])
+  ]);
+  const back = el("div", { class: "modal-backdrop", id: "couponUseConfirmBackdrop" }, [card]);
+  back.addEventListener("click", function (ev) { if (ev.target === back) settle(false); });
+  openModalNode(back);
+  playTone("tap");
+}
 function buildShopModal() {
   const today = todayKey();
   const st = readLocalFlags();
@@ -11874,6 +11930,22 @@ function buildShopModal() {
   const ledger = ledgerAll.slice(0, ledgerShown).map(ledgerRowNode);
   const ledgerMore = Math.max(0, ledgerAll.length - ledgerShown);
   const pendingCpns = cpnList(st).filter(function (c) { return c.state === "req"; });
+  // v3.13: 뽑기에서 받은 보유(:held) 쿠폰 — 사용·요청 내역과 따로, 「사용하기」로 :req 전환
+  const heldCpns = cpnList(st).filter(function (c) { return c.state === "held"; });
+  const heldCard = heldCpns.length ? el("div", { class: "held-coupons", id: "heldCoupons" }, [
+    el("h3", { class: "shop-section-title", text: "🎟️ 보유 쿠폰 " + heldCpns.length + "장" }),
+    el("p", { class: "shop-note", text: "뽑기에서 받은 쿠폰이에요 · 「사용하기」를 누르면 오늘 날짜로 사용 요청되고 엄마 확인을 기다려요!" }),
+    el("div", { class: "shop-list" }, heldCpns.map(function (c) {
+      const em = couponEmoji(c.id, st);
+      return el("div", { class: "shop-row held-coupon-row", "data-held-coupon": c.key }, [
+        el("span", { class: "shop-row-name" }, [
+          em + " " + couponName(c.id, st) + " · 1장 보유",
+          el("small", { class: "shop-row-meta", text: " · " + String(c.date || "").slice(5).replace("-", "/") + " 뽑기 당첨" })
+        ]),
+        el("button", { class: "shop-buy held-use-btn", "data-use-cpn": c.key, text: "사용하기", onclick: (function (cc) { return function () { openUseCouponConfirmModal(cc); }; })(c) })
+      ]);
+    }))
+  ]) : null;
   const pendingNote = pendingCpns.length ? el("div", { class: "shop-row req", id: "shopPendingNote" }, [
     el("span", { class: "shop-row-name" }, [
       "⏳ 엄마 확인 대기 중인 쿠폰 " + pendingCpns.length + "개 · " + pendingCpns.slice(0, 2).map(function (c) { return cpnDisplayName(c, st) + " (" + c.cost + "P)"; }).join(", ") + (pendingCpns.length > 2 ? " 외 " + (pendingCpns.length - 2) + "개" : "")
@@ -11920,6 +11992,7 @@ function buildShopModal() {
     el("div", { class: "shop-box" + (boxOpen ? " opened" : "") + (boxHeld ? " held" : "") }, [
       el("span", { class: "shop-box-txt", text: boxOpen ? ("🎁 오늘 " + doneN + "/" + dayIds.length + " 올클리어! 행운 상자 10~50P 중 +" + boxAmt + "P 자동 지급 완료") : (boxHeld ? ("🎁 오늘 " + doneN + "/" + dayIds.length + " 체크가 풀려서 잠시 회수됨 (고정 금액 " + boxAmt + "P · 다시 다 채우면 복구!)") : ("🎁 오늘 " + doneN + "/" + dayIds.length + " 채우면 자동으로 팡! 열려요 (10~50P)")) })
     ]),
+    heldCard,
     buildBillShopSection(st, today),
     el("h3", { class: "shop-section-title", text: "쿠폰 상점" }),
     buildShopDrawCard(st, p, today),
@@ -11963,6 +12036,11 @@ function closeModal() {
     state.drawConfirmCancel = null;
     state.drawConfirmOpen = false;
     try { cancelFn(); } catch (e) {}
+  }
+  if (typeof state.appConfirmCancel === "function") {
+    const appFn = state.appConfirmCancel;
+    state.appConfirmCancel = null;
+    try { appFn(); } catch (e) {}
   }
 }
 /* ----- v3.3 인생 성장 RPG: 슬림 XP 바 · 스포일러 방지 성장 지도 · 레벨업/진학 팝업 ----- */
