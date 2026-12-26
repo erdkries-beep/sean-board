@@ -480,6 +480,8 @@ html, body {
 .feedback.pass { background: var(--card-soft); color: var(--ink-muted); }
 .master-badge { align-self: center; padding: 2px 10px; border-radius: 999px; background: #FFF3BF; color: #8A5A00; font-size: 11.5px; font-weight: 800; }
 .master-badge.full { background: var(--mint-soft); color: #0B7A5E; }
+/* v3.7.12: 알짜(priority: true) 문제 전용 작은 배지 — priority 가 없으면 렌더되지 않음 */
+.priority-badge { align-self: center; display: inline-block; padding: 1px 8px; border-radius: 999px; background: #FFF3BF; border: 1.5px solid #F0C419; color: #7A5200; font-size: 11px; font-weight: 800; white-space: nowrap; line-height: 1.25; }
 
 
 /* 단어 카드 1장씩 컴팩트 뷰 */
@@ -4508,6 +4510,7 @@ function hanjaCardView(c, inf) {
     el("div", { class: "quiz-top" }, top),
     el("div", { class: "flash-box hj-flash", role: "button", tabindex: "0", id: "hjFlashBox", onclick: function () { state.hjCardFlip = !state.hjCardFlip; render(); } }, [
       el("span", { class: "badge-note", id: "hjCardBadge", text: (c.group || "한자") }),   // v3.7.7: 앞면에는 급수/출처만 (예시 한자어는 발음 스포일러 → 뒷면에만!)
+      priorityBadge(c),
       mCnt > 0 ? el("span", { class: "master-badge" + (mastered ? " full" : ""), text: (mastered ? "🏅 마스터 " : "마스터 ") + mCnt + "/" + goal }) : null,
       el("div", { class: "hj-char", text: c.char }),
       flip ? el("div", { class: "hj-char-flip", id: "hjCardBack" }, [
@@ -4586,6 +4589,7 @@ function renderHanjaQuiz() {
     el("div", { class: "quiz-body gram-body quiz-cols" }, [
       el("div", { class: "quiz-main" }, [
         el("span", { class: "gram-tag", text: mode === "pick" ? "👀 한자 찾기 · 훈·음을 보고 한자 고르기" : "❓ 훈·음 맞추기 · 한자를 보고 훈·음 고르기" }),
+        priorityBadge(c),
         promptNode,
         el("div", { class: "gram-q", style: "font-size:16px;text-align:center;", text: mode === "pick" ? "이 훈·음을 가진 한자는?" : "이 한자의 훈·음은?" })
       ]),
@@ -6422,15 +6426,27 @@ function sortByMasteryAsc(arr) {
   const st = readLocalFlags();
   return (arr || []).slice().sort((a, b) => emCountOf(st, a.id) - emCountOf(st, b.id));
 }
+function isPriorityItem(item) { return !!(item && item.priority === true); }
+function priorityBadge(item) {
+  if (!isPriorityItem(item)) return null;   // priority 가 없거나 false 면 기존과 100% 동일
+  return el("span", { class: "priority-badge", text: "⭐ 알짜" });
+}
+// v3.7.12: 알짜(priority: true) 미마스터 문제를 항상 먼저 출제 — 알짜를 다 마스터하면 나머지 미마스터 → 전부 마스터면 복습
 function pickLowestMasteryPool(arr) {
   const st = readLocalFlags();
   const all = (arr || []).slice();
   const rem = all.filter(x => !emMastered(st, x.id));
-  const base = rem.length ? rem : all;   // 전부 마스터면 전체 풀(복습)
+  let base;
+  if (rem.length) {
+    const pri = rem.filter(x => isPriorityItem(x));
+    base = pri.length ? pri : rem.filter(x => !isPriorityItem(x));
+  } else {
+    base = all;   // 전부 마스터면 전체 풀(복습)
+  }
   if (!base.length) return base;
-  let min = 6;
+  let min = Infinity;
   for (let i = 0; i < base.length; i++) { const c = emCountOf(st, base[i].id); if (c < min) min = c; }
-  return base.filter(x => emCountOf(st, x.id) === min);   // 가장 낮은 em_ 티어만
+  return base.filter(x => emCountOf(st, x.id) === min);   // 그 안에서 가장 낮은 em_ 티어만
 }
 function englishTabPool(kind, stateMap) {
   // kind: "words" | "sentences" | "grammar" — 미마스터 라운드 로빈 → 전부 마스터면 전체 풀(복습) → em_ 낮은 순
@@ -6803,6 +6819,7 @@ function renderMixedCard() {
     if (inf) infNext(); else mixedNext();
   };
   const flashBox = el("div", { class: "mix-flash" + (flipped ? " flipped" : ""), id: "mixCardBox", role: "button", tabindex: "0", onclick: function () { state.mixCardFlip = !state.mixCardFlip; render(); } }, [
+    priorityBadge(w),
     el("span", { class: "master-badge" + (mastered ? " full" : ""), id: "mixCardMaster", text: (mastered ? "🏅 마스터 " : "마스터 ") + mCnt + "/" + goal }),
     el("div", { class: "mix-flash-hint", text: flipped ? "뜻 · 눌러서 단어 보기" : "영어 단어 · 눌러서 뜻 보기" }),
     el("div", { class: "mix-card-word", text: w.en }),
@@ -7702,6 +7719,7 @@ function renderGrammar() {
     el("div", { class: "quiz-body gram-body quiz-cols" }, [
       el("div", { class: "quiz-main" }, [
         el("span", { class: "gram-tag", text: g.tag }),
+        priorityBadge(g),
         el("div", { class: "gram-q", text: g.q })
       ]),
       el("div", { class: "quiz-side" }, [
@@ -7828,6 +7846,7 @@ function renderSpell() {
   return el("div", { class: "board-card eng-quiz-card" + (inf ? " infinite-card" : ""), id: inf ? "infiniteCard" : undefined }, top.concat([
     el("div", { class: "quiz-body" }, [
       w.tip ? el("span", { class: "badge-note", text: w.tip }) : null,
+      priorityBadge(w),
       el("div", { class: "prompt-row" }, [
         el("div", { class: "prompt-ko", text: w.ko }),
         speakBtn(w.en, "🔊 듣기")
@@ -7900,6 +7919,7 @@ function renderQuiz() {
     el("div", { class: "quiz-top" }, top),
     el("div", { class: "quiz-body quiz-cols" }, [
       el("div", { class: "quiz-main" }, [
+        priorityBadge(w),
         el("div", { class: "prompt-row" }, [
           el("div", { class: "prompt-ko", text: w.ko }),
           speakBtn(w.en)
@@ -7979,6 +7999,7 @@ function renderSentence() {
   return el("div", { class: "board-card eng-quiz-card" + (inf ? " infinite-card" : ""), id: inf ? "infiniteCard" : undefined }, top.concat([
     el("div", { class: "quiz-body" }, [
       el("span", { class: "badge-note", text: s.tip }),
+      priorityBadge(s),
       el("div", { class: "prompt-row" }, [
         el("div", { class: "prompt-ko", style: "font-size:24px;", text: s.ko }),
         speakBtn(sentenceTxt, "🔊 듣기")
@@ -8053,6 +8074,7 @@ function renderCards() {
     el("div", { class: "quiz-top" }, [renderProgHeader("← 영어", () => { clearEngAutoTimer(); state.engView = "menu"; render(); })]),
     el("div", { class: "flash-box", role: "button", tabindex: "0", onclick: () => { state.cardFlip = !state.cardFlip; render(); } }, [
       w.tip ? el("span", { class: "badge-note", text: w.tip }) : null,
+      priorityBadge(w),
       el("span", { class: "master-badge" + (mastered ? " full" : ""), id: "cardsMasterBadge", text: (mastered ? "🏅 마스터 " : "마스터 ") + mCnt + "/" + goal }),
       el("div", { class: "flash-main-row" }, [
         el("div", { class: "flash-main", text: state.cardFlip ? w.ko : w.en }),
