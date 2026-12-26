@@ -3002,6 +3002,25 @@ function parseDrawValue(v) {
   const count = _intVal(p[0]);
   return { count: count, code: p.length > 1 ? String(p[1]) : "", label: p.length > 2 ? p.slice(2).join("|") : "", raw: raw };
 }
+// v3.13: 회차별 뽑기 결과 키 draw_res_<YYYY-MM-DD>_<n> = "<code>|<label>" — 여러 번 뽑아도 모든 결과 보존 (draw_<day> 는 마지막 결과 그대로 유지 · 읽기는 이 키들을 합쳐서)
+function drawResultKey(day, n) { return "draw_res_" + String(day) + "_" + String(n); }
+function drawResultListForDay(stateMap, day) {
+  const s = stateMap || {};
+  const rec = parseDrawValue(s["draw_" + day]);
+  const count = rec ? Math.max(0, rec.count) : 0;
+  const out = [];
+  for (let n = 1; n <= count; n++) {
+    const raw = s[drawResultKey(day, n)];
+    if (raw === undefined || raw === null || String(raw) === "") continue;
+    const p = String(raw).split("|");
+    out.push({ n: n, code: p.length > 1 ? String(p[0]) : "", label: p.length > 1 ? p.slice(1).join("|") : String(raw) });
+  }
+  if (!out.length && rec && rec.code) out.push({ n: count, code: rec.code, label: rec.label, legacy: true });   // 예전 기록(회차별 키 없음) → 마지막 결과라도 표시
+  return out;
+}
+function drawResultsSummaryText(stateMap, day) {
+  return drawResultListForDay(stateMap, day).map(function (r) { return r.n + "회: " + drawCodeText(r.code, r.label, stateMap); }).join(" · ");
+}
 function drawCodeText(code, label, stateMap) {
   const c = String(code || "");
   if (c === "miss") return "💨 " + (label || "꽝");
@@ -3065,6 +3084,7 @@ function drawApply(stateMap, day, result, opts) {
     writes[cpnKey] = String(result.itemId) + ":0:" + day + ":held";   // v3.13: 뽑기 상품 쿠폰은 보유(:held) — 「사용하기」를 눌러야 :req
   }
   writes["draw_" + day] = String(n) + "|" + String(result.code) + "|" + String(result.label).replace(/[|:\r\n]/g, " ").trim().slice(0, 40);
+  writes[drawResultKey(day, n)] = String(result.code) + "|" + String(result.label).replace(/[|:\r\n]/g, " ").trim().slice(0, 40);   // v3.13: 회차별 결과 보존
   return { ok: true, count: n, cpnKey: cpnKey, writes: writes, tier: drawTier(calcPoints(s).available, cfg.rich) };
 }
 // 뽑기 1회 전체 실행(순수): 확인/차감/당첨 계산까지 — 실제 저장은 호출한 쪽에서 writes 를 setVal 로 반영
@@ -3164,6 +3184,7 @@ function drawApplyV378(stateMap, day, result, opts) {
     writes[cpnKey] = String(result.itemId) + ":0:" + day + ":held";   // v3.13: 뽑기 상품 쿠폰은 보유(:held) — 「사용하기」를 눌러야 :req
   }
   writes["draw_" + day] = String(n) + "|" + String(result.code) + "|" + String(result.label).replace(/[|:\r\n]/g, " ").trim().slice(0, 40);
+  writes[drawResultKey(day, n)] = String(result.code) + "|" + String(result.label).replace(/[|:\r\n]/g, " ").trim().slice(0, 40);   // v3.13: 회차별 결과 보존
   return { ok: true, count: n, cpnKey: cpnKey, writes: writes, free: free };
 }
 // 뽑기 1회 전체 실행(순수): 티켓 >= 1 → 자동 무료(0P) · 아니면 기존처럼 price 차감
@@ -3433,7 +3454,7 @@ function badgeContext(stateMap) {
       if (emMastered(s, it.id)) hanjaMastered++;
     }
   }
-  // 뽑기 집계 — draw_<날짜> 만 (draw_ft_* 키 제외!) · 누적 횟수 · 상품 당첨 수 · 이득/손해
+  // 뽑기 집계 — draw_<날짜> 만 (draw_ft_* · draw_res_* 는 따로 세지 않고 여기서 합쳐 읽음) · 누적 횟수 · 상품 당첨 수 · 이득/손해
   let drawTotal = 0, drawItemWins = 0, drawGain = 0, drawLoss = 0;
   Object.keys(s).forEach(function (k) {
     if (!/^draw_\d{4}-\d{2}-\d{2}$/.test(k)) return;
@@ -3441,8 +3462,11 @@ function badgeContext(stateMap) {
     const rec = parseDrawValue(s[k]);
     if (!rec || !(rec.count > 0)) return;
     drawTotal += rec.count;
-    const code = String(rec.code || "");
-    if (code && code !== "miss" && !DRAW_PT_AMOUNTS[code]) drawItemWins++;
+    // v3.13: 회차별 결과(draw_res_<day>_<n>) 로 상품 당첨을 모두 세요 — 없으면 예전 draw_<day> 마지막 결과 1회만
+    drawResultListForDay(s, day).forEach(function (rr) {
+      const rc = String(rr.code || "");
+      if (rc && rc !== "miss" && !DRAW_PT_AMOUNTS[rc]) drawItemWins++;
+    });
     const oc = drawDayOutcomes(s, day);
     drawGain += oc.gain;
     drawLoss += oc.loss;
@@ -11109,7 +11133,7 @@ function buildShopDrawCard(st, p, today) {
       el("span", { class: "draw-bal", id: "shopDrawBal", text: "지금 " + ds.balance + "P" })
     ]),
     ticketBadge,
-    ds.last && ds.last.count > 0 ? el("div", { class: "draw-last", id: "shopDrawLast", text: "오늘 결과: " + drawCodeText(ds.last.code, ds.last.label, st) }) : null,
+    drawResultsSummaryText(st, today) ? el("div", { class: "draw-last", id: "shopDrawLast", text: "오늘 결과: " + drawResultsSummaryText(st, today) }) : null,
     el("button", btnAttrs)
   ]);
 }
