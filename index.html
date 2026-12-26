@@ -1223,6 +1223,12 @@ html, body {
 .hj-choice-char { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 30px; text-align: center; }
 /* ===== v3.11 국어·한자 통합 — 국어 문제(같은 선택형 카드에 q/choices/explain) ===== */
 .ko-q { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 22px; line-height: 1.35; color: var(--ink); text-align: center; word-break: keep-all; overflow-wrap: anywhere; padding: 4px 2px; }
+/* v3.13: 국어 지문(예문) 본문은 진하게 · 괄호 뜻 [...] / <...> 은 아래 줄에 연한 회색으로 1pt 작게 */
+.ko-q.has-gloss { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.ko-q-main { font-weight: 700; color: var(--ink); }
+.ko-q-gloss { color: #64748b; font-size: calc(100% - 1.33px); font-weight: 500; line-height: 1.5; padding: 2px 10px; border-radius: 10px; background: rgba(100, 116, 139, 0.08); }
+.gram-exp-text.has-gloss .gram-exp-text-main { font-weight: 700; }
+.gram-exp-text.has-gloss .gram-exp-text-gloss { color: #64748b; font-size: calc(100% - 1.33px); font-weight: 500; }
 .ko-choice { font-size: 16px; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; }
 .ko-choices { gap: 6px; }
 #hanjaMenuCard > .btn { flex: 0 0 auto; }
@@ -4910,6 +4916,53 @@ function koreanMixedChrome() {
     ])
   ];
 }
+/* ----- v3.13: 국어 지문/예문과 괄호 뜻([...] · <...>) 서식 구분 -----
+   · 본문(지문/예문)은 진하고 굵게 · 괄호 뜻은 아래 줄에 [뜻: ...] (괄호 유지 · 연한 회색 #64748b · 본문보다 1pt 작게 · font-weight 500)
+   · 괄호가 없으면 본문만 그대로 · 모든 텍스트는 textContent 로 출력 (HTML 이스케이프 불필요) */
+function parseKoreanGlossParts(text) {
+  const s = String(text === null || text === undefined ? "" : text);
+  const out = [];
+  const re = /\[([^\[\]]+)\]|<([^<>]+)>/g;
+  let last = 0, m;
+  while ((m = re.exec(s)) !== null) {
+    if (m.index > last) out.push({ type: "main", text: s.slice(last, m.index) });
+    const raw = m[0];
+    const inner = String(m[1] !== undefined ? m[1] : (m[2] !== undefined ? m[2] : "")).trim();
+    out.push({ type: "gloss", open: raw.charAt(0), close: raw.charAt(raw.length - 1), inner: inner });
+    last = m.index + raw.length;
+  }
+  if (last < s.length) out.push({ type: "main", text: s.slice(last) });
+  return out;
+}
+function koreanGlossLabel(part) {
+  let inner = String(part && part.inner !== undefined ? part.inner : "").trim();
+  inner = inner.replace(/^뜻\s*[:：]\s*/, "");
+  return String((part && part.open) || "[") + "뜻: " + inner + String((part && part.close) || "]");
+}
+function buildKoreanQuestionNode(q) {
+  const parts = parseKoreanGlossParts(q);
+  const hasGloss = parts.some(function (p) { return p.type === "gloss"; });
+  if (!hasGloss) return el("div", { class: "ko-q", id: "koQuestion" }, [el("div", { class: "ko-q-main", text: String(q === null || q === undefined ? "" : q) })]);
+  const kids = [];
+  const mainTxt = parts.filter(function (p) { return p.type === "main"; }).map(function (p) { return p.text; }).join(" ").replace(/\s+/g, " ").trim();
+  if (mainTxt) kids.push(el("div", { class: "ko-q-main", text: mainTxt }));
+  parts.forEach(function (p) {
+    if (p.type === "gloss") kids.push(el("div", { class: "ko-q-gloss", text: koreanGlossLabel(p) }));
+  });
+  return el("div", { class: "ko-q has-gloss", id: "koQuestion" }, kids);
+}
+function koreanRichTextNode(tag, cls, text) {
+  const s = String(text === null || text === undefined ? "" : text);
+  const parts = parseKoreanGlossParts(s);
+  const hasGloss = parts.some(function (p) { return p.type === "gloss"; });
+  if (!hasGloss) return el(tag, { class: cls, text: s });
+  const kids = [];
+  parts.forEach(function (p) {
+    if (p.type === "main") { if (p.text) kids.push(el("span", { class: cls + "-main", text: p.text })); }
+    else kids.push(el("span", { class: cls + "-gloss", text: koreanGlossLabel(p) }));
+  });
+  return el(tag, { class: cls + " has-gloss" }, kids);
+}
 function renderKoreanQuiz() {
   const c = state.hjKo;
   if (!c) return el("div", { class: "board-card" });
@@ -4935,7 +4988,7 @@ function renderKoreanQuiz() {
       el("div", { class: "quiz-main" }, [
         el("span", { class: "gram-tag", text: "📖 국어 · 알맞은 답 고르기" }),
         priorityBadge(c),
-        el("div", { class: "ko-q", id: "koQuestion", text: c.q }),
+        buildKoreanQuestionNode(c.q),
         el("div", { class: "gram-q", style: "font-size:15px;text-align:center;", text: "정답을 골라요" })
       ]),
       el("div", { class: "quiz-side" }, [
@@ -4958,12 +5011,12 @@ function renderKoreanQuiz() {
     ]),
     answered && ok ? el("div", { class: "gram-exp ok" }, [
       el("span", { class: "gram-exp-title", text: "🎉 정답!" }),
-      c.explain ? el("span", { class: "gram-exp-text", text: c.explain }) : null,
+      c.explain ? koreanRichTextNode("span", "gram-exp-text", c.explain) : null,
       hjAwardNote(state.hjAward)
     ]) : null,
     answered && !ok ? el("div", { class: "gram-exp " + (passed ? "pass" : "wrong") }, [
       el("span", { class: "gram-exp-title", text: passed ? ("💡 정답은 「" + correctText + "」 (패스 · 0P)") : "💡 괜찮아요! 정답을 확인해요" }),
-      el("span", { class: "gram-exp-text", text: "정답: " + correctText + (c.explain ? (" · " + c.explain) : "") })
+      koreanRichTextNode("span", "gram-exp-text", "정답: " + correctText + (c.explain ? (" · " + c.explain) : ""))
     ]) : null,
     answered
       ? el("div", { class: "action-row" }, [el("button", { class: "btn btn-primary", id: "koNextBtn", text: "다음 문제 →" + (ok ? " (잠시 후 자동)" : ""), onclick: next })])
