@@ -1649,7 +1649,7 @@ button.bonus-chip { cursor: pointer; min-height: 32px; }
   /* v3.8.1: 선택형 퀴즈(.quiz-cols) 2컬럼 — 보기 + 패스/다음 버튼을 한 덩어리로 왼쪽 문제와 같은 가로 중앙선에 세로 가운데 정렬
      (위 1fr 스페이서 · 보기 · 피드백 · 버튼 · 아래 1fr 스페이서 → 보기/버튼이 위·아래로 갈라지지 않고 나란히 가운데 · 왼쪽 문제도 같은 중앙선) */
   .split-card:has(> .quiz-cols) { grid-template-rows: auto minmax(0, 1fr) auto auto auto minmax(0, 1fr); }
-  .split-card:has(> .quiz-cols) > .quiz-cols > .quiz-main { grid-row: 2 / span 4; }
+  .split-card:has(> .quiz-cols) > .quiz-cols > .quiz-main { grid-row: 2 / span 5; }
   .split-card:has(> .quiz-cols) > .quiz-cols > .quiz-side { grid-row: 3; align-self: center; justify-content: center; }
   .split-card:has(> .quiz-cols) > .feedback,
   .split-card:has(> .quiz-cols) > .gram-exp { grid-row: 4; }
