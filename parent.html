@@ -252,6 +252,19 @@ input:focus { border-color: var(--blue-btn); background: var(--card); }
 .draw-prob-table th:first-child, .draw-prob-table td:first-child { width: 37%; }
 .draw-prob-table th { font-size: 10.5px; color: #6B4B00; }
 .draw-prob-table .draw-prob-sum td { color: #0B7A5E; font-weight: 800; }
+/* ===== v3.12 🎯 일일 학습 목표 (고정 / 자동) 카드 · 면제 가격 행 ===== */
+.goal-sec { border: 2px solid var(--line); border-radius: 14px; padding: 8px 9px; background: var(--card-soft); display: flex; flex-direction: column; gap: 6px; }
+.goal-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.goal-sec-title { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 13.5px; color: var(--ink); }
+.goal-mode-row { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.goal-mode-btn { min-height: 34px; border: 2px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink-muted); font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 12.5px; cursor: pointer; }
+.goal-mode-btn.active { background: var(--mint); border-color: var(--mint-edge); color: #FFFFFF; box-shadow: 0 2px 0 var(--mint-edge); }
+.goal-inputs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.goal-preview { padding: 6px 8px; border-radius: 10px; background: #FFF9DB; border: 1.5px solid #E0A800; font-size: 11.5px; font-weight: 800; color: #5A4300; line-height: 1.35; word-break: keep-all; }
+.skip-price-row { padding: 7px 9px; border-radius: 12px; background: var(--card-soft); border: 2px solid var(--line); display: flex; flex-direction: column; gap: 5px; }
+.skip-price-head { display: flex; flex-direction: column; gap: 1px; }
+.skip-price-name { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 13px; color: var(--ink); }
+.skip-price-auto { font-size: 10.5px; font-weight: 700; color: var(--ink-muted); line-height: 1.35; }
 /* ===== v3.7.9 📱 패드 가로모드 2컬럼 반응형 (900px 이상 + landscape 전용 · 폰/세로 <= 899px 100% 무변경 · JS DOM 재배치 0) ===== */
 @media (min-width: 900px) and (orientation: landscape) {
   .wrap { max-width: 1120px; }
@@ -334,21 +347,71 @@ function todayLabel() {
 const COUPONS = [
   { id: "yt30", name: "유튜브 30분", price: 80, emoji: "📺" },
   { id: "game30", name: "게임하기 30분", price: 100, emoji: "🎮" },
-  { id: "hanja_skip", name: "오늘 한자 면제", price: 60, emoji: "✏️" },
-  { id: "epic_skip", name: "오늘 에픽 1권 면제", price: 60, emoji: "📚" },
-  { id: "eng_skip", name: "오늘 윤선생 면제", price: 200, emoji: "🔤" },
+  { id: "hanja_skip", name: "오늘 한자 면제", price: 35, emoji: "✏️" },
+  { id: "epic_skip", name: "오늘 에픽 1권 면제", price: 35, emoji: "📚" },
+  { id: "eng_skip", name: "오늘 윤선생 면제", price: 175, emoji: "🔤" },
+  { id: "guk_skip", name: "오늘 국어 면제", price: 70, emoji: "📗" },
+  { id: "math_skip", name: "오늘 수학 면제", price: 70, emoji: "🔢" },
   { id: "all_skip", name: "오늘 전체 면제 (여행·아플 때)", price: 50, emoji: "🌴" }
 ];
 // v3.2: 샵 .shop-grid 에 보이는 보상 쿠폰(면제·미루기는 오늘 탭 과제 옆 알약으로 이동)
 const SHOP_REWARD_IDS = ["yt30", "game30"];
-// v3.2 2배 추천 밸런스: 한자·에픽 30/60P · 윤선생 100/200P (저장된 cpnp_* 값은 절대 덮지 않음 — 부모 페이지에서 추천 배지·1탭 적용)
-const BALANCE_V32 = { cpnp_hanja_skip: "60", cpnp_epic_skip: "60", cpnp_eng_skip: "200" };
-function v32BalanceDiff(stateMap) {
+// v3.12: 면제 = 완료 × 7 · 미루기 = 완료 × 3 (한자 · 에픽 · 윤선생 · 국어 · 수학 전부 같은 기준!)
+//   · 예전 v3.2 추천값(cpnp_hanja_skip=60 · cpnp_epic_skip=60 · cpnp_eng_skip=200)은 자동 시드 기본값이었어요.
+//     그래서 cpnp_* 가 그 옛 기본값과 같으면 무시하고 새 자동값(완료×7)을 쓰고, 엄마가 직접 바꿔 저장해 옛 기본값과 다른 값만 유지해요.
+//   · 새 직접 저장 키는 cfg_cprice_<skipId>(면제) · cfg_dprice_<skipId>(미루기) — 저장된 값은 절대 자동으로 덮지 않아요.
+const LEGACY_CPNP_DEFAULTS = { hanja_skip: 60, epic_skip: 60, eng_skip: 200 };
+const SKIP_PRICE_DEFS = [
+  { subj: "hanja", skipId: "hanja_skip", taskId: "hanja", name: "한자", emoji: "✏️" },
+  { subj: "epic", skipId: "epic_skip", taskId: "epic1", name: "에픽", emoji: "📚" },
+  { subj: "eng", skipId: "eng_skip", taskId: "eng", name: "윤선생", emoji: "🔤" },
+  { subj: "guk", skipId: "guk_skip", taskId: "guk", name: "국어", emoji: "📗" },
+  { subj: "math", skipId: "math_skip", taskId: "math", name: "수학", emoji: "🔢" }
+];
+const EXEMPT_MULT = 7;
+const DEFER_MULT = 3;
+function skipPriceDef(skipId) {
+  for (let i = 0; i < SKIP_PRICE_DEFS.length; i++) if (SKIP_PRICE_DEFS[i].skipId === skipId) return SKIP_PRICE_DEFS[i];
+  return null;
+}
+function skipIdOfSubj(subj) {
+  const v = String(subj === null || subj === undefined ? "" : subj);
+  if (skipPriceDef(v)) return v;
+  if (skipPriceDef(v + "_skip")) return v + "_skip";
+  return v;
+}
+function skipCompletionPts(stateMap, skipId) {
+  const def = skipPriceDef(skipId);
+  if (!def) return 0;
+  return routinePtsFor(stateMap || {}, def.taskId);
+}
+function skipDefaultExempt(stateMap, skipId) { return skipCompletionPts(stateMap, skipId) * EXEMPT_MULT; }
+function skipDefaultDefer(stateMap, skipId) { return skipCompletionPts(stateMap, skipId) * DEFER_MULT; }
+function skipExemptOverride(stateMap, skipId) {
+  const s = stateMap || {};
+  const own = _nonNegIntOrNull(s["cfg_cprice_" + skipId]);
+  if (own !== null && own > 0) return own;
+  const leg = _nonNegIntOrNull(s["cpnp_" + skipId]);
+  if (leg !== null && leg > 0 && leg !== LEGACY_CPNP_DEFAULTS[skipId]) return leg;   // 예전에 엄마가 직접 바꿔 저장한 값만 유지
+  return null;
+}
+function skipDeferOverride(stateMap, skipId) {
+  const s = stateMap || {};
+  const own = _nonNegIntOrNull(s["cfg_dprice_" + skipId]);
+  if (own !== null && own > 0) return own;
+  return null;
+}
+function skipRecommendedDiff(stateMap) {
   const s = stateMap || {};
   const out = [];
-  Object.keys(BALANCE_V32).forEach(function (k) {
-    const cur = s[k];
-    if (cur !== undefined && cur !== null && String(cur) !== "" && String(cur) !== BALANCE_V32[k]) out.push({ key: k, current: String(cur), recommended: BALANCE_V32[k] });
+  SKIP_PRICE_DEFS.forEach(function (d) {
+    const exOv = skipExemptOverride(s, d.skipId);
+    const dfOv = skipDeferOverride(s, d.skipId);
+    const exRec = skipDefaultExempt(s, d.skipId);
+    const dfRec = skipDefaultDefer(s, d.skipId);
+    if ((exOv !== null && exOv !== exRec) || (dfOv !== null && dfOv !== dfRec)) {
+      out.push({ skipId: d.skipId, name: d.name, exemptCur: exOv !== null ? exOv : exRec, exemptRec: exRec, deferCur: dfOv !== null ? dfOv : dfRec, deferRec: dfRec });
+    }
   });
   return out;
 }
@@ -374,7 +437,7 @@ const ROUTINE_IDS = ["epic1", "epic2", "epic3", "hanja", "guk", "math", "eng"];
 // ×5 스케일 확정 기본값 (한자·에픽 5P, 윤선생 25P, 국어·수학 10P) — parent.html 밸런스 설정에서 언제든 수정
 const ROUTINE_DEFAULTS = { epic1: 5, epic2: 5, epic3: 5, hanja: 5, guk: 10, math: 10, eng: 25 };
 // ⚠️ seedScaleDefaults 는 '값이 없는 키만' 채웁니다 — 이미 저장된 값(예: 엄마가 바꾼 cfg_e_cap=50)은 절대 덮지 않습니다.
-const SCALE_DEFAULTS = { cfg_r_epic1: "5", cfg_r_epic2: "5", cfg_r_epic3: "5", cfg_r_hanja: "5", cfg_r_guk: "10", cfg_r_math: "10", cfg_r_eng: "25", cfg_e_quiz: "1", cfg_e_spell: "2", cfg_e_sent: "2", cfg_e_gram: "2", cfg_eng_chk: "1", cfg_m_cap: "30", cfg_wp_pts: "5", cfg_wp_max: "4", cfg_e_cap: "30", cfg_hj_cap: "10", cfg_em_goal: "1", cfg_att: "10", cfg_neg_dia_step: "500", cfg_book_max: "5", cfg_comic_max: "1", cfg_love: "5", cfg_love_max: "2", cfg_dad: "5", cfg_dad_max: "2", cpnp_yt30: "80", cpnp_game30: "100", cpnp_hanja_skip: "60", cpnp_epic_skip: "60", cpnp_eng_skip: "200", cpnp_all_skip: "50", cfg_cc_mallang: "on|🍡|말랑꾹 10분|25|0|1|0" };
+const SCALE_DEFAULTS = { cfg_r_epic1: "5", cfg_r_epic2: "5", cfg_r_epic3: "5", cfg_r_hanja: "5", cfg_r_guk: "10", cfg_r_math: "10", cfg_r_eng: "25", cfg_e_quiz: "1", cfg_e_spell: "2", cfg_e_sent: "2", cfg_e_gram: "2", cfg_eng_chk: "1", cfg_m_cap: "30", cfg_wp_pts: "5", cfg_wp_max: "4", cfg_e_cap: "15", cfg_hj_cap: "10", cfg_e_cap_min: "10", cfg_e_cap_max: "20", cfg_hj_cap_min: "5", cfg_hj_cap_max: "15", cfg_goal_mode_eng: "fixed", cfg_goal_mode_hj: "fixed", cfg_em_goal: "1", cfg_att: "10", cfg_neg_dia_step: "500", cfg_book_max: "5", cfg_comic_max: "1", cfg_love: "5", cfg_love_max: "2", cfg_dad: "5", cfg_dad_max: "2", cpnp_yt30: "80", cpnp_game30: "100", cpnp_all_skip: "50", cfg_cc_mallang: "on|🍡|말랑꾹 10분|25|0|1|0" };
 function routineDefPts(taskId) {
   return Object.prototype.hasOwnProperty.call(ROUTINE_DEFAULTS, taskId) ? ROUTINE_DEFAULTS[taskId] : 10;
 }
@@ -400,6 +463,7 @@ function carryRoutinePts(stateMap, subj) {
   }
   if (subj === "hanja") return routinePtsFor(s, "hanja");
   if (subj === "eng") return routinePtsFor(s, "eng");
+  if (subj === "guk" || subj === "math") return routinePtsFor(s, subj);
   return routinePts(s);
 }
 function dailyTaskPts(stateMap, task) {
@@ -744,7 +808,7 @@ function couponDailyLimit(id, stateMap) {
     return cc ? cc.limit : 0;
   }
   if (sid === "epic_skip") return (typeof getEpicCount === "function") ? getEpicCount(s) : 2;
-  if (sid === "hanja_skip" || sid === "eng_skip") return 1;
+  if (sid === "hanja_skip" || sid === "eng_skip" || sid === "guk_skip" || sid === "math_skip") return 1;
   if (sid === "all_skip") return 1;
   return 0;
 }
@@ -784,7 +848,7 @@ function game30Gate(stateMap, day) {
   const g = couponGate(stateMap, "game30", day);
   return { unlocked: g.unlocked, activeTotal: g.activeTotal, actualDone: g.actualDone, need: g.need, allSkipped: g.allSkipped, limit: g.limit, pct: g.pct, allowConsec: g.allowConsec, reason: g.reason, used: g.used, allClear: g.allClear };
 }
-// --- 에픽 1권씩 면제 (epic_skip: 하루 epicCount회 · 1권 기본 30P · 1권 미루기 = 면제값 1/2 = 15P) ---
+// --- 에픽 1권씩 면제 (epic_skip: 하루 epicCount회 · v3.12 면제 = 완료 × 7 = 35P · 미루기 = 완료 × 3 = 15P) ---
 function epicSkipCountOn(s, day) {
   let n = 0;
   cpnList(s || {}).forEach(function (c) {
@@ -815,7 +879,7 @@ function isTaskSkipped(s, taskId, day) {
   const st = s || {};
   if (typeof allSkipStateOn === "function" && allSkipStateOn(st, day) === "used") return true;
   if (taskId === "epic1" || taskId === "epic2" || taskId === "epic3") return epicSlotSkipped(st, taskId, day);
-  const skipId = taskId === "hanja" ? "hanja_skip" : taskId === "eng" ? "eng_skip" : "";
+  const skipId = taskId === "hanja" ? "hanja_skip" : taskId === "eng" ? "eng_skip" : taskId === "guk" ? "guk_skip" : taskId === "math" ? "math_skip" : "";
   if (!skipId) return false;
   return couponUsedCountOn(st, skipId, day) > 0;
 }
@@ -833,6 +897,8 @@ function dailyCompletedCount(s, day) {
 }
 function subjName(subj) {
   for (let i = 0; i < SUBJECTS.length; i++) if (SUBJECTS[i].subj === subj) return SUBJECTS[i].name;
+  if (subj === "guk") return "국어";
+  if (subj === "math") return "수학";
   return subj;
 }
 function couponPrice(stateMap, id) {
@@ -841,6 +907,11 @@ function couponPrice(stateMap, id) {
     const cc = customCouponById(stateMap || {}, sid.slice(3));
     return cc ? cc.price : 0;
   }
+  if (skipPriceDef(sid)) {
+    // v3.12: 면제 = 완료 × 7 (직접 저장한 cfg_cprice_ / 예전 사용자 지정 cpnp_ 가 있으면 그 값 유지)
+    const ov = skipExemptOverride(stateMap, sid);
+    return ov !== null ? ov : skipDefaultExempt(stateMap, sid);
+  }
   const raw = stateMap ? stateMap["cpnp_" + sid] : undefined;
   const has = raw !== undefined && raw !== null && String(raw) !== "";
   const v = _intVal(raw);
@@ -848,11 +919,16 @@ function couponPrice(stateMap, id) {
   return v > 0 ? v : couponBase(sid);
 }
 function deferralCost(stateMap, subOrSkipId) {
-  const skipId = (subOrSkipId === "hanja" || subOrSkipId === "epic" || subOrSkipId === "eng") ? (subOrSkipId + "_skip") : subOrSkipId;
+  const skipId = skipIdOfSubj(subOrSkipId);
+  if (skipPriceDef(skipId)) {
+    // v3.12: 미루기 = 완료 × 3 (직접 저장한 cfg_dprice_ 가 있으면 그 값 유지)
+    const ov = skipDeferOverride(stateMap, skipId);
+    return ov !== null ? ov : skipDefaultDefer(stateMap, skipId);
+  }
   return Math.round(couponPrice(stateMap, skipId) / 2);
 }
 // 지금 이 과목을 내일로 미룰 때 드는 포인트
-// v3.2: 에픽은 '과목 자체를 미루기' — 남은 책이 1권이든 2권이든 평일 1회 체험가 deferralCost(epic_skip) (기본 60/2=30P) · 다 읽거나 면제되면 0P
+// v3.12: 에픽은 '과목 자체를 미루기' — 남은 책이 1권이든 2권이든 평일 1회 deferralCost(epic_skip) (완료×3) · 다 읽거나 면제되면 0P
 function deferCostNow(stateMap, subj, day) {
   const s = stateMap || {};
   if (subj === "epic") {
@@ -861,8 +937,7 @@ function deferCostNow(stateMap, subj, day) {
     for (let i = 0; i < ids.length; i++) if (!taskDoneOn(s, ids[i], day)) remaining++;
     return remaining > 0 ? deferralCost(s, "epic_skip") : 0;
   }
-  const skipId = subj === "hanja" ? "hanja_skip" : subj === "eng" ? "eng_skip" : subj;
-  return deferralCost(s, skipId);
+  return deferralCost(s, subj);
 }
 function parsePadjValue(v) {
   const parts = String(v === null || v === undefined ? "" : v).split(":");
@@ -927,8 +1002,44 @@ function mathPointsForLevel(level, stateMap) {
 }
 // 일일 포인트 상한 (0으로 두면 그날 적립 0P)
 function mathDailyCap(stateMap) { return cfgNum(stateMap, "cfg_m_cap", 30); }
-function englishDailyCap(stateMap) { return cfgNum(stateMap, "cfg_e_cap", 30); }
-function hanjaDailyCap(stateMap) { return cfgNum(stateMap, "cfg_hj_cap", 10); }
+// v3.12: 🎯 일일 학습 목표 (고정 / 자동(유동)) — cfg_goal_mode_eng · cfg_goal_mode_hj
+//   고정: cfg_e_cap(기본 15P) · cfg_hj_cap(기본 10P)
+//   자동: cfg_*_cap_min ~ cfg_*_cap_max 범위에서 '미마스터 남은 수'에 따라 최소/중간(반올림)/최대로 자동 조절
+//     · 영어 = 알짜(priority:true) 미마스터 수: >=15 최대 · 5~14 중간 · <5 최소
+//     · 국어·한자 = 한자 활성 미마스터 + 국어 활성 미마스터: >=10 최대 · 4~9 중간 · <4 최소
+function goalModeOf(stateMap, app) {
+  const raw = stateMap ? stateMap["cfg_goal_mode_" + app] : "";
+  return String(raw === null || raw === undefined ? "" : raw) === "auto" ? "auto" : "fixed";
+}
+function goalBounds(stateMap, app) {
+  const s = stateMap || {};
+  const isEng = app === "eng";
+  let lo = cfgNum(s, isEng ? "cfg_e_cap_min" : "cfg_hj_cap_min", isEng ? 10 : 5);
+  let hi = cfgNum(s, isEng ? "cfg_e_cap_max" : "cfg_hj_cap_max", isEng ? 20 : 15);
+  if (lo > hi) { const t = lo; lo = hi; hi = t; }
+  return { min: lo, max: hi };
+}
+function autoGoalCount(stateMap, app) {
+  const s = stateMap || {};
+  if (app === "eng") return (typeof englishPriorityUnmasteredCount === "function") ? englishPriorityUnmasteredCount(s) : 0;
+  return (typeof hjPoolUnmasteredCount === "function") ? hjPoolUnmasteredCount(s) : 0;
+}
+function autoGoalCap(stateMap, app) {
+  const b = goalBounds(stateMap, app);
+  const n = autoGoalCount(stateMap, app);
+  const hiAt = app === "eng" ? 15 : 10;
+  const midAt = app === "eng" ? 5 : 4;
+  if (n >= hiAt) return b.max;
+  if (n >= midAt) return Math.round((b.min + b.max) / 2);
+  return b.min;
+}
+function goalEffectiveCap(stateMap, app) {
+  const s = stateMap || {};
+  if (goalModeOf(s, app) === "auto") return autoGoalCap(s, app);
+  return app === "eng" ? cfgNum(s, "cfg_e_cap", 15) : cfgNum(s, "cfg_hj_cap", 10);
+}
+function englishDailyCap(stateMap) { return goalEffectiveCap(stateMap, "eng"); }
+function hanjaDailyCap(stateMap) { return goalEffectiveCap(stateMap, "hj"); }
 // v3.2 문장제 도전! — cfg_wp_pts(문제당, 기본 5P) × cfg_wp_max(하루 문제 수, 기본 4) = 하루 20P
 // wgp_<YYYY-MM-DD> = 오늘 누적 포인트(상한 wordProblemDailyCap) · wgc_<YYYY-MM-DD> = "s<푼수>c<맞힘>" (Sheets 안전 · mgc_ 와 같은 파서)
 function wordProblemPts(stateMap) { return cfgNum(stateMap, "cfg_wp_pts", 5); }
@@ -1032,6 +1143,11 @@ function canRollBox(stateMap, dateKey) {
     const need = rec.carry[subj] || 0;
     if (need > 0 && _intVal(s["cd_" + dateKey + "_" + subj]) < need) return false;
   }
+  const extraSubjs = ["guk", "math"];   // v3.12: 국어·수학은 '내일로 미루기'를 쓴 경우에만 이월
+  for (let j = 0; j < extraSubjs.length; j++) {
+    const need2 = rec.carry[extraSubjs[j]] || 0;
+    if (need2 > 0 && _intVal(s["cd_" + dateKey + "_" + extraSubjs[j]]) < need2) return false;
+  }
   return true;
 }
 function reconcileRollover(stateMap, today, maxDays) {
@@ -1046,7 +1162,7 @@ function reconcileRollover(stateMap, today, maxDays) {
   const limit = maxDays || 14;
   const used = days.length > limit ? days.slice(days.length - limit) : days;
   const writes = {};
-  const carry = { hanja: 0, epic: 0, eng: 0 };
+  const carry = { hanja: 0, epic: 0, eng: 0, guk: 0, math: 0 };
   const detail = [];
   SUBJECTS.forEach(function (sub) {
     let c = 0;
@@ -1114,7 +1230,7 @@ function reconcileRollover(stateMap, today, maxDays) {
       let chargedNow = false;
       if (unpaid > 0 && !exempt && !canceledDefer && !manual && !charged && !canceled) {
         const unit = deferralCost(s, sub.skipId);
-        const cost = unit;   // v3.2: 에픽도 과목 자체를 미루는 평탄(flat) 요금 — 남은 권수와 상관없이 1회 deferralCost(epic_skip) (기본 30P)
+        const cost = unit;   // v3.12: 에픽도 과목 자체를 미루는 평탄(flat) 요금 — 남은 권수와 상관없이 1회 deferralCost(epic_skip) (완료 × 3 = 15P)
         writes[adKey] = String(unpaid);
         writes[autoKey] = "auto_" + sub.subj + ":" + cost + ":" + day + ":used";
         chargedNow = true;
@@ -1126,6 +1242,22 @@ function reconcileRollover(stateMap, today, maxDays) {
       });
     }
     carry[sub.subj] = c;
+  });
+  // v3.12: 국어·수학 — '내일로 미루기(def_)'를 쓴 날만 다음 날 1개 이월 (자동 차감·자동 이월 없음 → 기존 기록 100% 그대로)
+  ["guk", "math"].forEach(function (subj) {
+    let c = 0;
+    for (let i = 0; i < used.length; i++) {
+      const day = used[i];
+      const scheduled = (typeof taskScheduledOn === "function") ? taskScheduledOn(s, subj, day) : true;
+      if (!scheduled) continue;
+      const manual = s["def_" + day + "_" + subj] === "1";
+      if (!manual && c === 0) continue;
+      if (manual && subjectDeferCanceledOn(s, { subj: subj }, day)) continue;
+      const cd = _intVal(s["cd_" + day + "_" + subj]);
+      const doneToday = taskDoneOn(s, subj, day) ? 1 : 0;
+      c = Math.max(0, 1 + c - (doneToday + cd));
+    }
+    carry[subj] = c;
   });
   return { writes: writes, carry: carry, detail: detail, days: used };
 }
@@ -1885,7 +2017,7 @@ function badgeContext(stateMap) {
     }
   } else {
     Object.keys(s).forEach(function (k) {
-      if (k.indexOf("em_") !== 0 || k.indexOf("em_hj_") === 0) return;
+      if (k.indexOf("em_") !== 0 || k.indexOf("em_hj_") === 0 || k.indexOf("em_ko_") === 0) return;
       if (emCountOf(s, k.slice(3)) >= goal) engMastered++;
     });
   }
@@ -2585,6 +2717,25 @@ function bookProgress(stateMap, bookId) {
     total: w.length + s.length + g.length
   };
 }
+// v3.12: 🎯 자동(유동) 영어 목표 — 알짜(priority:true) 미마스터 문제 수 (예전 책 300+개는 안 세서 상한이 최대로 고정되지 않아요)
+function englishPriorityUnmasteredCount(stateMap) {
+  const st = stateMap || {};
+  const seen = {};
+  let n = 0;
+  for (let i = 0; i < BOOKS.length; i++) {
+    const b = BOOKS[i];
+    const lists = [b.words || [], b.sentences || [], b.grammar || []];
+    for (let k = 0; k < lists.length; k++) {
+      for (let j = 0; j < lists[k].length; j++) {
+        const it = lists[k][j];
+        if (!it || !it.id || seen[it.id]) continue;
+        seen[it.id] = 1;
+        if (it.priority === true && !emMastered(st, it.id)) n++;
+      }
+    }
+  }
+  return n;
+}
 // 문법 퀴즈 포인트 (기본 2P)
 function grammarQuizPts(stateMap) { return cfgNum(stateMap, "cfg_e_gram", 2); }
 // 스펠링 블록 보기 글자 (지정이 없으면 단어에 없는 글자 3개를 자동으로)
@@ -2873,6 +3024,44 @@ function hanjaMasteryProgress(stateMap) {
   const list = hanjaActiveList();
   const done = hanjaMasteredCount(stateMap);
   return { done: done, total: list.length, allMastered: list.length > 0 && done >= list.length };
+}
+function hanjaUnmasteredCount(stateMap) {
+  const list = hanjaActiveList();
+  const st = stateMap || {};
+  let n = 0;
+  for (let i = 0; i < list.length; i++) if (!emMastered(st, list[i].id)) n++;
+  return n;
+}
+// v3.12: 국어 문제도 영어·한자와 똑같이 em_ko_<id> 마스터 추적 (cfg_em_goal 공통 기준)
+function koreanMasteredCount(stateMap) {
+  const list = koreanActiveList();
+  const st = stateMap || {};
+  let n = 0;
+  for (let i = 0; i < list.length; i++) if (emMastered(st, list[i].id)) n++;
+  return n;
+}
+function koreanMasteryProgress(stateMap) {
+  const list = koreanActiveList();
+  const done = koreanMasteredCount(stateMap);
+  return { done: done, total: list.length, allMastered: list.length > 0 && done >= list.length };
+}
+function koreanUnmasteredCount(stateMap) {
+  const list = koreanActiveList();
+  const st = stateMap || {};
+  let n = 0;
+  for (let i = 0; i < list.length; i++) if (!emMastered(st, list[i].id)) n++;
+  return n;
+}
+function koreanPriorityUnmasteredCount(stateMap) {
+  const list = koreanActiveList();
+  const st = stateMap || {};
+  let n = 0;
+  for (let i = 0; i < list.length; i++) if (list[i].priority === true && !emMastered(st, list[i].id)) n++;
+  return n;
+}
+// 🎯 자동(유동) 국어·한자 목표용 미마스터 수 = 한자 활성 미마스터 + 국어 활성 미마스터
+function hjPoolUnmasteredCount(stateMap) {
+  return hanjaUnmasteredCount(stateMap) + koreanUnmasteredCount(stateMap);
 }
 function hanjaPointsToday(stateMap, today) {
   const s = stateMap || {};
@@ -4493,16 +4682,18 @@ function saveGtGoalFromParent() {
   render();
   showToast("수학 숙제 " + total + "쪽 · " + due.slice(5).replace("-", "/") + "까지 → 오늘 목표 " + (g2 ? g2.todayGoal : "?") + "쪽!", "ok");
 }
-// v3.2: 추천 밸런스 1탭 적용 — 저장된 cpnp_* 중 추천과 다른 값만 바꿈 (자동으로 덮어쓰지는 않음)
-function applyV32Balance() {
-  const st = readLocalFlags();
-  const diff = v32BalanceDiff(st);
-  setVal("cpnp_hanja_skip", BALANCE_V32.cpnp_hanja_skip);
-  setVal("cpnp_epic_skip", BALANCE_V32.cpnp_epic_skip);
-  setVal("cpnp_eng_skip", BALANCE_V32.cpnp_eng_skip);
+// v3.12: 완료 × 7 / × 3 추천 밸런스 1탭 적용 — 직접 저장한 override(cfg_cprice_ · cfg_dprice_ · 예전 cpnp_)를 지워 자동값(완료×7 / 완료×3)으로 되돌려요
+function applySkipRecommended() {
+  let n = 0;
+  SKIP_PRICE_DEFS.forEach(function (d) {
+    ["cfg_cprice_", "cfg_dprice_", "cpnp_"].forEach(function (pre) {
+      const k = pre + d.skipId;
+      if (lsGet(k) !== null) { setVal(k, null); n++; }
+    });
+  });
   syncNow(false);
   render();
-  showToast(diff.length ? "v3.2 추천 밸런스 적용 완료 (한자·에픽 30/60P · 윤선생 100/200P)" : "이미 v3.2 추천 밸런스예요", diff.length ? "ok" : "warn");
+  showToast(n ? "완료 × 7 / × 3 추천 밸런스로 맞췄어요" : "이미 완료 × 7 / × 3 추천 밸런스예요", n ? "ok" : "warn");
 }
 function saveEngDue(dateStr) {
   const v = normalizeDateStr(dateStr);
@@ -4547,7 +4738,36 @@ function adjustPoints(sign) {
 }
 function savePrices() {
   let n = 0;
+  const st0 = readLocalFlags();
+  // v3.12: 한자·에픽·윤선생·국어·수학 — 면제(완료×7) · 미루기(완료×3) 를 각각 직접 저장/자동 복귀
+  //   · 자동값과 같은 값을 저장하면 override 키를 지워 자동 계산을 계속 따라가요 (직접 바꾼 값만 cfg_cprice_ · cfg_dprice_ 에 남김)
+  SKIP_PRICE_DEFS.forEach(function (d) {
+    const autoEx = skipDefaultExempt(st0, d.skipId);
+    const autoDf = skipDefaultDefer(st0, d.skipId);
+    const exInp = document.getElementById("price_" + d.skipId);
+    if (exInp) {
+      let v = parseInt(exInp.value, 10);
+      if (isFinite(v) && v >= 1) {
+        v = Math.min(99999, v);
+        const key = "cfg_cprice_" + d.skipId;
+        if (v === autoEx) { if (lsGet(key) !== null) { setVal(key, null); n++; } }
+        else if (lsGet(key) !== String(v)) { setVal(key, String(v)); n++; }
+      }
+    }
+    const dfInp = document.getElementById("dprice_" + d.skipId);
+    if (dfInp) {
+      let v = parseInt(dfInp.value, 10);
+      if (isFinite(v) && v >= 1) {
+        v = Math.min(99999, v);
+        const key = "cfg_dprice_" + d.skipId;
+        if (v === autoDf) { if (lsGet(key) !== null) { setVal(key, null); n++; } }
+        else if (lsGet(key) !== String(v)) { setVal(key, String(v)); n++; }
+      }
+    }
+  });
+  // 보상 쿠폰(yt30 · game30) · 전체 면제(all_skip)는 예전처럼 cpnp_<id> 에 저장
   COUPONS.forEach(function (c) {
+    if (skipPriceDef(c.id)) return;
     const inp = document.getElementById("price_" + c.id);
     if (!inp) return;
     let v = parseInt(inp.value, 10);
@@ -4556,8 +4776,72 @@ function savePrices() {
     v = Math.min(99999, v);
     if (lsGet("cpnp_" + c.id) !== String(v)) { setVal("cpnp_" + c.id, String(v)); n++; }
   });
+  syncNow(false);
   showToast(n ? "쿠폰 가격을 저장했어요" : "바뀐 가격이 없어요", n ? "ok" : "warn");
   render();
+}
+/* ----- v3.12: 🎯 일일 학습 목표 (고정 / 자동) — 모드 토글 · 저장 · 실시간 미리보기 ----- */
+function setGoalMode(app, mode) {
+  const key = app === "eng" ? "cfg_goal_mode_eng" : "cfg_goal_mode_hj";
+  const val = (mode === "auto") ? "auto" : "fixed";
+  setVal(key, val);
+  syncNow(false);
+  render();
+  showToast((app === "eng" ? "영어" : "국어·한자") + " 일일 목표: " + (val === "auto" ? "자동(유동)" : "고정") + "으로 바꿨어요", "ok");
+}
+function _goalInputVal(id, def) {
+  const e = document.getElementById(id);
+  if (!e) return def;
+  const v = parseInt(e.value, 10);
+  return (isFinite(v) && v >= 0) ? Math.min(99999, v) : def;
+}
+function saveGoalSettings() {
+  const st = readLocalFlags();
+  let n = 0;
+  const pairs = [
+    ["cfg_e_cap", "goalECap", 15],
+    ["cfg_e_cap_min", "goalECapMin", 10],
+    ["cfg_e_cap_max", "goalECapMax", 20],
+    ["cfg_hj_cap", "goalHjCap", 10],
+    ["cfg_hj_cap_min", "goalHjCapMin", 5],
+    ["cfg_hj_cap_max", "goalHjCapMax", 15]
+  ];
+  pairs.forEach(function (p) {
+    const e = document.getElementById(p[1]);
+    if (!e) return;
+    let v = parseInt(e.value, 10);
+    if (!isFinite(v) || v < 0) return;
+    v = Math.min(99999, v);
+    if ((lsGet(p[0]) === null ? String(p[2]) : lsGet(p[0])) !== String(v)) { setVal(p[0], String(v)); n++; }
+  });
+  syncNow(false);
+  showToast(n ? "🎯 일일 학습 목표를 저장했어요" : "바뀐 목표가 없어요", n ? "ok" : "warn");
+  render();
+}
+function updateGoalPreviewLive() {
+  const st = readLocalFlags();
+  // 영어
+  const engAutoBtn = document.getElementById("goalModeEngAuto");
+  const engAuto = !!(engAutoBtn && engAutoBtn.classList && engAutoBtn.classList.contains("active"));
+  const eCap = _goalInputVal("goalECap", cfgNum(st, "cfg_e_cap", 15));
+  let eMin = _goalInputVal("goalECapMin", 10), eMax = _goalInputVal("goalECapMax", 20);
+  if (eMin > eMax) { const t = eMin; eMin = eMax; eMax = t; }
+  const eN = englishPriorityUnmasteredCount(st);
+  const eEff = engAuto ? (eN >= 15 ? eMax : (eN >= 5 ? Math.round((eMin + eMax) / 2) : eMin)) : eCap;
+  const eEl = document.getElementById("goalEngPreview");
+  if (eEl) eEl.textContent = "오늘 영어 적용: " + eEff + "P (" + (engAuto ? ("알짜 미마스터 " + eN + "개 남음 · 자동 " + eMin + "~" + eMax + "P") : ("고정 · 알짜 미마스터 " + eN + "개 남음")) + ")";
+  // 국어·한자
+  const hjAutoBtn = document.getElementById("goalModeHjAuto");
+  const hjAuto = !!(hjAutoBtn && hjAutoBtn.classList && hjAutoBtn.classList.contains("active"));
+  const hCap = _goalInputVal("goalHjCap", cfgNum(st, "cfg_hj_cap", 10));
+  let hMin = _goalInputVal("goalHjCapMin", 5), hMax = _goalInputVal("goalHjCapMax", 15);
+  if (hMin > hMax) { const t = hMin; hMin = hMax; hMax = t; }
+  const hN = hjPoolUnmasteredCount(st);
+  const hEff = hjAuto ? (hN >= 10 ? hMax : (hN >= 4 ? Math.round((hMin + hMax) / 2) : hMin)) : hCap;
+  const kp = koreanMasteryProgress(st);
+  const hp = hanjaMasteryProgress(st);
+  const hEl = document.getElementById("goalHjPreview");
+  if (hEl) hEl.textContent = "오늘 국어·한자 적용: " + hEff + "P (" + (hjAuto ? ("미마스터 " + hN + "개 남음 · ") : ("고정 · 미마스터 " + hN + "개 남음 · ")) + "국어 " + kp.done + "/" + kp.total + " · 한자 " + hp.done + "/" + hp.total + (hjAuto ? (" · 자동 " + hMin + "~" + hMax + "P") : "") + ")";
 }
 /* ----- v3.2.1: 🎁 쿠폰 규칙 · 커스텀 쿠폰 관리 (cfg_crule_* · cfg_cc_*) ----- */
 function saveCouponRule(id) {
@@ -4843,7 +5127,7 @@ function saveBalanceSettings() {
     cfg_r_epic1: 5, cfg_r_epic2: 5, cfg_r_epic3: 5, cfg_r_hanja: 5, cfg_r_guk: 10, cfg_r_math: 10, cfg_r_eng: 25,
     cfg_e_quiz: 1, cfg_e_spell: 2, cfg_e_sent: 2, cfg_e_gram: 2, cfg_eng_chk: 1,
     cfg_book: 20, cfg_book_max: 5, cfg_comic: 5, cfg_comic_max: 1, cfg_love: 5, cfg_love_max: 2, cfg_dad: 5, cfg_dad_max: 2,
-    cfg_m_easy: 1, cfg_m_mid: 2, cfg_m_hard: 3, cfg_m_cap: 30, cfg_wp_pts: 5, cfg_wp_max: 4, cfg_e_cap: 30, cfg_hj_cap: 10,
+    cfg_m_easy: 1, cfg_m_mid: 2, cfg_m_hard: 3, cfg_m_cap: 30, cfg_wp_pts: 5, cfg_wp_max: 4,
     cfg_att: 10, cfg_neg_dia_step: 500
   };
   let n = 0;
@@ -5071,18 +5355,48 @@ function deleteCustomTask(id) {
 
 /* ----- 렌더링 ----- */
 // v3.7.7: 맨 위 3줄 요약 미니 대시보드 — 스크롤 없이 영어 리뷰 · 한자 · 수학 숙제 한눈에
+/* ----- v3.12: 도전! 경시 문제 데이터 (data/math_olympiad.json) — 엄마 최상단 요약의 경시문제 개수 표시용 ----- */
+const DATA_OLYMPIAD_URL = "./data/math_olympiad.json";
+const DATA_OLYMPIAD_CACHE = "sean_cache_olympiad_v1";
+let OLYMPIAD_ITEMS = [];
+let OLYMPIAD_LOADED = false;
+function applyOlympiadData(obj) {
+  if (!obj || !Array.isArray(obj.items)) return false;
+  OLYMPIAD_ITEMS = obj.items.filter(function (x) { return x && x.id; });
+  OLYMPIAD_LOADED = true;
+  return true;
+}
+function loadOlympiadData(cb) {
+  const cached = dataCacheRead(DATA_OLYMPIAD_CACHE);
+  if (cached) applyOlympiadData(cached);
+  dataFetchJson(DATA_OLYMPIAD_URL + "?v=" + Date.now()).then(function (obj) {
+    const ok = applyOlympiadData(obj);
+    if (ok) dataCacheWrite(DATA_OLYMPIAD_CACHE, obj);
+    if (typeof cb === "function") cb();
+  }).catch(function () { if (typeof cb === "function") cb(); });
+}
+function olympiadActiveCount() {
+  let n = 0;
+  for (let i = 0; i < OLYMPIAD_ITEMS.length; i++) if (OLYMPIAD_ITEMS[i].active !== false) n++;
+  return n;
+}
+// v3.12: 맨 위 3줄 요약 미니 대시보드 — 📖 영어(오늘 N/목표P + 리뷰) · 📖 국어·한자(마스터 + 오늘 N/목표P) · 🔢 수학(숙제 진도 + 경시문제)
 function buildParentQuickSummary() {
   const st = readLocalFlags();
   const today = todayKey();
   const sp = engReviewDisplaySplit(st, today);
-  const dueE = engReviewEarliestDue(st);
-  const dueLbl = (dueE && /^\d{4}-\d{2}-\d{2}$/.test(dueE)) ? ("~" + Number(dueE.slice(5, 7)) + "/" + Number(dueE.slice(8, 10))) : "";
-  const engTxt = sp.pending.length > 0 ? ("진행 중 " + sp.pending.length + "개" + (dueLbl ? " (" + dueLbl + "까지)" : "")) : "✅ 완료!";
+  const engPts = Math.max(0, _intVal(st["egp_" + today]));
+  const engCap = englishDailyCap(st);
+  const engTxt = "오늘 " + engPts + "/" + engCap + "P · " + (sp.pending.length > 0 ? ("리뷰 대기 " + sp.pending.length + "건") : "리뷰 완료 ✓");
   const hj = hanjaMasteryProgress(st);
+  const ko = koreanMasteryProgress(st);
   const hjPts = hanjaPointsToday(st, today);
   const hjCap = hanjaDailyCap(st);
+  const koHanjaTxt = "한자 " + hj.done + "/" + hj.total + " · 국어 " + ko.done + "/" + ko.total + " · 오늘 " + hjPts + "/" + hjCap + "P";
   const gt = calcGitanGoal(st, today);
-  const mathTxt = gt ? (gt.complete ? (gt.done + "/" + gt.total + "쪽 · ✅ 완주!") : (gt.done + "/" + gt.total + "쪽 · ~" + gt.dueLabel + "까지")) : "목표 없음";
+  const mathTxt = gt ? (gt.complete ? (gt.done + "/" + gt.total + "쪽 · ✅ 완주!") : (gt.done + "/" + gt.total + "쪽 · ~" + gt.dueLabel + "까지")) : "숙제 목표 없음";
+  const olyN = olympiadActiveCount();
+  const olyTxt = olyN > 0 ? ("경시문제 " + olyN + "개") : "경시 준비중";
   const row = function (id, label, txt, ok) {
     return el("div", { class: "quick-row" + (ok ? " ok" : ""), id: id }, [
       el("span", { class: "quick-label", text: label }),
@@ -5090,9 +5404,9 @@ function buildParentQuickSummary() {
     ]);
   };
   return el("section", { class: "card quick-summary", id: "parentQuickSummary" }, [
-    row("quickEngReview", "📖 영어 리뷰", engTxt, sp.pending.length === 0),
-    row("quickHanja", "🈶 한자", "마스터 " + hj.done + "/" + hj.total + " · 오늘 " + hjPts + "/" + hjCap + "P", hj.allMastered),
-    row("quickMath", "🔢 수학 숙제", mathTxt, !!(gt && gt.complete))
+    row("quickEng", "📖 영어", engTxt, engPts >= engCap && sp.pending.length === 0),
+    row("quickKoHanja", "📖 국어·한자", koHanjaTxt, hj.allMastered && ko.allMastered),
+    row("quickMath", "🔢 수학", mathTxt + " · " + olyTxt, !!(gt && gt.complete))
   ]);
 }
 function renderHeader() {
@@ -5637,7 +5951,7 @@ function buildManage() {
     el("h2", { class: "card-title" }, ["🎓 영어 마스터 (단어·문장·문법 전부)", el("small", { text: "기준 " + emGoal + "회 · 제외 " + emMasteredList.length + "개" })]),
     emGroups.length ? el("div", { style: "display:flex;flex-direction:column;gap:8px" }, emGroups)
       : el("p", { class: "empty", text: "아직 기록된 영어 항목이 없어요. 퀴즈를 맞히면 여기에 책별로 쌓여요." }),
-    el("p", { class: "muted", text: "지금 마스터 기준: " + emGoal + "회 — 영어·한자 공통 (⚡ 빠른 복습 = 1회 · 🔍 꼼꼼 모드 = 3회 — 위 📚 이번 주 영어 책 카드에서 바꿔요). 진행 중: " + (emProgressList.length ? emProgressList.slice(0, 12).map(function (x) { return x.id + " " + x.n + "/" + emGoal; }).join(" · ") + (emProgressList.length > 12 ? " 외 " + (emProgressList.length - 12) + "개" : "") : "없음") + " · 「다시 출제」를 누르면 em_ 값이 0이 되어 퀴즈에 다시 나와요." })
+    el("p", { class: "muted", text: "지금 마스터 기준: " + emGoal + "회 — 영어·한자·국어 공통 (⚡ 빠른 복습 = 1회 · 🔍 꼼꼼 모드 = 3회 — 🎯 일일 학습 목표 카드에서 바꿔요). 진행 중: " + (emProgressList.length ? emProgressList.slice(0, 12).map(function (x) { return x.id + " " + x.n + "/" + emGoal; }).join(" · ") + (emProgressList.length > 12 ? " 외 " + (emProgressList.length - 12) + "개" : "") : "없음") + " · 「다시 출제」를 누르면 em_ 값이 0이 되어 퀴즈에 다시 나와요." })
   ]);
 
   const carryCard = el("section", { class: "card" }, [
@@ -5804,38 +6118,128 @@ function buildManage() {
     }))
   ]);
 
-  // 쿠폰 가격 (v3.2: 저장된 cpnp_* 값은 절대 덮지 않고, v3.2 추천 밸런스와 다르면 배지 + 1탭 추천 적용 버튼)
-  const v32Diff = v32BalanceDiff(st);
-  const v32RecLabel = function (cid) {
-    if (cid === "hanja_skip") return "v3.2 추천: 60P (미루기 30P)";
-    if (cid === "epic_skip") return "v3.2 추천: 60P (미루기 30P)";
-    if (cid === "eng_skip") return "v3.2 추천: 200P (미루기 100P)";
-    return "";
-  };
+  // 쿠폰 가격 (v3.12: 면제 = 완료 × 7 · 미루기 = 완료 × 3 — 한자·에픽·윤선생·국어·수학 공통)
+  //   · 직접 저장한 cfg_cprice_<id>(면제) · cfg_dprice_<id>(미루기) 값은 절대 자동으로 덮지 않아요.
+  //   · 예전 cpnp_* 는 옛 v3.2 시드 기본값(60/60/200)과 다를 때만 직접 저장한 값으로 인정해요.
+  const skipDiff = skipRecommendedDiff(st);
   const priceCard = el("section", { class: "card", id: "priceCard" }, [
-    el("h2", { class: "card-title", text: "쿠폰 가격 관리" }),
-    v32Diff.length ? el("div", { class: "rec-banner", id: "v32RecBanner" }, [
-      el("div", { class: "rec-banner-title", text: "✨ v3.2 추천 밸런스: 한자·에픽 30/60P · 윤선생 100/200P" }),
-      el("div", { class: "rec-banner-list", text: "지금 저장된 값이 추천과 달라요 → " + v32Diff.map(function (d) { return (d.key === "cpnp_hanja_skip" ? "한자 면제 " : d.key === "cpnp_epic_skip" ? "에픽 1권 면제 " : "윤선생 면제 ") + d.current + "P → " + d.recommended + "P"; }).join(" · ") + " (저장된 값은 그대로 유지돼요)" }),
-      el("button", { class: "btn btn-warn", id: "applyV32BalanceBtn", text: "추천 밸런스 적용 (60·60·200)", onclick: applyV32Balance })
+    el("h2", { class: "card-title" }, ["쿠폰 가격 관리", el("small", { text: "면제 = 완료 × 7 · 미루기 = 완료 × 3" })]),
+    el("p", { class: "muted", id: "skipPriceFormula", text: "🎯 면제 = 완료 포인트 × 7 · 미루기 = 완료 포인트 × 3 (한자 · 에픽 · 윤선생 · 국어 · 수학 전부 같은 기준!). 완료 포인트는 밸런스 설정의 과목별 루틴 포인트예요(예: 한자 5P → 면제 35P · 미루기 15P). 직접 바꿔 저장한 값은 그대로 유지하고, 자동값과 같게 저장하면 다시 자동으로 따라가요." }),
+    skipDiff.length ? el("div", { class: "rec-banner", id: "skipRecBanner" }, [
+      el("div", { class: "rec-banner-title", text: "✨ 완료 × 7 추천 밸런스 (미루기 = 완료 × 3)" }),
+      el("div", { class: "rec-banner-list", text: "지금 저장된 값이 추천과 달라요 → " + skipDiff.map(function (d) { return d.name + " 면제 " + d.exemptCur + "P→" + d.exemptRec + "P" + (d.deferCur !== d.deferRec ? (" · 미루기 " + d.deferCur + "P→" + d.deferRec + "P") : ""); }).join(" · ") + " (저장된 값은 그대로 유지돼요)" }),
+      el("button", { class: "btn btn-warn", id: "applySkipRecBtn", text: "추천값으로 적용 (면제=완료×7 · 미루기=완료×3)", onclick: applySkipRecommended })
     ]) : null,
-    el("div", { class: "grid2" }, COUPONS.map(function (c) {
-      const recLbl = v32RecLabel(c.id);
-      return el("label", { class: "field" }, [
-        el("span", { text: c.emoji + " " + c.name }),
-        el("input", { id: "price_" + c.id, type: "number", inputmode: "numeric", min: c.id === "all_skip" ? "0" : "1", max: "99999", value: String(couponPrice(st, c.id)) }),
-        recLbl ? el("span", { class: "rec-badge", "data-v32-rec": c.id, text: recLbl + ((st["cpnp_" + c.id] && String(st["cpnp_" + c.id]) !== BALANCE_V32["cpnp_" + c.id]) ? " · 지금 저장값이 달라요" : "") }) : null
+    el("div", { id: "skipPriceGrid", style: "display:flex;flex-direction:column;gap:6px" }, SKIP_PRICE_DEFS.map(function (d) {
+      const comp = skipCompletionPts(st, d.skipId);
+      const autoEx = skipDefaultExempt(st, d.skipId);
+      const autoDf = skipDefaultDefer(st, d.skipId);
+      const ovEx = skipExemptOverride(st, d.skipId);
+      const ovDf = skipDeferOverride(st, d.skipId);
+      return el("div", { class: "skip-price-row", "data-skip": d.skipId }, [
+        el("div", { class: "skip-price-head" }, [
+          el("span", { class: "skip-price-name", text: d.emoji + " " + d.name + " 면제" }),
+          el("span", { class: "skip-price-auto", id: "skipAuto_" + d.skipId, text: "완료 " + comp + "P × 7 = " + autoEx + "P · 미루기 × 3 = " + autoDf + "P · " + ((ovEx !== null || ovDf !== null) ? "직접 저장" : "자동") })
+        ]),
+        el("div", { class: "grid2" }, [
+          el("label", { class: "field" }, [
+            el("span", { text: "면제(P)" }),
+            el("input", { id: "price_" + d.skipId, type: "number", inputmode: "numeric", min: "1", max: "99999", value: String(couponPrice(st, d.skipId)) })
+          ]),
+          el("label", { class: "field" }, [
+            el("span", { text: "미루기(P)" }),
+            el("input", { id: "dprice_" + d.skipId, type: "number", inputmode: "numeric", min: "1", max: "99999", value: String(deferralCost(st, d.skipId)) })
+          ])
+        ])
       ]);
     })),
-    el("p", { class: "muted", text: "내일로 미루기 가격은 면제권 가격의 1/2로 자동 계산돼요(미루기 = 완료 × 3 · 면제 = 완료 × 6): 한자 " + deferralCost(st, "hanja_skip") + "P · 에픽(과목 자체를 미루기 — 남은 권수와 상관없이 1회 " + deferralCost(st, "epic_skip") + "P, 다 읽거나 면제되면 0P) · 윤선생 " + deferralCost(st, "eng_skip") + "P" }),
+    el("div", { class: "grid2" }, ["yt30", "game30", "all_skip"].map(function (cid) {
+      const c = COUPONS.filter(function (x) { return x.id === cid; })[0];
+      if (!c) return null;
+      return el("label", { class: "field" }, [
+        el("span", { text: c.emoji + " " + c.name }),
+        el("input", { id: "price_" + c.id, type: "number", inputmode: "numeric", min: c.id === "all_skip" ? "0" : "1", max: "99999", value: String(couponPrice(st, c.id)) })
+      ]);
+    })),
+    el("p", { class: "muted", text: "미루기 = 완료 × 3: 한자 " + deferralCost(st, "hanja_skip") + "P · 에픽(과목 자체를 미루기 — 남은 권수와 상관없이 1회 " + deferralCost(st, "epic_skip") + "P, 다 읽거나 면제되면 0P) · 윤선생 " + deferralCost(st, "eng_skip") + "P · 국어 " + deferralCost(st, "guk_skip") + "P · 수학 " + deferralCost(st, "math_skip") + "P" }),
     el("p", { class: "muted", text: (function () {
       const rY = couponRuleOf(st, "yt30"), rG = couponRuleOf(st, "game30");
-      return "🎬 유튜브 30분: 하루 " + (rY.limit || "무제한") + "회(오늘 " + couponUsedCountOn(st, "yt30", today) + "/" + (rY.limit || "∞") + "회)" + (rY.allowConsec === 0 ? " · 연속 차단(요청 사이에 과제 1개 더)" : " · 연속 허용") + (rY.pct > 0 ? " · 과제 " + rY.pct + "% 해금" : "") + " · 🎮 게임하기 30분: 하루 " + (rG.limit || "무제한") + "회(오늘 " + couponUsedCountOn(st, "game30", today) + "/" + (rG.limit || "∞") + "회, 기본 100P)" + (rG.pct > 0 ? " · 과제 " + rG.pct + "% 해금" : "") + (rG.allowConsec === 0 ? " · 연속 차단" : " · 연속 허용") + " (전체 면제 승인일은 예외)! · 에픽 1권 면제는 하루 " + getEpicCount(st) + "회(오늘 " + couponUsedCountOn(st, "epic_skip", today) + "/" + getEpicCount(st) + " — 권수와 같음, 기본 60P) · 한자·윤선생 면제는 각 하루 1회 · 🌴 오늘 전체 면제는 하루 1회(기본 50P, 0P도 가능 · 엄마 승인 필요). 취소/환불하면 다시 카운트에서 빠져요.";
+      return "🎬 유튜브 30분: 하루 " + (rY.limit || "무제한") + "회(오늘 " + couponUsedCountOn(st, "yt30", today) + "/" + (rY.limit || "∞") + "회)" + (rY.allowConsec === 0 ? " · 연속 차단(요청 사이에 과제 1개 더)" : " · 연속 허용") + (rY.pct > 0 ? " · 과제 " + rY.pct + "% 해금" : "") + " · 🎮 게임하기 30분: 하루 " + (rG.limit || "무제한") + "회(오늘 " + couponUsedCountOn(st, "game30", today) + "/" + (rG.limit || "∞") + "회, 기본 100P)" + (rG.pct > 0 ? " · 과제 " + rG.pct + "% 해금" : "") + (rG.allowConsec === 0 ? " · 연속 차단" : " · 연속 허용") + " (전체 면제 승인일은 예외)! · 에픽 1권 면제는 하루 " + getEpicCount(st) + "회(오늘 " + couponUsedCountOn(st, "epic_skip", today) + "/" + getEpicCount(st) + " — 권수와 같음, 완료×7 = " + couponPrice(st, "epic_skip") + "P) · 한자·윤선생·국어·수학 면제는 각 하루 1회 · 🌴 오늘 전체 면제는 하루 1회(기본 50P, 0P도 가능 · 엄마 승인 필요). 취소/환불하면 다시 카운트에서 빠져요.";
     })() }),
     el("button", { class: "btn btn-primary", text: "가격 저장", onclick: savePrices })
   ]);
 
-  // 밸런스 설정
+  // 🎯 일일 학습 목표 (고정 / 자동) — 밸런스 설정 카드에서 문제·상한 칸을 쏙 빼서 별도 카드로!
+  const goalModEng = goalModeOf(st, "eng");
+  const goalModHj = goalModeOf(st, "hj");
+  const goalEngB = goalBounds(st, "eng");
+  const goalHjB = goalBounds(st, "hj");
+  const goalEmNow = getMasteryGoal(st);
+  const goalEngPreviewText = function (s) {
+    const m = goalModeOf(s, "eng");
+    const cap = goalEffectiveCap(s, "eng");
+    const n = englishPriorityUnmasteredCount(s);
+    const b = goalBounds(s, "eng");
+    return "오늘 영어 적용: " + cap + "P (" + (m === "auto" ? ("알짜 미마스터 " + n + "개 남음 · 자동 " + b.min + "~" + b.max + "P") : ("고정 · 알짜 미마스터 " + n + "개 남음")) + ")";
+  };
+  const goalHjPreviewText = function (s) {
+    const m = goalModeOf(s, "hj");
+    const cap = goalEffectiveCap(s, "hj");
+    const n = hjPoolUnmasteredCount(s);
+    const b = goalBounds(s, "hj");
+    const kp = koreanMasteryProgress(s);
+    const hp = hanjaMasteryProgress(s);
+    return "오늘 국어·한자 적용: " + cap + "P (" + (m === "auto" ? ("미마스터 " + n + "개 남음 · ") : ("고정 · 미마스터 " + n + "개 남음 · ")) + "국어 " + kp.done + "/" + kp.total + " · 한자 " + hp.done + "/" + hp.total + (m === "auto" ? (" · 자동 " + b.min + "~" + b.max + "P") : "") + ")";
+  };
+  const goalCard = el("section", { class: "card", id: "goalCard" }, [
+    el("h2", { class: "card-title" }, ["🎯 일일 학습 목표 (고정 / 자동)", el("small", { text: "엄마가 1초에 조절" })]),
+    el("label", { class: "field" }, [
+      el("span", { text: "마스터 기준 (영어·한자·국어 공통) — 빠른복습=1회 · 꼼꼼=2~3회" }),
+      el("div", { class: "row", id: "goalMasteryRow", style: "gap:4px" }, [1, 2, 3, 4, 5].map(function (n) {
+        return el("button", {
+          type: "button", class: "mini-btn " + (goalEmNow === n ? "ok" : "grey"), "data-em-goal": String(n), style: "flex:1",
+          text: n === 1 ? "⚡ 1회" : (n === 3 ? "🔍 3회" : n + "회"),
+          onclick: function () { setMasteryGoal(n); }
+        });
+      }))
+    ]),
+    el("div", { class: "goal-sec", id: "goalEngSec" }, [
+      el("div", { class: "goal-sec-head" }, [
+        el("span", { class: "goal-sec-title", text: "📖 영어 일일 상한" }),
+        el("span", { class: "rec-badge", id: "goalEngModeBadge", text: goalModEng === "auto" ? "자동(유동)" : "고정" })
+      ]),
+      el("div", { class: "goal-mode-row" }, [
+        el("button", { type: "button", class: "goal-mode-btn" + (goalModEng === "fixed" ? " active" : ""), id: "goalModeEngFixed", text: "고정", onclick: function () { setGoalMode("eng", "fixed"); } }),
+        el("button", { type: "button", class: "goal-mode-btn" + (goalModEng === "auto" ? " active" : ""), id: "goalModeEngAuto", text: "자동(유동)", onclick: function () { setGoalMode("eng", "auto"); } })
+      ]),
+      el("div", { class: "goal-inputs" }, [
+        el("label", { class: "field" }, [el("span", { text: "고정 상한(P)" }), el("input", { id: "goalECap", type: "number", inputmode: "numeric", min: "0", max: "99999", value: String(cfgNum(st, "cfg_e_cap", 15)), oninput: updateGoalPreviewLive })]),
+        el("label", { class: "field" }, [el("span", { text: "자동 최소(P)" }), el("input", { id: "goalECapMin", type: "number", inputmode: "numeric", min: "0", max: "99999", value: String(goalEngB.min), oninput: updateGoalPreviewLive })]),
+        el("label", { class: "field" }, [el("span", { text: "자동 최대(P)" }), el("input", { id: "goalECapMax", type: "number", inputmode: "numeric", min: "0", max: "99999", value: String(goalEngB.max), oninput: updateGoalPreviewLive })])
+      ]),
+      el("div", { class: "goal-preview", id: "goalEngPreview", text: goalEngPreviewText(st) })
+    ]),
+    el("div", { class: "goal-sec", id: "goalHjSec" }, [
+      el("div", { class: "goal-sec-head" }, [
+        el("span", { class: "goal-sec-title", text: "📖 국어·한자 일일 상한" }),
+        el("span", { class: "rec-badge", id: "goalHjModeBadge", text: goalModHj === "auto" ? "자동(유동)" : "고정" })
+      ]),
+      el("div", { class: "goal-mode-row" }, [
+        el("button", { type: "button", class: "goal-mode-btn" + (goalModHj === "fixed" ? " active" : ""), id: "goalModeHjFixed", text: "고정", onclick: function () { setGoalMode("hj", "fixed"); } }),
+        el("button", { type: "button", class: "goal-mode-btn" + (goalModHj === "auto" ? " active" : ""), id: "goalModeHjAuto", text: "자동(유동)", onclick: function () { setGoalMode("hj", "auto"); } })
+      ]),
+      el("div", { class: "goal-inputs" }, [
+        el("label", { class: "field" }, [el("span", { text: "고정 상한(P)" }), el("input", { id: "goalHjCap", type: "number", inputmode: "numeric", min: "0", max: "99999", value: String(cfgNum(st, "cfg_hj_cap", 10)), oninput: updateGoalPreviewLive })]),
+        el("label", { class: "field" }, [el("span", { text: "자동 최소(P)" }), el("input", { id: "goalHjCapMin", type: "number", inputmode: "numeric", min: "0", max: "99999", value: String(goalHjB.min), oninput: updateGoalPreviewLive })]),
+        el("label", { class: "field" }, [el("span", { text: "자동 최대(P)" }), el("input", { id: "goalHjCapMax", type: "number", inputmode: "numeric", min: "0", max: "99999", value: String(goalHjB.max), oninput: updateGoalPreviewLive })])
+      ]),
+      el("div", { class: "goal-preview", id: "goalHjPreview", text: goalHjPreviewText(st) })
+    ]),
+    el("p", { class: "muted", text: "자동(유동): 미마스터가 많으면 최대, 적으면 최소로 오늘 상한이 자동 조절돼요 · 영어는 알짜(⭐) 미마스터만 세고(예전 책 300+개는 안 셈), 국어·한자는 한자 활성 미마스터 + 국어 활성 미마스터를 세요(국어도 em_ko_ 마스터 추적). 마스터 기준은 영어·한자·국어 공통(cfg_em_goal 1~5회, 기본 1)." }),
+    el("button", { class: "btn btn-primary", id: "goalSaveBtn", text: "🎯 목표 저장", onclick: saveGoalSettings })
+  ]);
+
+  // 밸런스 설정 (v3.12: 일일 상한 2칸은 위 🎯 일일 학습 목표 카드로 분리 → 카드가 짧고 2컬럼에 딱 맞게!)
   const rpDefault = routinePts(st);
   const cfgDefs = [
     { key: "cfg_r_epic1", label: "Epic! 영어책 1권", def: routineDefPts("epic1") },
@@ -5864,13 +6268,11 @@ function buildManage() {
     { key: "cfg_m_cap", label: "연산 일일 상한(P)", def: 30 },
     { key: "cfg_wp_pts", label: "문장제 문제당 포인트(P)", def: 5 },
     { key: "cfg_wp_max", label: "문장제 하루 최대 문제 수", def: 4 },
-    { key: "cfg_e_cap", label: "영어 일일 상한(P)", def: 30 },
-    { key: "cfg_hj_cap", label: "한자 일일 상한(P)", def: 10 },
     { key: "cfg_neg_dia_step", label: "마이너스 상계 기준(P, 100 이상)", def: 500 }
   ];
   const balanceCard = el("section", { class: "card" }, [
     el("h2", { class: "card-title" }, ["밸런스 설정 (적립 포인트 · 한도)", el("small", { text: "×5 스케일 · 바로 수정 가능" })]),
-    el("p", { class: "muted", text: "각 항목 포인트와 하루 한도를 바로 옆에서 조절해요. 루틴 6개: 한자·에픽 5P, 윤선생 25P, 국어·수학 10P · 면제 = 완료×6, 미루기 = 면제÷2(완료×3) · 문장제 도전! = 문제당 5P × 하루 4문제 = 20P (연산 30P 와 함께 연산도전! 탭 50P). 이미 저장된 값(예: 엄마가 바꾼 영어 일일 상한 50P, 예전 면제 가격)은 건드리지 않고, 값이 없는 키만 기본값으로 채워요. cfg_neg_dia_step 은 100 이상(기본 500P)에서만 동작해요. 매일 첫 접속 출석 포인트(P)는 5~20P 랜덤(5P 25% · 10P 50% · 15P 15% · 20P 10%, 중앙값 10P)으로 자동 지급돼요." }),
+    el("p", { class: "muted", text: "각 항목 포인트와 하루 한도를 바로 옆에서 조절해요. 루틴 6개: 한자·에픽 5P, 윤선생 25P, 국어·수학 10P · 면제 = 완료×7, 미루기 = 완료×3 · 문장제 도전! = 문제당 5P × 하루 4문제 = 20P (연산 30P 와 함께 연산도전! 탭 50P). 일일 학습 목표(영어·국어·한자 상한)는 위 🎯 일일 학습 목표 카드에서 고정/자동으로 조절해요. 이미 저장된 값(예: 엄마가 바꾼 루틴 포인트, 예전 면제 가격)은 건드리지 않고, 값이 없는 키만 기본값으로 채워요. cfg_neg_dia_step 은 100 이상(기본 500P)에서만 동작해요. 매일 첫 접속 출석 포인트(P)는 5~20P 랜덤(5P 25% · 10P 50% · 15P 15% · 20P 10%, 중앙값 10P)으로 자동 지급돼요." }),
     el("div", { class: "grid3" }, cfgDefs.map(function (d) {
       return el("label", { class: "field" }, [
         el("span", { text: d.label }),
@@ -5970,7 +6372,7 @@ function buildManage() {
       el("button", { class: "btn " + (goalNow === 1 ? "btn-warn" : "btn-secondary"), id: "goalFastBtn", style: "flex:1", text: "⚡ 빠른 복습 (1회)", onclick: function () { setMasteryGoal(1); } }),
       el("button", { class: "btn " + (goalNow === 3 ? "btn-warn" : "btn-secondary"), id: "goalStrictBtn", style: "flex:1", text: "🔍 꼼꼼 모드 (3회)", onclick: function () { setMasteryGoal(3); } })
     ]),
-    el("p", { class: "muted", text: (goalNow === 1 ? "지금은 ⚡ 빠른 복습 모드 — 1번 맞히면 통과! 밀린 책 빨리 털기용이에요. 나중에 🔍 꼼꼼 모드로 바꿔도 em_ 기록은 그대로 이어져요." : "지금은 " + (goalNow === 3 ? "🔍 꼼꼼 모드" : "기준 " + goalNow + "회") + " — " + goalNow + "번 맞혀야 마스터! 1번 맞힌 항목은 퀴즈에 계속 나와요.") + " · 영어·한자 공통 기준이에요 (한자 탭 em_hj_ 도 같은 기준)." }),
+    el("p", { class: "muted", text: (goalNow === 1 ? "지금은 ⚡ 빠른 복습 모드 — 1번 맞히면 통과! 밀린 책 빨리 털기용이에요. 나중에 🔍 꼼꼼 모드로 바꿔도 em_ 기록은 그대로 이어져요." : "지금은 " + (goalNow === 3 ? "🔍 꼼꼼 모드" : "기준 " + goalNow + "회") + " — " + goalNow + "번 맞혀야 마스터! 1번 맞힌 항목은 퀴즈에 계속 나와요.") + " · 영어·한자·국어 공통 기준이에요 (한자 탭 em_hj_ · 국어 문제 em_ko_ 도 같은 기준)." }),
     el("div", { class: "book-list", id: "parentBooksOpenList" }, bookRows),
     booksDoneFold,
     el("h3", { class: "dia-subtitle", text: "영어 리뷰 마감일 (미완료 리뷰에 개별 due가 있으면 그 날짜 우선 · 없으면 여기 날짜)" }),
@@ -5992,7 +6394,7 @@ function buildManage() {
   let cards;
   if (tab === "progress") cards = [gtCard, taskEditCard, engBookCard, emCard];
   else if (tab === "rewards") cards = [billCard, couponCard, noteCard, diaCard, bonusCard, adjCard, ledgerCard];
-  else if (tab === "settings") cards = [balanceCard, hanjaCard, priceCard, buildCouponRuleCard(st, today), buildDrawSettingsCard(st, today), buildBadgeResetCard(st), rstartCard, syncCard];
+  else if (tab === "settings") cards = [goalCard, balanceCard, hanjaCard, priceCard, buildCouponRuleCard(st, today), buildDrawSettingsCard(st, today), buildBadgeResetCard(st), rstartCard, syncCard];
   else cards = [negSummary, summary, achievementCard, weekCard, carryCard];
   return el("div", { class: "manage-cards", style: "display:flex;flex-direction:column;gap:10px" }, cards.filter(function (c) { return !!c; }));
 }
@@ -6044,6 +6446,7 @@ if (!cfgApi()) ensureDefaultsAndRollover();
 loadBadgesData(function () { render(); });   // v3.7.8: data/badges.json (캐시 있으면 첫 렌더부터 반영 · 실패 시 내장 fallback)
 loadLevelsData(function () { render(); });   // v3.7.8: data/levels.json (성장 레벨 상수)
 loadDrawData(function () { render(); });   // v3.7.8: data/draw.json (뽑기 확률표 상수)
+loadOlympiadData(function () { render(); });   // v3.12: data/math_olympiad.json (경시문제 개수)
 render();
 loadStudyData(function () { render(); });   // v3.7.5: data/*.json 로드 후 다시 렌더 (캐시 있으면 첫 렌더부터 정확)
 sync.lastAt = Number(lsGet(CFG.last) || 0) || 0;

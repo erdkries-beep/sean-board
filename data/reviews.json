@@ -83,6 +83,34 @@
       "sub": "dry = 말리다 · put away (치우다)",
       "added": "2026-12-26",
       "due": "2027-01-02"
+    },
+    {
+      "id": "chk_eng_rtc4_wrap1",
+      "title": "C4 Wrap Up B 1~3",
+      "sub": "Mom is cold→sick · hlep→help · cook 빠뜨리지 않기",
+      "added": "2026-12-26",
+      "due": "2027-01-02"
+    },
+    {
+      "id": "chk_eng_rtc4_p16b",
+      "title": "C4 p.16 B 확인",
+      "sub": "정답 문장 다시 읽고 고르기 (She needs to cook. 확인)",
+      "added": "2026-12-26",
+      "due": "2027-01-02"
+    },
+    {
+      "id": "chk_eng_rtc4_p21g",
+      "title": "C4 p.21 Grammar 5",
+      "sub": "He/She 뒤 put → puts (3인칭 단수 -s!)",
+      "added": "2026-12-26",
+      "due": "2027-01-02"
+    },
+    {
+      "id": "chk_eng_rtc4_p22d",
+      "title": "C4 p.22 Sentence Fun·Dictation",
+      "sub": "cook 빠뜨리지 않기 · Dictation 3 a 챙기기",
+      "added": "2026-12-26",
+      "due": "2027-01-02"
     }
   ]
 }
