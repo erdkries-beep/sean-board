@@ -16,6 +16,7 @@
     { "id": "draw_total", "kind": "tier", "metric": "draw_total", "icon": "🎰", "name": "뽑기 누적", "hint": "뽑기를 하면 열려요", "desc": "뽑기 한 번!" },
     { "id": "draw_gain", "kind": "tier", "metric": "draw_gain", "icon": "🍀", "name": "뽑기 이득", "hint": "뽑기에서 이득을 보면 열려요", "desc": "뽑기 이득!" },
     { "id": "draw_loss", "kind": "tier", "metric": "draw_loss", "icon": "😅", "name": "뽑기 손해", "hint": "뽑기에서 손해를 보면 열려요", "desc": "아쉬운 손해… 다음엔 이득!" },
-    { "id": "pts_spent", "kind": "tier", "metric": "pts_spent", "icon": "🛍️", "name": "총 사용 포인트", "hint": "포인트를 100P 이상 쓰면 열려요", "desc": "알차게 포인트 사용!", "tiers": [100, 300, 600, 1000, 1500, 2000, 3000, 5000, 7500, 10000], "stepAfter": 2500 }
+    { "id": "pts_spent", "kind": "tier", "metric": "pts_spent", "icon": "🛍️", "name": "총 사용 포인트", "hint": "포인트를 100P 이상 쓰면 열려요", "desc": "알차게 포인트 사용!", "tiers": [100, 300, 600, 1000, 1500, 2000, 3000, 5000, 7500, 10000], "stepAfter": 2500 },
+    { "id": "draw_item", "kind": "tier", "metric": "draw_item_wins", "icon": "🎰", "name": "뽑기 행운", "hint": "뽑기에서 상품 쿠폰을 1번 뽑으면 열려요", "desc": "뽑기에서 상품 쿠폰 {n}번 뽑았어요", "tiers": [1, 3, 5, 10, 20, 30, 50, 75, 100], "stepAfter": 25 }
   ]
 }
