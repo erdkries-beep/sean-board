@@ -1983,6 +1983,7 @@ function applyDrawData(data) {
   }
   if (data.ptAmounts && typeof data.ptAmounts === "object") replaceObjectKeys(DRAW_PT_AMOUNTS, data.ptAmounts);
   if (data.tierLabels && typeof data.tierLabels === "object") replaceObjectKeys(DRAW_TIER_LABELS, data.tierLabels);
+  if (data.fixedItemPct && typeof data.fixedItemPct === "object") replaceObjectKeys(DRAW_FIXED_ITEM_PCT, data.fixedItemPct);
   if (Array.isArray(data.ptFaces) && data.ptFaces.length) DRAW_PT_FACES.splice.apply(DRAW_PT_FACES, [0, DRAW_PT_FACES.length].concat(data.ptFaces));
   DRAW_DATA_LOADED = true;
   return true;
