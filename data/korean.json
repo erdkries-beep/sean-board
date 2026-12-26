@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "title": "국어·한자 탭 — 국어 문제",
+  "schemaNote": "각 항목: { id, active(true|false), q(문제), choices([보기...]), answer(정답 보기 문장 또는 0부터 시작하는 번호), explain(해설), priority(true=⭐ 알짜) } · active:false 는 출제 제외 · items 가 비어 있으면 한자 문제만 나와요 · 한자와 문제 수 비례해서 랜덤으로 섞여 출제됩니다",
+  "items": []
+}

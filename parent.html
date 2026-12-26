@@ -2763,10 +2763,55 @@ function loadHanjaData() {
     return ok;
   }).catch(function () { return false; });
 }
+/* ----- v3.11 국어·한자 통합: data/korean.json — 국어 문제 (data/hanja.json · books.json 과 같은 fetch + localStorage 캐시 + fallback 패턴) -----
+   - 항목: { id, active, q, choices[], answer(정답 보기 문장 또는 0부터 시작하는 번호), explain, priority }
+   - items 가 비어 있으면 국어 문제 0개 → 4번째 탭은 기존 한자와 100% 똑같이 동작해요 */
+const DATA_KOREAN_URL = "./data/korean.json";
+const DATA_KOREAN_CACHE = "sean_cache_korean_v1";
+let KOREAN_ITEMS = [];
+let KOREAN_LOADED = false;
+function applyKoreanData(obj) {
+  if (!obj || !Array.isArray(obj.items)) return false;
+  // 빈 items([]) 도 정상 데이터 (국어 문제 0개 → 한자만 출제)
+  KOREAN_ITEMS = obj.items.filter(function (x) { return x && x.id && x.q && Array.isArray(x.choices) && x.choices.length >= 2; });
+  KOREAN_LOADED = true;
+  return true;
+}
+function loadKoreanData() {
+  const cached = dataCacheRead(DATA_KOREAN_CACHE);
+  if (cached) applyKoreanData(cached);
+  return dataFetchJson(DATA_KOREAN_URL + "?v=" + Date.now()).then(function (obj) {
+    const ok = applyKoreanData(obj);
+    if (ok) dataCacheWrite(DATA_KOREAN_CACHE, obj);
+    return ok;
+  }).catch(function () { return false; });
+}
+function koreanActiveList() {
+  const out = [];
+  for (let i = 0; i < KOREAN_ITEMS.length; i++) if (KOREAN_ITEMS[i].active !== false) out.push(KOREAN_ITEMS[i]);
+  return out;
+}
+function koreanById(id) {
+  for (let i = 0; i < KOREAN_ITEMS.length; i++) if (KOREAN_ITEMS[i].id === id) return KOREAN_ITEMS[i];
+  return null;
+}
+// answer: 정답 보기 문장(우선) 또는 0부터 시작하는 번호 — 어느 쪽이든 여기서 index 로 바꿔요
+function koreanAnswerIndex(item) {
+  if (!item || !Array.isArray(item.choices)) return -1;
+  const a = item.answer;
+  if (typeof a === "number" && isFinite(a)) return (a >= 0 && a < item.choices.length) ? Math.floor(a) : -1;
+  const s = String(a === null || a === undefined ? "" : a).trim();
+  for (let i = 0; i < item.choices.length; i++) if (String(item.choices[i]).trim() === s) return i;
+  if (/^\d+$/.test(s)) {
+    const n = parseInt(s, 10);
+    return (n >= 0 && n < item.choices.length) ? n : -1;
+  }
+  return -1;
+}
 function loadStudyData(cb) {
   if (typeof Promise === "undefined") return;
   const done = function () { if (typeof cb === "function") cb(); };
-  Promise.all([loadBooksData(), loadHanjaData(), loadReviewsData()]).then(done, done);
+  Promise.all([loadBooksData(), loadHanjaData(), loadKoreanData(), loadReviewsData()]).then(done, done);
 }
 function hanjaActiveList() {
   const out = [];

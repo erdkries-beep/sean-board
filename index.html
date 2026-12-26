@@ -1206,6 +1206,10 @@ html, body {
 .hj-tip { font-size: 13px; font-weight: 700; color: var(--ink-muted); text-align: center; word-break: keep-all; }
 .hj-ex { font-size: 13px; font-weight: 800; color: #1B4F9C; text-align: center; word-break: keep-all; }   /* v3.7.7: 예시 한자어는 카드 뒷면에만 (앞면 발음 스포일러 제거) */
 .hj-choice-char { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 30px; text-align: center; }
+/* ===== v3.11 국어·한자 통합 — 국어 문제(같은 선택형 카드에 q/choices/explain) ===== */
+.ko-q { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 22px; line-height: 1.35; color: var(--ink); text-align: center; word-break: keep-all; overflow-wrap: anywhere; padding: 4px 2px; }
+.ko-choice { font-size: 16px; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; }
+.ko-choices { gap: 6px; }
 #hanjaMenuCard > .btn { flex: 0 0 auto; }
 #hanjaNoteView > .hj-note { flex: 0 0 auto; }
 .hj-note { display: flex; flex-direction: column; gap: 8px; background: var(--card-soft); border: 2px solid var(--line); border-radius: 16px; padding: 12px; }
@@ -3080,7 +3084,7 @@ const BADGE_FALLBACK = {
   stepAfter: 100,
   badges: [
     { id: "first_master", kind: "once", metric: "master_any", icon: "🌟", name: "첫 발걸음", hint: "영어나 한자 1개를 첫 마스터하면 열려요", desc: "첫 마스터 달성! 여정 시작!" },
-    { id: "first_allclear", kind: "once", metric: "allclear_once", icon: "🔥", name: "올클리어 정복자", hint: "오늘·영어·수학·한자 4탭을 모두 끝내면 열려요", desc: "4탭 올클리어 첫 달성!" },
+    { id: "first_allclear", kind: "once", metric: "allclear_once", icon: "🔥", name: "올클리어 정복자", hint: "오늘·영어·수학·국어·한자 4탭을 모두 끝내면 열려요", desc: "4탭 올클리어 첫 달성!" },
     { id: "first_draw", kind: "once", metric: "draw_once", icon: "🎲", name: "뽑기 도전자", hint: "뽑기 기계를 한 번 돌리면 열려요", desc: "첫 뽑기 도전!" },
     { id: "lucky_item", kind: "once", metric: "lucky_item", icon: "🍡", name: "럭키 당첨자", hint: "뽑기에서 상품 쿠폰을 한 번 맞히면 열려요", desc: "뽑기에서 상품 당첨!" },
     { id: "eng_books", kind: "tier", metric: "eng_books_cleared", icon: "📚", name: "윤선생 책 클리어", hint: "영어 책 1권을 100% 마스터하면 열려요", desc: "책 한 권 클리어!" },
@@ -4139,10 +4143,55 @@ function loadHanjaData() {
     return ok;
   }).catch(function () { return false; });
 }
+/* ----- v3.11 국어·한자 통합: data/korean.json — 국어 문제 (data/hanja.json · books.json 과 같은 fetch + localStorage 캐시 + fallback 패턴) -----
+   - 항목: { id, active, q, choices[], answer(정답 보기 문장 또는 0부터 시작하는 번호), explain, priority }
+   - items 가 비어 있으면 국어 문제 0개 → 4번째 탭은 기존 한자와 100% 똑같이 동작해요 */
+const DATA_KOREAN_URL = "./data/korean.json";
+const DATA_KOREAN_CACHE = "sean_cache_korean_v1";
+let KOREAN_ITEMS = [];
+let KOREAN_LOADED = false;
+function applyKoreanData(obj) {
+  if (!obj || !Array.isArray(obj.items)) return false;
+  // 빈 items([]) 도 정상 데이터 (국어 문제 0개 → 한자만 출제)
+  KOREAN_ITEMS = obj.items.filter(function (x) { return x && x.id && x.q && Array.isArray(x.choices) && x.choices.length >= 2; });
+  KOREAN_LOADED = true;
+  return true;
+}
+function loadKoreanData() {
+  const cached = dataCacheRead(DATA_KOREAN_CACHE);
+  if (cached) applyKoreanData(cached);
+  return dataFetchJson(DATA_KOREAN_URL + "?v=" + Date.now()).then(function (obj) {
+    const ok = applyKoreanData(obj);
+    if (ok) dataCacheWrite(DATA_KOREAN_CACHE, obj);
+    return ok;
+  }).catch(function () { return false; });
+}
+function koreanActiveList() {
+  const out = [];
+  for (let i = 0; i < KOREAN_ITEMS.length; i++) if (KOREAN_ITEMS[i].active !== false) out.push(KOREAN_ITEMS[i]);
+  return out;
+}
+function koreanById(id) {
+  for (let i = 0; i < KOREAN_ITEMS.length; i++) if (KOREAN_ITEMS[i].id === id) return KOREAN_ITEMS[i];
+  return null;
+}
+// answer: 정답 보기 문장(우선) 또는 0부터 시작하는 번호 — 어느 쪽이든 여기서 index 로 바꿔요
+function koreanAnswerIndex(item) {
+  if (!item || !Array.isArray(item.choices)) return -1;
+  const a = item.answer;
+  if (typeof a === "number" && isFinite(a)) return (a >= 0 && a < item.choices.length) ? Math.floor(a) : -1;
+  const s = String(a === null || a === undefined ? "" : a).trim();
+  for (let i = 0; i < item.choices.length; i++) if (String(item.choices[i]).trim() === s) return i;
+  if (/^\d+$/.test(s)) {
+    const n = parseInt(s, 10);
+    return (n >= 0 && n < item.choices.length) ? n : -1;
+  }
+  return -1;
+}
 function loadStudyData(cb) {
   if (typeof Promise === "undefined") return;
   const done = function () { if (typeof cb === "function") cb(); };
-  Promise.all([loadBooksData(), loadHanjaData(), loadReviewsData()]).then(done, done);
+  Promise.all([loadBooksData(), loadHanjaData(), loadKoreanData(), loadReviewsData()]).then(done, done);
 }
 function hanjaActiveList() {
   const out = [];
@@ -4195,7 +4244,7 @@ function hjClearAutoTimer() { if (state.hjAutoTimer) { try { clearTimeout(state.
 function hjQuestionToken() {
   if (state.tab === "inf") return "inf|" + (state.infSeq || 0) + "|" + state.infType + "|" + (state.infItem ? (state.infItem.id || "") : "");
   if (state.tab !== "hanja") return "";
-  return "hanja|" + (state.hjView || "") + "|" + (state.hjIdx || 0) + "|" + (state.hjSeq || 0) + "|" + (state.hjItem ? (state.hjItem.id || "") : (state.hjNote ? state.hjNote.id : "")) + "|" + (state.hjMode || "");
+  return "hanja|" + (state.hjView || "") + "|" + (state.hjIdx || 0) + "|" + (state.hjSeq || 0) + "|" + (state.hjItem ? (state.hjItem.id || "") : (state.hjNote ? state.hjNote.id : (state.hjKo ? (state.hjKo.id || "") : ""))) + "|" + (state.hjMode || "");
 }
 function scheduleHjAutoNext(fn) {
   hjClearAutoTimer();
@@ -4208,6 +4257,46 @@ function scheduleHjAutoNext(fn) {
 }
 function hanjaTabPool(stateMap) {   // pickLowestMasteryPool 그대로: 미마스터 우선 → 전부 마스터면 전체 10자 복습 → em_hj_ 가장 낮은 티어
   return pickLowestMasteryPool(shuffle(hanjaActiveList()));
+}
+/* ----- v3.11 국어·한자 통합: toggle 없이 문제 수 비례 랜덤 믹스 -----
+   · 한자 풀(이번 바퀴 한자 글자 수) : 국어 풀(활성 korean.json 문제 수) 비율로 국어 문제 수를 계산해 무작위로 섞어요
+   · korean.json 이 비어 있으면(0개) 국어 문제 0개 → 한자 큐를 그대로 돌려줘요 (기존 한자 탭과 100% 동일 · 난수 소비도 없음) */
+function buildKoreanQuestionEntries(count) {
+  const list = koreanActiveList();
+  if (!list.length || count <= 0) return [];
+  const out = [];
+  let prevId = "";
+  while (out.length < count) {
+    const cycle = shuffle(list.slice());
+    // 직전 사이클 마지막 문제와 첫 문제가 같은 id 면 자리를 바꿔 연속 같은 문제를 막아요
+    if (cycle.length > 1 && prevId && cycle[0].id === prevId) {
+      for (let j = 1; j < cycle.length; j++) {
+        if (cycle[j].id !== prevId) { const t = cycle[0]; cycle[0] = cycle[j]; cycle[j] = t; break; }
+      }
+    }
+    for (let i = 0; i < cycle.length && out.length < count; i++) out.push(cycle[i]);
+    prevId = out.length ? out[out.length - 1].id : prevId;
+  }
+  return out.map(function (it) { return { type: "ko", id: it.id }; });
+}
+// 한자 문제 수(hanjaQN) × 국어 풀(koN) / 한자 풀(hanjaBaseN) — 문제 수 비례 배분 (최소 1문제)
+function proportionalKoreanCount(hanjaQN, hanjaBaseN, koN) {
+  if (!koN || !hanjaBaseN || !hanjaQN) return 0;
+  return Math.max(1, Math.round(hanjaQN * koN / hanjaBaseN));
+}
+// 두 큐를 무작위 확률(남은 국어 문제 비율)로 합쳐요 — 각 큐 안의 순서(모드 배치 · 연속 중복 방지)는 그대로
+function mergeQueuesByRandom(hanjaQ, koQ) {
+  if (!koQ.length) return hanjaQ;
+  if (!hanjaQ.length) return koQ;
+  const out = [];
+  let i = 0, j = 0;
+  while (i < hanjaQ.length || j < koQ.length) {
+    const remH = hanjaQ.length - i, remK = koQ.length - j;
+    if (remH === 0) { out.push(koQ[j++]); continue; }
+    if (remK === 0) { out.push(hanjaQ[i++]); continue; }
+    out.push(Math.random() < (remK / (remH + remK)) ? koQ[j++] : hanjaQ[i++]);
+  }
+  return out;
 }
 function dataLoadingNode(idSuffix) {
   return el("div", { class: "eg-cap-note", id: "dataLoadingNote" + (idSuffix || "") }, [
@@ -4301,6 +4390,7 @@ function hanjaMixedQueue(stateMap) {
   const base = hanjaTabPool(st);
   const notes = hanjaNotesList();
   const allM = hanjaMasteryProgress(st).allMastered;
+  const koN = koreanActiveList().length;   // v3.11: 활성 국어 문제 수 (0이면 아래 merge 가 한자 큐를 그대로 반환)
   const out = [];
   let ni = 0;
   for (let i = 0; i < base.length; i++) {
@@ -4308,7 +4398,9 @@ function hanjaMixedQueue(stateMap) {
     if (notes.length && allM && (i + 1) % HJ_NOTE_EVERY === 0) { out.push({ type: "note", noteId: notes[ni % notes.length].id }); ni++; }
   }
   if (notes.length && allM && out.length && out[out.length - 1].type !== "note") out.push({ type: "note", noteId: notes[0].id });
-  return out;
+  if (!koN) return out;
+  const koCount = base.length ? proportionalKoreanCount(base.length, base.length, koN) : koN;
+  return mergeQueuesByRandom(out, buildKoreanQuestionEntries(koCount));
 }
 // v3.7.6: Instant Mixed 한자 — 한자 카드 · 훈·음 맞추기 · 한자 찾기 3종을 영어 buildMixedQuestionsV374 처럼 골고루 섞어 출제
 //   한자 탭 기본 진입(state.hjView = "mixed") · 10자 모두 마스터한 복습 모드에서는 한자 보따리(원리 카드)도 3자마다 1장 섞임(읽기 전용 · 점수/차감 없음)
@@ -4318,8 +4410,9 @@ function buildHanjaMixedQueue(stateMap) {
   const base = hanjaTabPool(st);
   const notes = hanjaNotesList();
   const allM = hanjaMasteryProgress(st).allMastered;
-  if (!base.length) return [];
-  const start = Math.floor(Math.random() * HJ_MIXED_MODES.length);
+  const koN = koreanActiveList().length;   // v3.11: 활성 국어 문제 수 (0이면 아래 merge 가 한자 큐를 그대로 반환 = 기존과 100% 동일)
+  if (!base.length && !koN) return [];
+  const start = base.length ? Math.floor(Math.random() * HJ_MIXED_MODES.length) : 0;
   const order = [];
   for (let i = 0; i < HJ_MIXED_MODES.length; i++) order.push(HJ_MIXED_MODES[(start + i) % HJ_MIXED_MODES.length]);
   // v3.7.7: 모드별로 각자 독립 셔플한 풀 — 기존에는 세 모드가 같은 base 배열을 공유해서 犬 카드 → 犬 훈·음 → 犬 찾기처럼 같은 한자가 3번 연속 나왔어요!
@@ -4381,19 +4474,21 @@ function buildHanjaMixedQueue(stateMap) {
     }
   }
   if (notes.length && out.length && out[out.length - 1].type !== "note") out.push({ type: "note", noteId: notes[ni % notes.length].id });
-  return out;
+  if (!koN) return out;   // 국어 문제 0개 → 기존 한자 Instant Mixed 그대로
+  const koCount = base.length ? proportionalKoreanCount(base.length * HJ_MIXED_MODES.length, base.length, koN) : koN;
+  return mergeQueuesByRandom(out, buildKoreanQuestionEntries(koCount));
 }
 function renderHanjaMixedTop(mode) {
   const st = readLocalFlags();
   const goal = getMasteryGoal(st);
   const prog = hanjaMasteryProgress(st);
-  const label = mode === "read" ? "훈·음 맞추기" : mode === "pick" ? "한자 찾기" : mode === "note" ? "📦 한자 보따리" : "한자 카드";
-  const cls = mode === "read" ? "quiz" : mode === "pick" ? "gram" : mode === "note" ? "" : "card";
+  const label = mode === "read" ? "훈·음 맞추기" : mode === "pick" ? "한자 찾기" : mode === "note" ? "📦 한자 보따리" : mode === "ko" ? "📖 국어 문제" : "한자 카드";
+  const cls = mode === "read" ? "quiz" : mode === "pick" ? "gram" : mode === "note" ? "" : mode === "ko" ? "sentence" : "card";
   const ptsTxt = mode === "card" ? " +1P(2개당)" : (mode === "note" ? "" : " +1P");
-  const rvi = prog.allMastered ? "🎉 모두 마스터! 지금은 복습 모드로 계속 나와요" : "";
+  const rvi = (mode !== "ko" && prog.allMastered) ? "🎉 모두 마스터! 지금은 복습 모드로 계속 나와요" : "";
   return el("div", { class: "mix-top", id: "hjMixTop" }, [
     el("div", { class: "mix-top-left" }, [
-      el("span", { class: "mix-master", id: "hjMixMasterTxt", text: "🈶 한자" }),
+      el("span", { class: "mix-master", id: "hjMixMasterTxt", text: "📖 국어·한자" }),
       el("span", { class: "book-mode-pill" + (goal === 1 ? " fast" : ""), title: "영어·한자 공통 마스터 기준 (cfg_em_goal) — 엄마 관리 페이지에서 바꿔요", text: goal === 1 ? "⚡ 1회 통과" : ("🔍 " + goal + "회") }),
       el("span", { class: "mix-mode-badge" + (cls ? " " + cls : ""), id: "hjMixModeBadge", text: label + ptsTxt })
     ]),
@@ -4416,6 +4511,7 @@ function prepareHanjaQuestion(item, mode) {
   hjClearAutoTimer();
   state.hjItem = item;
   state.hjNote = null;
+  state.hjKo = null;   // v3.11: 국어 문제 → 한자 문제로 넘어올 때 국어 상태 정리
   state.hjMode = mode === "pick" ? "pick" : "read";
   state.hjPicked = null;
   state.hjAward = null;
@@ -4431,12 +4527,16 @@ function loadHanjaAt(idx) {
   const entry = state.hjItems[idx];
   if (!entry) return;
   if (entry.type === "note") {
-    state.hjItem = null; state.hjNote = hanjaNoteById(entry.noteId); state.hjMode = "note"; state.hjPicked = null; state.hjAward = null;
+    state.hjItem = null; state.hjKo = null; state.hjNote = hanjaNoteById(entry.noteId); state.hjMode = "note"; state.hjPicked = null; state.hjAward = null;
     state.hjShownKey = "hjnote:" + (state.hjLoadSeq || 0) + ":" + (entry.noteId || ""); state.hjShownAt = Date.now();
     return;
   }
+  if (entry.type === "ko") {   // v3.11: 국어·한자 통합 — 국어 문제(선택지 q/choices/explain)
+    prepareKoreanQuestion(koreanById(entry.id));
+    return;
+  }
   if (state.hjView === "cards" || entry.mode === "card") {
-    state.hjItem = hanjaById(entry.id); state.hjNote = null; state.hjMode = "card"; state.hjAward = null;
+    state.hjItem = hanjaById(entry.id); state.hjNote = null; state.hjKo = null; state.hjMode = "card"; state.hjAward = null;
     state.hjCardFlip = false;
     state.hjShownKey = "hjcards:" + (state.hjLoadSeq || 0) + ":" + entry.id;
     state.hjShownAt = Date.now();
@@ -4471,7 +4571,7 @@ function startHanjaMixed() {   // v3.7.6: 한자 탭 기본 진입 — 한자 �
   state.tab = "hanja"; state.hjView = "mixed";
   state.hjItems = buildHanjaMixedQueue(readLocalFlags());
   state.hjIdx = 0; state.hjLoadSeq = (state.hjLoadSeq || 0) + 1; state.score = 0;
-  state.hjAward = null; state.hjComboFlash = ""; state.hjItem = null; state.hjNote = null;
+  state.hjAward = null; state.hjComboFlash = ""; state.hjItem = null; state.hjNote = null; state.hjKo = null;
   if (state.hjItems.length) loadHanjaAt(0);
   render();
 }
@@ -4499,14 +4599,101 @@ function awardHanjaPts() {
   const got = cappedAdd(cur, 1, cap);
   if (got > 0) {
     setVal("hjp_" + today, String(cur + got));
-    if (typeof showPointPop === "function") showPointPop(got, "한자");
+    if (typeof showPointPop === "function") showPointPop(got, "국어·한자");
   }
   return { awarded: got > 0, pts: got, cap: cap, capped: got === 0, reason: got > 0 ? "ok" : "cap" };
+}
+/* ----- v3.11 국어·한자 통합: 국어 문제 (data/korean.json) 준비 · 렌더 -----
+   · 정답 +1P 는 한자와 같은 hjp_<날짜> · cfg_hj_cap 상한에 합산 (④탭 올클리어 · 보너스 계산 그대로)
+   · 국어 문제는 em_ 마스터 없이 그대로 출제 · 알짜(priority:true) 배지 표시 */
+function prepareKoreanQuestion(item) {
+  hjClearAutoTimer();
+  state.hjItem = null;
+  state.hjNote = null;
+  state.hjKo = item || null;
+  state.hjMode = "ko";
+  state.hjPicked = null;
+  state.hjAward = null;
+  state.emDropped = false;
+  state.hjSeq = (state.hjSeq || 0) + 1;
+  state.hjCounted = false;
+  const chs = (item && Array.isArray(item.choices)) ? item.choices.slice() : [];
+  const ansIdx = koreanAnswerIndex(item);
+  state.hjChoices = shuffle(chs.map(function (text, i) { return { text: String(text), ok: i === ansIdx, id: "ko_" + i }; }));
+}
+function koreanMixedChrome() {
+  const total = state.hjItems.length || 0;
+  const pct = total ? Math.round(((Math.min(state.hjIdx, total - 1) + 1) / total) * 100) : 0;
+  return [
+    renderHanjaMixedTop("ko"),
+    el("div", { class: "mix-prog" }, [el("div", { class: "mix-prog-fill", style: "width:" + pct + "%" })]),
+    el("div", { class: "row-between" }, [
+      el("span", { class: "eg-note", text: "📖 국어 문제 · 정답 1개 +1P (오늘 국어·한자 포인트에 합산)" })
+    ])
+  ];
+}
+function renderKoreanQuiz() {
+  const c = state.hjKo;
+  if (!c) return el("div", { class: "board-card" });
+  const inMixed = state.hjView === "mixed" || state.hjView === "mix";
+  const picked = state.hjPicked;
+  const answered = picked !== null;
+  const passed = picked === "__pass__";
+  const correctIdx = state.hjChoices.findIndex(function (x) { return x.ok; });
+  const correctText = correctIdx >= 0 ? state.hjChoices[correctIdx].text : "";
+  const ok = answered && !passed && !!(state.hjChoices[picked] && state.hjChoices[picked].ok);
+  const pass = function () {
+    if (answered) return;
+    hjClearAutoTimer();
+    state.hjPicked = "__pass__"; state.hjAward = null; playTone("tap");
+    render();
+  };
+  const next = function () { hjClearAutoTimer(); hjAdvance(); };
+  const top = inMixed ? koreanMixedChrome() : [renderHjHeader("← 국어·한자", function () { hjClearAutoTimer(); state.hjView = "menu"; render(); })];
+  return el("div", { class: "board-card eng-quiz-card split-card", id: "koreanQuizCard" }, [
+    el("div", { class: "quiz-top" }, top),
+    el("div", { class: "quiz-body gram-body quiz-cols" }, [
+      el("div", { class: "quiz-main" }, [
+        el("span", { class: "gram-tag", text: "📖 국어 · 알맞은 답 고르기" }),
+        priorityBadge(c),
+        el("div", { class: "ko-q", id: "koQuestion", text: c.q }),
+        el("div", { class: "gram-q", style: "font-size:15px;text-align:center;", text: "정답을 골라요" })
+      ]),
+      el("div", { class: "quiz-side" }, [
+        el("div", { class: "gram-choices ko-choices" }, state.hjChoices.map(function (ch, i) {
+          let cls = "gram-choice ko-choice";
+          if (answered) { if (ch.ok) cls += " ok"; else if (!passed && i === picked) cls += " bad"; }
+          return el("button", { class: cls, text: ch.text, disabled: answered, onclick: function () {
+            if (answered) return;
+            state.hjPicked = i;
+            const isOk = !!ch.ok;
+            if (isOk) {
+              state.score++; playTone("ok"); state.hjAward = awardHanjaPts();
+            } else { state.hjAward = null; playTone("bad"); }
+            render();
+            if (isOk) scheduleHjAutoNext(next);
+          } });
+        }))
+      ])
+    ]),
+    answered && ok ? el("div", { class: "gram-exp ok" }, [
+      el("span", { class: "gram-exp-title", text: "🎉 정답!" }),
+      c.explain ? el("span", { class: "gram-exp-text", text: c.explain }) : null,
+      hjAwardNote(state.hjAward)
+    ]) : null,
+    answered && !ok ? el("div", { class: "gram-exp " + (passed ? "pass" : "wrong") }, [
+      el("span", { class: "gram-exp-title", text: passed ? ("💡 정답은 「" + correctText + "」 (패스 · 0P)") : "💡 괜찮아요! 정답을 확인해요" }),
+      el("span", { class: "gram-exp-text", text: "정답: " + correctText + (c.explain ? (" · " + c.explain) : "") })
+    ]) : null,
+    answered
+      ? el("div", { class: "action-row" }, [el("button", { class: "btn btn-primary", id: "koNextBtn", text: "다음 문제 →" + (ok ? " (잠시 후 자동)" : ""), onclick: next })])
+      : el("div", { class: "action-row" }, [el("button", { class: "btn btn-secondary", id: "koPassBtn", text: "모르겠어요 · 패스 →", title: "정답을 알려 주고 넘어가요 (0P)", onclick: pass })])
+  ]);
 }
 function hjAwardNote(a) {
   if (!a) return null;
   if (a.pts > 0) return el("span", { class: "eg-gain", text: " · +" + a.pts + "P!" });
-  if (a.reason === "cap") return el("span", { class: "eg-note", text: " · 오늘 한자 포인트 완료 (" + a.cap + "P)" });
+  if (a.reason === "cap") return el("span", { class: "eg-note", text: " · 오늘 국어·한자 포인트 완료 (" + a.cap + "P)" });
   if (a.reason === "too_fast") return el("span", { class: "eg-note", text: " · 1.5초 이상 보고 눌러 주세요" });
   if (a.reason === "same_instance") return el("span", { class: "eg-note", text: " · 이미 받은 문제예요" });
   if (a.reason === "already") return el("span", { class: "eg-note", text: " · 오늘 이미 본 한자예요 (콤보는 새 한자만)" });
@@ -4564,13 +4751,14 @@ function renderHanjaMenu() {
     ]),
     el("div", { class: "book-head" }, [
       el("div", { class: "book-title-row" }, [
-        el("span", { class: "book-title", id: "hanjaMasterTxt", text: "🈶 한자" }),
+        el("span", { class: "book-title", id: "hanjaMasterTxt", text: "📖 국어·한자" }),
         el("span", { class: "book-mode-pill" + (goal === 1 ? " fast" : ""), title: "영어·한자 공통 마스터 기준 (cfg_em_goal) — 엄마 관리 페이지에서 바꿔요", text: goal === 1 ? "⚡ 1회 통과" : ("🔍 " + goal + "회 마스터") })
       ]),
       el("div", { class: "book-prog-track" }, [el("div", { class: "book-prog-fill", style: "width:" + pct + "%" })]),
-      el("div", { class: "book-prog-txt", id: "hanjaProgTxt", text: "오늘 한자 포인트 " + pts + " / " + cap + "P" })
+      el("div", { class: "book-prog-txt", id: "hanjaProgTxt", text: "오늘 국어·한자 포인트 " + pts + " / " + cap + "P" })
     ]),
     (!HANJA_LOADED || !HANJA_ITEMS.length) ? dataLoadingNode("Hj") : null,
+    el("div", { class: "shop-note", id: "hanjaMixNote", text: "📖 국어 문제와 한자를 토글 없이 문제 수 비례해서 랜덤으로 섞어요" + (koreanActiveList().length ? (" · 국어 문제 " + koreanActiveList().length + "개") : " · 지금은 한자만 나와요") }),
     el("div", { class: "mode-grid mode-grid-5" }, [
       el("button", { class: "mode-btn mode-cards", id: "hjCardsBtn", onclick: startHanjaCards }, [
         el("div", { class: "mode-title" }, ["🃏 한자 카드", el("span", { class: "mode-pt", text: "+1P(2개당)" })]),
@@ -4590,7 +4778,7 @@ function renderHanjaMenu() {
       ])
     ]),
     rvi ? el("div", { class: "eg-cap-note", id: "hanjaReviewNote", text: rvi }) : null,
-    pts >= cap ? el("div", { class: "eg-cap-note", id: "hanjaCapNote", text: "오늘 한자 포인트 " + cap + "/" + cap + "P 완료! 한자 카드·퀴즈는 계속 볼 수 있어요" }) : null,
+    pts >= cap ? el("div", { class: "eg-cap-note", id: "hanjaCapNote", text: "오늘 국어·한자 포인트 " + cap + "/" + cap + "P 완료! 카드·퀴즈는 계속 볼 수 있어요" }) : null,
     el("button", { class: "btn btn-secondary", id: "hjNoteBtn", style: "width:100%", text: notes.length ? ("📦 한자 보따리 · " + (notes[0].title || "원리 이야기") + " 보기") : "📦 한자 보따리", onclick: function () { state.hjView = "note"; render(); } }),
     upTxt ? el("div", { class: "shop-note", id: "hanjaUpcomingBox", text: upTxt }) : null
   ]);
@@ -4703,6 +4891,7 @@ function renderHanjaCards() {
 }
 function renderHanjaQuiz() {
   const inf = isInfinite();
+  if (!inf && state.hjMode === "ko") return renderKoreanQuiz();   // v3.11: 국어·한자 통합 — 국어 문제는 전용 카드
   if (!inf && !state.hjItems.length) return el("div", { class: "board-card" }, [renderHjHeader("← 한자", function () { hjClearAutoTimer(); state.hjView = "menu"; render(); }), el("p", { class: "empty", text: "한자 문제가 아직 없어요. 데이터를 불러오는 중이에요." })]);
   const c = inf ? state.infItem : state.hjItem;
   if (!c) { if (inf) return renderInfiniteGuard(); return el("div", { class: "board-card" }); }
@@ -4777,7 +4966,7 @@ function renderHanjaQuiz() {
   ]);
 }
 function renderHanjaMixed() {   // v3.7.6: 한자 탭 기본 진입 — 한자 카드 · 훈·음 맞추기 · 한자 찾기 Instant Mixed
-  if (!state.hjItems.length && hanjaActiveList().length) {
+  if (!state.hjItems.length && (hanjaActiveList().length || koreanActiveList().length)) {   // v3.11: 국어 문제만 있어도 큐 구성
     state.hjItems = buildHanjaMixedQueue(readLocalFlags());   // 데이터 로드 직후 다시 렌더될 때 큐 자동 구성
     state.hjIdx = 0; state.hjLoadSeq = (state.hjLoadSeq || 0) + 1;
     loadHanjaAt(0);
@@ -4791,6 +4980,11 @@ function renderHanjaMixed() {   // v3.7.6: 한자 탭 기본 진입 — 한자 �
   if (state.hjIdx >= state.hjItems.length) state.hjIdx = 0;
   const entry = state.hjItems[state.hjIdx];
   if (!entry) return el("div", { class: "board-card" });
+  if (entry.type === "ko") {   // v3.11: 국어·한자 통합 — 국어 문제
+    var koItem = koreanById(entry.id);
+    if (!koItem) { hjAdvance(); return el("div", {}); }
+    return renderKoreanQuiz();
+  }
   if (entry.type === "note") {
     const note = hanjaNoteById(entry.noteId);
     if (!note) { hjAdvance(); return el("div", {}); }
@@ -6482,7 +6676,7 @@ const state = {
   emDropped: false,
   // v3.7.5: 한자 탭 (mixed | menu | cards | read | pick | mix | note) + 무한모드 한자 + 포인트 내역 더 보기
   // v3.7.6: 기본 진입 = mixed (한자 카드 + 훈·음 맞추기 + 한자 찾기 Instant Mixed) · 한자 카드 2장당 +1P 콤보
-  hjView: "mixed", hjItems: [], hjIdx: 0, hjItem: null, hjNote: null, hjMode: "", hjPicked: null, hjChoices: [],
+  hjView: "mixed", hjItems: [], hjIdx: 0, hjItem: null, hjNote: null, hjKo: null, hjMode: "", hjPicked: null, hjChoices: [],
   hjAward: null, hjCardFlip: false, hjSeq: 0, hjCounted: false, hjShownAt: 0, hjShownKey: "", hjAutoTimer: null, hjLoadSeq: 0,
   hjCardShownAt: 0, hjComboFlash: "", hjComboFlashSeq: 0,
   infLastHanjaId: "", infHjCardId: "", shopLedgerShown: 30,
@@ -7475,7 +7669,7 @@ function allClearTabsLeft(stateMap, today) {
   if (todayRemainingPoints(s, day) > 0) left.push("오늘");
   if (englishRemainingToday(s, day) > 0) left.push("영어");
   if (mathRemainingToday(s, day) > 0) left.push("수학");
-  if (hanjaRemainingToday(s, day) > 0) left.push("한자");
+  if (hanjaRemainingToday(s, day) > 0) left.push("국어·한자");
   return left;
 }
 function bonusProgressKey(today) { return "seanboard_bc_" + today; }
@@ -7824,7 +8018,7 @@ function renderInfiniteGuard() {
     el("div", { class: "done-box" }, [
       el("div", { style: "font-size:54px;line-height:1", text: "🔒" }),
       el("h2", { class: "done-title", text: "아직 무한모드를 열 수 없어요" }),
-      el("p", { class: "done-sub", text: "오늘 4탭(오늘 · 영어 · 수학 · 한자)을 모두 완료하면 🔥 무한모드가 열려요!" }),
+      el("p", { class: "done-sub", text: "오늘 4탭(오늘 · 영어 · 수학 · 국어·한자)을 모두 완료하면 🔥 무한모드가 열려요!" }),
       el("div", { class: "action-row", style: "width:100%" }, [
         el("button", { class: "btn btn-primary", id: "infGuardBackBtn", text: "← 오늘로", onclick: infExit })
       ])
@@ -7960,7 +8154,7 @@ function renderTabs() {
     { id: "check", main: "오늘", sub: navRemainLabel(remToday), title: "오늘 남은 과제 포인트 (보너스·영어 리뷰 별도)" },
     { id: "eng", main: "영어", sub: navRemainLabel(remEng), title: "오늘 영어 남은 포인트 (하루 최대 " + englishDailyCap(st) + "P)" },
     { id: "math", main: "수학", sub: navRemainLabel(remMath), title: "오늘 연산·문장제 남은 포인트 (하루 최대 " + mathTabTotalPts(st) + "P)" },
-    { id: "hanja", main: "한자", sub: navRemainLabel(remHanja), title: "오늘 한자 남은 포인트 (하루 최대 " + hanjaDailyCap(st) + "P)" }
+    { id: "hanja", main: "국어·한자", sub: navRemainLabel(remHanja), title: "오늘 국어·한자 남은 포인트 (하루 최대 " + hanjaDailyCap(st) + "P)" }
   ];
   const activeTab = state.tab === "inf" ? "check" : state.tab;   // v3.7.2: 무한모드에서도 오늘 탭이 활성 표시
   return el("div", { class: "nav-tabs" }, tabs.map(t => el("button", {
@@ -9034,11 +9228,11 @@ function renderChecklist() {
     const leftTabs = allClearTabsLeft(st, today);
     const nLeft = leftTabs.length;
     let hintMain;
-    if (nLeft >= 4) hintMain = "오늘 · 영어 · 수학 · 한자 모두 완료하면 🎟️ 무료 뽑기권 +1장!";
+    if (nLeft >= 4) hintMain = "오늘 · 영어 · 수학 · 국어·한자 모두 완료하면 🎟️ 무료 뽑기권 +1장!";
     else if (nLeft === 3) hintMain = leftTabs.join(" · ") + " 3개 남았어요! 🎟️ 무료 뽑기권 +1장까지 출발!";
     else if (nLeft === 2) hintMain = leftTabs.join(" · ") + "만 더 하면 🎟️ 무료 뽑기권 +1장!";
     else if (nLeft === 1) hintMain = "딱 하나! " + leftTabs[0] + "만 남았다, 화이팅! 🎟️ 무료 뽑기권 +1장!";
-    else hintMain = "오늘 · 영어 · 수학 · 한자 모두 완료하면 🎟️ 무료 뽑기권 +1장!";
+    else hintMain = "오늘 · 영어 · 수학 · 국어·한자 모두 완료하면 🎟️ 무료 뽑기권 +1장!";
     nodes.push(el("div", { class: "bonus-hint-row", id: "bonusHintRow" }, [
       el("div", { class: "bonus-hint ticket", id: "bonusHint" }, [
         el("span", { class: "bonus-hint-main", text: hintMain }),
