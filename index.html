@@ -6310,6 +6310,9 @@ function ensureDailyAttendance(today) {
   if (PREVIEW) return { awarded: false, pts: 0, already: true };
   const day = today || todayKey();
   const key = "padj_att_" + day;
+  // v3.8: 다른 기기에서 이미 받은 오늘 출석이 시트에 있을 수 있으니, 이번 실행에서 시트 load(sync.loaded) 전에는
+  //       로컬만 보고 새로 뽑지 않아요 (빈 localStorage 기기가 랜덤 출석을 만들어 시트 값을 덮어쓰는 버그 방지)
+  if (cfgApi() && !(sync && sync.loaded)) return { awarded: false, pts: 0, already: true, deferred: true };
   const cur = storeGet(key);
   if (cur !== null && cur !== "" && cur !== "0") return { awarded: false, pts: 0, already: true };
   if (storeGet("att_seen_" + day) === "1") return { awarded: false, pts: 0, already: true };
@@ -6317,6 +6320,22 @@ function ensureDailyAttendance(today) {
   const pts = rollAttendancePts(Math.random());
   setVal(key, "+" + pts + ":오늘 출석");
   return { awarded: true, pts: pts, already: false };
+}
+// 하루 1번 출석 지급 + 오늘의 한마디 팝업 (시트 load 완료 뒤에만 실제 지급 · 기존 att_seen_/att_greet_ 는 건드리지 않음)
+let attFlowDay = "";
+function runDailyAttendanceFlow(today) {
+  if (PREVIEW) return;
+  const day = today || todayKey();
+  if (attFlowDay === day) return;
+  const att = ensureDailyAttendance(day);
+  if (att && att.deferred) return;   // 시트 load 가 끝나면 syncNow 가 다시 호출해요
+  attFlowDay = day;
+  setTimeout(function () {
+    if (PREVIEW) return;
+    if (storeGet("att_greet_" + day) === "1") { requestGiftPopup(); return; }
+    storeSet("att_greet_" + day, "1");   // 하루 첫 접속에 딱 한 번 — 새로고침해도 다시 안 떠요 (미리보기 제외)
+    showAttGreetModal(att, day);
+  }, 80);
 }
 function closeGreetModal() {
   const m = document.getElementById("greetModal");
@@ -10905,7 +10924,7 @@ function applyRollover(today) {
   }
   return res;
 }
-function ensureDefaultsAndRollover() {
+function ensureDefaultsAndRollover(opts) {
   const today = todayKey();
   if (storeGet("rstart") === null) setVal("rstart", today);
   if (storeGet("padj_start") === null) setVal("padj_start", makePadjValue(300, normalizeDateStr(storeGet("rstart")) || today, "시작 기본 포인트"));
@@ -10916,13 +10935,8 @@ function ensureDefaultsAndRollover() {
   applyDiamondAward(today);
   bootDone = true;
   // 매일 첫 접속 출석 포인트 (+cfg_att) + 오늘의 한마디 팝업 (PREVIEW 는 지급·팝업 없음)
-  const att = ensureDailyAttendance(today);
-  setTimeout(function () {
-    if (PREVIEW) return;
-    if (storeGet("att_greet_" + today) === "1") { requestGiftPopup(); return; }
-    storeSet("att_greet_" + today, "1");   // 하루 첫 접속에 딱 한 번 — 새로고침해도 다시 안 떠요 (미리보기 제외)
-    showAttGreetModal(att, today);
-  }, 80);
+  // opts.skipAttendance = 시트 load 직후 syncNow 가 runDailyAttendanceFlow 를 직접 호출하는 경우
+  if (!(opts && opts.skipAttendance)) runDailyAttendanceFlow(today);
 }
 function pruneOldGenKeys() {
   if (PREVIEW) return;
@@ -10945,7 +10959,7 @@ function pruneOldGenKeys() {
      (text/plain 이라서 CORS preflight 가 없음)
    - 설정 전·오프라인에서도 localStorage 에 즉시 저장되고 그대로 동작
    ===================================================================== */
-const sync = { state: "local", busy: false, again: false, timer: null, lastError: "", lastAt: 0, lastTry: 0 };
+const sync = { state: "local", busy: false, again: false, timer: null, lastError: "", lastAt: 0, lastTry: 0, loaded: false };   // v3.8: loaded = 이번 실행에서 시트 apiLoad 성공 여부
 let syncIntervalId = null;
 let modalOpen = false;
 
@@ -11056,6 +11070,7 @@ async function syncNow(manual) {
       errorMsg = data && data.error === "unauthorized" ? "키가 맞지 않아요" : "시트에서 불러오지 못했어요";
       throw new Error(errorMsg);
     }
+    sync.loaded = true;   // v3.8: 시트 state 를 실제로 불러온 뒤에만 오늘 출석 지급 허용
     const remote = (data.state && typeof data.state === "object") ? data.state : {};
     const pending = readPending();
     const localFlags = readLocalFlags();
@@ -11113,9 +11128,11 @@ async function syncNow(manual) {
   }
   // 첫 동기화 뒤(성공/실패와 무관하게) 기본 포인트·누적 이월 부트스트랩은 1회만
   if (!bootDone && !PREVIEW) {
-    ensureDefaultsAndRollover();
+    ensureDefaultsAndRollover({ skipAttendance: true });
     render();
   }
+  // v3.8: 시트 load 가 성공한 뒤에만 오늘 출석 지급 (이미 시트에 padj_att_<오늘> 이 있으면 그대로 두고 지급 X)
+  if (ok && !PREVIEW) runDailyAttendanceFlow(todayKey());
   setSyncState(ok ? "synced" : "error");
   if (manual) showToast(ok ? "시트와 동기화했어요" : ("동기화 실패 — " + (sync.lastError || "잠시 후 다시 시도해 주세요")), ok ? "ok" : "bad");
   if (sync.again) { sync.again = false; scheduleSync(150); }
@@ -11273,6 +11290,7 @@ function openSettings() {
             }
             lsSet(CFG.api, apiVal);
             lsSet(CFG.key, keyVal);
+            sync.loaded = false;
             closeSettings();
             syncNow(true);
           }
@@ -11287,6 +11305,7 @@ function openSettings() {
             lsSet(CFG.pending, null);
             lsSet(CFG.last, null);
             sync.lastAt = 0;
+            sync.loaded = false;
             sync.lastError = "";
             apiInput.value = "";
             keyInput.value = "";
@@ -11372,7 +11391,9 @@ function initSync() {
     const d = todayKey();
     if (d !== lastSeenDay) {
       lastSeenDay = d;
-      ensureDefaultsAndRollover();
+      const cloud = !!(cfgApi() && !PREVIEW);
+      ensureDefaultsAndRollover({ skipAttendance: cloud });
+      if (cloud) syncNow(false);   // v3.8: 새 날도 시트를 먼저 불러온 뒤 출석 flow (다른 기기 출석을 덮어쓰지 않음)
       render();
     }
   }, 30000);
