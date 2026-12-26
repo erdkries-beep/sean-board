@@ -4244,10 +4244,10 @@ function renderHanjaMixedTop(mode) {
   const label = mode === "read" ? "훈·음 맞추기" : mode === "pick" ? "한자 찾기" : mode === "note" ? "📦 한자 보따리" : "한자 카드";
   const cls = mode === "read" ? "quiz" : mode === "pick" ? "gram" : mode === "note" ? "" : "card";
   const ptsTxt = mode === "card" ? " +1P(2개당)" : (mode === "note" ? "" : " +1P");
-  const rvi = prog.allMastered ? ("🎉 " + prog.total + "자 모두 마스터! 지금은 복습 모드로 계속 나와요") : "";
+  const rvi = prog.allMastered ? "🎉 모두 마스터! 지금은 복습 모드로 계속 나와요" : "";
   return el("div", { class: "mix-top", id: "hjMixTop" }, [
     el("div", { class: "mix-top-left" }, [
-      el("span", { class: "mix-master", id: "hjMixMasterTxt", text: "한자 마스터 " + prog.done + "/" + prog.total }),
+      el("span", { class: "mix-master", id: "hjMixMasterTxt", text: "🈶 한자" }),
       el("span", { class: "book-mode-pill" + (goal === 1 ? " fast" : ""), title: "영어·한자 공통 마스터 기준 (cfg_em_goal) — 엄마 관리 페이지에서 바꿔요", text: goal === 1 ? "⚡ 1회 통과" : ("🔍 " + goal + "회") }),
       el("span", { class: "mix-mode-badge" + (cls ? " " + cls : ""), id: "hjMixModeBadge", text: label + ptsTxt })
     ]),
@@ -4397,8 +4397,7 @@ function renderHjHeader(backLabel, onBack) {
   const pct = total ? Math.round(((Math.min(state.hjIdx, total - 1) + 1) / total) * 100) : 0;
   return el("div", { class: "row-between" }, [
     el("button", { class: "back-inline", id: "hjBackBtn", text: backLabel, onclick: onBack }),
-    el("div", { class: "prog-track" }, [el("div", { class: "prog-fill", style: `width:${pct}%` })]),
-    el("span", { class: "prog-txt", text: `${Math.min(state.hjIdx + 1, total)}/${total}` })
+    el("div", { class: "prog-track" }, [el("div", { class: "prog-fill", style: `width:${pct}%` })])
   ]);
 }
 function renderHanjaMenu() {
@@ -4409,7 +4408,7 @@ function renderHanjaMenu() {
   const today = todayKey();
   const pts = hanjaPointsToday(st, today);
   const goal = getMasteryGoal(st);
-  const rvi = prog.allMastered ? ("🎉 " + prog.total + "자 모두 마스터! 지금은 복습 모드로 계속 나와요") : "";
+  const rvi = prog.allMastered ? "🎉 모두 마스터! 지금은 복습 모드로 계속 나와요" : "";
   const upcoming = UPCOMING_HANJA || [];
   const upTxt = upcoming.length ? ("B단계 2집 이번 주 예정: " + upcoming.map(function (u) { return u.char + " (" + (u.label || "") + ")"; }).join(" · ")) : "";
   const notes = hanjaNotesList();
@@ -4419,29 +4418,29 @@ function renderHanjaMenu() {
     ]),
     el("div", { class: "book-head" }, [
       el("div", { class: "book-title-row" }, [
-        el("span", { class: "book-title", id: "hanjaMasterTxt", text: "🈶 한자 마스터 " + prog.done + " / " + prog.total }),
+        el("span", { class: "book-title", id: "hanjaMasterTxt", text: "🈶 한자" }),
         el("span", { class: "book-mode-pill" + (goal === 1 ? " fast" : ""), title: "영어·한자 공통 마스터 기준 (cfg_em_goal) — 엄마 관리 페이지에서 바꿔요", text: goal === 1 ? "⚡ 1회 통과" : ("🔍 " + goal + "회 마스터") })
       ]),
       el("div", { class: "book-prog-track" }, [el("div", { class: "book-prog-fill", style: "width:" + pct + "%" })]),
-      el("div", { class: "book-prog-txt", id: "hanjaProgTxt", text: "한자 마스터 " + prog.done + " / " + prog.total + " · 오늘 한자 포인트 " + pts + " / " + cap + "P" })
+      el("div", { class: "book-prog-txt", id: "hanjaProgTxt", text: "오늘 한자 포인트 " + pts + " / " + cap + "P" })
     ]),
     (!HANJA_LOADED || !HANJA_ITEMS.length) ? dataLoadingNode("Hj") : null,
     el("div", { class: "mode-grid mode-grid-5" }, [
       el("button", { class: "mode-btn mode-cards", id: "hjCardsBtn", onclick: startHanjaCards }, [
         el("div", { class: "mode-title" }, ["🃏 한자 카드", el("span", { class: "mode-pt", text: "+1P(2개당)" })]),
-        el("div", { class: "mode-desc", text: "큰 한자 + 훈·음·예시 한자어\n한자 " + prog.done + "/" + prog.total })
+        el("div", { class: "mode-desc", text: "큰 한자 + 훈·음·예시 한자어" })
       ]),
       el("button", { class: "mode-btn mode-quiz", id: "hjReadBtn", onclick: function () { startHanjaQuiz("read"); } }, [
         el("div", { class: "mode-title" }, ["❓ 훈·음 맞추기", el("span", { class: "mode-pt", text: "+1P" })]),
-        el("div", { class: "mode-desc", text: "한자를 보고 훈·음을 골라요\n남은 한자 " + Math.max(0, prog.total - prog.done) + "개" })
+        el("div", { class: "mode-desc", text: "한자를 보고 훈·음을 골라요" })
       ]),
       el("button", { class: "mode-btn mode-gram", id: "hjPickBtn", onclick: function () { startHanjaQuiz("pick"); } }, [
         el("div", { class: "mode-title" }, ["👀 한자 찾기", el("span", { class: "mode-pt", text: "+1P" })]),
-        el("div", { class: "mode-desc", text: "훈·음을 보고 한자를 찾아요\n남은 한자 " + Math.max(0, prog.total - prog.done) + "개" })
+        el("div", { class: "mode-desc", text: "훈·음을 보고 한자를 찾아요" })
       ]),
       el("button", { class: "mode-btn mode-sentence", id: "hjMixBtn", onclick: function () { startHanjaQuiz("mix"); } }, [
         el("div", { class: "mode-title" }, ["🔀 섞어 풀기", el("span", { class: "mode-pt", text: "+1P" })]),
-        el("div", { class: "mode-desc", text: "찾기 + 맞추기 섞어서\n남은 한자 " + Math.max(0, prog.total - prog.done) + "개" })
+        el("div", { class: "mode-desc", text: "찾기 + 맞추기 섞어서" })
       ])
     ]),
     rvi ? el("div", { class: "eg-cap-note", id: "hanjaReviewNote", text: rvi }) : null,
@@ -4511,7 +4510,7 @@ function hanjaCardView(c, inf) {
     el("div", { class: "flash-box hj-flash", role: "button", tabindex: "0", id: "hjFlashBox", onclick: function () { state.hjCardFlip = !state.hjCardFlip; render(); } }, [
       el("span", { class: "badge-note", id: "hjCardBadge", text: (c.group || "한자") }),   // v3.7.7: 앞면에는 급수/출처만 (예시 한자어는 발음 스포일러 → 뒷면에만!)
       priorityBadge(c),
-      mCnt > 0 ? el("span", { class: "master-badge" + (mastered ? " full" : ""), text: (mastered ? "🏅 마스터 " : "마스터 ") + mCnt + "/" + goal }) : null,
+      mastered ? el("span", { class: "master-badge full", text: "🏅 마스터!" }) : null,
       el("div", { class: "hj-char", text: c.char }),
       flip ? el("div", { class: "hj-char-flip", id: "hjCardBack" }, [
         el("div", { class: "hj-hun", text: (c.label || ((c.hun || "") + " " + (c.eum || ""))) }),
@@ -6755,7 +6754,7 @@ function renderMixedTop(mode) {
   const rvi = englishReviewInfo(st);   // v3.7.4: 전부 마스터 → 복습 모드 안내
   return el("div", { class: "mix-top", id: "mixTop" }, [
     el("div", { class: "mix-top-left" }, [
-      el("span", { class: "mix-master", id: "mixMasterTxt", text: "전체 마스터 " + prog.done + "/" + prog.total }),
+      el("span", { class: "mix-master", id: "mixMasterTxt", text: "📖 영어" }),
       el("span", { class: "book-mode-pill" + (goal === 1 ? " fast" : ""), text: goal === 1 ? "⚡ 1회 통과" : ("🔍 " + goal + "회") }),
       el("span", { class: "mix-mode-badge " + cls, id: "mixModeBadge", text: label + " " + ptsTxt })
     ]),
@@ -6820,7 +6819,7 @@ function renderMixedCard() {
   };
   const flashBox = el("div", { class: "mix-flash" + (flipped ? " flipped" : ""), id: "mixCardBox", role: "button", tabindex: "0", onclick: function () { state.mixCardFlip = !state.mixCardFlip; render(); } }, [
     priorityBadge(w),
-    el("span", { class: "master-badge" + (mastered ? " full" : ""), id: "mixCardMaster", text: (mastered ? "🏅 마스터 " : "마스터 ") + mCnt + "/" + goal }),
+    mastered ? el("span", { class: "master-badge full", id: "mixCardMaster", text: "🏅 마스터!" }) : null,
     el("div", { class: "mix-flash-hint", text: flipped ? "뜻 · 눌러서 단어 보기" : "영어 단어 · 눌러서 뜻 보기" }),
     el("div", { class: "mix-card-word", text: w.en }),
     speakBtn(w.en),
@@ -6859,7 +6858,7 @@ function renderMixedCelebration() {
     el("div", { class: "done-box" }, [
       el("div", { style: "font-size:56px;line-height:1", text: "🎉" }),
       el("h2", { class: "done-title", text: "🎉 " + BOOKS.length + "권 모두 마스터했어요!" }),
-      el("p", { class: "done-sub", text: BOOKS.length + "권 " + prog.total + "개를 모두 " + goal + "번씩 맞혔어요! 정말 대단해요!" }),
+      el("p", { class: "done-sub", text: "모든 문제를 모두 마스터했어요! 정말 대단해요!" }),
       el("div", { class: "action-row", style: "width:100%" }, [
         el("button", { class: "btn btn-primary", text: "단어 카드 보기", onclick: startCards }),
         el("button", { class: "btn btn-secondary", text: "목록 보기", onclick: function () { clearEngAutoTimer(); state.engView = "menu"; render(); } })
@@ -7587,8 +7586,7 @@ function renderProgHeader(backLabel, onBack) {
   const pct = total ? Math.round(((Math.min(state.idx, total - 1) + 1) / total) * 100) : 0;
   return el("div", { class: "row-between" }, [
     el("button", { class: "back-inline", text: backLabel, onclick: onBack }),
-    el("div", { class: "prog-track" }, [el("div", { class: "prog-fill", style: `width:${pct}%` })]),
-    el("span", { class: "prog-txt", text: `${Math.min(state.idx + 1, total)}/${total}` })
+    el("div", { class: "prog-track" }, [el("div", { class: "prog-fill", style: `width:${pct}%` })])
   ]);
 }
 
@@ -7624,29 +7622,29 @@ function renderEngMenu() {
         el("span", { class: "book-mode-pill" + (goal === 1 ? " fast" : ""), title: "엄마 관리 페이지에서 바꿔요 (cfg_em_goal)", text: goal === 1 ? "⚡ 1회 통과" : ("🔍 " + goal + "회 마스터") })
       ]),
       el("div", { class: "book-prog-track" }, [el("div", { class: "book-prog-fill", style: "width:" + pct + "%" })]),
-      el("div", { class: "book-prog-txt", text: "전체 마스터 " + prog.done + " / " + prog.total + " · 단어 " + prog.words.done + "/" + prog.words.total + " · 문장 " + prog.sentences.done + "/" + prog.sentences.total + " · 문법 " + prog.grammar.done + "/" + prog.grammar.total })
+      el("div", { class: "book-prog-txt", text: "오늘도 하나씩! 🌱" })
     ]),
     !BOOKS_LOADED ? dataLoadingNode("Eng") : null,
     el("div", { class: "mode-grid mode-grid-5" }, [
       el("button", { class: "mode-btn mode-cards", onclick: startCards }, [
         el("div", { class: "mode-title", text: "단어 카드" }),
-        el("div", { class: "mode-desc", text: "한 장씩 넘기며 단어 익히기\n단어 " + prog.words.done + "/" + prog.words.total })
+        el("div", { class: "mode-desc", text: "한 장씩 넘기며 단어 익히기" })
       ]),
       el("button", { class: "mode-btn mode-quiz", onclick: startQuiz }, [
         el("div", { class: "mode-title" }, ["뜻 퀴즈", el("span", { class: "mode-pt", text: "+" + englishQuizPts(st, "quiz") + "P" })]),
-        el("div", { class: "mode-desc", text: "4개 중 정답 고르기\n남은 단어 " + remW + "개" })
+        el("div", { class: "mode-desc", text: "4개 중 정답 고르기" })
       ]),
       el("button", { class: "mode-btn mode-spell", onclick: startSpell }, [
         el("div", { class: "mode-title" }, ["스펠링 블록", el("span", { class: "mode-pt", text: "+" + englishQuizPts(st, "spell") + "P" })]),
-        el("div", { class: "mode-desc", text: "자석 알파벳 눌러 조립\n남은 단어 " + remW + "개" })
+        el("div", { class: "mode-desc", text: "자석 알파벳 눌러 조립" })
       ]),
       el("button", { class: "mode-btn mode-sentence", onclick: startSentence }, [
         el("div", { class: "mode-title" }, ["문장 순서", el("span", { class: "mode-pt", text: "+" + englishQuizPts(st, "sentence") + "P" })]),
-        el("div", { class: "mode-desc", text: "문장을 차례대로 조립\n남은 문장 " + remS + "개" })
+        el("div", { class: "mode-desc", text: "문장을 차례대로 조립" })
       ]),
       el("button", { class: "mode-btn mode-gram", onclick: startGrammar }, [
         el("div", { class: "mode-title" }, ["문법 퀴즈", el("span", { class: "mode-pt", text: "+" + englishQuizPts(st, "gram") + "P" })]),
-        el("div", { class: "mode-desc", text: "틀리면 친절한 설명 💡\n남은 문법 " + remG + "개" })
+        el("div", { class: "mode-desc", text: "틀리면 친절한 설명 💡" })
       ])
     ]),
     rvi.note ? el("div", { class: "eg-cap-note", id: "engReviewNote", text: rvi.note }) : null,
@@ -8075,7 +8073,7 @@ function renderCards() {
     el("div", { class: "flash-box", role: "button", tabindex: "0", onclick: () => { state.cardFlip = !state.cardFlip; render(); } }, [
       w.tip ? el("span", { class: "badge-note", text: w.tip }) : null,
       priorityBadge(w),
-      el("span", { class: "master-badge" + (mastered ? " full" : ""), id: "cardsMasterBadge", text: (mastered ? "🏅 마스터 " : "마스터 ") + mCnt + "/" + goal }),
+      mastered ? el("span", { class: "master-badge full", id: "cardsMasterBadge", text: "🏅 마스터!" }) : null,
       el("div", { class: "flash-main-row" }, [
         el("div", { class: "flash-main", text: state.cardFlip ? w.ko : w.en }),
         speakBtn(w.en)
@@ -8615,7 +8613,7 @@ function renderChecklist() {
       el("h2", { class: "today-sec-title" + engTierCls, id: "engReviewTitle", text: "이번 주 영어 리뷰 · " + bookShortName(eb) }),
       el("span", { class: "eng-due-badge " + due.tier, id: "engDueBadge", text: due.badge }),
       el("button", { class: "today-sec-count today-book-chip", id: "todayBookChip", title: "이번 주 책 열기 (영어)", onclick: () => { clearEngAutoTimer(); clearMathAutoTimer(); state.tab = "eng"; state.engView = "menu"; state.bookId = ""; render(); } }, [
-        el("span", { text: "📚 " + bp.done + "/" + bp.total })
+        el("span", { text: "📚 이번 주 책" })
       ]),
       el("span", { class: "today-sec-count" + (engPending.length === 0 ? " ok" : ""), id: "engReviewCount", text: engPending.length > 0 ? ("진행 중 " + engPending.length + "개 · " + engDone + "/" + ENG_CHECKS.length + " 완료") : (engDone + "/" + ENG_CHECKS.length + " 완료 ✓") })
     ]);
@@ -9994,11 +9992,11 @@ function badgeDetailNode(b, res) {
     if (cleared.length) {
       kids.push(el("div", { class: "badge-book-title", text: "✅ 마스터 완료한 책 " + cleared.length + "권" }));
       kids.push(el("div", { class: "badge-book-list", id: "badgeBookList" }, cleared.map(function (bk) {
-        return el("div", { class: "badge-book-row", text: "📚 " + bk.name + " · " + bk.done + "/" + bk.total + " 마스터" });
+        return el("div", { class: "badge-book-row", text: "📚 " + bk.name + " · 마스터!" });
       })));
     } else {
       kids.push(el("div", { class: "badge-book-empty", id: "badgeBookEmpty", text: "아직 클리어한 책이 없어요! 첫 책에 도전해 봐요" }));
-      if (c.nearestBook) kids.push(el("div", { class: "badge-book-near", id: "badgeBookNear", text: "가장 가까운 책: " + c.nearestBook.name + " " + c.nearestBook.done + "/" + c.nearestBook.total + " (" + c.nearestBook.pct + "%)" }));
+      if (c.nearestBook) kids.push(el("div", { class: "badge-book-near", id: "badgeBookNear", text: "가장 가까운 책: " + c.nearestBook.name }));
     }
   }
   return el("div", { class: "badge-detail", id: "badgeDetail", "data-badge-detail": b.id }, kids);
