@@ -342,7 +342,13 @@
         {"id": "rtc4_s6", "ko": "엄마는 침대에서 쉬어야 해요.", "words": ["She", "needs", "to", "rest", "in", "bed."], "tip": "p.14 Dictation 1 · needs to"},
         {"id": "rtc4_s7", "ko": "우리는 빨래를 개어요.", "words": ["We", "fold", "the", "laundry."], "tip": "p.14 Dictation 2"},
         {"id": "rtc4_s8", "ko": "우리는 옷을 치워요.", "words": ["We", "put", "the", "clothes", "away."], "tip": "p.14 Dictation 3 · put away"},
-        {"id": "rtc4_s9", "ko": "싱크대는 접시로 가득 차 있어요.", "words": ["The", "sink", "is", "full", "of", "dishes."], "tip": "p.14 Dictation 4 · be full of"}
+        {"id": "rtc4_s9", "ko": "싱크대는 접시로 가득 차 있어요.", "words": ["The", "sink", "is", "full", "of", "dishes."], "tip": "p.14 Dictation 4 · be full of"},
+        {"id": "rtc4_s10", "ko": "우리는 치킨, 감자, 그리고 브로콜리를 요리해요.", "words": ["We", "cook", "chicken,", "potatoes,", "and", "broccoli."], "tip": "p.22 Sentence Fun 1"},
+        {"id": "rtc4_s11", "ko": "\"저녁식사 시간이에요.\" 우리는 말해요.", "words": ["\"Time", "for", "dinner,\"", "we", "say."], "tip": "p.22 Sentence Fun 2"},
+        {"id": "rtc4_s12", "ko": "정원에 물이 필요해요.", "words": ["The", "garden", "needs", "water."], "tip": "p.22 Sentence Fun 3 · needs"},
+        {"id": "rtc4_s13", "ko": "우리는 접시들을 치워요.", "words": ["We", "put", "the", "dishes", "away."], "tip": "p.22 Sentence Fun 4 · put away"},
+        {"id": "rtc4_s14", "ko": "너희들이 도와줘서 고맙다.", "words": ["Thank", "you", "for", "your", "help."], "tip": "p.22 Sentence Fun 5"},
+        {"id": "rtc4_s15", "ko": "우리는 접시를 씻고 말려요.", "words": ["We", "wash", "and", "dry", "the", "dishes."], "tip": "p.22 Dictation 1"}
       ],
       "grammar": [
         {"id": "rtc4_g1", "tag": "needs to", "q": "She ______ rest in bed.", "choices": ["needs to", "need to", "need"], "ans": 0, "exp": "She는 한 사람(3인칭 단수)이라 need + s → needs to rest in bed. She needs to rest in bed."},
@@ -351,7 +357,12 @@
         {"id": "rtc4_g4", "tag": "There is", "q": "______ a pile of clean laundry.", "choices": ["There is", "There are", "There"], "ans": 0, "exp": "a pile of clean laundry는 한 더미(단수)라서 There is! 여러 개면 There are예요."},
         {"id": "rtc4_g5", "tag": "is full of", "q": "The sink ______ dishes.", "choices": ["is full of", "are full of", "full of"], "ans": 0, "exp": "The sink는 하나(단수)라서 is full of dishes. '~로 가득 차 있어요' = be full of!"},
         {"id": "rtc4_g6", "tag": "put ... away", "q": "'우리는 옷을 치워요'를 영어로 바르게 쓴 것은?", "choices": ["We put the clothes away.", "We away put the clothes.", "We put the clothes."], "ans": 0, "exp": "put away = 치우다! 'the clothes'는 put과 away 사이에 들어가요: We put the clothes away."},
-        {"id": "rtc4_g7", "tag": "help", "q": "빈칸에 알맞은 말은? \"Mom needs our ____.\"", "choices": ["help", "helps", "helping"], "ans": 0, "exp": "our(우리의) 뒤에는 명사 help! our help = 우리의 도움."}
+        {"id": "rtc4_g7", "tag": "help", "q": "빈칸에 알맞은 말은? \"Mom needs our ____.\"", "choices": ["help", "helps", "helping"], "ans": 0, "exp": "our(우리의) 뒤에는 명사 help! our help = 우리의 도움."},
+        {"id": "rtc4_g8", "tag": "3인칭 단수 -s", "q": "We cook chicken, potatoes, and broccoli. → He ______ chicken, potatoes, and broccoli.", "choices": ["cooks", "cook", "cookes"], "ans": 0, "exp": "He는 한 사람(3인칭 단수)이라 cook + s → cooks! He cooks chicken, potatoes, and broccoli."},
+        {"id": "rtc4_g9", "tag": "3인칭 단수 -s", "q": "We fill the watering cans. → He ______ the watering cans.", "choices": ["fills", "fill", "filles"], "ans": 0, "exp": "He는 한 사람(3인칭 단수)이라 fill + s → fills! He fills the watering cans."},
+        {"id": "rtc4_g10", "tag": "3인칭 단수 -s", "q": "They water the flowers and plants. → Mom ______ the flowers and plants.", "choices": ["waters", "water", "wateres"], "ans": 0, "exp": "Mom은 한 사람(3인칭 단수)이라 water + s → waters! Mom waters the flowers and plants."},
+        {"id": "rtc4_g11", "tag": "3인칭 단수 -s", "q": "They need to eat dinner. → She ______ to eat dinner.", "choices": ["needs", "need", "needes"], "ans": 0, "exp": "She는 한 사람(3인칭 단수)이라 need + s → needs! She needs to eat dinner."},
+        {"id": "rtc4_g12", "tag": "3인칭 단수 -s", "q": "The kids put the dishes away. → The kid ______ the dishes away.", "choices": ["puts", "put", "putes"], "ans": 0, "exp": "The kid는 한 명(3인칭 단수)이라 put + s → puts! The kid puts the dishes away."}
       ]
     },
     {
