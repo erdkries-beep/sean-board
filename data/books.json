@@ -321,7 +321,7 @@
         {"id": "rtc4_laundry", "en": "laundry", "ko": "빨래, 세탁물", "tip": "Unit 7 New Words", "priority": true},
         {"id": "rtc4_watering_can", "en": "watering can", "ko": "물뿌리개", "tip": "Unit 7 New Words", "priority": true},
         {"id": "rtc4_dish", "en": "dish", "ko": "접시", "tip": "Unit 7 New Words"},
-        {"id": "rtc4_cook", "en": "cook", "ko": "요리하다", "tip": "Unit 7 New Words"},
+        {"id": "rtc4_cook", "en": "cook", "ko": "요리하다", "tip": "Unit 7 New Words", "priority": true},
         {"id": "rtc4_put_away", "en": "put away", "ko": "치우다", "tip": "Unit 7 New Words", "priority": true},
         {"id": "rtc4_be_full_of", "en": "be full of", "ko": "~로 가득 차다", "tip": "Unit 7 New Words", "priority": true},
         {"id": "rtc4_dry", "en": "dry", "ko": "말리다", "tip": "Unit 7 New Words"},
@@ -331,7 +331,9 @@
         {"id": "rtc4_broccoli", "en": "broccoli", "ko": "브로콜리", "tip": "Unit 7 New Words"},
         {"id": "rtc4_clothes", "en": "clothes", "ko": "옷", "tip": "Unit 7 New Words"},
         {"id": "rtc4_fill", "en": "fill", "ko": "(가득) 채우다", "tip": "Unit 7 New Words"},
-        {"id": "rtc4_garden", "en": "garden", "ko": "정원", "tip": "Unit 7 New Words"}
+        {"id": "rtc4_garden", "en": "garden", "ko": "정원", "tip": "Unit 7 New Words"},
+        {"id": "rtc4_sick", "en": "sick", "ko": "아픈", "tip": "Unit 7 · Let's Check B (be sick)", "priority": true},
+        {"id": "rtc4_help", "en": "help", "ko": "돕다, 도움", "tip": "Unit 7 · Wrap Up B (help)", "priority": true}
       ],
       "sentences": [
         {"id": "rtc4_s1", "ko": "\"엄마는 우리의 도움이 필요해.\" 아빠가 말씀하세요.", "words": ["\"Mom", "needs", "our", "help,\"", "says", "Dad."], "tip": "p.14 Sentence Fun 1 · says"},
@@ -348,7 +350,12 @@
         {"id": "rtc4_s12", "ko": "정원에 물이 필요해요.", "words": ["The", "garden", "needs", "water."], "tip": "p.22 Sentence Fun 3 · needs"},
         {"id": "rtc4_s13", "ko": "우리는 접시들을 치워요.", "words": ["We", "put", "the", "dishes", "away."], "tip": "p.22 Sentence Fun 4 · put away"},
         {"id": "rtc4_s14", "ko": "너희들이 도와줘서 고맙다.", "words": ["Thank", "you", "for", "your", "help."], "tip": "p.22 Sentence Fun 5"},
-        {"id": "rtc4_s15", "ko": "우리는 접시를 씻고 말려요.", "words": ["We", "wash", "and", "dry", "the", "dishes."], "tip": "p.22 Dictation 1"}
+        {"id": "rtc4_s15", "ko": "우리는 접시를 씻고 말려요.", "words": ["We", "wash", "and", "dry", "the", "dishes."], "tip": "p.22 Dictation 1"},
+        {"id": "rtc4_s16", "ko": "우리 엄마가 아파요. 감기에 걸리셨어요.", "words": ["Our", "mom", "is", "sick.", "She", "has", "a", "cold."], "tip": "Let's Chant · sick / have a cold"},
+        {"id": "rtc4_s17", "ko": "우리는 빨래를 갤 수 있어요.", "words": ["We", "can", "fold", "the", "laundry."], "tip": "Let's Chant · can"},
+        {"id": "rtc4_s18", "ko": "우리는 식물에 물을 줄 수 있어요.", "words": ["We", "can", "water", "the", "plants."], "tip": "Let's Chant · can"},
+        {"id": "rtc4_s19", "ko": "우리는 설거지를 할 수 있어요.", "words": ["We", "can", "wash", "the", "dishes."], "tip": "Let's Chant · can"},
+        {"id": "rtc4_s20", "ko": "우리는 저녁을 요리할 수 있어요.", "words": ["We", "can", "cook", "dinner."], "tip": "Let's Chant · can"}
       ],
       "grammar": [
         {"id": "rtc4_g1", "tag": "needs to", "q": "She ______ rest in bed.", "choices": ["needs to", "need to", "need"], "ans": 0, "exp": "She는 한 사람(3인칭 단수)이라 need + s → needs to rest in bed. She needs to rest in bed.", "priority": true},
@@ -362,7 +369,11 @@
         {"id": "rtc4_g9", "tag": "3인칭 단수 -s", "q": "We fill the watering cans. → He ______ the watering cans.", "choices": ["fills", "fill", "filles"], "ans": 0, "exp": "He는 한 사람(3인칭 단수)이라 fill + s → fills! He fills the watering cans.", "priority": true},
         {"id": "rtc4_g10", "tag": "3인칭 단수 -s", "q": "They water the flowers and plants. → Mom ______ the flowers and plants.", "choices": ["waters", "water", "wateres"], "ans": 0, "exp": "Mom은 한 사람(3인칭 단수)이라 water + s → waters! Mom waters the flowers and plants.", "priority": true},
         {"id": "rtc4_g11", "tag": "3인칭 단수 -s", "q": "They need to eat dinner. → She ______ to eat dinner.", "choices": ["needs", "need", "needes"], "ans": 0, "exp": "She는 한 사람(3인칭 단수)이라 need + s → needs! She needs to eat dinner.", "priority": true},
-        {"id": "rtc4_g12", "tag": "3인칭 단수 -s", "q": "The kids put the dishes away. → The kid ______ the dishes away.", "choices": ["puts", "put", "putes"], "ans": 0, "exp": "The kid는 한 명(3인칭 단수)이라 put + s → puts! The kid puts the dishes away.", "priority": true}
+        {"id": "rtc4_g12", "tag": "3인칭 단수 -s", "q": "The kids put the dishes away. → The kid ______ the dishes away.", "choices": ["puts", "put", "putes"], "ans": 0, "exp": "The kid는 한 명(3인칭 단수)이라 put + s → puts! The kid puts the dishes away.", "priority": true},
+        {"id": "rtc4_g13", "tag": "be sick", "q": "Mom is ____.", "choices": ["sick", "cold", "a cold"], "ans": 0, "exp": "Mom is sick. = 엄마가 아파요. '감기에 걸렸어요'는 Mom has a cold! be동사 뒤에는 sick(아픈)을 써요.", "priority": true},
+        {"id": "rtc4_g14", "tag": "have a cold", "q": "She has a ____.", "choices": ["cold", "sick", "a cold"], "ans": 0, "exp": "She has a cold. = 감기에 걸렸어요. have 뒤에는 명사 cold! 'She is sick.'처럼 be동사 뒤에는 sick을 써요.", "priority": true},
+        {"id": "rtc4_g15", "tag": "3인칭 단수 -s", "q": "The garden ____ water.", "choices": ["needs", "need", "needes"], "ans": 0, "exp": "The garden은 하나(단수)라서 need + s → needs! The garden needs water.", "priority": true},
+        {"id": "rtc4_g16", "tag": "needs to", "q": "Mom has a cold. She needs to ____.", "choices": ["rest in bed", "cook", "water the plants"], "ans": 0, "exp": "엄마가 감기에 걸리셨어요. 감기엔 푹 쉬기! She needs to rest in bed. (아플 때 cook은 어울리지 않아요.)", "priority": true}
       ]
     },
     {
