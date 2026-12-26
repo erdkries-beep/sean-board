@@ -262,7 +262,7 @@ const CFG = {
   last: "seanboard_last_sync",
   hanjaStart: "seanboard_hanja_start"
 };
-const FLAG_PREFIXES = ["daily_", "chk_eng_", "star_", "box_", "mgp_", "mgc_", "wgp_", "wgc_", "egp_", "bp_", "hjp_", "cpn_", "cpnp_", "padj_", "def_", "ad_", "cd_", "carry_", "bonus_", "cfg_", "wk_", "dia_", "dia_sp_", "gt_", "gt_auto_", "em_", "eng_book", "eng_off_", "note_", "ytgate_", "ccgate_", "lv_", "draw_", "rstart"];
+const FLAG_PREFIXES = ["daily_", "chk_eng_", "star_", "box_", "mgp_", "mgc_", "wgp_", "wgc_", "egp_", "bp_", "hjp_", "cpn_", "cpnp_", "padj_", "def_", "ad_", "cd_", "carry_", "bonus_", "cfg_", "wk_", "dia_", "dia_sp_", "gt_", "gt_auto_", "em_", "eng_book", "eng_off_", "note_", "ytgate_", "ccgate_", "lv_", "draw_", "ptts_", "rstart"];
 const ROUTINES = [
   { id: "epic1", label: "Epic1" },
   { id: "epic2", label: "Epic2" },
@@ -459,6 +459,70 @@ function dateKeyTs(d) {
   const p = String(d || "").split("-");
   if (p.length !== 3) return 0;
   return Date.UTC(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10)) / 1000;
+}
+/* v3.9 포인트 내역 실제 시각 기록 — ptts_<원본키> = "Math.floor(Date.now()/1000)" (Unix 초 · 문자열)
+   · 원본 키(예: box_2026-12-26 · daily_2026-12-26_math · bp_2026-12-26)는 그대로 두고, 그 키에 실제로 포인트가 생긴 순간을 별도 키에 남깁니다.
+   · FLAG_PREFIXES 에 "ptts_" 를 등록해 시트(Apps Script State)에 그대로 동기화 — 키는 [A-Za-z0-9_-] 만 씀 · 값은 10자리 정수(200자 제한 OK)
+   · calcPoints 는 ptts_ 키를 읽지 않음 → 포인트 합계·상한·XP·배지 영향 0 (기존 데이터 100% 호환)
+   · 키 이름에 이미 실제 Unix 초가 박힌 cpn_<ts>_* · padj_<ts>_* 는 기록하지 않고 키에서 바로 읽습니다. */
+const POINT_TS_PREFIX = "ptts_";
+function pointTsKeyOf(key) { return POINT_TS_PREFIX + String(key || ""); }
+function pointRecordedTs(stateMap, key) {
+  if (!stateMap || !key) return 0;
+  const raw = stateMap[POINT_TS_PREFIX + key];
+  if (raw === undefined || raw === null || raw === "") return 0;
+  const n = parseInt(String(raw), 10);
+  return (isFinite(n) && n > 0) ? n : 0;
+}
+// 실제 기록 시각이 있으면 그 값, 없으면(이번 기록 전 과거·다른 기기 미기록) 기존 dateKeyTs(date) + offset
+function pointLedgerTs(stateMap, key, fallback) {
+  const t = pointRecordedTs(stateMap, key);
+  return t > 0 ? t : fallback;
+}
+// 실제 시각을 기록할 포인트 이벤트 키인가 (내역에 한 줄로 나오는 포인트 이벤트 · 키 이름에 ts 가 없는 것)
+function isPointTimestampKey(key) {
+  const k = String(key || "");
+  if (!k || k.indexOf(POINT_TS_PREFIX) === 0) return false;
+  if (/^(?:cpn|padj)_\d+_/.test(k)) return false;          // cpn_<ts>_* · padj_<ts>_* — 키 이름에 이미 실제 Unix 초
+  if (k === "padj_start") return false;                     // 시작 기본 300P — 이벤트 시각 없음 (날짜 기준 그대로)
+  if (/^padj_badge_/.test(k)) return true;                  // 배지 달성 보상 (+5/+10P)
+  if (/^chk_eng_/.test(k)) return true;                     // 영어 리뷰 항목 (내역에는 "영어 리뷰" 한 줄로 합산)
+  if (/^cpn_auto_\d{4}-\d{2}-\d{2}_[A-Za-z_]+$/.test(k)) return true;    // 자동 이월 차감 (cpn_auto_<날짜>_<과목> — 날짜는 과목 앞)
+  if (/^daily_\d{4}-\d{2}-\d{2}_/.test(k)) return true;     // 오늘 루틴 과제 (수학 · 한자 · 윤선생 · 에픽 등)
+  if (/^bonus_\d{4}-\d{2}-\d{2}_(?:book|comic|love|dad)$/.test(k)) return true;   // 독서 · 만화 · 사랑 보너스
+  if (/^(?:box|mgp|egp|wgp|hjp|bp)_\d{4}-\d{2}-\d{2}$/.test(k)) return true;      // 행운 상자 · 연산 · 영어 퀴즈 · 문장제 · 한자 · 열공
+  if (/^padj_att_\d{4}-\d{2}-\d{2}$/.test(k)) return true;                        // 오늘 출석
+  if (/^draw_ft_earn_\d{4}-\d{2}-\d{2}$/.test(k)) return true;                    // 무료 뽑기권 +1장
+  if (/^draw_ft_use_\d{4}-\d{2}-\d{2}_\d+$/.test(k)) return true;                 // 무료 뽑기권 사용 (0P)
+  if (/^padj_draw(?:cost)?_\d{4}-\d{2}-\d{2}_\d+$/.test(k)) return true;          // 뽑기 참여 · 당첨
+  return false;
+}
+// 키 안에 들어 있는 날짜(YYYY-MM-DD) — 날짜가 없는 키(padj_badge_* · chk_eng_*)는 ""
+function pointEventDateOfKey(key) {
+  const k = String(key || "");
+  let m = k.match(/^(?:daily|bonus)_(\d{4}-\d{2}-\d{2})_/);
+  if (m) return m[1];
+  m = k.match(/^cpn_auto_(\d{4}-\d{2}-\d{2})_/);
+  if (m) return m[1];
+  m = k.match(/^(?:box|mgp|egp|wgp|hjp|bp)_(\d{4}-\d{2}-\d{2})$/);
+  if (m) return m[1];
+  m = k.match(/^padj_att_(\d{4}-\d{2}-\d{2})$/);
+  if (m) return m[1];
+  m = k.match(/^draw_ft_earn_(\d{4}-\d{2}-\d{2})$/);
+  if (m) return m[1];
+  m = k.match(/^draw_ft_use_(\d{4}-\d{2}-\d{2})_\d+$/);
+  if (m) return m[1];
+  m = k.match(/^padj_draw(?:cost)?_(\d{4}-\d{2}-\d{2})_\d+$/);
+  if (m) return m[1];
+  return "";
+}
+// Unix 초 → 한국 날짜 키(YYYY-MM-DD · KST = UTC+9 · 서머타임 없음)
+function kstDateKeyFromTs(ts) {
+  const n = parseInt(ts, 10);
+  if (!isFinite(n) || n <= 0) return "";
+  const d = new Date((n + 9 * 3600) * 1000);
+  const y = d.getUTCFullYear(), mo = d.getUTCMonth() + 1, da = d.getUTCDate();
+  return y + "-" + (mo < 10 ? "0" : "") + mo + "-" + (da < 10 ? "0" : "") + da;
 }
 function shiftDateKey(key, delta) {
   const p = String(key).split("-");
@@ -1069,9 +1133,10 @@ function pointsLedger(stateMap) {
   const taskNames = null;
   const out = [];
   let engChkN = 0;
+  let engTs = 0;   // v3.9: 영어 리뷰 항목(chk_eng_*) 중 가장 늦게 기록된 실제 시각
   Object.keys(s).forEach(function (k) {
     const v = String(s[k]);
-    if (k.indexOf("chk_eng_") === 0 && v === "1") { engChkN++; return; }
+    if (k.indexOf("chk_eng_") === 0 && v === "1") { engChkN++; const et = pointRecordedTs(s, k); if (et > engTs) engTs = et; return; }
     if (k.indexOf("daily_") === 0 && v === "1") {
       const m = k.match(/^daily_(\d{4}-\d{2}-\d{2})_(.+)$/);
       if (!m) return;
@@ -1080,7 +1145,7 @@ function pointsLedger(stateMap) {
         const parts = m[2].slice(6).split("_");
         nm = "이월 완료 · " + subjName(parts[0]);
       }
-      out.push({ ts: dateKeyTs(m[1]) + 1, date: m[1], label: nm || m[2], amount: dailyTaskPts(s, m[2]), kind: "routine" });
+      out.push({ ts: pointLedgerTs(s, k, dateKeyTs(m[1]) + 1), date: m[1], label: nm || m[2], amount: dailyTaskPts(s, m[2]), kind: "routine" });
       return;
     }
     if (k.indexOf("bonus_") === 0) {
@@ -1090,49 +1155,49 @@ function pointsLedger(stateMap) {
       if (cnt <= 0) return;
       const bLabel = m[2] === "book" ? "줄글책 20분" : m[2] === "comic" ? "만화책 20분" : m[2] === "love" ? "엄마 사랑해" : "아빠 사랑해";
       const bPts = m[2] === "book" ? bp : m[2] === "comic" ? cp : m[2] === "love" ? lp : dp;
-      out.push({ ts: dateKeyTs(m[1]) + 1, date: m[1], label: bLabel + (cnt > 1 ? " ×" + cnt : ""), amount: cnt * bPts, kind: "bonus" });
+      out.push({ ts: pointLedgerTs(s, k, dateKeyTs(m[1]) + 1), date: m[1], label: bLabel + (cnt > 1 ? " ×" + cnt : ""), amount: cnt * bPts, kind: "bonus" });
       return;
     }
     if (k.indexOf("box_") === 0) {
       const m = k.match(/^box_(\d{4}-\d{2}-\d{2})$/);
       if (!m) return;
       const bv = parseBoxVal(v);
-      if (bv && bv.active) out.push({ ts: dateKeyTs(m[1]) + 2, date: m[1], label: "행운 보물상자", amount: bv.amt, kind: "box" });
+      if (bv && bv.active) out.push({ ts: pointLedgerTs(s, k, dateKeyTs(m[1]) + 2), date: m[1], label: "행운 보물상자", amount: bv.amt, kind: "box" });
       return;
     }
     if (k.indexOf("mgp_") === 0) {
       const m = k.match(/^mgp_(\d{4}-\d{2}-\d{2})$/);
       if (!m) return;
       const amt = _intVal(v);
-      if (amt) out.push({ ts: dateKeyTs(m[1]) + 3, date: m[1], label: "연산도전! 정답 보너스", amount: amt, kind: "math" });
+      if (amt) out.push({ ts: pointLedgerTs(s, k, dateKeyTs(m[1]) + 3), date: m[1], label: "연산도전! 정답 보너스", amount: amt, kind: "math" });
       return;
     }
     if (k.indexOf("egp_") === 0) {
       const m = k.match(/^egp_(\d{4}-\d{2}-\d{2})$/);
       if (!m) return;
       const amt = _intVal(v);
-      if (amt) out.push({ ts: dateKeyTs(m[1]) + 3, date: m[1], label: "영어 퀴즈", amount: amt, kind: "eng" });
+      if (amt) out.push({ ts: pointLedgerTs(s, k, dateKeyTs(m[1]) + 3), date: m[1], label: "영어 퀴즈", amount: amt, kind: "eng" });
       return;
     }
     if (k.indexOf("wgp_") === 0) {
       const m = k.match(/^wgp_(\d{4}-\d{2}-\d{2})$/);
       if (!m) return;
       const amt = _intVal(v);
-      if (amt) out.push({ ts: dateKeyTs(m[1]) + 3, date: m[1], label: "문장제 도전!", amount: amt, kind: "word" });
+      if (amt) out.push({ ts: pointLedgerTs(s, k, dateKeyTs(m[1]) + 3), date: m[1], label: "문장제 도전!", amount: amt, kind: "word" });
       return;
     }
     if (k.indexOf("hjp_") === 0) {   // v3.7.5 한자 탭 정답 포인트
       const m = k.match(/^hjp_(\d{4}-\d{2}-\d{2})$/);
       if (!m) return;
       const amt = _intVal(v);
-      if (amt) out.push({ ts: dateKeyTs(m[1]) + 3, date: m[1], label: "한자 퀴즈", amount: amt, kind: "hanja" });
+      if (amt) out.push({ ts: pointLedgerTs(s, k, dateKeyTs(m[1]) + 3), date: m[1], label: "한자 퀴즈", amount: amt, kind: "hanja" });
       return;
     }
     if (k.indexOf("bp_") === 0) {   // v3.5 🔥 올클리어 열공 보너스
       const m = k.match(/^bp_(\d{4}-\d{2}-\d{2})$/);
       if (!m) return;
       const amt = _intVal(v);
-      if (amt) out.push({ ts: dateKeyTs(m[1]) + 3, date: m[1], label: "🔥 열공 보너스", amount: amt, kind: "bonus_all" });
+      if (amt) out.push({ ts: pointLedgerTs(s, k, dateKeyTs(m[1]) + 3), date: m[1], label: "🔥 열공 보너스", amount: amt, kind: "bonus_all" });
       return;
     }
     if (k.indexOf("padj_") === 0) {
@@ -1141,7 +1206,7 @@ function pointsLedger(stateMap) {
       const am = k.match(/^padj_att_(\d{4}-\d{2}-\d{2})$/);
       if (am) date = am[1];
       const mts = k.match(/^padj_(\d+)_/);
-      const ts = mts ? parseInt(mts[1], 10) : (dateKeyTs(date) + 4);
+      const ts = mts ? parseInt(mts[1], 10) : pointLedgerTs(s, k, dateKeyTs(date) + 4);
       let label = pj.memo || "포인트 조정";
       let kind = "adjust";
       if (k === "padj_start") { label = pj.memo || "시작 기본 포인트"; kind = "start"; }
@@ -1153,7 +1218,7 @@ function pointsLedger(stateMap) {
       const c = parseCpnValue(v);
       if (!c) return;
       const mk = k.match(/^cpn_(\d+)_/);
-      const ts = mk ? parseInt(mk[1], 10) : (dateKeyTs(c.date) + 5);
+      const ts = mk ? parseInt(mk[1], 10) : pointLedgerTs(s, k, dateKeyTs(c.date) + 5);
       let label, kind;
       if (c.id.indexOf("auto_") === 0) { label = "자동 이월 차감 · " + subjName(c.id.slice(5)); kind = "auto"; }
       else if (c.id.indexOf("def_") === 0) { label = "내일로 미루기 · " + subjName(c.id.slice(4)); kind = "defer"; }
@@ -1166,14 +1231,16 @@ function pointsLedger(stateMap) {
   });
   if (engChkN > 0) {
     const engAmt = engChkN * engReviewPts(s);
-    if (engAmt) out.push({ ts: 0, date: "", label: "영어 리뷰" + (engChkN > 1 ? " ×" + engChkN : ""), amount: engAmt, kind: "engReview" });
+    // v3.9: chk_eng_* 에 기록된 실제 시각이 있으면 그 날짜·시각으로 자리를 잡음 (없으면 기존처럼 맨 아래 · 날짜 "")
+    if (engAmt) out.push({ ts: engTs, date: engTs ? kstDateKeyFromTs(engTs) : "", label: "영어 리뷰" + (engChkN > 1 ? " ×" + engChkN : ""), amount: engAmt, kind: "engReview" });
   }
-  // v3.7.5: 사용(-)·적립(+) 시간순 통합 정렬 — 날짜 내림차순 → 같은 날 ts 내림차순 (날짜 뒤섞임 방지)
+  // v3.9: 사용(-)·적립(+) 실제 시각 시간순 통합 정렬 — 날짜 내림차순 → 실제 시각(ts) 내림차순 → 라벨 오름차순
+  //   (ts = ptts_<키> 에 기록된 실제 Unix 초 · 기록이 없으면 기존 dateKeyTs(date) + offset)
   out.sort(function (a, b) {
     const ad = a.date || "", bd = b.date || "";
     if (ad !== bd) return ad < bd ? 1 : -1;
     if (b.ts !== a.ts) return b.ts - a.ts;
-    return a.label < b.label ? -1 : 1;
+    return a.label < b.label ? -1 : (a.label > b.label ? 1 : 0);
   });
   return out;
 }
@@ -1576,9 +1643,9 @@ function freeDrawTicketLedger(stateMap) {
   Object.keys(s).forEach(function (k) {
     if (!freeDrawTicketTruthy(s[k])) return;
     let m = k.match(/^draw_ft_earn_(\d{4}-\d{2}-\d{2})$/);
-    if (m) { out.push({ ts: dateKeyTs(m[1]) + 3, date: m[1], label: "🎟️ 무료 뽑기권 +1장 (4탭 올클리어)", amount: 0, kind: "ticket_earn" }); return; }
+    if (m) { out.push({ ts: pointLedgerTs(s, k, dateKeyTs(m[1]) + 3), date: m[1], label: "🎟️ 무료 뽑기권 +1장 (4탭 올클리어)", amount: 0, kind: "ticket_earn" }); return; }
     m = k.match(/^draw_ft_use_(\d{4}-\d{2}-\d{2})_(\d+)$/);
-    if (m) { out.push({ ts: dateKeyTs(m[1]) + 5, date: m[1], label: "🎟️ 무료 뽑기권 사용 (0P)", amount: 0, kind: "ticket_use" }); return; }
+    if (m) { out.push({ ts: pointLedgerTs(s, k, dateKeyTs(m[1]) + 5), date: m[1], label: "🎟️ 무료 뽑기권 사용 (0P)", amount: 0, kind: "ticket_use" }); return; }
   });
   return out;
 }
@@ -3594,10 +3661,30 @@ function markPending(key, val) {
   writePending(p);
   setSyncState("pending");
 }
+// v3.9: 포인트 이벤트가 실제로 일어난 순간의 Unix 초를 ptts_<원본키> 에 기록 (포인트 내역 시간순 정렬용 · index.html 과 동일)
+//   · 값이 실제로 바뀔 때만 · 키에 날짜가 있고 오늘이 아니면(과거 소급 시드 등) 기록하지 않음
+//   · 해제·삭제(값 없음/0)면 기록 시각도 정리 · box 회수(hold) 상태는 기존 시각 유지
+function notePointEventTime(key, sv, prev) {
+  try {
+    if (typeof isPointTimestampKey !== "function" || !isPointTimestampKey(key)) return;
+    const tsk = pointTsKeyOf(key);
+    if (sv === null || sv === "" || sv === "0") {
+      if (lsGet(tsk) !== null) setVal(tsk, null);
+      return;
+    }
+    if (prev === sv) return;
+    const d = pointEventDateOfKey(key);
+    if (d && d !== todayKey()) return;
+    if (key.indexOf("box_") === 0) { const bv = parseBoxVal(sv); if (bv && !bv.active) return; }
+    setVal(tsk, String(Math.floor(Date.now() / 1000)));
+  } catch (e) {}
+}
 function setVal(key, val) {
   const sv = (val === null || val === undefined || val === "") ? null : String(val);
+  const prev = lsGet(key);
   lsSet(key, sv);
   markPending(key, sv === null ? "0" : sv);
+  if (prev !== sv) notePointEventTime(key, sv, prev);   // v3.9: 포인트 이벤트 실제 시각 기록 (ptts_<키>)
   scheduleSync();
   return sv;
 }
