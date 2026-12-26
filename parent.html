@@ -255,8 +255,10 @@ input:focus { border-color: var(--blue-btn); background: var(--card); }
 /* ===== v3.7.9 📱 패드 가로모드 2컬럼 반응형 (900px 이상 + landscape 전용 · 폰/세로 <= 899px 100% 무변경 · JS DOM 재배치 0) ===== */
 @media (min-width: 900px) and (orientation: landscape) {
   .wrap { max-width: 1120px; }
-  #app > div[style*="flex-direction:column"] { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 10px; }
-  #app > div[style*="flex-direction:column"] > * { min-width: 0; }
+  /* v3.8.1: 카드 섹션 2컬럼 — 그리드(짧은 카드 옆에 긴 카드 → 아래 거대한 빈 파란 틈) 대신 CSS 멀티컬럼(메이슨리)으로 카드가 빈틈 없이 이어져요 */
+  .manage-cards { display: block !important; column-count: 2; column-gap: 14px; }
+  .manage-cards > * { min-width: 0; break-inside: avoid; -webkit-column-break-inside: avoid; page-break-inside: avoid; margin-bottom: 14px; }
+  .manage-cards > .span-2, .manage-cards > .full-row { column-span: all; }
   #parentQuickSummary { grid-column: 1 / -1; }
   #drawSettingsPreview { overflow-x: auto; }
 }
@@ -1562,8 +1564,10 @@ function drawExecute(stateMap, day, r, opts) {
        · 당첨 확률은 기존 초달콤(drawSpin · drawProbabilities) 그대로 · 잔액 0P 여도 티켓 있으면 뽑기 가능
    - 🏅 비밀 도감: 배지 정의·티어 시퀀스는 data/badges.json (같은 로더 패턴: fetch + localStorage 캐시 sean_cache_badges_v1 + 내장 fallback)
        · applyBadgesData(obj) → BADGE_DEFS · BADGE_TIERS · BADGE_STEP_AFTER 주입 (QuickJS 테스트도 JSON 을 그대로 주입)
-       · 저장 키 0개: 기존 상태 키(em_ · chk_eng_ · mgc_ · padj_att_ · draw_ · draw_ft_ · BOOKS · HANJA_ITEMS)만으로 computeBadges(stateMap, ctx) 실시간 자동 판정
-       · 1회성 배지(kind "once") + 누적 티어 배지(kind "tier") — badgeTier(count) → { unlocked, tier, next, count }
+         (v3.8.1: 배지 항목에 tiers · stepAfter 가 있으면 배지별 티어 시퀀스로 사용 — 없으면 전역 BADGE_TIERS · BADGE_STEP_AFTER 그대로)
+       · 저장 키 0개: 기존 상태 키(em_ · chk_eng_ · mgc_ · padj_att_ · draw_ · draw_ft_ · BOOKS · HANJA_ITEMS · cpn_)만으로 computeBadges(stateMap, ctx) 실시간 자동 판정
+       · 1회성 배지(kind "once") + 누적 티어 배지(kind "tier") — badgeTier(count, tiers?, stepAfter?) → { unlocked, tier, next, count }
+       · v3.8.1 🛍️ 총 사용 포인트(pts_spent · metric c.ptsSpent = calcPoints().spent) + 도감 표시 정렬(sortBadgesForDisplay: 획득 티어 → 잠긴 티어 → 획득 1회성 → 잠긴 1회성)
    ===================================================================== */
 const FREE_DRAW_EARN_PREFIX = "draw_ft_earn_";
 const FREE_DRAW_USE_PREFIX = "draw_ft_use_";
@@ -1695,7 +1699,8 @@ const BADGE_METRICS = {
   login_total: function (c) { return c.loginTotal; },
   draw_total: function (c) { return c.drawTotal; },
   draw_gain: function (c) { return c.drawGain; },
-  draw_loss: function (c) { return c.drawLoss; }
+  draw_loss: function (c) { return c.drawLoss; },
+  pts_spent: function (c) { return c.ptsSpent; }
 };
 // 내장 fallback = data/badges.json 과 같은 내용 (JSON·캐시 둘 다 없을 때도 도감이 그대로 동작)
 const BADGE_FALLBACK = {
@@ -1715,7 +1720,8 @@ const BADGE_FALLBACK = {
     { id: "login_total", kind: "tier", metric: "login_total", icon: "📅", name: "누적 출석", hint: "출석하면 열려요", desc: "출석 체크!" },
     { id: "draw_total", kind: "tier", metric: "draw_total", icon: "🎰", name: "뽑기 누적", hint: "뽑기를 하면 열려요", desc: "뽑기 한 번!" },
     { id: "draw_gain", kind: "tier", metric: "draw_gain", icon: "🍀", name: "뽑기 이득", hint: "뽑기에서 이득을 보면 열려요", desc: "뽑기 이득!" },
-    { id: "draw_loss", kind: "tier", metric: "draw_loss", icon: "😅", name: "뽑기 손해", hint: "뽑기에서 손해를 보면 열려요", desc: "아쉬운 손해… 다음엔 이득!" }
+    { id: "draw_loss", kind: "tier", metric: "draw_loss", icon: "😅", name: "뽑기 손해", hint: "뽑기에서 손해를 보면 열려요", desc: "아쉬운 손해… 다음엔 이득!" },
+    { id: "pts_spent", kind: "tier", metric: "pts_spent", icon: "🛍️", name: "총 사용 포인트", hint: "포인트를 100P 이상 쓰면 열려요", desc: "알차게 포인트 사용!", tiers: [100, 300, 600, 1000, 1500, 2000, 3000, 5000, 7500, 10000], stepAfter: 2500 }
   ]
 };
 let BADGE_DEFS = [];
@@ -1728,10 +1734,18 @@ function applyBadgesData(obj) {
   for (let i = 0; i < obj.badges.length; i++) {
     const b = obj.badges[i];
     if (!b || !b.id || !b.metric || typeof BADGE_METRICS[String(b.metric)] !== "function") continue;
+    let bTiers = null;   // v3.8.1: 배지별 custom tiers (없으면 전역 BADGE_TIERS)
+    if (Array.isArray(b.tiers)) {
+      const tt = [];
+      for (let k = 0; k < b.tiers.length; k++) { const tn = Number(b.tiers[k]); if (isFinite(tn) && tn >= 1) tt.push(Math.floor(tn)); }
+      if (tt.length) { tt.sort(function (x, y) { return x - y; }); bTiers = tt; }
+    }
+    const bStep = parseInt(b.stepAfter, 10);
     defs.push({
       id: String(b.id), kind: (String(b.kind) === "tier" ? "tier" : "once"), metric: String(b.metric),
       emoji: String(b.icon || b.emoji || "🏅"), name: String(b.name || b.id),
-      hint: String(b.hint || ""), cheer: String(b.desc || b.cheer || "")
+      hint: String(b.hint || ""), cheer: String(b.desc || b.cheer || ""),
+      tiers: bTiers, stepAfter: (isFinite(bStep) && bStep >= 1) ? bStep : 0
     });
   }
   if (!defs.length) return false;
@@ -1759,23 +1773,26 @@ function loadBadgesData(cb) {
     return ok;
   }).catch(function () { return false; }).then(function () { if (typeof cb === "function") cb(); });
 }
-applyBadgesData(BADGE_FALLBACK);   // 내장 fallback 먼저 (data/badges.json 로드 전에도 도감 13종 그대로)
+applyBadgesData(BADGE_FALLBACK);   // 내장 fallback 먼저 (data/badges.json 로드 전에도 도감 14종 그대로)
 // 누적 개수 → 티어: 마지막 단계(기본 500) 까지는 BADGE_TIERS · 그 이후는 stepAfter(기본 100) 단위 무한(600, 700, …)
-function badgeTier(count) {
+// v3.8.1: 배지별 custom tiers · stepAfter 가 있으면 그 시퀀스를 쓰고, 없으면 전역 BADGE_TIERS · BADGE_STEP_AFTER 그대로
+function badgeTier(count, tiers, stepAfter) {
+  const seq = (Array.isArray(tiers) && tiers.length) ? tiers : BADGE_TIERS;
   const n = Math.max(0, Math.floor(Number(count) || 0));
-  const first = BADGE_TIERS.length ? BADGE_TIERS[0] : 1;
-  const maxTier = BADGE_TIERS.length ? BADGE_TIERS[BADGE_TIERS.length - 1] : 0;
-  const step = (BADGE_STEP_AFTER > 0) ? BADGE_STEP_AFTER : 100;
-  if (n < 1) return { unlocked: false, tier: 0, next: first, count: n };
+  const first = seq.length ? seq[0] : 1;
+  const maxTier = seq.length ? seq[seq.length - 1] : 0;
+  const st = (stepAfter > 0) ? stepAfter : BADGE_STEP_AFTER;
+  const step = (st > 0) ? st : 100;
+  if (n < 1 || n < first) return { unlocked: false, tier: 0, next: first, count: n };   // v3.8.1: 첫 단계(전역 1 · pts_spent 100) 미만은 잠김
   if (n >= maxTier && maxTier > 0) {
-    let tier = Math.floor(n / step) * step;
+    let tier = maxTier + Math.floor((n - maxTier) / step) * step;
     if (tier < maxTier) tier = maxTier;
     return { unlocked: true, tier: tier, next: tier + step, count: n };
   }
   let tier = 0, next = maxTier || first;
-  for (let i = 0; i < BADGE_TIERS.length; i++) {
-    if (n >= BADGE_TIERS[i]) tier = BADGE_TIERS[i];
-    else { next = BADGE_TIERS[i]; break; }
+  for (let i = 0; i < seq.length; i++) {
+    if (n >= seq[i]) tier = seq[i];
+    else { next = seq[i]; break; }
   }
   return { unlocked: true, tier: tier, next: next, count: n };
 }
@@ -1918,17 +1935,19 @@ function badgeContext(stateMap) {
     mathSolved += parseMgcValue(s[k]).solved;
   });
   const tk = freeDrawTicketStats(s);
+  const ptsSpent = calcPoints(s).spent;   // v3.8.1: 🛍️ 총 사용 포인트 — calcPoints().spent (쿠폰 req/used 합계)
   return {
     goal: goal, engMastered: engMastered, hanjaMastered: hanjaMastered, hanjaTotal: hanjaTotal, masteredTotal: engMastered + hanjaMastered,
     booksCleared: clearedBooks.length, clearedBooks: clearedBooks, nearestBook: nearestBook,
     mathSolved: mathSolved, loginTotal: attDates.length, loginStreakMax: loginStreakMax,
     ticketsEarned: tk.earned, ticketsUsed: tk.used, ticketsHeld: tk.held,
-    drawTotal: drawTotal, drawItemWins: drawItemWins, drawGain: drawGain, drawLoss: drawLoss
+    drawTotal: drawTotal, drawItemWins: drawItemWins, drawGain: drawGain, drawLoss: drawLoss,
+    ptsSpent: ptsSpent
   };
 }
 /* ----- v3.7.9 🎯 배지 기준점 cfg_badge_base — 실제 공부 기록은 그대로 두고 "지금부터" 배지 도감만 새로 세기 -----
-   · 값(시트 안전 문자열 · 콜론 없음): v1|<기준일 YYYY-MM-DD>|first_master=raw|… (13종 전부 · raw = BADGE_METRICS 현재 값)
-   · 없으면 기존과 100% 동일(0 기준 전체 누적) · 있으면 count = Math.max(0, raw − baseRaw) → 기준 직후 0/13 */
+   · 값(시트 안전 문자열 · 콜론 없음): v1|<기준일 YYYY-MM-DD>|first_master=raw|… (전체 배지 전부 · raw = BADGE_METRICS 현재 값)
+   · 없으면 기존과 100% 동일(0 기준 전체 누적) · 있으면 count = Math.max(0, raw − baseRaw) → 기준 직후 0/전체(14종) */
 function badgeBaseParse(stateMap) {
   const raw = stateMap ? stateMap["cfg_badge_base"] : null;
   if (!raw) return null;
@@ -1978,9 +1997,9 @@ function computeBadges(stateMap, ctx) {
     const b0 = baseVals ? (Number(baseVals[d.id]) || 0) : 0;
     const val = Math.max(0, Math.floor(raw) - b0);   // v3.7.9: 기준점이 있으면 delta 로 계산
     if (d.kind === "tier") {
-      const t = badgeTier(val);
+      const t = badgeTier(val, d.tiers, d.stepAfter);   // v3.8.1: 배지별 custom tiers · stepAfter (없으면 전역)
       if (t.unlocked) earned++;
-      badges.push({ id: d.id, type: "tier", emoji: d.emoji, name: d.name, cheer: d.cheer, hint: d.hint, earned: t.unlocked, count: t.count, tier: t.tier, next: t.next });
+      badges.push({ id: d.id, type: "tier", emoji: d.emoji, name: d.name, cheer: d.cheer, hint: d.hint, earned: t.unlocked, count: t.count, tier: t.tier, next: t.next, tiers: d.tiers, stepAfter: d.stepAfter });
     } else {
       const ok = val >= 1;
       if (ok) earned++;
@@ -1997,6 +2016,24 @@ function computeBadges(stateMap, ctx) {
     outCtx.booksCleared = bkDelta;
   }
   return { earned: earned, total: BADGE_DEFS.length, badges: badges, ctx: outCtx, base: base ? { resetDate: base.resetDate } : null };
+}
+/* ----- v3.8.1 🗂 도감 표시 정렬 — 획득 티어 → 잠긴 티어 → 획득 1회성 → 잠긴 1회성 (같은 묶음 안 원래 순서 유지 · stable) ----- */
+function badgeDisplayRank(b) {
+  const earned = !!(b && b.earned);
+  if (b && b.type === "tier") return earned ? 0 : 1;
+  return earned ? 2 : 3;
+}
+function sortBadgesForDisplay(list) {
+  const arr = Array.isArray(list) ? list : [];
+  const idx = [];
+  for (let i = 0; i < arr.length; i++) idx.push(i);
+  idx.sort(function (x, y) {
+    const rx = badgeDisplayRank(arr[x]), ry = badgeDisplayRank(arr[y]);
+    return rx !== ry ? rx - ry : x - y;
+  });
+  const out = [];
+  for (let j = 0; j < idx.length; j++) out.push(arr[idx[j]]);
+  return out;
 }
 /* ----- 📦 data/levels.json · data/draw.json 로더 (data/badges.json · books · hanja · reviews 와 같은 패턴) -----
    · applyLevelsData(data) → LEVEL_TIERS(배열 in-place) · LEVEL_*_CHOICES(객체 in-place) — LEVEL 블록의 const 는 그대로 두고 내용만 교체(블록 바이트 동일 유지)
@@ -4774,7 +4811,7 @@ function resetBadgeCounter() {
   setVal("cfg_badge_base", badgeBaseString(st, todayKey()));
   if (typeof syncNow === "function") syncNow(false);
   render();
-  showToast("배지 도감을 0/13으로 새로 시작했어요!", "ok");
+  showToast("배지 도감을 0/" + BADGE_DEFS.length + "으로 새로 시작했어요!", "ok");
 }
 function clearBadgeCounter() {
   setVal("cfg_badge_base", "");
@@ -4787,12 +4824,12 @@ function buildBadgeResetCard(st) {
   const bd = computeBadges(st);
   const kids = [
     el("h2", { class: "card-title" }, ["🏅 배지 도감 카운트", el("small", { id: "badgeResetCount", text: bd.earned + "/" + bd.total + (base ? " · 지금부터 새로 세는 중" : " · 전체 누적") })]),
-    el("p", { class: "muted", text: "실제 공부 기록(em_ · mgc_ · 출석 · 뽑기)과 포인트·레벨은 하나도 건드리지 않고, 배지 도감만 지금 이 순간을 기준점으로 삼아 0/13부터 새로 세요." })
+    el("p", { class: "muted", text: "실제 공부 기록(em_ · mgc_ · 출석 · 뽑기)과 포인트·레벨은 하나도 건드리지 않고, 배지 도감만 지금 이 순간을 기준점으로 삼아 0/" + BADGE_DEFS.length + "부터 새로 세요." })
   ];
   if (base) kids.push(el("div", { class: "muted", id: "badgeBaseDateLine", text: "기준일: " + (base.resetDate || "-") + " (이 날부터 새로 카운트)" }));
   kids.push(el("div", { class: "row" }, [
     el("button", { class: "btn btn-warn", id: "badgeResetBtn", style: "flex:1", text: "🔄 배지 카운트 새로 시작", onclick: function () {
-      const ok = (typeof window !== "undefined" && window.confirm) ? window.confirm("실제 공부 기록·포인트·레벨은 그대로 두고, 배지 도감만 지금부터 0/13으로 새로 셀까요?") : true;
+      const ok = (typeof window !== "undefined" && window.confirm) ? window.confirm("실제 공부 기록·포인트·레벨은 그대로 두고, 배지 도감만 지금부터 0/" + BADGE_DEFS.length + "으로 새로 셀까요?") : true;
       if (ok) resetBadgeCounter();
     } }),
     base ? el("button", { class: "btn btn-secondary", id: "badgeResetClearBtn", text: "기준점 해제 (전체 누적 보기)", onclick: clearBadgeCounter }) : null
@@ -5244,7 +5281,7 @@ function buildManage() {
     (function () {
       const bd = computeBadges(st);
       const bdBaseTxt = bd.base ? (" · 🔄 " + bd.base.resetDate + "부터 새로 카운트") : "";
-      return el("div", { class: "muted", id: "parentBadgeLine", text: "🏅 획득 배지 " + bd.earned + "/" + bd.total + " · 달성: " + bd.badges.filter(function (b) { return b.earned; }).map(function (b) { return b.emoji + " " + b.name; }).join(", ") + (bd.earned ? "" : "아직 없음 — 첫 마스터를 노려 봐요!") + bdBaseTxt });
+      return el("div", { class: "muted", id: "parentBadgeLine", text: "🏅 획득 배지 " + bd.earned + "/" + bd.total + " · 달성: " + sortBadgesForDisplay(bd.badges).filter(function (b) { return b.earned; }).map(function (b) { return b.emoji + " " + b.name; }).join(", ") + (bd.earned ? "" : "아직 없음 — 첫 마스터를 노려 봐요!") + bdBaseTxt });
     })()
   ]);
 
@@ -5957,7 +5994,7 @@ function buildManage() {
   else if (tab === "rewards") cards = [billCard, couponCard, noteCard, diaCard, bonusCard, adjCard, ledgerCard];
   else if (tab === "settings") cards = [balanceCard, hanjaCard, priceCard, buildCouponRuleCard(st, today), buildDrawSettingsCard(st, today), buildBadgeResetCard(st), rstartCard, syncCard];
   else cards = [negSummary, summary, achievementCard, weekCard, carryCard];
-  return el("div", { style: "display:flex;flex-direction:column;gap:10px" }, cards.filter(function (c) { return !!c; }));
+  return el("div", { class: "manage-cards", style: "display:flex;flex-direction:column;gap:10px" }, cards.filter(function (c) { return !!c; }));
 }
 function buildPreviewPane() {
   const pane = el("div", { style: "display:flex;flex-direction:column;gap:10px" });

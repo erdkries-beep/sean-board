@@ -4,7 +4,7 @@
   "stepAfter": 100,
   "badges": [
     { "id": "first_master", "kind": "once", "metric": "master_any", "icon": "🌟", "name": "첫 발걸음", "hint": "영어나 한자 1개를 첫 마스터하면 열려요", "desc": "첫 마스터 달성! 여정 시작!" },
-    { "id": "first_allclear", "kind": "once", "metric": "allclear_once", "icon": "🔥", "name": "올클리어 정복자", "hint": "오늘·영어·수학·한자 4탭을 모두 끝내면 열려요", "desc": "4탭 올클리어 첫 달성!" },
+    { "id": "first_allclear", "kind": "once", "metric": "allclear_once", "icon": "🔥", "name": "올클리어 정복자", "hint": "오늘·영어·수학·국어·한자 4탭을 모두 끝내면 열려요", "desc": "4탭 올클리어 첫 달성!" },
     { "id": "first_draw", "kind": "once", "metric": "draw_once", "icon": "🎲", "name": "뽑기 도전자", "hint": "뽑기 기계를 한 번 돌리면 열려요", "desc": "첫 뽑기 도전!" },
     { "id": "lucky_item", "kind": "once", "metric": "lucky_item", "icon": "🍡", "name": "럭키 당첨자", "hint": "뽑기에서 상품 쿠폰을 한 번 맞히면 열려요", "desc": "뽑기에서 상품 당첨!" },
     { "id": "eng_books", "kind": "tier", "metric": "eng_books_cleared", "icon": "📚", "name": "윤선생 책 클리어", "hint": "영어 책 1권을 100% 마스터하면 열려요", "desc": "책 한 권 클리어!" },
@@ -15,6 +15,7 @@
     { "id": "login_total", "kind": "tier", "metric": "login_total", "icon": "📅", "name": "누적 출석", "hint": "출석하면 열려요", "desc": "출석 체크!" },
     { "id": "draw_total", "kind": "tier", "metric": "draw_total", "icon": "🎰", "name": "뽑기 누적", "hint": "뽑기를 하면 열려요", "desc": "뽑기 한 번!" },
     { "id": "draw_gain", "kind": "tier", "metric": "draw_gain", "icon": "🍀", "name": "뽑기 이득", "hint": "뽑기에서 이득을 보면 열려요", "desc": "뽑기 이득!" },
-    { "id": "draw_loss", "kind": "tier", "metric": "draw_loss", "icon": "😅", "name": "뽑기 손해", "hint": "뽑기에서 손해를 보면 열려요", "desc": "아쉬운 손해… 다음엔 이득!" }
+    { "id": "draw_loss", "kind": "tier", "metric": "draw_loss", "icon": "😅", "name": "뽑기 손해", "hint": "뽑기에서 손해를 보면 열려요", "desc": "아쉬운 손해… 다음엔 이득!" },
+    { "id": "pts_spent", "kind": "tier", "metric": "pts_spent", "icon": "🛍️", "name": "총 사용 포인트", "hint": "포인트를 100P 이상 쓰면 열려요", "desc": "알차게 포인트 사용!", "tiers": [100, 300, 600, 1000, 1500, 2000, 3000, 5000, 7500, 10000], "stepAfter": 2500 }
   ]
 }
