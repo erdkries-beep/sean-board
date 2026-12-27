@@ -12163,11 +12163,11 @@ function buildShopModal() {
       el("span", { class: "shop-box-txt", text: boxOpen ? ("🎁 오늘 " + doneN + "/" + dayIds.length + " 올클리어! 행운 상자 10~50P 중 +" + boxAmt + "P 자동 지급 완료") : (boxHeld ? ("🎁 오늘 " + doneN + "/" + dayIds.length + " 체크가 풀려서 잠시 회수됨 (고정 금액 " + boxAmt + "P · 다시 다 채우면 복구!)") : ("🎁 오늘 " + doneN + "/" + dayIds.length + " 채우면 자동으로 팡! 열려요 (10~50P)")) })
     ]),
     heldCard,
-    buildBillShopSection(st, today),
     el("h3", { class: "shop-section-title", text: "쿠폰 상점" }),
     buildShopDrawCard(st, p, today),
     el("div", { class: "shop-grid" }, shopCards),
     allSkipCard,
+    buildBillShopSection(st, today),   // v3.15: 💸 용돈 주세요(지폐 용돈) — 일반 포인트 쿠폰 상점 그리드 아래로 이동
     pendingNote,
     el("h3", { class: "shop-section-title", text: "⭐ 포인트 내역 (사용 · 적립 시간순)" }),
     ledger.length ? el("div", { class: "shop-list", id: "shopLedgerList" }, ledger) : el("p", { class: "shop-note", text: "내역이 없어요." }),
