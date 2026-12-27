@@ -8963,7 +8963,9 @@ function hwUnitTarget(u) {
   if (b) {
     const re = new RegExp("Unit\\s*" + u.unitId + "(\\s|$|[^0-9])", "i");
     (b.words || []).forEach(function (w) {
-      if (w.priority === true && re.test(String(w.tip || "")) && !seen[w.id]) { seen[w.id] = 1; ids.push(w.id); }
+      // v3.18: 책에 unit 필드가 있으면 그걸 우선 사용 (lsa2·rtc1 처럼 tip 에 Unit 표기가 없는 책), 없으면 tip 의 "Unit N" 으로 판단
+      const inUnit = (typeof w.unit === "number") ? (w.unit === u.unitId) : re.test(String(w.tip || ""));
+      if (w.priority === true && inUnit && !seen[w.id]) { seen[w.id] = 1; ids.push(w.id); }
     });
   }
   if (ids.length) return { ids: ids, kind: "priority" };
