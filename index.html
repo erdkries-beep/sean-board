@@ -1989,7 +1989,7 @@ const ROUTINE_IDS = ["epic1", "epic2", "epic3", "hanja", "guk", "math", "eng"];
 // ×5 스케일 확정 기본값 (한자·에픽 5P, 윤선생 25P, 국어·수학 10P) — parent.html 밸런스 설정에서 언제든 수정
 const ROUTINE_DEFAULTS = { epic1: 5, epic2: 5, epic3: 5, hanja: 5, guk: 10, math: 10, eng: 25 };
 // ⚠️ seedScaleDefaults 는 '값이 없는 키만' 채웁니다 — 이미 저장된 값(예: 엄마가 바꾼 cfg_e_cap=50)은 절대 덮지 않습니다.
-const SCALE_DEFAULTS = { cfg_r_epic1: "5", cfg_r_epic2: "5", cfg_r_epic3: "5", cfg_r_hanja: "5", cfg_r_guk: "10", cfg_r_math: "10", cfg_r_eng: "25", cfg_e_quiz: "1", cfg_e_spell: "2", cfg_e_sent: "2", cfg_e_gram: "2", cfg_eng_chk: "1", cfg_m_cap: "30", cfg_wp_pts: "5", cfg_wp_max: "4", cfg_e_cap: "15", cfg_hj_cap: "10", cfg_e_cap_min: "10", cfg_e_cap_max: "20", cfg_hj_cap_min: "5", cfg_hj_cap_max: "15", cfg_goal_mode_eng: "fixed", cfg_goal_mode_hj: "fixed", cfg_em_goal: "1", cfg_att: "10", cfg_neg_dia_step: "500", cfg_book_max: "5", cfg_comic_max: "1", cfg_love: "5", cfg_love_max: "2", cfg_dad: "5", cfg_dad_max: "2", cpnp_yt30: "80", cpnp_game30: "100", cpnp_all_skip: "50", cfg_cc_mallang: "on|🍡|말랑꾹 10분|25|0|1|0" };
+const SCALE_DEFAULTS = { cfg_r_epic1: "5", cfg_r_epic2: "5", cfg_r_epic3: "5", cfg_r_hanja: "5", cfg_r_guk: "10", cfg_r_math: "10", cfg_r_eng: "25", cfg_e_quiz: "1", cfg_e_spell: "2", cfg_e_sent: "2", cfg_e_gram: "2", cfg_eng_chk: "1", cfg_m_cap: "30", cfg_wp_pts: "5", cfg_wp_max: "4", cfg_oly_pts: "5", cfg_oly_max: "2", cfg_e_cap: "15", cfg_hj_cap: "10", cfg_e_cap_min: "10", cfg_e_cap_max: "20", cfg_hj_cap_min: "5", cfg_hj_cap_max: "15", cfg_goal_mode_eng: "fixed", cfg_goal_mode_hj: "fixed", cfg_em_goal: "1", cfg_att: "10", cfg_neg_dia_step: "500", cfg_book_max: "5", cfg_comic_max: "1", cfg_love: "5", cfg_love_max: "2", cfg_dad: "5", cfg_dad_max: "2", cpnp_yt30: "80", cpnp_game30: "100", cpnp_all_skip: "50", cfg_cc_mallang: "on|🍡|말랑꾹 10분|25|0|1|0" };
 function routineDefPts(taskId) {
   return Object.prototype.hasOwnProperty.call(ROUTINE_DEFAULTS, taskId) ? ROUTINE_DEFAULTS[taskId] : 10;
 }
@@ -2119,7 +2119,7 @@ function isPointTimestampKey(key) {
   if (/^cpn_auto_\d{4}-\d{2}-\d{2}_[A-Za-z_]+$/.test(k)) return true;    // 자동 이월 차감 (cpn_auto_<날짜>_<과목> — 날짜는 과목 앞)
   if (/^daily_\d{4}-\d{2}-\d{2}_/.test(k)) return true;     // 오늘 루틴 과제 (수학 · 한자 · 윤선생 · 에픽 등)
   if (/^bonus_\d{4}-\d{2}-\d{2}_(?:book|comic|love|dad)$/.test(k)) return true;   // 독서 · 만화 · 사랑 보너스
-  if (/^(?:box|mgp|egp|wgp|hjp|bp)_\d{4}-\d{2}-\d{2}$/.test(k)) return true;      // 행운 상자 · 연산 · 영어 퀴즈 · 문장제 · 한자 · 열공
+  if (/^(?:box|mgp|egp|wgp|ogp|hjp|bp)_\d{4}-\d{2}-\d{2}$/.test(k)) return true;      // 행운 상자 · 연산 · 영어 퀴즈 · 문장제 · 경시 · 한자 · 열공
   if (/^padj_att_\d{4}-\d{2}-\d{2}$/.test(k)) return true;                        // 오늘 출석
   if (/^draw_ft_earn_\d{4}-\d{2}-\d{2}$/.test(k)) return true;                    // 무료 뽑기권 +1장
   if (/^draw_ft_use_\d{4}-\d{2}-\d{2}_\d+$/.test(k)) return true;                 // 무료 뽑기권 사용 (0P)
@@ -2133,7 +2133,7 @@ function pointEventDateOfKey(key) {
   if (m) return m[1];
   m = k.match(/^cpn_auto_(\d{4}-\d{2}-\d{2})_/);
   if (m) return m[1];
-  m = k.match(/^(?:box|mgp|egp|wgp|hjp|bp)_(\d{4}-\d{2}-\d{2})$/);
+  m = k.match(/^(?:box|mgp|egp|wgp|ogp|hjp|bp)_(\d{4}-\d{2}-\d{2})$/);
   if (m) return m[1];
   m = k.match(/^padj_att_(\d{4}-\d{2}-\d{2})$/);
   if (m) return m[1];
@@ -2594,9 +2594,16 @@ function hanjaDailyCap(stateMap) { return goalEffectiveCap(stateMap, "hj"); }
 function wordProblemPts(stateMap) { return cfgNum(stateMap, "cfg_wp_pts", 5); }
 function wordProblemMax(stateMap) { return cfgNum(stateMap, "cfg_wp_max", 4); }
 function wordProblemDailyCap(stateMap) { return wordProblemPts(stateMap) * wordProblemMax(stateMap); }
-function mathTabTotalPts(stateMap) { return mathDailyCap(stateMap) + wordProblemDailyCap(stateMap); }
+// v3.18 🦘 도전! 경시 — cfg_oly_pts(문제당, 기본 5P) × cfg_oly_max(하루 목표, 기본 2문제) = 하루 10P
+// ogp_<YYYY-MM-DD> = 오늘 누적 포인트(상한 olympiadDailyCap) · ogc_<YYYY-MM-DD> = "s<푼문제>c<맞힘>" (Sheets 안전 · mgc_ 와 같은 파서)
+function olympiadPts(stateMap) { return cfgNum(stateMap, "cfg_oly_pts", 5); }
+function olympiadMax(stateMap) { return cfgNum(stateMap, "cfg_oly_max", 2); }
+function olympiadDailyCap(stateMap) { return olympiadPts(stateMap) * olympiadMax(stateMap); }
+function mathTabTotalPts(stateMap) { return mathDailyCap(stateMap) + wordProblemDailyCap(stateMap) + olympiadDailyCap(stateMap); }
 function parseWgcValue(v) { return parseMgcValue(v); }
 function formatWgcValue(solved, correct) { return formatMgcValue(solved, correct); }
+function parseOgcValue(v) { return parseMgcValue(v); }
+function formatOgcValue(solved, correct) { return formatMgcValue(solved, correct); }
 function cappedAdd(curVal, add, cap) {
   const cur = Math.max(0, _intVal(curVal));
   const c = Math.max(0, _intVal(cap));
@@ -2610,7 +2617,7 @@ function calcPoints(stateMap) {
   const cp = bonusPts(s, "comic");
   const lp = bonusPts(s, "love");
   const dp = bonusPts(s, "dad");
-  let daily = 0, bookN = 0, comicN = 0, loveN = 0, dadN = 0, box = 0, mgp = 0, egp = 0, wgp = 0, bpall = 0, hjp = 0, engChkN = 0, padj = 0;
+  let daily = 0, bookN = 0, comicN = 0, loveN = 0, dadN = 0, box = 0, mgp = 0, egp = 0, wgp = 0, ogp = 0, bpall = 0, hjp = 0, engChkN = 0, padj = 0;
   Object.keys(s).forEach(function (k) {
     const v = String(s[k]);
     if (k.indexOf("daily_") === 0 && v === "1" && /^daily_\d{4}-\d{2}-\d{2}_/.test(k)) {
@@ -2634,16 +2641,17 @@ function calcPoints(stateMap) {
     if (/^mgp_\d{4}-\d{2}-\d{2}$/.test(k)) { mgp += _intVal(v); return; }
     if (/^egp_\d{4}-\d{2}-\d{2}$/.test(k)) { egp += _intVal(v); return; }
     if (/^wgp_\d{4}-\d{2}-\d{2}$/.test(k)) { wgp += _intVal(v); return; }
+    if (/^ogp_\d{4}-\d{2}-\d{2}$/.test(k)) { ogp += _intVal(v); return; }   // v3.18 🦘 도전! 경시 정답 포인트
     if (/^bp_\d{4}-\d{2}-\d{2}$/.test(k)) { bpall += _intVal(v); return; }   // v3.5 🔥 열공 보너스(무한)
     if (/^hjp_\d{4}-\d{2}-\d{2}$/.test(k)) { hjp += _intVal(v); return; }   // v3.7.5 한자 탭 정답 포인트
     if (k.indexOf("padj_") === 0) { padj += _intVal(String(v).split(":")[0]); return; }
   });
   const bonus = bookN * bp + comicN * cp + loveN * lp + dadN * dp;
   const engReview = engChkN * engReviewPts(s);
-  const total = daily + bonus + box + mgp + egp + wgp + bpall + hjp + engReview + padj;
+  const total = daily + bonus + box + mgp + egp + wgp + ogp + bpall + hjp + engReview + padj;
   let spent = 0;
   cpnList(s).forEach(function (c) { if (c.state === "req" || c.state === "used") spent += c.cost; });
-  return { daily: daily, bonus: bonus, box: box, mgp: mgp, egp: egp, wgp: wgp, hjp: hjp, bonusAll: bpall, engReview: engReview, padj: padj, total: total, spent: spent, available: total - spent };
+  return { daily: daily, bonus: bonus, box: box, mgp: mgp, egp: egp, wgp: wgp, ogp: ogp, hjp: hjp, bonusAll: bpall, engReview: engReview, padj: padj, total: total, spent: spent, available: total - spent };
 }
 function subjectDayDone(s, sub, day) {
   const st = s || {};
@@ -2878,6 +2886,13 @@ function pointsLedger(stateMap) {
       if (!m) return;
       const amt = _intVal(v);
       if (amt) out.push({ ts: pointLedgerTs(s, k, dateKeyTs(m[1]) + 3), date: m[1], label: "문장제 도전!", amount: amt, kind: "word" });
+      return;
+    }
+    if (k.indexOf("ogp_") === 0) {
+      const m = k.match(/^ogp_(\d{4}-\d{2}-\d{2})$/);
+      if (!m) return;
+      const amt = _intVal(v);
+      if (amt) out.push({ ts: pointLedgerTs(s, k, dateKeyTs(m[1]) + 3), date: m[1], label: "도전! 경시 문제", amount: amt, kind: "oly" });
       return;
     }
     if (k.indexOf("hjp_") === 0) {   // v3.7.5 한자 탭 정답 포인트
@@ -6182,7 +6197,7 @@ function calcBills(flags, today) {
 
 /* =====================================================================
    [LEVEL-START] 인생 성장 RPG — 무한 레벨업 (v3.3) — index.html · parent.html 공통
-   - XP 재료(순수 공부 노력): 루틴(daily_*) + 독서(줄글책·만화책) + 연산(mgp_) + 문장제(wgp_)
+   - XP 재료(순수 공부 노력): 루틴(daily_*) + 독서(줄글책·만화책) + 연산(mgp_) + 문장제(wgp_) + 경시(ogp_)
      + 영어 퀴즈(egp_) + 영어 리뷰(chk_eng_) + 행운 상자(box_* 활성) + 주간 다이아 보너스(dia_w_* 1개당 300 XP)
    - XP 제외: padj_start(시작 300P) · padj_att_(출석) · 엄마/아빠 사랑 보너스 · 쿠폰 사용(cpn_*) · 회수된 상자(box |hold)
      → 쿠폰을 써도 레벨은 절대 내려가지 않음! (순수 노력만 쌓임)
@@ -6380,7 +6395,7 @@ function calcStudyXp(stateMap) {
   const s = stateMap || {};
   const bp = bonusPts(s, "book");
   const cp = bonusPts(s, "comic");
-  let routine = 0, bookN = 0, comicN = 0, box = 0, mgp = 0, egp = 0, wgp = 0, bpall = 0, engChkN = 0, diaCount = 0;
+  let routine = 0, bookN = 0, comicN = 0, box = 0, mgp = 0, egp = 0, wgp = 0, ogp = 0, bpall = 0, engChkN = 0, diaCount = 0;
   Object.keys(s).forEach(function (k) {
     const v = String(s[k]);
     if (k.indexOf("daily_") === 0 && v === "1" && /^daily_\d{4}-\d{2}-\d{2}_/.test(k)) {
@@ -6402,10 +6417,11 @@ function calcStudyXp(stateMap) {
     if (/^mgp_\d{4}-\d{2}-\d{2}$/.test(k)) { mgp += _intVal(v); return; }
     if (/^egp_\d{4}-\d{2}-\d{2}$/.test(k)) { egp += _intVal(v); return; }
     if (/^wgp_\d{4}-\d{2}-\d{2}$/.test(k)) { wgp += _intVal(v); return; }
+    if (/^ogp_\d{4}-\d{2}-\d{2}$/.test(k)) { ogp += _intVal(v); return; }   // v3.18 🦘 도전! 경시 = 순수 공부 노력 → XP 포함
     if (/^bp_\d{4}-\d{2}-\d{2}$/.test(k)) { bpall += _intVal(v); return; }   // v3.5 🔥 열공 보너스 = 순수 공부 노력 → XP 포함
     if (k.indexOf("dia_w_") === 0) { const wk = k.slice(6); if (/^\d{8}$/.test(wk) && v === "1") diaCount++; return; }
   });
-  const studyPts = Math.max(0, routine + bookN * bp + comicN * cp + box + mgp + egp + wgp + bpall + engChkN * engReviewPts(s));
+  const studyPts = Math.max(0, routine + bookN * bp + comicN * cp + box + mgp + egp + wgp + ogp + bpall + engChkN * engReviewPts(s));
   const diaBonusXp = Math.max(0, diaCount * LEVEL_DIA_XP);
   return { xp: studyPts + diaBonusXp, studyPts: studyPts, diaBonusXp: diaBonusXp, diaCount: diaCount };
 }
@@ -6549,6 +6565,8 @@ function achievementStats(stateMap, today) {
   for (let i = 0; i < d7.length; i++) { const v = parseMgcValue(s["mgc_" + d7[i]]); solved += v.solved; correct += v.correct; }
   let wpSolved = 0, wpCorrect = 0;
   for (let i = 0; i < d7.length; i++) { const wv = parseWgcValue(s["wgc_" + d7[i]]); wpSolved += wv.solved; wpCorrect += wv.correct; }
+  let olySolved = 0, olyCorrect = 0;
+  for (let i = 0; i < d7.length; i++) { const ov = parseOgcValue(s["ogc_" + d7[i]]); olySolved += ov.solved; olyCorrect += ov.correct; }
   const dia = calcDiamonds(s, day);
   return {
     today: day, streak: streak, perfect7: perfectCount(d7), perfect30: perfectCount(d30),
@@ -6560,6 +6578,7 @@ function achievementStats(stateMap, today) {
     },
     math: { solved: solved, correct: correct, accuracy: solved ? Math.round((correct / solved) * 100) : 0, days: 7 },
     wordProblem: { solved: wpSolved, correct: wpCorrect, accuracy: wpSolved ? Math.round((wpCorrect / wpSolved) * 100) : 0, days: 7 },
+    olympiad: { solved: olySolved, correct: olyCorrect, accuracy: olySolved ? Math.round((olyCorrect / olySolved) * 100) : 0, days: 7 },
     diamonds: { weekDone: dia.weekDone, weekNeed: dia.weekNeed, gitan: dia.gitan, held: dia.held, earned: dia.weekly, weekAwarded: dia.weekAwarded }
   };
 }
@@ -7095,7 +7114,7 @@ const CFG = {
   last: "seanboard_last_sync",
   hanjaStart: "seanboard_hanja_start"   // 이 기기 전용 표시 설정 (동기화 대상 아님)
 };
-const FLAG_PREFIXES = ["daily_", "chk_eng_", "star_", "box_", "mgp_", "mgc_", "wgp_", "wgc_", "egp_", "bp_", "hjp_", "cpn_", "cpnp_", "padj_", "def_", "ad_", "cd_", "carry_", "bonus_", "cfg_", "wk_", "dia_", "dia_sp_", "bill_", "gt_", "gt_auto_", "em_", "eng_book", "eng_off_", "note_", "ytgate_", "ccgate_", "lv_", "draw_", "ptts_", "rstart"];
+const FLAG_PREFIXES = ["daily_", "chk_eng_", "star_", "box_", "mgp_", "mgc_", "wgp_", "wgc_", "ogp_", "ogc_", "egp_", "bp_", "hjp_", "cpn_", "cpnp_", "padj_", "def_", "ad_", "cd_", "carry_", "bonus_", "cfg_", "wk_", "dia_", "dia_sp_", "bill_", "gt_", "gt_auto_", "em_", "eng_book", "eng_off_", "note_", "ytgate_", "ccgate_", "lv_", "draw_", "ptts_", "rstart"];
 
 function isFlagKey(k) {
   for (let i = 0; i < FLAG_PREFIXES.length; i++) {
@@ -7316,6 +7335,7 @@ const state = {
   mathMode: "gen",      // gen(식 연산) | word(문장제 도전!) | oly(도전! 경시 문제)
   // v3.16 (미리보기) 도전! 경시 문제 — 그림 문제 카드 상태 (세션 메모리만)
   olyIdx: 0, olyPicked: null, olyHintShown: false, olyYear: "all",
+  olyCounted: false, olyLastPts: 0, olyDup: false, olyPraise: "",   // v3.18 경시 포인트 적립(중복 방지) 상태
   wpQ: null, wpInput: "", wpStatus: "idle", wpHintShown: false, wpPraise: "", wpLastPts: 0, wpCounted: false, wpLastKey: "",
   genQ: null,
   genInput: "",
@@ -8341,12 +8361,12 @@ function englishRemainingToday(stateMap, today) {
 function mathRemainingToday(stateMap, today) {
   const s = stateMap || {};
   const day = (today && /^\d{4}-\d{2}-\d{2}$/.test(String(today))) ? String(today) : todayKey();
-  return Math.max(0, mathTabTotalPts(s) - (_intVal(s["mgp_" + day]) + _intVal(s["wgp_" + day])));
+  return Math.max(0, mathTabTotalPts(s) - (_intVal(s["mgp_" + day]) + _intVal(s["wgp_" + day]) + _intVal(s["ogp_" + day])));
 }
 function navRemainLabel(rem) { return rem > 0 ? (rem + "P 남음") : "완료 ✓"; }
 
 // ===== v3.5 / v3.7.1 / v3.7.7: 🔥 올클리어 열공 보너스 타임 — 4탭(오늘 · 영어 · 수학 · 한자) 모두 '완료 ✓'(0P 남음)면 단어카드·영어·연산·한자 1개(1문제)마다 +1P 무한 적립 =====
-//   · 조건: 오늘 과제 0P + 영어 상한 달성 + 연산·문장제 상한 달성 + 한자 상한 달성 (자율 보너스·영어 리뷰는 빼요 · cfg_hj_cap=0이면 한자는 자연 통과)
+//   · 조건: 오늘 과제 0P + 영어 상한 달성 + 연산·문장제·경시 상한 달성 + 한자 상한 달성 (자율 보너스·영어 리뷰는 빼요 · cfg_hj_cap=0이면 한자는 자연 통과)
 //   · 동기화 키: bp_<YYYY-MM-DD> (FLAG_PREFIXES 등록 · Sheets 안전) — 진행 카운터는 로컬 seanboard_bc_<날짜> 로만 저장 (BONUS_ALL_EVERY = 1 → 매번 0 유지)
 const BONUS_ALL_EVERY = 1;
 const BONUS_CARD_MIN_MS = 1500;
@@ -8847,7 +8867,7 @@ function renderTabs() {
   const tabs = [
     { id: "check", main: "오늘", sub: navRemainLabel(remToday), title: "오늘 남은 과제 포인트 (보너스·영어 리뷰 별도)" },
     { id: "eng", main: "영어", sub: navRemainLabel(remEng), title: "오늘 영어 남은 포인트 (하루 최대 " + englishDailyCap(st) + "P)" },
-    { id: "math", main: "수학", sub: navRemainLabel(remMath), title: "오늘 연산·문장제 남은 포인트 (하루 최대 " + mathTabTotalPts(st) + "P)" },
+    { id: "math", main: "수학", sub: navRemainLabel(remMath), title: "오늘 연산·문장제·경시 남은 포인트 (하루 최대 " + mathTabTotalPts(st) + "P)" },
     { id: "hanja", main: "국어·한자", sub: navRemainLabel(remHanja), title: "오늘 국어·한자 남은 포인트 (하루 최대 " + hanjaDailyCap(st) + "P)" }
   ];
   const activeTab = state.tab === "inf" ? "check" : state.tab;   // v3.7.2: 무한모드에서도 오늘 탭이 활성 표시
@@ -11010,7 +11030,7 @@ function mathModeRow(st) {
   return el("div", { class: "math-mode-row cols-3", id: "mathModeRow" }, [
     el("button", { class: "math-mode-btn" + (mode === "gen" ? " active" : ""), "data-math-mode": "gen", text: "식 연산 (" + (genRem > 0 ? genRem + "P 남음" : "완료 ✓") + ")", onclick: function () { if (state.mathMode === "gen") return; state.mathMode = "gen"; newGenQuestion(); render(); } }),
     el("button", { class: "math-mode-btn" + (mode === "word" ? " active" : ""), "data-math-mode": "word", text: "문장제 도전! (" + (wpRem > 0 ? wpRem + "P 남음" : "완료 ✓") + ")", onclick: function () { if (state.mathMode === "word") return; clearMathAutoTimer(); state.mathMode = "word"; ensureWordProblem(); render(); } }),
-    el("button", { class: "math-mode-btn" + (mode === "oly" ? " active" : ""), "data-math-mode": "oly", text: "도전! 경시 (" + (olyN > 0 ? olyN + "문제" : "준비중") + ")", onclick: function () { if (state.mathMode === "oly") return; clearMathAutoTimer(); state.mathMode = "oly"; state.olyPicked = null; state.olyHintShown = false; if (!OLYMPIAD_LOADED) loadOlympiadData().then(function () { render(); }); render(); } })
+    el("button", { class: "math-mode-btn" + (mode === "oly" ? " active" : ""), "data-math-mode": "oly", text: "도전! 경시 (" + (olyN > 0 ? olyN + "문제" : "준비중") + ")", onclick: function () { if (state.mathMode === "oly") return; clearMathAutoTimer(); state.mathMode = "oly"; olyResetPick(); if (!OLYMPIAD_LOADED) loadOlympiadData().then(function () { render(); }); render(); } })
   ]);
 }
 function renderMath() {
@@ -11299,8 +11319,40 @@ function wpNext() {
   render();
 }
 
-/* ---------- v3.16 (미리보기) 🦘 도전! 경시 문제 — data/math_olympiad.json (그림 크게 + A~E 보기 버튼 + 정답/해설) ----------
-   · 로컬 미리보기 전용: 포인트(mgp_/wgp_ · 시트 동기화)는 아직 연결하지 않았어요 */
+/* ---------- v3.16 / v3.18 🦘 도전! 경시 문제 — data/math_olympiad.json (그림 크게 + A~E 보기 버튼 + 정답/해설 + 포인트) ----------
+   · v3.18: 정답 1문제 = cfg_oly_pts(기본 5P) · 하루 목표 cfg_oly_max(기본 2문제) → 상한 olympiadDailyCap = 10P
+   · 동기화 키: ogp_<YYYY-MM-DD>(오늘 누적 포인트 · FLAG_PREFIXES) · ogc_<YYYY-MM-DD> = "s<푼문제>c<맞힘>"
+   · 중복 적립 방지: oly_done_<YYYY-MM-DD>_<문제id> = "1" (로컬 키 · eg_done_/hj_done_ 와 같은 패턴) + state.olyCounted
+   · 정답 보기(pass)는 0P · 시도 1문제로만 기록하고 그 문제는 그날 다시 적립하지 않아요 */
+function olyDoneKey(itemId) { return "oly_done_" + todayKey() + "_" + String(itemId || ""); }
+function readOgc(dateKey) { return parseOgcValue(getVal("ogc_" + dateKey)); }
+function bumpOlympiadTally(correctInc, points) {
+  const d = todayKey();
+  const cur = readOgc(d);
+  cur.solved += 1;
+  cur.correct += correctInc;
+  setVal("ogc_" + d, formatOgcValue(cur.solved, cur.correct));
+  let awarded = 0;
+  if (points > 0) {
+    const curP = _intVal(getVal("ogp_" + d));
+    awarded = cappedAdd(curP, points, olympiadDailyCap(readLocalFlags()));
+    if (awarded > 0) setVal("ogp_" + d, String(curP + awarded));
+  }
+  return awarded;
+}
+function olyResetPick() {
+  state.olyPicked = null;
+  state.olyHintShown = false;
+  state.olyCounted = false;
+  state.olyLastPts = 0;
+  state.olyDup = false;
+  state.olyPraise = "";
+}
+function olyAwardNote(pts, dup, cap) {
+  if (pts > 0) return " · +" + pts + "P 받았어요";
+  if (dup) return " · 오늘 이미 받은 문제라 0P";
+  return " · 오늘 경시 포인트 " + cap + "P 완료!";
+}
 function olyAnswerIndex(item) {
   if (!item || !Array.isArray(item.choices)) return -1;
   const a = item.answer;
@@ -11315,13 +11367,51 @@ function olyPick(i) {
   const c = list[state.olyIdx];
   if (!c || state.olyPicked !== null) return;
   state.olyPicked = i;
-  playTone(i === olyAnswerIndex(c) ? "ok" : "bad");
+  const okIdx = olyAnswerIndex(c);
+  if (i === okIdx) {
+    state.olyPraise = genPick(GEN_PRAISES);
+    let pts = 0, dup = false;
+    if (!state.olyCounted) {
+      state.olyCounted = true;
+      const dk = olyDoneKey(c.id);
+      if (storeGet(dk) === "1") {
+        dup = true;   // 오늘 이미 이 문제로 포인트를 받았어요 (중복 적립 방지)
+      } else {
+        storeSet(dk, "1");
+        const flags0 = readLocalFlags();
+        const allClearBefore = isAllClearToday(flags0, todayKey());
+        pts = bumpOlympiadTally(1, olympiadPts(flags0));
+        recordBonusAll(todayKey(), allClearBefore);   // v3.5: 🔥 보너스 타임 — 새로운 경시 정답 1개
+        if (pts > 0) showPointPop(pts, "경시 정답");
+      }
+    } else {
+      dup = true;
+    }
+    state.olyLastPts = pts;
+    state.olyDup = dup;
+    playTone("ok");
+  } else {
+    state.olyLastPts = 0;
+    state.olyDup = false;
+    playTone("bad");
+  }
   render();
 }
 function olyPass() {
   const list = olympiadActiveList();
-  if (!list[state.olyIdx] || state.olyPicked !== null) return;
+  const c = list[state.olyIdx];
+  if (!c || state.olyPicked !== null) return;
   state.olyPicked = "__pass__";
+  state.olyLastPts = 0;
+  state.olyDup = false;
+  if (!state.olyCounted) {
+    state.olyCounted = true;
+    const dk = olyDoneKey(c.id);
+    if (storeGet(dk) !== "1") {
+      storeSet(dk, "1");
+      bumpOlympiadTally(0, 0);   // 정답 보기 = 0P · 시도만 기록
+    }
+  }
   playTone("tap");
   render();
 }
@@ -11329,8 +11419,7 @@ function olyNext() {
   const list = olympiadActiveList();
   if (!list.length) return;
   state.olyIdx = (state.olyIdx + 1) % list.length;
-  state.olyPicked = null;
-  state.olyHintShown = false;
+  olyResetPick();
   playTone("tap");
   render();
 }
@@ -11345,6 +11434,18 @@ function renderOlympiadMath(modeRow) {
     ]);
   }
   if (state.olyIdx < 0 || state.olyIdx >= list.length) state.olyIdx = 0;
+  const today = todayKey();
+  const st = readLocalFlags();
+  const olyTally = readOgc(today);
+  const olyGoal = olympiadMax(st);
+  const olyPtsPer = olympiadPts(st);
+  const olyCap = olympiadDailyCap(st);
+  const olyCurP = _intVal(getVal("ogp_" + today));
+  const olyRem = Math.max(0, olyCap - olyCurP);
+  const olyDoneToday = olyTally.correct;   // 오늘 처음 맞힌 서로 다른 문제 수
+  const olyProgN = olyGoal > 0 ? Math.min(olyDoneToday, olyGoal) : olyDoneToday;
+  const olyProgTxt = olyGoal > 0 ? ("오늘 경시 " + olyProgN + "/" + olyGoal + (olyDoneToday >= olyGoal ? " 완료 ✓" : "")) : ("오늘 경시 " + olyDoneToday + "문제");
+  const olyPtsTxt = "정답 +" + olyPtsPer + "P (" + (olyRem > 0 ? olyRem + "P 남음" : "완료 ✓") + ")";
   const c = list[state.olyIdx];
   const picked = state.olyPicked;
   const answered = picked !== null;
@@ -11356,12 +11457,16 @@ function renderOlympiadMath(modeRow) {
     el("span", { class: "oly-head-tag", text: "🦘 도전! 경시 문제" + (c.level ? (" · " + c.level) : "") }),
     el("span", { class: "oly-counter", id: "olyCounter", text: "문제 " + (state.olyIdx + 1) + " / " + list.length })
   ]);
+  const statRow = el("div", { class: "gen-statrow", id: "olyStatRow" }, [
+    el("span", { class: "gen-stat", id: "olyTodayProg", text: olyProgTxt }),
+    el("span", { class: "gen-badge", id: "olyTodayPts", text: olyPtsTxt })
+  ]);
   const allCount = OLYMPIAD_ITEMS.filter(function (x) { return x && x.id && x.q && Array.isArray(x.choices) && x.choices.length >= 2 && x.active !== false; }).length;
-  const yearChips = [el("button", { class: "oly-year-btn" + (state.olyYear === "all" ? " on" : ""), "data-oly-year": "all", text: "전체 " + allCount, onclick: function () { if (state.olyYear === "all") return; state.olyYear = "all"; state.olyIdx = 0; state.olyPicked = null; state.olyHintShown = false; render(); } })].concat(olympiadYearList().map(function (yc) {
-    return el("button", { class: "oly-year-btn" + (state.olyYear === yc.year ? " on" : ""), "data-oly-year": yc.year, text: yc.year + " " + yc.count, onclick: function () { if (state.olyYear === yc.year) return; state.olyYear = yc.year; state.olyIdx = 0; state.olyPicked = null; state.olyHintShown = false; render(); } });
+  const yearChips = [el("button", { class: "oly-year-btn" + (state.olyYear === "all" ? " on" : ""), "data-oly-year": "all", text: "전체 " + allCount, onclick: function () { if (state.olyYear === "all") return; state.olyYear = "all"; state.olyIdx = 0; olyResetPick(); render(); } })].concat(olympiadYearList().map(function (yc) {
+    return el("button", { class: "oly-year-btn" + (state.olyYear === yc.year ? " on" : ""), "data-oly-year": yc.year, text: yc.year + " " + yc.count, onclick: function () { if (state.olyYear === yc.year) return; state.olyYear = yc.year; state.olyIdx = 0; olyResetPick(); render(); } });
   }));
   const yearRow = el("div", { class: "oly-years", id: "olyYears" }, yearChips);
-  const headWrap = el("div", { class: "oly-headwrap" }, [head].concat(yearChips.length > 1 ? [yearRow] : []));
+  const headWrap = el("div", { class: "oly-headwrap" }, [head, statRow].concat(yearChips.length > 1 ? [yearRow] : []));
   const figWrap = c.image
     ? el("div", { class: "oly-figure-wrap" }, [el("img", { class: "oly-figure", src: c.image, alt: (c.q || "경시 문제 그림"), draggable: "false" })])
     : null;
@@ -11376,11 +11481,11 @@ function renderOlympiadMath(modeRow) {
   ]);
   const exp = answered ? (ok
     ? el("div", { class: "gram-exp ok", id: "olyExp" }, [
-        el("span", { class: "gram-exp-title", text: "🎉 정답! " + correctText }),
+        el("span", { class: "gram-exp-title", id: "olyExpTitle", text: "🎉 정답! " + correctText + olyAwardNote(state.olyLastPts, state.olyDup, olyCap) }),
         c.explain ? el("span", { class: "gram-exp-text", text: c.explain }) : null
       ])
     : el("div", { class: "gram-exp " + (passed ? "pass" : "wrong"), id: "olyExp" }, [
-        el("span", { class: "gram-exp-title", text: passed ? ("💡 정답은 「" + correctText + "」") : ("💡 괜찮아요! 정답은 「" + correctText + "」") }),
+        el("span", { class: "gram-exp-title", id: "olyExpTitle", text: passed ? ("💡 정답은 「" + correctText + "」 · 정답 보기는 0P") : ("💡 괜찮아요! 정답은 「" + correctText + "」") }),
         c.explain ? el("span", { class: "gram-exp-text", text: c.explain }) : null
       ])
   ) : null;
@@ -13141,7 +13246,7 @@ function buildShopModal() {
     ledger.length ? el("div", { class: "shop-list", id: "shopLedgerList" }, ledger) : el("p", { class: "shop-note", text: "내역이 없어요." }),
     ledgerMore > 0 ? el("button", { class: "btn btn-secondary", id: "shopLedgerMoreBtn", style: "width:100%", text: "이전 내역 더 보기 (남은 " + ledgerMore + "건)", onclick: function () { state.shopLedgerShown = ledgerShown + 30; openShop(); } }) : null,
     el("p", { class: "shop-note", text: "사용(-)과 적립(+)이 한 줄로 시간순이에요 · 쿠폰 상태(요청됨 · 엄마 확인 대기 → 사용 완료 / 취소·환불)는 엄마 관리 페이지에서 바뀌어요." }),
-    el("p", { class: "shop-note", text: "행운 상자 10~50P (10P 50% · 20P 30% · 30P 15% · 50P 5%) · 루틴은 과목별로 달라요(오늘 탭의 +XXP 참고) · 줄글책 +" + bonusPts(st, "book") + "P · 만화책 +" + bonusPts(st, "comic") + "P · 엄마 사랑해 +" + bonusPts(st, "love") + "P · 아빠 사랑해 +" + bonusPts(st, "dad") + "P · 연산 쉬움 +" + mathPointsForLevel("easy", st) + "P / 보통 +" + mathPointsForLevel("normal", st) + "P / 도전 +" + mathPointsForLevel("hard", st) + "P · 문장제 +" + wordProblemPts(st) + "P (하루 " + wordProblemMax(st) + "문제) · 영어 뜻 퀴즈/단어 카드 +1P(2개당) · 스펠링 +" + englishQuizPts(st, "spell") + "P / 문장 +" + englishQuizPts(st, "sentence") + "P / 문법 +" + englishQuizPts(st, "gram") + "P" })
+    el("p", { class: "shop-note", text: "행운 상자 10~50P (10P 50% · 20P 30% · 30P 15% · 50P 5%) · 루틴은 과목별로 달라요(오늘 탭의 +XXP 참고) · 줄글책 +" + bonusPts(st, "book") + "P · 만화책 +" + bonusPts(st, "comic") + "P · 엄마 사랑해 +" + bonusPts(st, "love") + "P · 아빠 사랑해 +" + bonusPts(st, "dad") + "P · 연산 쉬움 +" + mathPointsForLevel("easy", st) + "P / 보통 +" + mathPointsForLevel("normal", st) + "P / 도전 +" + mathPointsForLevel("hard", st) + "P · 문장제 +" + wordProblemPts(st) + "P (하루 " + wordProblemMax(st) + "문제) · 도전! 경시 +" + olympiadPts(st) + "P (하루 " + olympiadMax(st) + "문제) · 영어 뜻 퀴즈/단어 카드 +1P(2개당) · 스펠링 +" + englishQuizPts(st, "spell") + "P / 문장 +" + englishQuizPts(st, "sentence") + "P / 문법 +" + englishQuizPts(st, "gram") + "P" })
   ];
   const backdrop = el("div", { class: "modal-backdrop" }, [
     el("div", { class: "modal-card shop-modal", role: "dialog", "aria-modal": "true", "aria-labelledby": "shop-title" }, children)
@@ -13566,6 +13671,7 @@ function pruneOldGenKeys() {
     if (/^eg_done_\d{4}-\d{2}-\d{2}_/.test(k) && k.indexOf("eg_done_" + today + "_") !== 0) storeSet(k, null);
     if (/^hj_done_\d{4}-\d{2}-\d{2}_/.test(k) && k.indexOf("hj_done_" + today + "_") !== 0) storeSet(k, null);   // v3.7.6: 한자 카드 콤보 중복 방지 키 정리
     if (/^wp_done_\d{4}-\d{2}-\d{2}$/.test(k) && k !== "wp_done_" + today) storeSet(k, null);
+    if (/^oly_done_\d{4}-\d{2}-\d{2}_/.test(k) && k.indexOf("oly_done_" + today + "_") !== 0) storeSet(k, null);   // v3.18 경시 문제 중복 적립 방지 키 정리
   }
 }
 
