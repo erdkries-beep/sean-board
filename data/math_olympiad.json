@@ -40,9 +40,9 @@
       "qEn": "In which picture are there twice as many carrots as pears and twice as many apples as carrots?",
       "image": "assets/olympiad/oly_2017k_13.jpg",
       "choices": ["(A)", "(B)", "(C)", "(D)", "(E)"],
-      "answer": "(B)",
-      "explain": "배를 1이라고 하면 당근은 2, 사과는 4가 되어야 해요(1 : 2 : 4). (B)는 배 1개, 당근 2개, 사과 4개예요.",
-      "hint": "배가 1개라면 당근은 2개, 사과는 4개가 되어야 해요!",
+      "answer": "(D)",
+      "explain": "배를 1이라고 하면 당근은 2, 사과는 4가 되어야 해요(1 : 2 : 4). (D)는 배 1개, 당근 2개, 사과 4개예요.",
+      "hint": "배가 1개라면 당근은 2개, 사과는 4개가 되어야 해요! 그림마다 배·당근·사과를 하나씩 세어 보세요.",
       "priority": true,
       "source": "2017 매쓰 캥거루 Kinder~초1 p.42 13번"
     },
