@@ -2410,11 +2410,11 @@ function mathPointsForLevel(level, stateMap) {
 }
 // 일일 포인트 상한 (0으로 두면 그날 적립 0P)
 function mathDailyCap(stateMap) { return cfgNum(stateMap, "cfg_m_cap", 30); }
-// v3.12: 🎯 일일 학습 목표 (고정 / 자동(유동)) — cfg_goal_mode_eng · cfg_goal_mode_hj
+// v3.12 / v3.14.4: 🎯 일일 학습 목표 (고정 / 자동(유동)) — cfg_goal_mode_eng · cfg_goal_mode_hj
 //   고정: cfg_e_cap(기본 15P) · cfg_hj_cap(기본 10P)
-//   자동: cfg_*_cap_min ~ cfg_*_cap_max 범위에서 '미마스터 남은 수'에 따라 최소/중간(반올림)/최대로 자동 조절
-//     · 영어 = 알짜(priority:true) 미마스터 수: >=15 최대 · 5~14 중간 · <5 최소
-//     · 국어·한자 = 한자 활성 미마스터 + 국어 활성 미마스터: >=10 최대 · 4~9 중간 · <4 최소
+//   자동: 향후 3일 완주 페이스, cfg_*_cap_min ~ cfg_*_cap_max 범위 안으로 제한
+//     · 영어 = 알짜(priority:true) 미마스터 수: ceil((남은 수 / 3) * 1.5) (문장·문법 2P 감안)
+//     · 국어·한자 = 한자 활성 미마스터 + 국어 활성 미마스터: ceil(남은 수 / 3)
 function goalModeOf(stateMap, app) {
   const raw = stateMap ? stateMap["cfg_goal_mode_" + app] : "";
   return String(raw === null || raw === undefined ? "" : raw) === "auto" ? "auto" : "fixed";
@@ -2435,11 +2435,8 @@ function autoGoalCount(stateMap, app) {
 function autoGoalCap(stateMap, app) {
   const b = goalBounds(stateMap, app);
   const n = autoGoalCount(stateMap, app);
-  const hiAt = app === "eng" ? 15 : 10;
-  const midAt = app === "eng" ? 5 : 4;
-  if (n >= hiAt) return b.max;
-  if (n >= midAt) return Math.round((b.min + b.max) / 2);
-  return b.min;
+  const raw = app === "eng" ? Math.ceil((n / 3) * 1.5) : Math.ceil(n / 3);
+  return Math.max(b.min, Math.min(b.max, raw));
 }
 function goalEffectiveCap(stateMap, app) {
   const s = stateMap || {};

@@ -1002,11 +1002,11 @@ function mathPointsForLevel(level, stateMap) {
 }
 // 일일 포인트 상한 (0으로 두면 그날 적립 0P)
 function mathDailyCap(stateMap) { return cfgNum(stateMap, "cfg_m_cap", 30); }
-// v3.12: 🎯 일일 학습 목표 (고정 / 자동(유동)) — cfg_goal_mode_eng · cfg_goal_mode_hj
+// v3.12 / v3.14.4: 🎯 일일 학습 목표 (고정 / 자동(유동)) — cfg_goal_mode_eng · cfg_goal_mode_hj
 //   고정: cfg_e_cap(기본 15P) · cfg_hj_cap(기본 10P)
-//   자동: cfg_*_cap_min ~ cfg_*_cap_max 범위에서 '미마스터 남은 수'에 따라 최소/중간(반올림)/최대로 자동 조절
-//     · 영어 = 알짜(priority:true) 미마스터 수: >=15 최대 · 5~14 중간 · <5 최소
-//     · 국어·한자 = 한자 활성 미마스터 + 국어 활성 미마스터: >=10 최대 · 4~9 중간 · <4 최소
+//   자동: 향후 3일 완주 페이스, cfg_*_cap_min ~ cfg_*_cap_max 범위 안으로 제한
+//     · 영어 = 알짜(priority:true) 미마스터 수: ceil((남은 수 / 3) * 1.5) (문장·문법 2P 감안)
+//     · 국어·한자 = 한자 활성 미마스터 + 국어 활성 미마스터: ceil(남은 수 / 3)
 function goalModeOf(stateMap, app) {
   const raw = stateMap ? stateMap["cfg_goal_mode_" + app] : "";
   return String(raw === null || raw === undefined ? "" : raw) === "auto" ? "auto" : "fixed";
@@ -1027,11 +1027,8 @@ function autoGoalCount(stateMap, app) {
 function autoGoalCap(stateMap, app) {
   const b = goalBounds(stateMap, app);
   const n = autoGoalCount(stateMap, app);
-  const hiAt = app === "eng" ? 15 : 10;
-  const midAt = app === "eng" ? 5 : 4;
-  if (n >= hiAt) return b.max;
-  if (n >= midAt) return Math.round((b.min + b.max) / 2);
-  return b.min;
+  const raw = app === "eng" ? Math.ceil((n / 3) * 1.5) : Math.ceil(n / 3);
+  return Math.max(b.min, Math.min(b.max, raw));
 }
 function goalEffectiveCap(stateMap, app) {
   const s = stateMap || {};
@@ -4945,9 +4942,9 @@ function updateGoalPreviewLive() {
   let eMin = _goalInputVal("goalECapMin", 10), eMax = _goalInputVal("goalECapMax", 20);
   if (eMin > eMax) { const t = eMin; eMin = eMax; eMax = t; }
   const eN = englishPriorityUnmasteredCount(st);
-  const eEff = engAuto ? (eN >= 15 ? eMax : (eN >= 5 ? Math.round((eMin + eMax) / 2) : eMin)) : eCap;
+  const eEff = engAuto ? Math.max(eMin, Math.min(eMax, Math.ceil((eN / 3) * 1.5))) : eCap;
   const eEl = document.getElementById("goalEngPreview");
-  if (eEl) eEl.textContent = "오늘 영어 적용: " + eEff + "P (" + (engAuto ? ("알짜 미마스터 " + eN + "개 남음 · 자동 " + eMin + "~" + eMax + "P") : ("고정 · 알짜 미마스터 " + eN + "개 남음")) + ")";
+  if (eEl) eEl.textContent = "오늘 영어 적용: " + eEff + "P (" + (engAuto ? ("알짜 미마스터 " + eN + "개 남음 · 3일 페이스×1.5 · " + eMin + "~" + eMax + "P") : ("고정 · 알짜 미마스터 " + eN + "개 남음")) + ")";
   // 국어·한자
   const hjAutoBtn = document.getElementById("goalModeHjAuto");
   const hjAuto = !!(hjAutoBtn && hjAutoBtn.classList && hjAutoBtn.classList.contains("active"));
@@ -4955,11 +4952,11 @@ function updateGoalPreviewLive() {
   let hMin = _goalInputVal("goalHjCapMin", 5), hMax = _goalInputVal("goalHjCapMax", 15);
   if (hMin > hMax) { const t = hMin; hMin = hMax; hMax = t; }
   const hN = hjPoolUnmasteredCount(st);
-  const hEff = hjAuto ? (hN >= 10 ? hMax : (hN >= 4 ? Math.round((hMin + hMax) / 2) : hMin)) : hCap;
+  const hEff = hjAuto ? Math.max(hMin, Math.min(hMax, Math.ceil(hN / 3))) : hCap;
   const kp = koreanMasteryProgress(st);
   const hp = hanjaMasteryProgress(st);
   const hEl = document.getElementById("goalHjPreview");
-  if (hEl) hEl.textContent = "오늘 국어·한자 적용: " + hEff + "P (" + (hjAuto ? ("미마스터 " + hN + "개 남음 · ") : ("고정 · 미마스터 " + hN + "개 남음 · ")) + "국어 " + kp.done + "/" + kp.total + " · 한자 " + hp.done + "/" + hp.total + (hjAuto ? (" · 자동 " + hMin + "~" + hMax + "P") : "") + ")";
+  if (hEl) hEl.textContent = "오늘 국어·한자 적용: " + hEff + "P (" + (hjAuto ? ("미마스터 " + hN + "개 남음 · ") : ("고정 · 미마스터 " + hN + "개 남음 · ")) + "국어 " + kp.done + "/" + kp.total + " · 한자 " + hp.done + "/" + hp.total + (hjAuto ? (" · 3일 페이스 · " + hMin + "~" + hMax + "P") : "") + ")";
 }
 /* ----- v3.2.1 / v3.14: 🎁 쿠폰 규칙 · 가격 · 최대 보유량 · 커스텀 쿠폰 관리 (cpnp_* · cfg_crule_* · cfg_maxhold_* · cfg_cc_*) ----- */
 function saveCouponRule(id) {
@@ -6494,7 +6491,7 @@ function buildManage() {
       ]),
       el("div", { class: "goal-preview", id: "goalHjPreview", text: goalHjPreviewText(st) })
     ]),
-    el("p", { class: "muted", text: "자동(유동): 미마스터가 많으면 최대, 적으면 최소로 오늘 상한이 자동 조절돼요 · 영어는 알짜(⭐) 미마스터만 세고(예전 책 300+개는 안 셈), 국어·한자는 한자 활성 미마스터 + 국어 활성 미마스터를 세요(국어도 em_ko_ 마스터 추적). 마스터 기준은 영어·한자·국어 공통(cfg_em_goal 1~5회, 기본 1)." }),
+    el("p", { class: "muted", text: "자동(유동): 남은 미마스터를 향후 3일 안에 끝내는 페이스로 최소~최대 범위 안에서 자동 조절해요 · 영어는 알짜(⭐) 미마스터 × 1.5 ÷ 3 올림(2P 문제 감안), 국어·한자는 한자+국어 활성 미마스터 ÷ 3 올림(국어도 em_ko_ 추적). 마스터 기준은 영어·한자·국어 공통(cfg_em_goal 1~5회, 기본 1)." }),
     el("button", { class: "btn btn-primary", id: "goalSaveBtn", text: "🎯 목표 저장", onclick: saveGoalSettings })
   ]);
 
