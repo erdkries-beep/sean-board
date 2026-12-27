@@ -314,7 +314,7 @@
       ]
     },
     {
-      "id": "rtc4", "name": "Reading Trek C 4", "short": "Reading C4", "sub": "Unit 7 · Mom Needs Help (1/5)",
+      "id": "rtc4", "name": "Reading Trek C 4", "short": "Reading C4", "sub": "Unit 7~8 · Mom Needs Help · The Dog Walker",
       "words": [
         {"id": "rtc4_cold", "en": "cold", "ko": "감기", "tip": "Unit 7 New Words"},
         {"id": "rtc4_rest", "en": "rest", "ko": "쉬다", "tip": "Unit 7 New Words"},
@@ -333,7 +333,18 @@
         {"id": "rtc4_fill", "en": "fill", "ko": "(가득) 채우다", "tip": "Unit 7 New Words"},
         {"id": "rtc4_garden", "en": "garden", "ko": "정원", "tip": "Unit 7 New Words"},
         {"id": "rtc4_sick", "en": "sick", "ko": "아픈", "tip": "Unit 7 · Let's Check B (be sick)", "priority": true},
-        {"id": "rtc4_help", "en": "help", "ko": "돕다, 도움", "tip": "Unit 7 · Wrap Up B (help)", "priority": true}
+        {"id": "rtc4_help", "en": "help", "ko": "돕다, 도움", "tip": "Unit 7 · Wrap Up B (help)", "priority": true},
+        {"id": "rtc4_leash", "en": "leash", "ko": "목줄", "tip": "Unit 8 Words to Know", "priority": true},
+        {"id": "rtc4_bark", "en": "bark", "ko": "짖다", "tip": "Unit 8 Words to Know", "priority": true},
+        {"id": "rtc4_run", "en": "run", "ko": "달리다", "tip": "Unit 8 Words to Know"},
+        {"id": "rtc4_jump", "en": "jump", "ko": "뛰어오르다, 점프하다", "tip": "Unit 8 Words to Know"},
+        {"id": "rtc4_chase", "en": "chase", "ko": "쫓다, 뒤쫓다", "tip": "Unit 8 Words to Know", "priority": true},
+        {"id": "rtc4_lick", "en": "lick", "ko": "핥다", "tip": "Unit 8 Words to Know", "priority": true},
+        {"id": "rtc4_dog_walker", "en": "dog walker", "ko": "개를 산책시키는 사람", "tip": "Unit 8 · p.33 Wrap Up B (dog walker)", "priority": true},
+        {"id": "rtc4_walk", "en": "walk", "ko": "산책시키다", "tip": "Unit 8 · p.33 Wrap Up B (walks)", "priority": true},
+        {"id": "rtc4_quiet", "en": "quiet", "ko": "조용히 해, 조용한", "tip": "Unit 8 · p.33 Wrap Up B (Quiet)", "priority": true},
+        {"id": "rtc4_stay", "en": "stay", "ko": "그대로 있어, 머무르다", "tip": "Unit 8 · p.33 Wrap Up B (Stay)", "priority": true},
+        {"id": "rtc4_yell", "en": "yell", "ko": "소리치다", "tip": "Unit 8 · p.34 Sentence Fun 4 (yells)", "priority": true}
       ],
       "sentences": [
         {"id": "rtc4_s1", "ko": "\"엄마는 우리의 도움이 필요해.\" 아빠가 말씀하세요.", "words": ["\"Mom", "needs", "our", "help,\"", "says", "Dad."], "tip": "p.14 Sentence Fun 1 · says"},
@@ -355,7 +366,19 @@
         {"id": "rtc4_s17", "ko": "우리는 빨래를 갤 수 있어요.", "words": ["We", "can", "fold", "the", "laundry."], "tip": "Let's Chant · can"},
         {"id": "rtc4_s18", "ko": "우리는 식물에 물을 줄 수 있어요.", "words": ["We", "can", "water", "the", "plants."], "tip": "Let's Chant · can"},
         {"id": "rtc4_s19", "ko": "우리는 설거지를 할 수 있어요.", "words": ["We", "can", "wash", "the", "dishes."], "tip": "Let's Chant · can"},
-        {"id": "rtc4_s20", "ko": "우리는 저녁을 요리할 수 있어요.", "words": ["We", "can", "cook", "dinner."], "tip": "Let's Chant · can"}
+        {"id": "rtc4_s20", "ko": "우리는 저녁을 요리할 수 있어요.", "words": ["We", "can", "cook", "dinner."], "tip": "Let's Chant · can"},
+        {"id": "rtc4_s21", "ko": "\"내일 보자.\" 우리 형은 말해요.", "words": ["\"See", "you", "tomorrow,\"", "says", "my", "brother."], "tip": "p.34 Sentence Fun 1 · says"},
+        {"id": "rtc4_s22", "ko": "우리 형은 개를 산책시키는 사람이에요.", "words": ["My", "brother", "is", "a", "dog", "walker."], "tip": "p.34 Sentence Fun 2 · dog walker"},
+        {"id": "rtc4_s23", "ko": "그는 다른 개들에게 짖어요.", "words": ["He", "barks", "at", "other", "dogs."], "tip": "p.34 Sentence Fun 3 · barks"},
+        {"id": "rtc4_s24", "ko": "\"그대로 있어, 러스티!\" 우리 형은 소리쳐요.", "words": ["\"Stay,", "Rusty!\"", "yells", "my", "brother."], "tip": "p.34 Sentence Fun 4 · yells"},
+        {"id": "rtc4_s25", "ko": "러스티는 우리 형을 핥아요.", "words": ["Rusty", "licks", "my", "brother."], "tip": "p.34 Sentence Fun 5 · licks"},
+        {"id": "rtc4_s26", "ko": "우리 형은 개를 산책시키는 사람이에요. 그는 러스티를 산책시켜요.", "words": ["My", "brother", "is", "a", "dog", "walker.", "He", "walks", "Rusty."], "tip": "p.33 Wrap Up B-1 · walks"},
+        {"id": "rtc4_s27", "ko": "\"멍멍!\" 러스티가 짖어요. \"조용히 해, 러스티.\" 우리 형은 말해요.", "words": ["\"Woof,", "woof!\"", "barks", "Rusty.", "\"Quiet,", "Rusty,\"", "says", "my", "brother."], "tip": "p.33 Wrap Up B-2 · Quiet"},
+        {"id": "rtc4_s28", "ko": "러스티는 피클스를 쫓아요. \"그대로 있어, 러스티!\" 우리 형은 소리쳐요.", "words": ["Rusty", "chases", "Pickles.", "\"Stay,", "Rusty!\"", "yells", "my", "brother."], "tip": "p.33 Wrap Up B-3 · chases"},
+        {"id": "rtc4_s29", "ko": "소년이 개에게 목줄을 채워요.", "words": ["The", "boy", "puts", "the", "leash", "on", "the", "dog."], "tip": "p.36 B · puts"},
+        {"id": "rtc4_s30", "ko": "러스티는 산책하러 가는 것을 좋아해요.", "words": ["Rusty", "likes", "to", "go", "for", "walks."], "tip": "p.36 C-1 · works / walks"},
+        {"id": "rtc4_s31", "ko": "러스티는 짖는 것을 좋아해요.", "words": ["Rusty", "likes", "to", "bark."], "tip": "p.36 C-2 · bark / barks"},
+        {"id": "rtc4_s32", "ko": "러스티는 고양이를 쫓는 것을 좋아해요.", "words": ["Rusty", "likes", "to", "chase", "cats."], "tip": "p.36 C-3 · chain / chase"}
       ],
       "grammar": [
         {"id": "rtc4_g1", "tag": "needs to", "q": "She ______ rest in bed.", "choices": ["needs to", "need to", "need"], "ans": 0, "exp": "She는 한 사람(3인칭 단수)이라 need + s → needs to rest in bed. She needs to rest in bed.", "priority": true},
@@ -373,7 +396,19 @@
         {"id": "rtc4_g13", "tag": "be sick", "q": "Mom is ____.", "choices": ["sick", "cold", "a cold"], "ans": 0, "exp": "Mom is sick. = 엄마가 아파요. '감기에 걸렸어요'는 Mom has a cold! be동사 뒤에는 sick(아픈)을 써요.", "priority": true},
         {"id": "rtc4_g14", "tag": "have a cold", "q": "She has a ____.", "choices": ["cold", "sick", "a cold"], "ans": 0, "exp": "She has a cold. = 감기에 걸렸어요. have 뒤에는 명사 cold! 'She is sick.'처럼 be동사 뒤에는 sick을 써요.", "priority": true},
         {"id": "rtc4_g15", "tag": "3인칭 단수 -s", "q": "The garden ____ water.", "choices": ["needs", "need", "needes"], "ans": 0, "exp": "The garden은 하나(단수)라서 need + s → needs! The garden needs water.", "priority": true},
-        {"id": "rtc4_g16", "tag": "needs to", "q": "Mom has a cold. She needs to ____.", "choices": ["rest in bed", "cook", "water the plants"], "ans": 0, "exp": "엄마가 감기에 걸리셨어요. 감기엔 푹 쉬기! She needs to rest in bed. (아플 때 cook은 어울리지 않아요.)", "priority": true}
+        {"id": "rtc4_g16", "tag": "needs to", "q": "Mom has a cold. She needs to ____.", "choices": ["rest in bed", "cook", "water the plants"], "ans": 0, "exp": "엄마가 감기에 걸리셨어요. 감기엔 푹 쉬기! She needs to rest in bed. (아플 때 cook은 어울리지 않아요.)", "priority": true},
+        {"id": "rtc4_g17", "tag": "3인칭 단수 -s", "q": "He ______ at other dogs. (bark)", "choices": ["barks", "bark"], "ans": 0, "exp": "He는 한 사람(3인칭 단수)이라 bark + s → barks! He barks at other dogs. (그는 다른 개들에게 짖어요.)", "priority": true},
+        {"id": "rtc4_g18", "tag": "3인칭 단수 -s", "q": "My brother ______ Rusty. (walk)", "choices": ["walks", "walk"], "ans": 0, "exp": "My brother는 한 사람(3인칭 단수)이라 walk + s → walks! He walks Rusty. (그는 러스티를 산책시켜요.)", "priority": true},
+        {"id": "rtc4_g19", "tag": "3인칭 단수 -s", "q": "Rusty ______ Pickles. (chase)", "choices": ["chases", "chase"], "ans": 0, "exp": "Rusty는 한 마리(3인칭 단수)라 chase + s → chases! Rusty chases Pickles.", "priority": true},
+        {"id": "rtc4_g20", "tag": "3인칭 단수 -s", "q": "Rusty ______ my brother. (lick)", "choices": ["licks", "lick"], "ans": 0, "exp": "Rusty는 한 마리(3인칭 단수)라 lick + s → licks! Rusty licks my brother."},
+        {"id": "rtc4_g21", "tag": "3인칭 단수 -s", "q": "The boy ______ the leash on the dog. (put)", "choices": ["puts", "put"], "ans": 0, "exp": "The boy는 한 명(3인칭 단수)이라 put + s → puts! The boy puts the leash on the dog.", "priority": true},
+        {"id": "rtc4_g22", "tag": "likes to + 동사원형", "q": "Rusty likes to ______. (bark)", "choices": ["bark", "barks"], "ans": 0, "exp": "likes to 뒤에는 동사원형! s를 붙이지 않아요. Rusty likes to bark.", "priority": true},
+        {"id": "rtc4_g23", "tag": "likes to + 동사원형", "q": "Rusty likes to ______ cats. (chase)", "choices": ["chase", "chases"], "ans": 0, "exp": "likes to 뒤에는 동사원형! s를 붙이지 않아요. Rusty likes to chase cats.", "priority": true},
+        {"id": "rtc4_g24", "tag": "go for walks", "q": "Rusty likes to go for ______.", "choices": ["walks", "works"], "ans": 0, "exp": "go for walks = 산책하러 가다! works(일하다)가 아니라 walks(산책)예요. Rusty likes to go for walks.", "priority": true},
+        {"id": "rtc4_g25", "tag": "says / yells", "q": "\"See you tomorrow,\" ______ my brother. (say)", "choices": ["says", "say"], "ans": 0, "exp": "my brother는 한 사람(3인칭 단수)이라 say + s → says! \"See you tomorrow,\" says my brother."},
+        {"id": "rtc4_g26", "tag": "says / yells", "q": "\"Stay, Rusty!\" ______ my brother. (yell)", "choices": ["yells", "yell"], "ans": 0, "exp": "my brother는 한 사람(3인칭 단수)이라 yell + s → yells! 소리쳐요 = yells.", "priority": true},
+        {"id": "rtc4_g27", "tag": "대문자 시작", "q": "\"______, Rusty,\" says my brother.", "choices": ["Quiet", "quiet"], "ans": 0, "exp": "큰따옴표 안 문장은 대문자로 시작! Quiet의 Q가 대문자예요. \"Quiet, Rusty,\" says my brother."},
+        {"id": "rtc4_g28", "tag": "put ... on", "q": "'소년이 개에게 목줄을 채워요'를 영어로 바르게 쓴 것은?", "choices": ["The boy puts the leash on the dog.", "The boy puts the leash away.", "The boy buys the leash."], "ans": 0, "exp": "put the leash on the dog = 개에게 목줄을 채워요! put away는 치우다, buys는 사다예요.", "priority": true}
       ]
     },
     {
