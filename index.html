@@ -1708,6 +1708,113 @@ button.bonus-chip { cursor: pointer; min-height: 32px; }
   .split-card .badge-note { font-size: 11.5px; padding: 2px 9px; }
   .split-card .action-row .btn { min-height: 42px; padding: 6px 14px; font-size: 15.5px; }
 }
+
+/* ===== v3.16: 🔍 숨은 단어 찾기 (Hidden Words) — 영어 탭 보너스 카드 ===== */
+.hw-entry { flex-shrink: 0; display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: none; border-radius: 16px; padding: 10px 12px; background: linear-gradient(135deg, #5B3FC4 0%, #7B5CE6 100%); color: #FFFFFF; box-shadow: 0 5px 0 #3D2A92; cursor: pointer; transition: transform 0.08s ease; }
+.hw-entry:active { transform: translateY(3px); }
+.hw-entry-ico { flex-shrink: 0; font-size: 25px; line-height: 1; }
+.hw-entry-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.hw-entry-title { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 17px; line-height: 1.15; }
+.hw-entry-desc { font-size: 11.5px; font-weight: 600; opacity: 0.94; line-height: 1.25; }
+.hw-entry-prog { flex-shrink: 0; font-size: 11.5px; font-weight: 800; background: rgba(255,255,255,0.24); border-radius: 999px; padding: 4px 9px; white-space: nowrap; }
+
+.hw-card { position: relative; flex: 1; min-height: 0; background: var(--card); border-radius: 22px; padding: 11px 12px 12px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+.hw-top { flex-shrink: 0; display: flex; align-items: center; gap: 7px; }
+.hw-title-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.hw-title { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 17px; line-height: 1.15; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hw-sub { font-size: 11px; font-weight: 700; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hw-progpill { flex-shrink: 0; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 15px; line-height: 1; color: #5B3FC4; background: #EFE9FF; border-radius: 999px; padding: 7px 11px; }
+.hw-reset { flex-shrink: 0; width: 36px; height: 36px; border: 2px solid var(--line); border-radius: 11px; background: var(--card-soft); color: var(--ink-muted); font-size: 18px; font-weight: 800; line-height: 1; cursor: pointer; }
+
+.hw-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 8px; padding-right: 2px; }
+.hw-book-row { display: flex; align-items: center; gap: 6px; padding: 4px 2px 0; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 14px; color: #5B3FC4; }
+.hw-book-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hw-bonus-btn { flex-shrink: 0; border: 2px solid #D9CCFF; border-radius: 999px; background: #F3EEFF; color: #5B3FC4; font-family: inherit; font-size: 11.5px; font-weight: 800; padding: 4px 9px; line-height: 1.15; cursor: pointer; white-space: nowrap; }
+.hw-bonus-btn.on { border-color: #7C5CE6; background: #7C5CE6; color: #FFFFFF; box-shadow: 0 2px 0 #5B3FC4; }
+.hw-bonus-btn:disabled, .hw-bonus-btn.locked { border-color: #D5DCE8; background: #EEF1F6; color: #8494A8; box-shadow: none; cursor: default; }
+.hw-rule-note { flex-shrink: 0; font-size: 11px; font-weight: 700; color: #6B5BA8; background: #F3EEFF; border-radius: 10px; padding: 5px 8px; line-height: 1.3; text-align: center; }
+.hw-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.hw-unit { border: 2px solid var(--line); border-radius: 14px; background: var(--card-soft); padding: 0; overflow: hidden; cursor: pointer; text-align: left; display: flex; flex-direction: column; transition: transform 0.08s ease; }
+.hw-unit:active { transform: translateY(2px); }
+.hw-unit.done { border-color: var(--mint); background: var(--mint-soft); }
+.hw-unit.locked { border-color: #D5DCE8; background: #EEF1F6; }
+.hw-unit.locked:active { transform: none; }
+.hw-unit.locked .hw-unit-thumb img { filter: grayscale(0.8) blur(2px) brightness(0.92); transform: scale(1.05); }
+.hw-unit.locked .hw-unit-name { color: #7C8BA0; }
+.hw-unit.locked .hw-unit-prog { color: #8494A8; }
+.hw-unit.bonus { border-color: #C9B8FF; background: #F6F1FF; }
+.hw-unit-badge.locked { background: rgba(70,84,104,0.88); color: #FFFFFF; }
+.hw-unit-badge.bonus { background: #7C5CE6; color: #FFFFFF; }
+.hw-unit-thumb { position: relative; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; background: #DDE7F3; }
+.hw-unit-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hw-unit-badge { position: absolute; right: 5px; top: 5px; font-size: 11px; font-weight: 800; padding: 3px 7px; border-radius: 999px; background: rgba(22,36,54,0.78); color: #FFFFFF; line-height: 1.1; }
+.hw-unit-badge.done { background: var(--mint); }
+.hw-unit-meta { padding: 6px 8px 8px; display: flex; flex-direction: column; gap: 2px; }
+.hw-unit-name { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 14px; line-height: 1.18; color: var(--ink); }
+.hw-unit-prog { font-size: 11px; font-weight: 700; color: var(--ink-muted); }
+.hw-unit-prog.done { color: #087F5B; }
+
+.hw-stage-wrap { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.hw-pic { position: relative; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 14px rgba(13, 44, 82, 0.25); background: #CFE0F0; cursor: pointer; touch-action: manipulation; user-select: none; }
+.hw-pic img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; -webkit-user-drag: none; user-select: none; }
+@keyframes hwShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.hw-pic.hw-shake { animation: hwShake 0.22s ease 1; }
+.hw-hot { position: absolute; border-radius: 9px; border: 3px solid transparent; pointer-events: none; }
+.hw-hot.found { border-color: #0CA678; background: rgba(12, 166, 120, 0.14); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.65) inset; }
+.hw-hot.found::after { content: "✓"; position: absolute; top: -12px; right: -12px; width: 24px; height: 24px; border-radius: 50%; background: #0CA678; color: #FFFFFF; font-size: 14px; font-weight: 900; line-height: 24px; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.28); }
+@keyframes hwRing { 0% { box-shadow: 0 0 0 0 rgba(12, 166, 120, 0.85); } 100% { box-shadow: 0 0 0 18px rgba(12, 166, 120, 0); } }
+.hw-hot.found.justfound { animation: hwRing 0.75s ease-out 1; }
+
+.hw-checks { flex-shrink: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.hw-chip { position: relative; display: flex; align-items: center; gap: 5px; min-width: 0; border: 2px solid var(--line); border-radius: 11px; background: var(--card-soft); padding: 5px 6px; }
+.hw-chip.found { border-color: var(--mint); background: var(--mint-soft); }
+.hw-chip-mark { flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: #D4E2F2; color: #5B6E86; font-size: 11px; font-weight: 900; line-height: 20px; text-align: center; }
+.hw-chip.found .hw-chip-mark { background: var(--mint); color: #FFFFFF; }
+.hw-chip-txt { display: flex; flex-direction: column; min-width: 0; gap: 0; }
+.hw-chip-en { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 13px; line-height: 1.12; color: var(--ink); letter-spacing: 0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hw-chip.found .hw-chip-en { color: #087F5B; }
+.hw-chip-ko { font-size: 10px; font-weight: 700; line-height: 1.15; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hw-chip-spark { position: absolute; top: -10px; right: -5px; font-size: 15px; line-height: 1; }
+@keyframes hwSparkle { 0% { transform: scale(0.85); box-shadow: 0 0 0 0 rgba(255, 212, 59, 0.95); } 55% { transform: scale(1.07); box-shadow: 0 0 0 7px rgba(255, 212, 59, 0.45); } 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 212, 59, 0); } }
+.hw-chip.justfound { animation: hwSparkle 0.9s ease-out 1; }
+@keyframes hwSparkTwinkle { 0%, 100% { transform: scale(0.7) rotate(-12deg); opacity: 0.55; } 50% { transform: scale(1.25) rotate(10deg); opacity: 1; } }
+.hw-chip-spark { animation: hwSparkTwinkle 1.1s ease-in-out infinite; }
+
+/* 찾은 단어 큰 팝업 — 화면 상단(그림을 가리지 않는 곳)에 스펠링(글자 타일) + 한국어 뜻 */
+.hw-pop { position: fixed; left: 50%; top: max(8px, env(safe-area-inset-top)); transform: translate(-50%, -12px) scale(0.86); opacity: 0; z-index: 300; width: min(92vw, 430px); padding: 16px 16px 14px; border-radius: 22px; background: #FFFFFF; box-shadow: 0 18px 46px rgba(10, 26, 46, 0.45), 0 0 0 4px rgba(255, 212, 59, 0.95); display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; pointer-events: none; transition: transform 0.16s ease, opacity 0.16s ease; }
+.hw-pop.show { transform: translate(-50%, 0) scale(1); opacity: 1; }
+.hw-pop-kicker { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 15px; color: #087F5B; }
+.hw-pop-word { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+.hw-letter { display: inline-flex; align-items: center; justify-content: center; min-width: clamp(30px, 9vw, 42px); height: clamp(38px, 11vw, 52px); padding: 0 4px; border-radius: 10px; background: var(--tile); color: var(--tile-ink); box-shadow: 0 3px 0 var(--tile-edge); font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(26px, 8.4vw, 38px); line-height: 1; }
+.hw-pop-ko { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(20px, 6vw, 27px); color: var(--ink); line-height: 1.2; }
+.hw-pop-speak { pointer-events: auto; border: 2px solid var(--line); border-radius: 999px; background: var(--card-soft); color: var(--ink); font-size: 13px; font-weight: 800; padding: 6px 12px; cursor: pointer; }
+
+/* 전부 찾음 완료 화면 */
+@keyframes hwCompletePop { 0% { transform: scale(0.9); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.hw-complete { position: absolute; left: 8px; right: 8px; top: 8px; bottom: 8px; z-index: 20; border-radius: 18px; background: rgba(255, 255, 255, 0.97); box-shadow: 0 10px 30px rgba(13, 44, 82, 0.28); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; padding: 12px 14px; text-align: center; overflow-y: auto; animation: hwCompletePop 0.22s ease 1; }
+.hw-complete-emoji { font-size: 42px; line-height: 1; }
+.hw-complete-title { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 26px; color: var(--ink); line-height: 1.1; }
+.hw-complete-sub { font-size: 12.5px; font-weight: 800; color: #5B3FC4; }
+.hw-done-list { width: 100%; max-width: 420px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 8px; margin: 2px 0; }
+.hw-done-row { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; padding: 5px 9px; border-radius: 10px; background: var(--mint-soft); border: 1.5px solid #A9E8D2; }
+.hw-done-en { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 15.5px; color: #087F5B; letter-spacing: 0.4px; }
+.hw-done-ko { font-size: 11.5px; font-weight: 700; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hw-complete-btns { display: flex; gap: 6px; width: 100%; max-width: 420px; flex-wrap: wrap; }
+.hw-complete-btns .btn { min-height: 42px; font-size: 14px; padding: 8px 6px; white-space: nowrap; }
+@media (max-width: 380px) { .hw-checks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* v3.17: 해금 알림 — 마스터 직후 "🔓 숨은 단어 찾기 해금!" / "🎲 랜덤 보너스 도전 열림!" 카드 */
+@keyframes hwUnlockPop { 0% { transform: translateY(14px) scale(0.94); opacity: 0; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
+.hw-unlock-stack { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 320; width: min(93vw, 430px); display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.hw-unlock-card { pointer-events: auto; display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 12px; border-radius: 18px; background: #FFFFFF; box-shadow: 0 14px 34px rgba(10, 26, 46, 0.32), 0 0 0 3px #FFD43B; animation: hwUnlockPop 0.24s ease 1; }
+.hw-unlock-card.book { box-shadow: 0 14px 34px rgba(10, 26, 46, 0.32), 0 0 0 3px #7C5CE6; }
+.hw-unlock-ico { flex-shrink: 0; font-size: 28px; line-height: 1; }
+.hw-unlock-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.hw-unlock-title { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 16px; line-height: 1.15; color: var(--ink); }
+.hw-unlock-sub { font-size: 11.5px; font-weight: 700; color: var(--ink-muted); line-height: 1.25; }
+.hw-unlock-btn { flex-shrink: 0; border: 2px solid #1B7A5C; border-radius: 12px; background: #12B886; color: #FFFFFF; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 13.5px; line-height: 1.1; padding: 9px 10px; cursor: pointer; white-space: nowrap; box-shadow: 0 2px 0 #0B8A64; }
+.hw-unlock-card.book .hw-unlock-btn { border-color: #5B3FC4; background: #7C5CE6; box-shadow: 0 2px 0 #5B3FC4; }
+.hw-unlock-x { flex-shrink: 0; width: 28px; height: 28px; border: 0; border-radius: 9px; background: var(--card-soft); color: var(--ink-muted); font-size: 13px; font-weight: 800; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -4123,6 +4230,30 @@ function loadBooksData() {
     return ok;
   }).catch(function () { return false; });
 }
+/* v3.16: 🔍 숨은 단어 찾기 데이터 — data/hidden_words.json (books.json · reviews.json 과 같은 fetch + localStorage 캐시 패턴)
+   - applyHiddenWordsData(obj): { units:[{ id, bookId, bookShort, unitId, unit, title, image, aspect, words:[{en, ko, box:[x,y,w,h]}] }] }
+   - box = [x, y, w, h] 좌상단 기준 0~1 비율 (그림 위 탭 좌표 판정용) */
+const DATA_HIDDEN_URL = "./data/hidden_words.json";
+const DATA_HIDDEN_CACHE = "sean_cache_hidden_words_v1";
+let HIDDEN_UNITS = [];
+let HIDDEN_LOADED = false;
+function applyHiddenWordsData(obj) {
+  if (!obj || !Array.isArray(obj.units)) return false;
+  const units = obj.units.filter(function (u) { return u && u.id && Array.isArray(u.words) && u.words.length; });
+  if (!units.length) return false;
+  HIDDEN_UNITS = units;
+  HIDDEN_LOADED = true;
+  return true;
+}
+function loadHiddenWordsData() {
+  const cached = dataCacheRead(DATA_HIDDEN_CACHE);
+  if (cached) applyHiddenWordsData(cached);
+  return dataFetchJson(DATA_HIDDEN_URL + "?v=" + Date.now()).then(function (obj) {
+    const ok = applyHiddenWordsData(obj);
+    if (ok) dataCacheWrite(DATA_HIDDEN_CACHE, obj);
+    return ok;
+  }).catch(function () { return false; });
+}
 function applyReviewsData(obj) {
   if (!obj || !Array.isArray(obj.englishReviews)) return false;
   const items = obj.englishReviews.filter(function (x) { return x && x.id; });
@@ -4503,7 +4634,7 @@ function koreanAnswerIndex(item) {
 function loadStudyData(cb) {
   if (typeof Promise === "undefined") return;
   const done = function () { if (typeof cb === "function") cb(); };
-  Promise.all([loadBooksData(), loadHanjaData(), loadKoreanData(), loadReviewsData()]).then(done, done);
+  Promise.all([loadBooksData(), loadHanjaData(), loadKoreanData(), loadReviewsData(), loadHiddenWordsData()]).then(done, done);
 }
 function hanjaActiveList() {
   const out = [];
@@ -7089,7 +7220,8 @@ function starSvg() {
 
 const state = {
   tab: "check",    // eng | check | math | inf(v3.7.2 🔥 무한모드)
-  engView: "menu", // menu | spell | quiz | sentence | cards | gram
+  engView: "menu", // menu | spell | quiz | sentence | cards | gram | hidden(목록) | hiddenPlay(그림)
+  hwUnitId: "", hwFound: [], hwJustFound: -1, hwShowComplete: false,   // v3.16 숨은 단어 찾기 — 지금 연 유닛 · 찾은 단어 인덱스 · 방금 찾음 · 완료 화면
   bookId: "",      // "" = eng_book(이번 주 책) 따라가기 · "__all" = 전체
   unitId: "review",
   checkTab: "daily", // daily | eng | math
@@ -7465,7 +7597,10 @@ function bumpMastery(id) {
   const st = readLocalFlags();
   const cur = emCountOf(st, id);
   const nv = emBumpedValue(st, id);
+  let hwBefore = null;
+  try { if (typeof hwUnlockSnapshot === "function") hwBefore = hwUnlockSnapshot(); } catch (e) {}
   if (nv !== String(cur)) setVal("em_" + id, nv);   // 0→1→2→3… 계속 쌓임 (cfg_em_goal 를 바꿔도 진행 유지)
+  try { if (hwBefore && typeof hwCheckUnlockNotices === "function") hwCheckUnlockNotices(hwBefore); } catch (e) {}
   return parseInt(nv, 10);
 }
 // v3.7.4: 틀리거나 패스하면 마스터 점수 1점 깎기 (0 밑으로는 절대 안 내려감)
@@ -8674,6 +8809,514 @@ function renderDone(title, replay) {
   ]);
 }
 
+/* ===== v3.16: 🔍 숨은 단어 찾기 (Hidden Words) — 영어 탭 보너스 카드 =====
+   - 목록(engView="hidden"): 책별 유닛 카드 그리드 (썸네일 + 찾은 수)
+   - 그림(engView="hiddenPlay"): 그림 위 탭 → box 안에 있으면 찾음 → 큰 팝업(글자 타일 스펠링 + 한국어 뜻) + 체크리스트 ✓ + 반짝
+   - 찾은 단어는 이 기기 localStorage(키 hw_<unitId> · 시트 동기화 대상 아님 · 포인트 없음)에 유닛별로 저장 */
+const HW_KEY_PREFIX = "hw_";
+let hwPopupTimer = null;
+function hiddenWordsList() { return (typeof HIDDEN_UNITS !== "undefined" && HIDDEN_UNITS) ? HIDDEN_UNITS : []; }
+function hiddenUnitById(id) {
+  const list = hiddenWordsList();
+  for (let i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+  return null;
+}
+function hiddenNextUnit(id) {
+  const list = hiddenWordsList();
+  for (let i = 0; i < list.length; i++) if (list[i].id === id) return list[(i + 1) % list.length];
+  return null;
+}
+function hiddenFoundOf(unitId, maxN) {
+  try {
+    const raw = lsGet(HW_KEY_PREFIX + unitId) || "";
+    const out = [];
+    raw.split(",").forEach(function (s) {
+      const n = parseInt(s, 10);
+      if (isNaN(n) || n < 0) return;
+      if (typeof maxN === "number" && n >= maxN) return;
+      if (out.indexOf(n) === -1) out.push(n);
+    });
+    return out;
+  } catch (e) { return []; }
+}
+function hiddenSaveFound(unitId, arr) {
+  try { lsSet(HW_KEY_PREFIX + unitId, arr.slice().sort(function (a, b) { return a - b; }).join(",")); } catch (e) {}
+}
+function hiddenTotals() {
+  let found = 0, total = 0, unitsDone = 0;
+  hiddenWordsList().forEach(function (u) {
+    const n = hiddenFoundOf(u.id, u.words.length).length;
+    found += n; total += u.words.length;
+    if (n >= u.words.length) unitsDone++;
+  });
+  return { found: found, total: total, unitsDone: unitsDone, units: hiddenWordsList().length };
+}
+/* v3.17: 해금 방식 — 유닛 알짜 마스터 → 해당 유닛 그림 해금 · 한 책 알짜 전체 마스터 → 그 책 유닛 중 랜덤 1장 보너스
+   · 마스터 판정은 기존 em_<id> · cfg_em_goal(emMastered) 를 그대로 재사용한다.
+   · "알짜" 대상: 책에 priority:true 단어가 있으면 그 유닛(Unit N)의 알짜 단어들, 없으면 이 유닛 그림의 6단어.
+   · 책 단위: 그 책의 priority:true 항목(단어+문장+문법) 전체, 없으면 그 책 전체 항목. */
+const HW_BONUS_KEY = "hw_bonus";   // 랜덤 보너스로 열린 유닛 id 목록 (이 기기 저장 · 동기화 대상 아님)
+function hwBonusList() {
+  const raw = lsGet(HW_BONUS_KEY) || "";
+  return raw.split(",").filter(function (s) { return !!s; });
+}
+function hwMarkBonus(unitId) {
+  const list = hwBonusList();
+  if (list.indexOf(unitId) === -1) { list.push(unitId); lsSet(HW_BONUS_KEY, list.join(",")); }
+}
+function hwBookWordItem(bookId, en) {
+  const b = bookById(bookId);
+  if (!b) return null;
+  const want = String(en || "").toLowerCase();
+  for (let i = 0; i < b.words.length; i++) if (String(b.words[i].en || "").toLowerCase() === want) return b.words[i];
+  return null;
+}
+function hwUnitTarget(u) {
+  const b = bookById(u.bookId);
+  const ids = [], seen = {};
+  if (b) {
+    const re = new RegExp("Unit\\s*" + u.unitId + "(\\s|$|[^0-9])", "i");
+    (b.words || []).forEach(function (w) {
+      if (w.priority === true && re.test(String(w.tip || "")) && !seen[w.id]) { seen[w.id] = 1; ids.push(w.id); }
+    });
+  }
+  if (ids.length) return { ids: ids, kind: "priority" };
+  (u.words || []).forEach(function (w) {
+    const it = hwBookWordItem(u.bookId, w.en);
+    if (it && !seen[it.id]) { seen[it.id] = 1; ids.push(it.id); }
+  });
+  return { ids: ids, kind: "words" };
+}
+function hwUnitStatus(u) {
+  const st = readLocalFlags();
+  const t = hwUnitTarget(u);
+  let done = 0;
+  t.ids.forEach(function (id) { if (emMastered(st, id)) done++; });
+  const total = t.ids.length;
+  return { done: done, total: total, mastered: total > 0 && done >= total, kind: t.kind };
+}
+function hwBookTarget(bookId) {
+  const b = bookById(bookId);
+  const ids = [], seen = {};
+  if (b) {
+    ["words", "sentences", "grammar"].forEach(function (k) {
+      (b[k] || []).forEach(function (it) {
+        if (it && it.id && it.priority === true && !seen[it.id]) { seen[it.id] = 1; ids.push(it.id); }
+      });
+    });
+    if (ids.length) return { ids: ids, kind: "priority" };
+    ["words", "sentences", "grammar"].forEach(function (k) {
+      (b[k] || []).forEach(function (it) { if (it && it.id && !seen[it.id]) { seen[it.id] = 1; ids.push(it.id); } });
+    });
+  }
+  return { ids: ids, kind: "all" };
+}
+function hwBookStatus(bookId) {
+  const st = readLocalFlags();
+  const t = hwBookTarget(bookId);
+  let done = 0;
+  t.ids.forEach(function (id) { if (emMastered(st, id)) done++; });
+  const total = t.ids.length;
+  return { done: done, total: total, mastered: total > 0 && done >= total, kind: t.kind };
+}
+function hwUnitUnlocked(u) { return hwUnitStatus(u).mastered || hwBonusList().indexOf(u.id) !== -1; }
+function hwUnitsOfBook(bookId) { return hiddenWordsList().filter(function (u) { return u.bookId === bookId; }); }
+function hwConditionText(u) {
+  const s = hwUnitStatus(u);
+  return (s.kind === "priority" ? "⭐ 알짜 단어 " : "단어 ") + s.done + "/" + s.total + " 마스터하면 열려요";
+}
+function hwBookConditionText(bookId) {
+  const s = hwBookStatus(bookId);
+  return (s.kind === "priority" ? "⭐ 알짜 전체 " : "책 전체 ") + s.done + "/" + s.total + " 마스터하면 열려요";
+}
+function hwOpenRandomBonus(bookId) {
+  const bs = hwBookStatus(bookId);
+  if (!bs.mastered) { showToast("🔒 " + hwBookConditionText(bookId)); return; }
+  const list = hwUnitsOfBook(bookId);
+  if (!list.length) return;
+  const locked = list.filter(function (u) { return !hwUnitUnlocked(u); });
+  const pool = locked.length ? locked : list;
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  hwMarkBonus(pick.id);
+  showToast("🎲 랜덤 보너스 도전! " + (pick.unit || "") + " · " + pick.title);
+  openHiddenUnit(pick.id);
+}
+/* 마스터 직후 해금 알림 — bumpMastery 에서 전/후 스냅샷을 비교해 새로 열린 유닛/책을 큐에 넣는다 */
+let hwUnlockQueue = [];
+let hwUnlockTimer = null;
+function hwUnlockSnapshot() {
+  const snap = { units: {}, books: {} };
+  hiddenWordsList().forEach(function (u) {
+    snap.units[u.id] = hwUnitStatus(u).mastered;
+    if (!(u.bookId in snap.books)) snap.books[u.bookId] = hwBookStatus(u.bookId).mastered;
+  });
+  return snap;
+}
+function hwCheckUnlockNotices(before) {
+  if (!before) return;
+  const after = hwUnlockSnapshot();
+  hiddenWordsList().forEach(function (u) {
+    if (after.units[u.id] && !before.units[u.id]) hwUnlockQueue.push({ type: "unit", unitId: u.id });
+  });
+  Object.keys(after.books).forEach(function (bid) {
+    if (after.books[bid] && !before.books[bid]) hwUnlockQueue.push({ type: "book", bookId: bid });
+  });
+  if (hwUnlockQueue.length) hwScheduleUnlockNotice();
+}
+function hwScheduleUnlockNotice() {
+  if (hwUnlockTimer) return;
+  hwUnlockTimer = setTimeout(function () { hwUnlockTimer = null; hwFlushUnlockNotices(); }, 420);
+}
+function hwEnsureUnlockStack() {
+  let stack = document.getElementById("hwUnlockStack");
+  if (!stack) { stack = document.createElement("div"); stack.id = "hwUnlockStack"; stack.className = "hw-unlock-stack"; document.body.appendChild(stack); }
+  return stack;
+}
+function hwDismissUnlock(node) {
+  if (node && node.parentNode) node.parentNode.removeChild(node);
+  const stack = document.getElementById("hwUnlockStack");
+  if (stack && !stack.children.length) stack.remove();
+}
+function hwFlushUnlockNotices() {
+  if (!hwUnlockQueue.length) return;
+  if (typeof document === "undefined") return;
+  const stack = hwEnsureUnlockStack();
+  while (hwUnlockQueue.length) {
+    const n = hwUnlockQueue.shift();
+    let node = null;
+    if (n.type === "unit") {
+      const u = hiddenUnitById(n.unitId);
+      if (!u || hwBonusList().indexOf(u.id) !== -1) continue;
+      node = el("div", { class: "hw-unlock-card", "data-unit": u.id }, [
+        el("div", { class: "hw-unlock-ico", text: "🔓" }),
+        el("div", { class: "hw-unlock-txt" }, [
+          el("div", { class: "hw-unlock-title", text: "숨은 단어 찾기 해금!" }),
+          el("div", { class: "hw-unlock-sub", text: (u.unit || "") + " · " + u.title + " 그림이 열렸어요" })
+        ]),
+        el("button", { type: "button", class: "hw-unlock-btn", id: "hwUnlockOpen_" + u.id, text: "열어 보기 →", onclick: function () { hwDismissUnlock(node); openHiddenUnit(u.id); } }),
+        el("button", { type: "button", class: "hw-unlock-x", "aria-label": "닫기", text: "✕", onclick: function () { hwDismissUnlock(node); } })
+      ]);
+    } else {
+      const bookId = n.bookId;
+      const b = bookById(bookId);
+      if (!b) continue;
+      node = el("div", { class: "hw-unlock-card book", "data-book": bookId }, [
+        el("div", { class: "hw-unlock-ico", text: "🎲" }),
+        el("div", { class: "hw-unlock-txt" }, [
+          el("div", { class: "hw-unlock-title", text: "랜덤 보너스 도전 열림!" }),
+          el("div", { class: "hw-unlock-sub", text: (b.name || bookId) + " 알짜 전체 마스터! 랜덤 1장에 도전해요" })
+        ]),
+        el("button", { type: "button", class: "hw-unlock-btn", id: "hwUnlockBonus_" + bookId, text: "🎲 도전!", onclick: function () { hwDismissUnlock(node); hwOpenRandomBonus(bookId); } }),
+        el("button", { type: "button", class: "hw-unlock-x", "aria-label": "닫기", text: "✕", onclick: function () { hwDismissUnlock(node); } })
+      ]);
+    }
+    if (node) {
+      stack.appendChild(node);
+      (function (nd) { setTimeout(function () { hwDismissUnlock(nd); }, 12000); })(node);
+    }
+  }
+}
+function hideHiddenPopup() {
+  if (hwPopupTimer) { try { clearTimeout(hwPopupTimer); } catch (e) {} hwPopupTimer = null; }
+  const node = document.getElementById("hwPopup");
+  if (node) node.className = "hw-pop";
+}
+// 찾은 단어 큰 팝업 — 화면 중앙에 스펠링(노란 글자 타일) + 한국어 뜻 + 다시 듣기
+function showHiddenWordPopup(word, isLast) {
+  if (!word) return;
+  let node = document.getElementById("hwPopup");
+  if (!node) {
+    node = document.createElement("div");
+    node.id = "hwPopup";
+    node.className = "hw-pop";
+    node.setAttribute("role", "status");
+    node.setAttribute("aria-live", "polite");
+    document.body.appendChild(node);
+  }
+  if (hwPopupTimer) { try { clearTimeout(hwPopupTimer); } catch (e) {} hwPopupTimer = null; }
+  const letters = String(word.en || "").split("").map(function (ch) {
+    return el("span", { class: "hw-letter", text: ch });
+  });
+  node.replaceChildren(
+    el("div", { class: "hw-pop-kicker", text: isLast ? "마지막 단어까지 찾았다! 🎉" : "찾았다! 🎉" }),
+    el("div", { class: "hw-pop-word" }, letters),
+    el("div", { class: "hw-pop-ko", text: word.ko || "" }),
+    ttsSupported() ? el("button", { type: "button", class: "hw-pop-speak", text: "🔊 다시 듣기", onclick: function (ev) { if (ev && ev.stopPropagation) ev.stopPropagation(); speakEn(word.en); } }) : null
+  );
+  node.className = "hw-pop show";
+  hwPopupTimer = setTimeout(function () {
+    hwPopupTimer = null;
+    const n = document.getElementById("hwPopup");
+    if (n) n.className = "hw-pop";
+  }, 2800);
+}
+function fitHiddenPic() {
+  const wrap = document.getElementById("hwStageWrap");
+  const pic = document.getElementById("hwPic");
+  if (!wrap || !pic) return;
+  const ar = parseFloat(pic.getAttribute("data-ar")) || (4 / 3);
+  const W = wrap.clientWidth, H = wrap.clientHeight;
+  if (!W || !H) return;
+  let w = W, h = w / ar;
+  if (h > H) { h = H; w = h * ar; }
+  pic.style.width = Math.max(40, Math.floor(w)) + "px";
+  pic.style.height = Math.max(30, Math.floor(h)) + "px";
+}
+try { window.addEventListener("resize", fitHiddenPic); window.addEventListener("orientationchange", function () { setTimeout(fitHiddenPic, 120); }); } catch (e) {}
+function hiddenHitAt(unit, x, y) {
+  let hit = -1, best = 1e9;
+  (unit.words || []).forEach(function (w, i) {
+    const b = w && w.box;
+    if (!b || b.length < 4) return;
+    if (x >= b[0] && x <= b[0] + b[2] && y >= b[1] && y <= b[1] + b[3]) {
+      const area = b[2] * b[3];
+      if (area < best) { best = area; hit = i; }
+    }
+  });
+  return hit;
+}
+function openHiddenList() {
+  clearEngAutoTimer();
+  hideHiddenPopup();
+  state.tab = "eng";   // v3.17: 해금 알림에서 바로 열 때도 영어 탭으로 이동
+  state.engView = "hidden";
+  state.hwShowComplete = false;
+  render();
+}
+function openHiddenUnit(id) {
+  clearEngAutoTimer();
+  hideHiddenPopup();
+  const unit = hiddenUnitById(id);
+  if (!unit) { state.engView = "hidden"; render(); return; }
+  if (typeof hwUnitUnlocked === "function" && !hwUnitUnlocked(unit)) {   // v3.17: 잠긴 유닛은 알짜 마스터 전까지 열리지 않아요
+    state.tab = "eng";
+    state.engView = "hidden";
+    showToast("🔒 " + hwConditionText(unit));
+    render();
+    return;
+  }
+  state.tab = "eng";   // v3.17: 해금 알림에서 바로 열 때도 영어 탭으로 이동
+  state.engView = "hiddenPlay";
+  state.hwUnitId = id;
+  state.hwFound = hiddenFoundOf(id, unit.words.length);
+  state.hwJustFound = -1;
+  state.hwShowComplete = state.hwFound.length >= unit.words.length;
+  render();
+}
+function hiddenResetUnit() {
+  const id = state.hwUnitId;
+  try { lsSet(HW_KEY_PREFIX + id, ""); } catch (e) {}
+  hideHiddenPopup();
+  state.hwFound = [];
+  state.hwJustFound = -1;
+  state.hwShowComplete = false;
+  render();
+}
+function hiddenPicClick(ev) {
+  const unit = hiddenUnitById(state.hwUnitId);
+  const pic = document.getElementById("hwPic");
+  if (!unit || !pic) return;
+  hideHiddenPopup();   // 새로 탭하면 이전 팝업은 바로 닫고 새 단어 팝업을 띄워요
+  const r = pic.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  const x = (ev.clientX - r.left) / r.width;
+  const y = (ev.clientY - r.top) / r.height;
+  if (x < 0 || x > 1 || y < 0 || y > 1) return;
+  const hit = hiddenHitAt(unit, x, y);
+  if (hit < 0) {
+    playTone("tap");
+    showToast("🔍 여기엔 없어요! 다른 곳을 찾아봐요");
+    pic.classList.remove("hw-shake"); void pic.offsetWidth; pic.classList.add("hw-shake");
+    return;
+  }
+  const word = unit.words[hit];
+  const found = (state.hwFound || []).slice();
+  const already = found.indexOf(hit) !== -1;
+  if (!already) {
+    found.push(hit);
+    state.hwFound = found;
+    hiddenSaveFound(unit.id, found);
+  }
+  state.hwJustFound = hit;
+  playTone("ok");
+  speakEn(word.en);
+  render();
+  const all = found.length >= unit.words.length;
+  showHiddenWordPopup(word, all);
+  if (all && !already) {
+    setTimeout(function () {
+      if (state.engView !== "hiddenPlay" || state.hwUnitId !== unit.id) return;
+      hideHiddenPopup();
+      state.hwShowComplete = true;
+      render();
+      playTone("ok");
+      confettiBurst(32);
+    }, 1300);
+  }
+  setTimeout(function () {
+    if (state.engView === "hiddenPlay" && state.hwUnitId === unit.id && state.hwJustFound === hit) {
+      state.hwJustFound = -1;
+      render();
+    }
+  }, 1100);
+}
+function renderHiddenEntryCard() {
+  const t = hiddenTotals();
+  if (!t.units) return null;
+  return el("button", { type: "button", class: "hw-entry", id: "hwEntryBtn", onclick: openHiddenList }, [
+    el("span", { class: "hw-entry-ico", text: "🔍" }),
+    el("span", { class: "hw-entry-txt" }, [
+      el("div", { class: "hw-entry-title", text: "숨은 단어 찾기" }),
+      el("div", { class: "hw-entry-desc", text: "그림 속에 숨은 영어 단어 6개를 찾아보세요! (보너스)" })
+    ]),
+    el("span", { class: "hw-entry-prog", text: t.unitsDone + "/" + t.units + " 유닛" })
+  ]);
+}
+function renderHiddenList() {
+  const units = hiddenWordsList();
+  const groups = [], gidx = {};
+  units.forEach(function (u) {
+    const bk = u.bookId || "";
+    if (!(bk in gidx)) { gidx[bk] = groups.length; groups.push({ bookId: bk, bookShort: u.bookShort || bk, units: [] }); }
+    groups[gidx[bk]].units.push(u);
+  });
+  const bonusList = hwBonusList();
+  let totalFound = 0, totalWords = 0, unlockedCount = 0;
+  const scrollKids = [];
+  groups.forEach(function (g) {
+    const bs = hwBookStatus(g.bookId);
+    scrollKids.push(el("div", { class: "hw-book-row" }, [
+      el("span", { class: "hw-book-name", text: "📘 " + g.bookShort }),
+      el("button", {
+        type: "button", class: "hw-bonus-btn" + (bs.mastered ? " on" : " locked"), id: "hwBonusBtn_" + g.bookId,
+        "data-book": g.bookId, title: bs.mastered ? "이 책 유닛 중 랜덤 1장 열기" : hwBookConditionText(g.bookId),
+        text: bs.mastered ? "🎲 랜덤 보너스 도전" : "🔒 🎲 랜덤 보너스 " + bs.done + "/" + bs.total,
+        onclick: function () { if (bs.mastered) hwOpenRandomBonus(g.bookId); else showToast("🔒 " + hwBookConditionText(g.bookId)); }
+      })
+    ]));
+    scrollKids.push(el("div", { class: "hw-grid" }, g.units.map(function (u) {
+      const n = hiddenFoundOf(u.id, u.words.length).length;
+      const total = u.words.length, done = n >= total;
+      const us = hwUnitStatus(u);
+      const bonus = bonusList.indexOf(u.id) !== -1;
+      const unlocked = us.mastered || bonus;
+      totalFound += n; totalWords += total;
+      if (!unlocked) {
+        return el("button", { type: "button", class: "hw-unit locked", "data-unit": u.id, onclick: function () { showToast("🔒 " + hwConditionText(u)); } }, [
+          el("div", { class: "hw-unit-thumb" }, [
+            el("img", { src: u.image, alt: u.title + " 숨은 단어 그림 (잠김)", loading: "lazy" }),
+            el("span", { class: "hw-unit-badge locked", text: "🔒 잠김" })
+          ]),
+          el("div", { class: "hw-unit-meta" }, [
+            el("div", { class: "hw-unit-name", text: (u.unit || "") + " · " + u.title }),
+            el("div", { class: "hw-unit-prog", text: hwConditionText(u) })
+          ])
+        ]);
+      }
+      unlockedCount++;
+      const badgeTxt = done ? "✓ 완료" : (bonus && !us.mastered ? "🎁 보너스" : (n + "/" + total));
+      const badgeCls = done ? " done" : (bonus && !us.mastered ? " bonus" : "");
+      const progTxt = done ? "다 찾았어요! 다시 보기" : (n > 0 ? n + "/" + total + " 찾음 · 계속 찾기" : (bonus && !us.mastered ? "보너스로 열렸어요! 단어 " + total + "개 숨은그림찾기" : "단어 " + total + "개 숨은그림찾기"));
+      return el("button", { type: "button", class: "hw-unit" + (done ? " done" : "") + (bonus && !us.mastered ? " bonus" : ""), "data-unit": u.id, onclick: function () { openHiddenUnit(u.id); } }, [
+        el("div", { class: "hw-unit-thumb" }, [
+          el("img", { src: u.image, alt: u.title + " 숨은 단어 그림", loading: "lazy" }),
+          el("span", { class: "hw-unit-badge" + badgeCls, text: badgeTxt })
+        ]),
+        el("div", { class: "hw-unit-meta" }, [
+          el("div", { class: "hw-unit-name", text: (u.unit || "") + " · " + u.title }),
+          el("div", { class: "hw-unit-prog" + (done ? " done" : ""), text: progTxt })
+        ])
+      ]);
+    })));
+  });
+  return el("div", { class: "hw-card" }, [
+    el("div", { class: "hw-top" }, [
+      el("button", { class: "back-inline", id: "hwBackBtn", text: "← 영어", onclick: function () { state.engView = "menu"; render(); } }),
+      el("div", { class: "hw-title-wrap" }, [
+        el("div", { class: "hw-title", text: "🔍 숨은 단어 찾기" }),
+        el("div", { class: "hw-sub", text: "유닛 알짜를 마스터하면 그림이 열려요!" })
+      ]),
+      el("span", { class: "hw-progpill", id: "hwListPill", text: totalWords ? (totalFound + "/" + totalWords) : "" })
+    ]),
+    el("div", { class: "hw-rule-note", id: "hwRuleNote", text: "🔒 유닛 알짜 마스터 → 그림 해금 · 🎲 한 책 알짜 전체 마스터 → 랜덤 1장 보너스 · 열린 유닛 " + unlockedCount + "/" + units.length }),
+    units.length ? el("div", { class: "hw-scroll", id: "hwListScroll" }, scrollKids) : el("div", { class: "book-prog-txt", text: "숨은 단어 그림을 불러오는 중이에요..." })
+  ]);
+}
+function buildHiddenComplete(unit) {
+  const list = hiddenWordsList();
+  let next = null;
+  for (let i = 0; i < list.length; i++) {
+    if (list[i].id !== unit.id) continue;
+    for (let k = 1; k < list.length; k++) {
+      const cand = list[(i + k) % list.length];
+      if (cand && cand.id !== unit.id && hwUnitUnlocked(cand)) { next = cand; break; }
+    }
+    break;
+  }
+  const rows = unit.words.map(function (w) {
+    return el("div", { class: "hw-done-row" }, [
+      el("span", { class: "hw-done-en", text: w.en }),
+      el("span", { class: "hw-done-ko", text: w.ko || "" })
+    ]);
+  });
+  return el("div", { class: "hw-complete", id: "hwComplete" }, [
+    el("div", { class: "hw-complete-emoji", text: "🎉" }),
+    el("div", { class: "hw-complete-title", text: "전부 찾았어요!" }),
+    el("div", { class: "hw-complete-sub", text: (unit.unit || "") + " · " + unit.title }),
+    el("div", { class: "hw-done-list" }, rows),
+    el("div", { class: "hw-complete-btns" }, [
+      el("button", { class: "btn btn-secondary", id: "hwAgainBtn", text: "다시 찾기", onclick: hiddenResetUnit }),
+      next ? el("button", { class: "btn btn-primary", id: "hwNextBtn", text: "다음 유닛 →", onclick: function () { openHiddenUnit(next.id); } }) : null,
+      el("button", { class: "btn btn-secondary", id: "hwToListBtn", text: "목록으로", onclick: function () { hideHiddenPopup(); state.engView = "hidden"; state.hwShowComplete = false; render(); } })
+    ])
+  ]);
+}
+function renderHiddenPlay() {
+  const unit = hiddenUnitById(state.hwUnitId);
+  if (!unit) return renderHiddenList();
+  const found = hiddenFoundOf(unit.id, unit.words.length);
+  const foundSet = {};
+  found.forEach(function (i) { foundSet[i] = true; });
+  const nFound = found.length, total = unit.words.length;
+  const allDone = nFound >= total;
+  const ar = unit.aspect || (4 / 3);
+  const hots = [], chips = [];
+  unit.words.forEach(function (w, i) {
+    const b = w.box || [0, 0, 0, 0];
+    if (foundSet[i]) {
+      hots.push(el("div", { class: "hw-hot found" + (state.hwJustFound === i ? " justfound" : ""), style: "left:" + (b[0] * 100) + "%;top:" + (b[1] * 100) + "%;width:" + (b[2] * 100) + "%;height:" + (b[3] * 100) + "%;" }));
+    }
+    chips.push(el("div", { class: "hw-chip" + (foundSet[i] ? " found" : "") + (state.hwJustFound === i ? " justfound" : "") }, [
+      el("span", { class: "hw-chip-mark", text: foundSet[i] ? "✓" : String(i + 1) }),
+      el("span", { class: "hw-chip-txt" }, [
+        el("span", { class: "hw-chip-en", text: w.en }),
+        el("span", { class: "hw-chip-ko", text: w.ko || "" })
+      ]),
+      foundSet[i] ? el("span", { class: "hw-chip-spark", text: "✨" }) : null
+    ]));
+  });
+  const cardKids = [
+    el("div", { class: "hw-top" }, [
+      el("button", { class: "back-inline", id: "hwPlayBack", text: "← 목록", onclick: function () { hideHiddenPopup(); state.engView = "hidden"; state.hwShowComplete = false; render(); } }),
+      el("div", { class: "hw-title-wrap" }, [
+        el("div", { class: "hw-title", text: (unit.unit || "") + " · " + unit.title }),
+        el("div", { class: "hw-sub", text: (unit.bookShort || unit.bookId) + " · 그림 속 숨은 단어를 찾아서 눌러요!" })
+      ]),
+      el("span", { class: "hw-progpill", id: "hwProgPill", text: nFound + "/" + total }),
+      el("button", { class: "hw-reset", id: "hwResetBtn", type: "button", title: "이 유닛 다시 찾기", "aria-label": "이 유닛 다시 찾기", text: "↻", onclick: hiddenResetUnit })
+    ]),
+    el("div", { class: "hw-stage-wrap", id: "hwStageWrap" }, [
+      el("div", { class: "hw-pic", id: "hwPic", "data-ar": String(ar), onclick: hiddenPicClick }, [
+        el("img", { src: unit.image, alt: unit.title + " 숨은 단어 그림", draggable: "false" })
+      ].concat(hots))
+    ]),
+    el("div", { class: "hw-checks", id: "hwChecks" }, chips)
+  ];
+  if (allDone && state.hwShowComplete) cardKids.push(buildHiddenComplete(unit));
+  setTimeout(fitHiddenPic, 0);
+  return el("div", { class: "hw-card", id: "hwCard" }, cardKids);
+}
+
 function renderEngMenu() {
   const st = readLocalFlags();
   const eCap = englishDailyCap(st);
@@ -8718,6 +9361,7 @@ function renderEngMenu() {
         el("div", { class: "mode-desc", text: "틀리면 친절한 설명 💡" })
       ])
     ]),
+    renderHiddenEntryCard(),   // v3.16: 🔍 숨은 단어 찾기 보너스 카드
     rvi.note ? el("div", { class: "eg-cap-note", id: "engReviewNote", text: rvi.note }) : null,
     egpToday >= eCap ? el("div", { class: "eg-cap-note", text: "오늘 영어 포인트 " + eCap + "/" + eCap + "P 완료! 퀴즈·별 스티커는 계속 돼요" }) : null,
     el("div", { class: "mini-summary" }, [
@@ -13232,6 +13876,8 @@ function render() {
   else if (state.engView === "sentence") stage.appendChild(renderSentence());
   else if (state.engView === "cards") stage.appendChild(renderCards());
   else if (state.engView === "gram") stage.appendChild(renderGrammar());
+  else if (state.engView === "hidden") stage.appendChild(renderHiddenList());    // v3.16: 🔍 숨은 단어 찾기 목록
+  else if (state.engView === "hiddenPlay") stage.appendChild(renderHiddenPlay());  // v3.16: 🔍 숨은 단어 찾기 그림
   else stage.appendChild(renderEngMenu());
   root.appendChild(stage);
   if (state.tab === "math" || state.tab === "inf") attachGenCanvas();
