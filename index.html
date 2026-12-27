@@ -1728,10 +1728,23 @@ button.bonus-chip { cursor: pointer; min-height: 32px; }
 
 .hw-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 8px; padding-right: 2px; }
 .hw-book-row { display: flex; align-items: center; gap: 6px; padding: 4px 2px 0; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 14px; color: #5B3FC4; }
+.hw-book-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hw-bonus-btn { flex-shrink: 0; border: 2px solid #D9CCFF; border-radius: 999px; background: #F3EEFF; color: #5B3FC4; font-family: inherit; font-size: 11.5px; font-weight: 800; padding: 4px 9px; line-height: 1.15; cursor: pointer; white-space: nowrap; }
+.hw-bonus-btn.on { border-color: #7C5CE6; background: #7C5CE6; color: #FFFFFF; box-shadow: 0 2px 0 #5B3FC4; }
+.hw-bonus-btn:disabled, .hw-bonus-btn.locked { border-color: #D5DCE8; background: #EEF1F6; color: #8494A8; box-shadow: none; cursor: default; }
+.hw-rule-note { flex-shrink: 0; font-size: 11px; font-weight: 700; color: #6B5BA8; background: #F3EEFF; border-radius: 10px; padding: 5px 8px; line-height: 1.3; text-align: center; }
 .hw-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .hw-unit { border: 2px solid var(--line); border-radius: 14px; background: var(--card-soft); padding: 0; overflow: hidden; cursor: pointer; text-align: left; display: flex; flex-direction: column; transition: transform 0.08s ease; }
 .hw-unit:active { transform: translateY(2px); }
 .hw-unit.done { border-color: var(--mint); background: var(--mint-soft); }
+.hw-unit.locked { border-color: #D5DCE8; background: #EEF1F6; }
+.hw-unit.locked:active { transform: none; }
+.hw-unit.locked .hw-unit-thumb img { filter: grayscale(0.8) blur(2px) brightness(0.92); transform: scale(1.05); }
+.hw-unit.locked .hw-unit-name { color: #7C8BA0; }
+.hw-unit.locked .hw-unit-prog { color: #8494A8; }
+.hw-unit.bonus { border-color: #C9B8FF; background: #F6F1FF; }
+.hw-unit-badge.locked { background: rgba(70,84,104,0.88); color: #FFFFFF; }
+.hw-unit-badge.bonus { background: #7C5CE6; color: #FFFFFF; }
 .hw-unit-thumb { position: relative; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; background: #DDE7F3; }
 .hw-unit-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .hw-unit-badge { position: absolute; right: 5px; top: 5px; font-size: 11px; font-weight: 800; padding: 3px 7px; border-radius: 999px; background: rgba(22,36,54,0.78); color: #FFFFFF; line-height: 1.1; }
@@ -1789,6 +1802,19 @@ button.bonus-chip { cursor: pointer; min-height: 32px; }
 .hw-complete-btns { display: flex; gap: 6px; width: 100%; max-width: 420px; flex-wrap: wrap; }
 .hw-complete-btns .btn { min-height: 42px; font-size: 14px; padding: 8px 6px; white-space: nowrap; }
 @media (max-width: 380px) { .hw-checks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* v3.17: 해금 알림 — 마스터 직후 "🔓 숨은 단어 찾기 해금!" / "🎲 랜덤 보너스 도전 열림!" 카드 */
+@keyframes hwUnlockPop { 0% { transform: translateY(14px) scale(0.94); opacity: 0; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
+.hw-unlock-stack { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 320; width: min(93vw, 430px); display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.hw-unlock-card { pointer-events: auto; display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 12px; border-radius: 18px; background: #FFFFFF; box-shadow: 0 14px 34px rgba(10, 26, 46, 0.32), 0 0 0 3px #FFD43B; animation: hwUnlockPop 0.24s ease 1; }
+.hw-unlock-card.book { box-shadow: 0 14px 34px rgba(10, 26, 46, 0.32), 0 0 0 3px #7C5CE6; }
+.hw-unlock-ico { flex-shrink: 0; font-size: 28px; line-height: 1; }
+.hw-unlock-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.hw-unlock-title { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 16px; line-height: 1.15; color: var(--ink); }
+.hw-unlock-sub { font-size: 11.5px; font-weight: 700; color: var(--ink-muted); line-height: 1.25; }
+.hw-unlock-btn { flex-shrink: 0; border: 2px solid #1B7A5C; border-radius: 12px; background: #12B886; color: #FFFFFF; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 13.5px; line-height: 1.1; padding: 9px 10px; cursor: pointer; white-space: nowrap; box-shadow: 0 2px 0 #0B8A64; }
+.hw-unlock-card.book .hw-unlock-btn { border-color: #5B3FC4; background: #7C5CE6; box-shadow: 0 2px 0 #5B3FC4; }
+.hw-unlock-x { flex-shrink: 0; width: 28px; height: 28px; border: 0; border-radius: 9px; background: var(--card-soft); color: var(--ink-muted); font-size: 13px; font-weight: 800; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -7574,7 +7600,10 @@ function bumpMastery(id) {
   const st = readLocalFlags();
   const cur = emCountOf(st, id);
   const nv = emBumpedValue(st, id);
+  let hwBefore = null;
+  try { if (typeof hwUnlockSnapshot === "function") hwBefore = hwUnlockSnapshot(); } catch (e) {}
   if (nv !== String(cur)) setVal("em_" + id, nv);   // 0→1→2→3… 계속 쌓임 (cfg_em_goal 를 바꿔도 진행 유지)
+  try { if (hwBefore && typeof hwCheckUnlockNotices === "function") hwCheckUnlockNotices(hwBefore); } catch (e) {}
   return parseInt(nv, 10);
 }
 // v3.7.4: 틀리거나 패스하면 마스터 점수 1점 깎기 (0 밑으로는 절대 안 내려감)
@@ -8825,6 +8854,171 @@ function hiddenTotals() {
   });
   return { found: found, total: total, unitsDone: unitsDone, units: hiddenWordsList().length };
 }
+/* v3.17: 해금 방식 — 유닛 알짜 마스터 → 해당 유닛 그림 해금 · 한 책 알짜 전체 마스터 → 그 책 유닛 중 랜덤 1장 보너스
+   · 마스터 판정은 기존 em_<id> · cfg_em_goal(emMastered) 를 그대로 재사용한다.
+   · "알짜" 대상: 책에 priority:true 단어가 있으면 그 유닛(Unit N)의 알짜 단어들, 없으면 이 유닛 그림의 6단어.
+   · 책 단위: 그 책의 priority:true 항목(단어+문장+문법) 전체, 없으면 그 책 전체 항목. */
+const HW_BONUS_KEY = "hw_bonus";   // 랜덤 보너스로 열린 유닛 id 목록 (이 기기 저장 · 동기화 대상 아님)
+function hwBonusList() {
+  const raw = lsGet(HW_BONUS_KEY) || "";
+  return raw.split(",").filter(function (s) { return !!s; });
+}
+function hwMarkBonus(unitId) {
+  const list = hwBonusList();
+  if (list.indexOf(unitId) === -1) { list.push(unitId); lsSet(HW_BONUS_KEY, list.join(",")); }
+}
+function hwBookWordItem(bookId, en) {
+  const b = bookById(bookId);
+  if (!b) return null;
+  const want = String(en || "").toLowerCase();
+  for (let i = 0; i < b.words.length; i++) if (String(b.words[i].en || "").toLowerCase() === want) return b.words[i];
+  return null;
+}
+function hwUnitTarget(u) {
+  const b = bookById(u.bookId);
+  const ids = [], seen = {};
+  if (b) {
+    const re = new RegExp("Unit\\s*" + u.unitId + "(\\s|$|[^0-9])", "i");
+    (b.words || []).forEach(function (w) {
+      if (w.priority === true && re.test(String(w.tip || "")) && !seen[w.id]) { seen[w.id] = 1; ids.push(w.id); }
+    });
+  }
+  if (ids.length) return { ids: ids, kind: "priority" };
+  (u.words || []).forEach(function (w) {
+    const it = hwBookWordItem(u.bookId, w.en);
+    if (it && !seen[it.id]) { seen[it.id] = 1; ids.push(it.id); }
+  });
+  return { ids: ids, kind: "words" };
+}
+function hwUnitStatus(u) {
+  const st = readLocalFlags();
+  const t = hwUnitTarget(u);
+  let done = 0;
+  t.ids.forEach(function (id) { if (emMastered(st, id)) done++; });
+  const total = t.ids.length;
+  return { done: done, total: total, mastered: total > 0 && done >= total, kind: t.kind };
+}
+function hwBookTarget(bookId) {
+  const b = bookById(bookId);
+  const ids = [], seen = {};
+  if (b) {
+    ["words", "sentences", "grammar"].forEach(function (k) {
+      (b[k] || []).forEach(function (it) {
+        if (it && it.id && it.priority === true && !seen[it.id]) { seen[it.id] = 1; ids.push(it.id); }
+      });
+    });
+    if (ids.length) return { ids: ids, kind: "priority" };
+    ["words", "sentences", "grammar"].forEach(function (k) {
+      (b[k] || []).forEach(function (it) { if (it && it.id && !seen[it.id]) { seen[it.id] = 1; ids.push(it.id); } });
+    });
+  }
+  return { ids: ids, kind: "all" };
+}
+function hwBookStatus(bookId) {
+  const st = readLocalFlags();
+  const t = hwBookTarget(bookId);
+  let done = 0;
+  t.ids.forEach(function (id) { if (emMastered(st, id)) done++; });
+  const total = t.ids.length;
+  return { done: done, total: total, mastered: total > 0 && done >= total, kind: t.kind };
+}
+function hwUnitUnlocked(u) { return hwUnitStatus(u).mastered || hwBonusList().indexOf(u.id) !== -1; }
+function hwUnitsOfBook(bookId) { return hiddenWordsList().filter(function (u) { return u.bookId === bookId; }); }
+function hwConditionText(u) {
+  const s = hwUnitStatus(u);
+  return (s.kind === "priority" ? "⭐ 알짜 단어 " : "단어 ") + s.done + "/" + s.total + " 마스터하면 열려요";
+}
+function hwBookConditionText(bookId) {
+  const s = hwBookStatus(bookId);
+  return (s.kind === "priority" ? "⭐ 알짜 전체 " : "책 전체 ") + s.done + "/" + s.total + " 마스터하면 열려요";
+}
+function hwOpenRandomBonus(bookId) {
+  const bs = hwBookStatus(bookId);
+  if (!bs.mastered) { showToast("🔒 " + hwBookConditionText(bookId)); return; }
+  const list = hwUnitsOfBook(bookId);
+  if (!list.length) return;
+  const locked = list.filter(function (u) { return !hwUnitUnlocked(u); });
+  const pool = locked.length ? locked : list;
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  hwMarkBonus(pick.id);
+  showToast("🎲 랜덤 보너스 도전! " + (pick.unit || "") + " · " + pick.title);
+  openHiddenUnit(pick.id);
+}
+/* 마스터 직후 해금 알림 — bumpMastery 에서 전/후 스냅샷을 비교해 새로 열린 유닛/책을 큐에 넣는다 */
+let hwUnlockQueue = [];
+let hwUnlockTimer = null;
+function hwUnlockSnapshot() {
+  const snap = { units: {}, books: {} };
+  hiddenWordsList().forEach(function (u) {
+    snap.units[u.id] = hwUnitStatus(u).mastered;
+    if (!(u.bookId in snap.books)) snap.books[u.bookId] = hwBookStatus(u.bookId).mastered;
+  });
+  return snap;
+}
+function hwCheckUnlockNotices(before) {
+  if (!before) return;
+  const after = hwUnlockSnapshot();
+  hiddenWordsList().forEach(function (u) {
+    if (after.units[u.id] && !before.units[u.id]) hwUnlockQueue.push({ type: "unit", unitId: u.id });
+  });
+  Object.keys(after.books).forEach(function (bid) {
+    if (after.books[bid] && !before.books[bid]) hwUnlockQueue.push({ type: "book", bookId: bid });
+  });
+  if (hwUnlockQueue.length) hwScheduleUnlockNotice();
+}
+function hwScheduleUnlockNotice() {
+  if (hwUnlockTimer) return;
+  hwUnlockTimer = setTimeout(function () { hwUnlockTimer = null; hwFlushUnlockNotices(); }, 420);
+}
+function hwEnsureUnlockStack() {
+  let stack = document.getElementById("hwUnlockStack");
+  if (!stack) { stack = document.createElement("div"); stack.id = "hwUnlockStack"; stack.className = "hw-unlock-stack"; document.body.appendChild(stack); }
+  return stack;
+}
+function hwDismissUnlock(node) {
+  if (node && node.parentNode) node.parentNode.removeChild(node);
+  const stack = document.getElementById("hwUnlockStack");
+  if (stack && !stack.children.length) stack.remove();
+}
+function hwFlushUnlockNotices() {
+  if (!hwUnlockQueue.length) return;
+  if (typeof document === "undefined") return;
+  const stack = hwEnsureUnlockStack();
+  while (hwUnlockQueue.length) {
+    const n = hwUnlockQueue.shift();
+    let node = null;
+    if (n.type === "unit") {
+      const u = hiddenUnitById(n.unitId);
+      if (!u || hwBonusList().indexOf(u.id) !== -1) continue;
+      node = el("div", { class: "hw-unlock-card", "data-unit": u.id }, [
+        el("div", { class: "hw-unlock-ico", text: "🔓" }),
+        el("div", { class: "hw-unlock-txt" }, [
+          el("div", { class: "hw-unlock-title", text: "숨은 단어 찾기 해금!" }),
+          el("div", { class: "hw-unlock-sub", text: (u.unit || "") + " · " + u.title + " 그림이 열렸어요" })
+        ]),
+        el("button", { type: "button", class: "hw-unlock-btn", id: "hwUnlockOpen_" + u.id, text: "열어 보기 →", onclick: function () { hwDismissUnlock(node); openHiddenUnit(u.id); } }),
+        el("button", { type: "button", class: "hw-unlock-x", "aria-label": "닫기", text: "✕", onclick: function () { hwDismissUnlock(node); } })
+      ]);
+    } else {
+      const bookId = n.bookId;
+      const b = bookById(bookId);
+      if (!b) continue;
+      node = el("div", { class: "hw-unlock-card book", "data-book": bookId }, [
+        el("div", { class: "hw-unlock-ico", text: "🎲" }),
+        el("div", { class: "hw-unlock-txt" }, [
+          el("div", { class: "hw-unlock-title", text: "랜덤 보너스 도전 열림!" }),
+          el("div", { class: "hw-unlock-sub", text: (b.name || bookId) + " 알짜 전체 마스터! 랜덤 1장에 도전해요" })
+        ]),
+        el("button", { type: "button", class: "hw-unlock-btn", id: "hwUnlockBonus_" + bookId, text: "🎲 도전!", onclick: function () { hwDismissUnlock(node); hwOpenRandomBonus(bookId); } }),
+        el("button", { type: "button", class: "hw-unlock-x", "aria-label": "닫기", text: "✕", onclick: function () { hwDismissUnlock(node); } })
+      ]);
+    }
+    if (node) {
+      stack.appendChild(node);
+      (function (nd) { setTimeout(function () { hwDismissUnlock(nd); }, 12000); })(node);
+    }
+  }
+}
 function hideHiddenPopup() {
   if (hwPopupTimer) { try { clearTimeout(hwPopupTimer); } catch (e) {} hwPopupTimer = null; }
   const node = document.getElementById("hwPopup");
@@ -8887,6 +9081,7 @@ function hiddenHitAt(unit, x, y) {
 function openHiddenList() {
   clearEngAutoTimer();
   hideHiddenPopup();
+  state.tab = "eng";   // v3.17: 해금 알림에서 바로 열 때도 영어 탭으로 이동
   state.engView = "hidden";
   state.hwShowComplete = false;
   render();
@@ -8896,6 +9091,14 @@ function openHiddenUnit(id) {
   hideHiddenPopup();
   const unit = hiddenUnitById(id);
   if (!unit) { state.engView = "hidden"; render(); return; }
+  if (typeof hwUnitUnlocked === "function" && !hwUnitUnlocked(unit)) {   // v3.17: 잠긴 유닛은 알짜 마스터 전까지 열리지 않아요
+    state.tab = "eng";
+    state.engView = "hidden";
+    showToast("🔒 " + hwConditionText(unit));
+    render();
+    return;
+  }
+  state.tab = "eng";   // v3.17: 해금 알림에서 바로 열 때도 영어 탭으로 이동
   state.engView = "hiddenPlay";
   state.hwUnitId = id;
   state.hwFound = hiddenFoundOf(id, unit.words.length);
@@ -8980,22 +9183,51 @@ function renderHiddenList() {
     if (!(bk in gidx)) { gidx[bk] = groups.length; groups.push({ bookId: bk, bookShort: u.bookShort || bk, units: [] }); }
     groups[gidx[bk]].units.push(u);
   });
-  let totalFound = 0, totalWords = 0;
+  const bonusList = hwBonusList();
+  let totalFound = 0, totalWords = 0, unlockedCount = 0;
   const scrollKids = [];
   groups.forEach(function (g) {
-    scrollKids.push(el("div", { class: "hw-book-row" }, [el("span", { text: "📘 " + g.bookShort })]));
+    const bs = hwBookStatus(g.bookId);
+    scrollKids.push(el("div", { class: "hw-book-row" }, [
+      el("span", { class: "hw-book-name", text: "📘 " + g.bookShort }),
+      el("button", {
+        type: "button", class: "hw-bonus-btn" + (bs.mastered ? " on" : " locked"), id: "hwBonusBtn_" + g.bookId,
+        "data-book": g.bookId, title: bs.mastered ? "이 책 유닛 중 랜덤 1장 열기" : hwBookConditionText(g.bookId),
+        text: bs.mastered ? "🎲 랜덤 보너스 도전" : "🔒 🎲 랜덤 보너스 " + bs.done + "/" + bs.total,
+        onclick: function () { if (bs.mastered) hwOpenRandomBonus(g.bookId); else showToast("🔒 " + hwBookConditionText(g.bookId)); }
+      })
+    ]));
     scrollKids.push(el("div", { class: "hw-grid" }, g.units.map(function (u) {
       const n = hiddenFoundOf(u.id, u.words.length).length;
       const total = u.words.length, done = n >= total;
+      const us = hwUnitStatus(u);
+      const bonus = bonusList.indexOf(u.id) !== -1;
+      const unlocked = us.mastered || bonus;
       totalFound += n; totalWords += total;
-      return el("button", { type: "button", class: "hw-unit" + (done ? " done" : ""), "data-unit": u.id, onclick: function () { openHiddenUnit(u.id); } }, [
+      if (!unlocked) {
+        return el("button", { type: "button", class: "hw-unit locked", "data-unit": u.id, onclick: function () { showToast("🔒 " + hwConditionText(u)); } }, [
+          el("div", { class: "hw-unit-thumb" }, [
+            el("img", { src: u.image, alt: u.title + " 숨은 단어 그림 (잠김)", loading: "lazy" }),
+            el("span", { class: "hw-unit-badge locked", text: "🔒 잠김" })
+          ]),
+          el("div", { class: "hw-unit-meta" }, [
+            el("div", { class: "hw-unit-name", text: (u.unit || "") + " · " + u.title }),
+            el("div", { class: "hw-unit-prog", text: hwConditionText(u) })
+          ])
+        ]);
+      }
+      unlockedCount++;
+      const badgeTxt = done ? "✓ 완료" : (bonus && !us.mastered ? "🎁 보너스" : (n + "/" + total));
+      const badgeCls = done ? " done" : (bonus && !us.mastered ? " bonus" : "");
+      const progTxt = done ? "다 찾았어요! 다시 보기" : (n > 0 ? n + "/" + total + " 찾음 · 계속 찾기" : (bonus && !us.mastered ? "보너스로 열렸어요! 단어 " + total + "개 숨은그림찾기" : "단어 " + total + "개 숨은그림찾기"));
+      return el("button", { type: "button", class: "hw-unit" + (done ? " done" : "") + (bonus && !us.mastered ? " bonus" : ""), "data-unit": u.id, onclick: function () { openHiddenUnit(u.id); } }, [
         el("div", { class: "hw-unit-thumb" }, [
           el("img", { src: u.image, alt: u.title + " 숨은 단어 그림", loading: "lazy" }),
-          el("span", { class: "hw-unit-badge" + (done ? " done" : ""), text: done ? "✓ 완료" : (n + "/" + total) })
+          el("span", { class: "hw-unit-badge" + badgeCls, text: badgeTxt })
         ]),
         el("div", { class: "hw-unit-meta" }, [
           el("div", { class: "hw-unit-name", text: (u.unit || "") + " · " + u.title }),
-          el("div", { class: "hw-unit-prog" + (done ? " done" : ""), text: done ? "다 찾았어요! 다시 보기" : (n > 0 ? n + "/" + total + " 찾음 · 계속 찾기" : "단어 " + total + "개 숨은그림찾기") })
+          el("div", { class: "hw-unit-prog" + (done ? " done" : ""), text: progTxt })
         ])
       ]);
     })));
@@ -9005,15 +9237,25 @@ function renderHiddenList() {
       el("button", { class: "back-inline", id: "hwBackBtn", text: "← 영어", onclick: function () { state.engView = "menu"; render(); } }),
       el("div", { class: "hw-title-wrap" }, [
         el("div", { class: "hw-title", text: "🔍 숨은 단어 찾기" }),
-        el("div", { class: "hw-sub", text: "유닛 그림을 골라 숨은 단어 6개를 찾아요!" })
+        el("div", { class: "hw-sub", text: "유닛 알짜를 마스터하면 그림이 열려요!" })
       ]),
       el("span", { class: "hw-progpill", id: "hwListPill", text: totalWords ? (totalFound + "/" + totalWords) : "" })
     ]),
+    el("div", { class: "hw-rule-note", id: "hwRuleNote", text: "🔒 유닛 알짜 마스터 → 그림 해금 · 🎲 한 책 알짜 전체 마스터 → 랜덤 1장 보너스 · 열린 유닛 " + unlockedCount + "/" + units.length }),
     units.length ? el("div", { class: "hw-scroll", id: "hwListScroll" }, scrollKids) : el("div", { class: "book-prog-txt", text: "숨은 단어 그림을 불러오는 중이에요..." })
   ]);
 }
 function buildHiddenComplete(unit) {
-  const next = hiddenNextUnit(unit.id);
+  const list = hiddenWordsList();
+  let next = null;
+  for (let i = 0; i < list.length; i++) {
+    if (list[i].id !== unit.id) continue;
+    for (let k = 1; k < list.length; k++) {
+      const cand = list[(i + k) % list.length];
+      if (cand && cand.id !== unit.id && hwUnitUnlocked(cand)) { next = cand; break; }
+    }
+    break;
+  }
   const rows = unit.words.map(function (w) {
     return el("div", { class: "hw-done-row" }, [
       el("span", { class: "hw-done-en", text: w.en }),
