@@ -2715,6 +2715,30 @@ function loadBooksData() {
     return ok;
   }).catch(function () { return false; });
 }
+/* v3.16: 🔍 숨은 단어 찾기 데이터 — data/hidden_words.json (books.json · reviews.json 과 같은 fetch + localStorage 캐시 패턴)
+   - applyHiddenWordsData(obj): { units:[{ id, bookId, bookShort, unitId, unit, title, image, aspect, words:[{en, ko, box:[x,y,w,h]}] }] }
+   - box = [x, y, w, h] 좌상단 기준 0~1 비율 (그림 위 탭 좌표 판정용) */
+const DATA_HIDDEN_URL = "./data/hidden_words.json";
+const DATA_HIDDEN_CACHE = "sean_cache_hidden_words_v1";
+let HIDDEN_UNITS = [];
+let HIDDEN_LOADED = false;
+function applyHiddenWordsData(obj) {
+  if (!obj || !Array.isArray(obj.units)) return false;
+  const units = obj.units.filter(function (u) { return u && u.id && Array.isArray(u.words) && u.words.length; });
+  if (!units.length) return false;
+  HIDDEN_UNITS = units;
+  HIDDEN_LOADED = true;
+  return true;
+}
+function loadHiddenWordsData() {
+  const cached = dataCacheRead(DATA_HIDDEN_CACHE);
+  if (cached) applyHiddenWordsData(cached);
+  return dataFetchJson(DATA_HIDDEN_URL + "?v=" + Date.now()).then(function (obj) {
+    const ok = applyHiddenWordsData(obj);
+    if (ok) dataCacheWrite(DATA_HIDDEN_CACHE, obj);
+    return ok;
+  }).catch(function () { return false; });
+}
 function applyReviewsData(obj) {
   if (!obj || !Array.isArray(obj.englishReviews)) return false;
   const items = obj.englishReviews.filter(function (x) { return x && x.id; });
@@ -3095,7 +3119,7 @@ function koreanAnswerIndex(item) {
 function loadStudyData(cb) {
   if (typeof Promise === "undefined") return;
   const done = function () { if (typeof cb === "function") cb(); };
-  Promise.all([loadBooksData(), loadHanjaData(), loadKoreanData(), loadReviewsData()]).then(done, done);
+  Promise.all([loadBooksData(), loadHanjaData(), loadKoreanData(), loadReviewsData(), loadHiddenWordsData()]).then(done, done);
 }
 function hanjaActiveList() {
   const out = [];

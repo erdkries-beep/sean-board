@@ -1815,6 +1815,43 @@ button.bonus-chip { cursor: pointer; min-height: 32px; }
 .hw-unlock-btn { flex-shrink: 0; border: 2px solid #1B7A5C; border-radius: 12px; background: #12B886; color: #FFFFFF; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 13.5px; line-height: 1.1; padding: 9px 10px; cursor: pointer; white-space: nowrap; box-shadow: 0 2px 0 #0B8A64; }
 .hw-unlock-card.book .hw-unlock-btn { border-color: #5B3FC4; background: #7C5CE6; box-shadow: 0 2px 0 #5B3FC4; }
 .hw-unlock-x { flex-shrink: 0; width: 28px; height: 28px; border: 0; border-radius: 9px; background: var(--card-soft); color: var(--ink-muted); font-size: 13px; font-weight: 800; cursor: pointer; }
+
+/* ===== v3.16 (미리보기) 🦘 도전! 경시 문제 — data/math_olympiad.json (그림 크게 + A~E 보기 + 정답/해설) ===== */
+.math-mode-row.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.math-mode-row.cols-3 .math-mode-btn { font-size: 12px; padding: 2px 3px; }
+.board-card.oly-card { gap: 8px; overflow-y: auto; }
+.oly-headwrap { flex-shrink: 0; display: flex; flex-direction: column; gap: 5px; }
+.oly-head { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.oly-years { display: flex; flex-wrap: wrap; gap: 5px; }
+.oly-year-btn { padding: 3px 9px; border-radius: 999px; border: 1.5px solid #C5DCF7; background: #F7FBFF; color: #1B4F9C; font-family: "Pretendard Variable", "Pretendard", sans-serif; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.oly-year-btn.on { background: #1B4F9C; border-color: #1B4F9C; color: #FFFFFF; }
+.oly-head-tag { display: inline-flex; align-items: center; gap: 4px; min-width: 0; padding: 2px 10px; border-radius: 999px; background: #FFF4D6; border: 1.5px solid #F2C94C; color: #7A5200; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.oly-counter { flex-shrink: 0; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 14px; color: #1B4F9C; white-space: nowrap; }
+.oly-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 7px; }
+.oly-figure-wrap { flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: #FFFFFF; border: 2px solid #D6E3F5; border-radius: 16px; padding: 6px; min-height: 0; }
+.oly-figure { display: block; max-width: 100%; max-height: min(26dvh, 250px); width: auto; height: auto; border-radius: 10px; }
+.oly-side { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.oly-q { flex-shrink: 0; padding: 7px 11px; border-radius: 14px; background: #F7FBFF; border: 2px solid #C5DCF7; font-size: clamp(14px, 3.9vw, 16.5px); font-weight: 800; line-height: 1.4; color: var(--ink); word-break: keep-all; }
+.oly-qen { flex-shrink: 0; margin-top: -2px; padding: 0 4px; color: var(--ink-muted); font-size: 11.5px; font-weight: 600; line-height: 1.35; word-break: break-word; }
+.oly-choices { flex-shrink: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.oly-choice { min-height: 46px; padding: 4px 2px; border: 2px solid var(--line); border-bottom-width: 4px; border-radius: 13px; background: var(--card-soft); color: var(--ink); font-family: "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(12px, 3.3vw, 16px); font-weight: 800; text-align: center; white-space: nowrap; cursor: pointer; }
+.oly-choice:active { transform: translateY(2px); border-bottom-width: 2px; }
+.oly-choice.ok { background: var(--mint); border-color: var(--mint-edge); color: #FFFFFF; }
+.oly-choice.bad { background: var(--coral); border-color: var(--coral-edge); color: #FFFFFF; }
+.oly-choice:disabled { cursor: default; }
+.oly-src { flex-shrink: 0; padding: 0 4px; color: var(--ink-muted); font-size: 11px; font-weight: 600; text-align: right; }
+@media (orientation: landscape) and (min-width: 680px) {
+  .board-card.oly-card { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); align-content: start; align-items: start; column-gap: 16px; row-gap: 8px; padding: 10px 12px; }
+  .board-card.oly-card > * { min-width: 0; }
+  .board-card.oly-card > .oly-body { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); column-gap: 16px; align-items: start; }
+  .board-card.oly-card > .oly-body.no-fig { grid-template-columns: minmax(0, 1fr); }
+  .board-card.oly-card > .oly-body.no-fig .oly-side { width: 100%; max-width: 680px; margin: 0 auto; }
+  .board-card.oly-card .oly-figure { max-height: min(60dvh, 560px); }
+  .board-card.oly-card .oly-q { font-size: 18px; }
+  .board-card.oly-card .oly-qen { font-size: 12.5px; }
+  .board-card.oly-card .oly-choice { min-height: 54px; font-size: clamp(14px, 1.5vw, 18px); }
+  .board-card.oly-card .wp-hint-text { font-size: 13.5px; }
+}
 </style>
 </head>
 <body>
@@ -4712,6 +4749,53 @@ function hanjaRemainingToday(stateMap, today) {
 function hanjaNotesList() { return (typeof HANJA_NOTES !== "undefined" && Array.isArray(HANJA_NOTES)) ? HANJA_NOTES : []; }
 // [HANJA-END]
 
+/* ----- v3.16 (미리보기) 도전! 경시 문제: data/math_olympiad.json — parent.html 의 OLYMPIAD 로더와 같은 캐시 키를 써요
+   · [HANJA-START]~[HANJA-END] 공유 블록(loadStudyData 포함) 밖에 두어 공유 블록을 건드리지 않아요
+   - 항목: { id, active, level, q, qEn, image(그림 경로 또는 null), choices[], answer, explain, hint, priority, source }
+   - items 가 비어 있으면 '아직 문제가 없어요' 안내만 보여요 */
+const DATA_OLYMPIAD_URL = "./data/math_olympiad.json";
+const DATA_OLYMPIAD_CACHE = "sean_cache_olympiad_v1";
+let OLYMPIAD_ITEMS = [];
+let OLYMPIAD_LOADED = false;
+function applyOlympiadData(obj) {
+  if (!obj || !Array.isArray(obj.items)) return false;
+  OLYMPIAD_ITEMS = obj.items.filter(function (x) { return x && x.id && x.q && Array.isArray(x.choices) && x.choices.length >= 2; });
+  OLYMPIAD_LOADED = true;
+  return true;
+}
+function loadOlympiadData() {
+  const cached = dataCacheRead(DATA_OLYMPIAD_CACHE);
+  if (cached) applyOlympiadData(cached);
+  return dataFetchJson(DATA_OLYMPIAD_URL + "?v=" + Date.now()).then(function (obj) {
+    const ok = applyOlympiadData(obj);
+    if (ok) dataCacheWrite(DATA_OLYMPIAD_CACHE, obj);
+    return ok;
+  }).catch(function () { return false; });
+}
+function olympiadYearOf(item) {
+  const m = /^oly_(\d{4})/.exec(String(item && item.id || ""));
+  return m ? m[1] : "";
+}
+function olympiadYearList() {
+  const seen = {};
+  for (let i = 0; i < OLYMPIAD_ITEMS.length; i++) {
+    if (OLYMPIAD_ITEMS[i].active === false) continue;
+    const y = olympiadYearOf(OLYMPIAD_ITEMS[i]);
+    if (y) seen[y] = (seen[y] || 0) + 1;
+  }
+  return Object.keys(seen).sort().map(function (y) { return { year: y, count: seen[y] }; });
+}
+function olympiadActiveList() {
+  const out = [];
+  for (let i = 0; i < OLYMPIAD_ITEMS.length; i++) {
+    const it = OLYMPIAD_ITEMS[i];
+    if (it.active === false) continue;
+    if (state.olyYear && state.olyYear !== "all" && olympiadYearOf(it) !== state.olyYear) continue;
+    out.push(it);
+  }
+  return out;
+}
+
 /* =====================================================================
    v3.7.5: 한자 탭 (상단 4탭: 오늘 · 영어 · 수학 · 한자) — index.html 전용 UI
    - 메뉴: 한자 마스터 N/10 · 오늘 한자 포인트 X/10P · 🃏 한자 카드 / ❓ 훈·음 맞추기 / 👀 한자 찾기 / 🔀 섞어 풀기 / 📦 한자 보따리
@@ -7229,7 +7313,9 @@ const state = {
   mathType: "all",      // all | add | sub | mul | div | blank
   mathLevel: "normal",  // easy | normal | hard
   // v3.2 문장제 도전! (연산도전! 탭 내부 전환)
-  mathMode: "gen",      // gen(식 연산) | word(문장제 도전!)
+  mathMode: "gen",      // gen(식 연산) | word(문장제 도전!) | oly(도전! 경시 문제)
+  // v3.16 (미리보기) 도전! 경시 문제 — 그림 문제 카드 상태 (세션 메모리만)
+  olyIdx: 0, olyPicked: null, olyHintShown: false, olyYear: "all",
   wpQ: null, wpInput: "", wpStatus: "idle", wpHintShown: false, wpPraise: "", wpLastPts: 0, wpCounted: false, wpLastKey: "",
   genQ: null,
   genInput: "",
@@ -10914,18 +11000,21 @@ function genCanvasNode(placeholderText) {
   ]);
 }
 function mathModeRow(st) {
-  const mode = state.mathMode === "word" ? "word" : "gen";
+  const mode = state.mathMode === "word" ? "word" : (state.mathMode === "oly" ? "oly" : "gen");
   const today = todayKey();
   const genRem = Math.max(0, mathDailyCap(st) - _intVal(st["mgp_" + today]));
   const wpRem = Math.max(0, wordProblemDailyCap(st) - _intVal(st["wgp_" + today]));
-  return el("div", { class: "math-mode-row", id: "mathModeRow" }, [
+  const olyN = olympiadActiveList().length;
+  return el("div", { class: "math-mode-row cols-3", id: "mathModeRow" }, [
     el("button", { class: "math-mode-btn" + (mode === "gen" ? " active" : ""), "data-math-mode": "gen", text: "식 연산 (" + (genRem > 0 ? genRem + "P 남음" : "완료 ✓") + ")", onclick: function () { if (state.mathMode === "gen") return; state.mathMode = "gen"; newGenQuestion(); render(); } }),
-    el("button", { class: "math-mode-btn" + (mode === "word" ? " active" : ""), "data-math-mode": "word", text: "문장제 도전! (" + (wpRem > 0 ? wpRem + "P 남음" : "완료 ✓") + ")", onclick: function () { if (state.mathMode === "word") return; clearMathAutoTimer(); state.mathMode = "word"; ensureWordProblem(); render(); } })
+    el("button", { class: "math-mode-btn" + (mode === "word" ? " active" : ""), "data-math-mode": "word", text: "문장제 도전! (" + (wpRem > 0 ? wpRem + "P 남음" : "완료 ✓") + ")", onclick: function () { if (state.mathMode === "word") return; clearMathAutoTimer(); state.mathMode = "word"; ensureWordProblem(); render(); } }),
+    el("button", { class: "math-mode-btn" + (mode === "oly" ? " active" : ""), "data-math-mode": "oly", text: "도전! 경시 (" + (olyN > 0 ? olyN + "문제" : "준비중") + ")", onclick: function () { if (state.mathMode === "oly") return; clearMathAutoTimer(); state.mathMode = "oly"; state.olyPicked = null; state.olyHintShown = false; if (!OLYMPIAD_LOADED) loadOlympiadData().then(function () { render(); }); render(); } })
   ]);
 }
 function renderMath() {
   const st = readLocalFlags();
   const modeRow = mathModeRow(st);
+  if (state.mathMode === "oly") return renderOlympiadMath(modeRow);
   if (state.mathMode === "word") return renderWordMath(modeRow);
   const q = state.genQ;
   const today = todayKey();
@@ -11206,6 +11295,111 @@ function wpNext() {
   newWordProblem();
   playTone("tap");
   render();
+}
+
+/* ---------- v3.16 (미리보기) 🦘 도전! 경시 문제 — data/math_olympiad.json (그림 크게 + A~E 보기 버튼 + 정답/해설) ----------
+   · 로컬 미리보기 전용: 포인트(mgp_/wgp_ · 시트 동기화)는 아직 연결하지 않았어요 */
+function olyAnswerIndex(item) {
+  if (!item || !Array.isArray(item.choices)) return -1;
+  const a = item.answer;
+  if (typeof a === "number" && isFinite(a)) return (a >= 0 && a < item.choices.length) ? Math.floor(a) : -1;
+  const s = String(a === null || a === undefined ? "" : a).trim();
+  for (let i = 0; i < item.choices.length; i++) if (String(item.choices[i]).trim() === s) return i;
+  if (/^\d+$/.test(s)) { const n = parseInt(s, 10); return (n >= 0 && n < item.choices.length) ? n : -1; }
+  return -1;
+}
+function olyPick(i) {
+  const list = olympiadActiveList();
+  const c = list[state.olyIdx];
+  if (!c || state.olyPicked !== null) return;
+  state.olyPicked = i;
+  playTone(i === olyAnswerIndex(c) ? "ok" : "bad");
+  render();
+}
+function olyPass() {
+  const list = olympiadActiveList();
+  if (!list[state.olyIdx] || state.olyPicked !== null) return;
+  state.olyPicked = "__pass__";
+  playTone("tap");
+  render();
+}
+function olyNext() {
+  const list = olympiadActiveList();
+  if (!list.length) return;
+  state.olyIdx = (state.olyIdx + 1) % list.length;
+  state.olyPicked = null;
+  state.olyHintShown = false;
+  playTone("tap");
+  render();
+}
+function renderOlympiadMath(modeRow) {
+  const list = olympiadActiveList();
+  if (!OLYMPIAD_LOADED || !list.length) {
+    return el("div", { class: "board-card gen-card oly-card", id: "mathOlyCard" }, [
+      modeRow,
+      el("div", { class: "oly-head" }, [el("span", { class: "oly-head-tag", text: "🦘 도전! 경시 문제" })]),
+      el("p", { class: "empty", text: OLYMPIAD_LOADED ? "경시 문제가 아직 없어요. 곧 추가될 예정이에요!" : "경시 문제를 불러오는 중이에요..." }),
+      !OLYMPIAD_LOADED ? dataLoadingNode("Oly") : null
+    ]);
+  }
+  if (state.olyIdx < 0 || state.olyIdx >= list.length) state.olyIdx = 0;
+  const c = list[state.olyIdx];
+  const picked = state.olyPicked;
+  const answered = picked !== null;
+  const passed = picked === "__pass__";
+  const okIdx = olyAnswerIndex(c);
+  const ok = answered && !passed && picked === okIdx;
+  const correctText = okIdx >= 0 ? String(c.choices[okIdx]) : String(c.answer || "");
+  const head = el("div", { class: "oly-head" }, [
+    el("span", { class: "oly-head-tag", text: "🦘 도전! 경시 문제" + (c.level ? (" · " + c.level) : "") }),
+    el("span", { class: "oly-counter", id: "olyCounter", text: "문제 " + (state.olyIdx + 1) + " / " + list.length })
+  ]);
+  const allCount = OLYMPIAD_ITEMS.filter(function (x) { return x && x.id && x.q && Array.isArray(x.choices) && x.choices.length >= 2 && x.active !== false; }).length;
+  const yearChips = [el("button", { class: "oly-year-btn" + (state.olyYear === "all" ? " on" : ""), "data-oly-year": "all", text: "전체 " + allCount, onclick: function () { if (state.olyYear === "all") return; state.olyYear = "all"; state.olyIdx = 0; state.olyPicked = null; state.olyHintShown = false; render(); } })].concat(olympiadYearList().map(function (yc) {
+    return el("button", { class: "oly-year-btn" + (state.olyYear === yc.year ? " on" : ""), "data-oly-year": yc.year, text: yc.year + " " + yc.count, onclick: function () { if (state.olyYear === yc.year) return; state.olyYear = yc.year; state.olyIdx = 0; state.olyPicked = null; state.olyHintShown = false; render(); } });
+  }));
+  const yearRow = el("div", { class: "oly-years", id: "olyYears" }, yearChips);
+  const headWrap = el("div", { class: "oly-headwrap" }, [head].concat(yearChips.length > 1 ? [yearRow] : []));
+  const figWrap = c.image
+    ? el("div", { class: "oly-figure-wrap" }, [el("img", { class: "oly-figure", src: c.image, alt: (c.q || "경시 문제 그림"), draggable: "false" })])
+    : null;
+  const choiceBtns = c.choices.map(function (t, i) {
+    let cls = "oly-choice";
+    if (answered) { if (i === okIdx) cls += " ok"; else if (!passed && i === picked) cls += " bad"; }
+    return el("button", { class: cls, "data-oly-choice": i, text: t, disabled: answered, onclick: function () { olyPick(i); } });
+  });
+  const hintRow = el("div", { class: "wp-hint-row" }, [
+    el("button", { class: "wp-hint-btn" + (state.olyHintShown ? " on" : ""), id: "olyHintBtn", title: "0P · 답은 안 알려주고 힌트만 알려줘요", text: state.olyHintShown ? "💡 힌트 숨기기" : "💡 힌트 보기", onclick: function () { state.olyHintShown = !state.olyHintShown; render(); } }),
+    state.olyHintShown && c.hint ? el("span", { class: "wp-hint-text", id: "olyHintText", text: c.hint }) : null
+  ]);
+  const exp = answered ? (ok
+    ? el("div", { class: "gram-exp ok", id: "olyExp" }, [
+        el("span", { class: "gram-exp-title", text: "🎉 정답! " + correctText }),
+        c.explain ? el("span", { class: "gram-exp-text", text: c.explain }) : null
+      ])
+    : el("div", { class: "gram-exp " + (passed ? "pass" : "wrong"), id: "olyExp" }, [
+        el("span", { class: "gram-exp-title", text: passed ? ("💡 정답은 「" + correctText + "」") : ("💡 괜찮아요! 정답은 「" + correctText + "」") }),
+        c.explain ? el("span", { class: "gram-exp-text", text: c.explain }) : null
+      ])
+  ) : null;
+  const actionRow = answered
+    ? el("div", { class: "action-row" }, [
+        el("button", { class: "btn btn-primary", id: "olyNextBtn", text: (state.olyIdx >= list.length - 1 ? "처음 문제로 →" : "다음 문제 →"), onclick: olyNext })
+      ])
+    : el("div", { class: "action-row" }, [
+        el("button", { class: "btn btn-secondary", id: "olyPassBtn", text: "모르겠어요 · 정답 보기 →", onclick: olyPass })
+      ]);
+  const side = el("div", { class: "oly-side" }, [
+    el("div", { class: "oly-q", id: "olyQuestion", text: c.q }),
+    c.qEn ? el("div", { class: "oly-qen", text: c.qEn }) : null,
+    el("div", { class: "oly-choices", id: "olyChoices" }, choiceBtns),
+    hintRow,
+    exp,
+    actionRow,
+    c.source ? el("div", { class: "oly-src", text: c.source }) : null
+  ]);
+  const body = el("div", { class: "oly-body" + (figWrap ? "" : " no-fig") }, figWrap ? [figWrap, side] : [side]);
+  return el("div", { class: "board-card gen-card oly-card", id: "mathOlyCard" }, [modeRow, headWrap, body]);
 }
 
 function genSetInput(v) {
@@ -13781,6 +13975,7 @@ function initSync() {
     const ae = document.activeElement;
     const tag = ae && ae.tagName ? String(ae.tagName).toUpperCase() : "";
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    if (state.mathMode === "oly") return;   // v3.16: 경시 문제는 보기 버튼·힌트 버튼으로만 조작
     if (state.mathMode === "word") {
       if (/^[0-9]$/.test(ev.key)) {
         if (state.wpStatus === "ok" || state.wpStatus === "shown") return;
@@ -13906,6 +14101,7 @@ loadLevelsData(function () { render(); });   // v3.7.8: data/levels.json (성장
 loadDrawData(function () { render(); });   // v3.7.8: data/draw.json (뽑기 확률표 상수)
 render();
 loadStudyData(function () { render(); });   // v3.7.5: data/books.json · hanja.json · reviews.json 로드 후 다시 렌더 (캐시 있으면 첫 렌더부터 정확)
+loadOlympiadData().then(function () { if (state.tab === "math" && state.mathMode === "oly") render(); });   // v3.16 (미리보기): 경시 문제 데이터 — HANJA 공유 블록 밖에서 따로 로드
 initMathKeypad();   // v3.8: 수학 숫자 키패드 문서 리스너 (initSync 키다운보다 먼저 등록)
 initSync();
 if (urlCfgApplied) showToast("공유 링크로 시트 동기화를 연결했어요", "ok");

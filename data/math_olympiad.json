@@ -11,7 +11,13 @@
       "q": "그림에는 모두 몇 개의 삼각형이 있을까요?",
       "qEn": "How many triangles are there in the picture?",
       "image": "assets/olympiad/oly_2017k_11.jpg",
-      "choices": ["(A) 8", "(B) 9", "(C) 10", "(D) 11", "(E) 12"],
+      "choices": [
+        "(A) 8",
+        "(B) 9",
+        "(C) 10",
+        "(D) 11",
+        "(E) 12"
+      ],
       "answer": "(D) 11",
       "explain": "지붕은 작은 삼각형 4개 + 큰 삼각형 1개 = 5개예요. 집 몸통은 왼쪽 위 대각선이 오른쪽 벽 중간에 닿아서 작은 삼각형 3개 + 큰 삼각형 2개 + 가장 큰 삼각형 1개 = 6개예요. 모두 5 + 6 = 11개!",
       "hint": "지붕과 집 몸통을 나눠서 세어 보고, 큰 도형 안에 작은 도형이 몇 개 더 숨어 있는지 찾아보세요.",
@@ -25,7 +31,13 @@
       "q": "알프레드는 도형을 90°씩 시계 방향으로 돌리고 있어요. 그림은 도형을 세 번 돌린 모습을 보여 줍니다. 도형을 여섯 번 돌렸을 때의 모양은 어느 것일까요?",
       "qEn": "Alfred was turning a shape. The first three turns are shown in the picture. He did six turns in total. How does the shape look like at the end?",
       "image": "assets/olympiad/oly_2017k_12.jpg",
-      "choices": ["(A)", "(B)", "(C)", "(D)", "(E)"],
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
       "answer": "(E)",
       "explain": "90°씩 돌면 4번 돌았을 때 360° 한 바퀴가 되어 처음 모양으로 돌아와요. 그래서 6번 돌린 모양은 6 - 4 = 2번 돌린 모양과 같아요. 그림에서 '2'번째 모양을 찾으면 (E)예요.",
       "hint": "4번 돌면 한 바퀴라서 처음 모양과 같아져요. 6번은 2번 돌린 모양과 같아요!",
@@ -39,7 +51,13 @@
       "q": "사과는 당근의 두 배, 당근은 배의 두 배만큼 있어야 해요. 이 조건에 맞는 그림은 어느 것일까요?",
       "qEn": "In which picture are there twice as many carrots as pears and twice as many apples as carrots?",
       "image": "assets/olympiad/oly_2017k_13.jpg",
-      "choices": ["(A)", "(B)", "(C)", "(D)", "(E)"],
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
       "answer": "(D)",
       "explain": "배를 1이라고 하면 당근은 2, 사과는 4가 되어야 해요(1 : 2 : 4). (D)는 배 1개, 당근 2개, 사과 4개예요.",
       "hint": "배가 1개라면 당근은 2개, 사과는 4개가 되어야 해요! 그림마다 배·당근·사과를 하나씩 세어 보세요.",
@@ -53,7 +71,13 @@
       "q": "브라이언과 윌리엄이 줄을 서 있어요. 브라이언은 자신 앞에 7명이 서 있다는 것을 알고, 윌리엄은 줄에 모두 11명이 서 있다는 것을 알고 있어요. 브라이언이 윌리엄 바로 앞에 있다면, 윌리엄 뒤에는 몇 명이 서 있을까요?",
       "qEn": "Brian and William are standing in line. Brian knows that there are 7 people in front of him. William knows that there are in total 11 people in the line. If Brian is just in front of William, how many people in the line are behind William?",
       "image": null,
-      "choices": ["(A) 2", "(B) 3", "(C) 4", "(D) 5", "(E) 6"],
+      "choices": [
+        "(A) 2",
+        "(B) 3",
+        "(C) 4",
+        "(D) 5",
+        "(E) 6"
+      ],
       "answer": "(A) 2",
       "explain": "브라이언 앞에 7명이 있으니 브라이언은 8번째예요. 바로 뒤의 윌리엄은 9번째이고, 줄에는 모두 11명이니까 11 - 9 = 2명이 윌리엄 뒤에 서 있어요.",
       "hint": "브라이언이 몇 번째인지 먼저 세어 보세요. 7명 다음이니까 8번째예요!",
@@ -67,7 +91,13 @@
       "q": "지금 시각은 1시 30분이에요. 2시간 30분 전은 몇 시였을까요?",
       "qEn": "Now it is half past one o'clock. What time was it two and a half hours ago?",
       "image": "assets/olympiad/oly_2017k_15.jpg",
-      "choices": ["(A)", "(B)", "(C)", "(D)", "(E)"],
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
       "answer": "(B)",
       "explain": "1시 30분에서 2시간을 먼저 빼면 11시 30분이에요. 거기서 다시 30분을 빼면 11시 정각! (B)의 시계가 11시를 가리켜요.",
       "hint": "1시간씩 거꾸로 세어 보세요: 12시 30분 → 11시 30분 → 30분 더 전은?",
@@ -81,7 +111,13 @@
       "q": "리즈는 동그라미(●) 4개, 위쪽에 ＋ 1개, 아래쪽에 긴 선(─) 1개를 붙여 종이 왕관을 만들어요. 스티커는 왼쪽 종이와 오른쪽 종이 두 장으로 되어 있어요. 왕관 3개를 만들려면 스티커 종이를 최소한 몇 장 사용해야 할까요?",
       "qEn": "Liz makes paper crowns like this: ● ● ● ● with a ＋ on top and a long ─ below, using the stickers shown. The stickers come in two sheets (the left sheet and the right sheet). If she wants to make 3 crowns, what is the least number of sticker sheets she needs?",
       "image": "assets/olympiad/oly_2017k_16.jpg",
-      "choices": ["(A) 3", "(B) 4", "(C) 5", "(D) 6", "(E) 7"],
+      "choices": [
+        "(A) 3",
+        "(B) 4",
+        "(C) 5",
+        "(D) 6",
+        "(E) 7"
+      ],
       "answer": "(B) 4",
       "explain": "왕관 3개에는 ● 12개, ＋ 3개, ─ 3개가 필요해요. 왼쪽 종이는 ─ 2개·● 1개·＋ 1개, 오른쪽 종이는 ● 5개·＋ 3개가 있어요. 왼쪽 종이 2장(─ 4, ● 2, ＋ 2) + 오른쪽 종이 2장(● 10, ＋ 6)이면 ● 12개, ＋ 8개, ─ 4개라 모두 충분해요. 2 + 2 = 4장!",
       "hint": "필요한 개수를 먼저 세어 보세요: ● 12개, ＋ 3개, ─ 3개. 긴 선(─)은 어느 종이에 몇 개 있는지도 살펴보세요.",
@@ -95,7 +131,13 @@
       "q": "아래 표는 보여지는 방법으로 더해서 칸 안에 답을 적은 것이에요. 물음표(?) 자리에는 어떤 수를 넣어야 할까요?",
       "qEn": "In the table, the correct additions were performed in the squares according to the pattern shown. What number should replace the question mark?",
       "image": "assets/olympiad/oly_2017k_17.jpg",
-      "choices": ["(A) 10", "(B) 11", "(C) 12", "(D) 13", "(E) 15"],
+      "choices": [
+        "(A) 10",
+        "(B) 11",
+        "(C) 12",
+        "(D) 13",
+        "(E) 15"
+      ],
       "answer": "(B) 11",
       "explain": "첫째 줄은 5 + 10 = 15, 5 + 7 = 12예요. 둘째 줄 왼쪽의 가려진 수는 10 + □ = 14이므로 4예요. 그래서 ? = 4 + 7 = 11!",
       "hint": "가려진 수부터 찾아보세요. '무엇 + 10 = 14'가 되는 수는 무엇일까요?",
@@ -109,12 +151,2538 @@
       "q": "맥도날드 할아버지 농장에 말 1마리, 소 2마리, 돼지 3마리가 있어요. 모든 동물의 수가 소의 수의 두 배가 되려면, 얼마나 더 많은 소가 있어야 할까요?",
       "qEn": "In Old MacDonald's Barn there are one horse, two cows and three pigs. How many more cows does McDonald Barn need so that all the animals are twice as much as cows?",
       "image": "assets/olympiad/oly_2017k_18.jpg",
-      "choices": ["(A) 0", "(B) 1", "(C) 2", "(D) 3", "(E) 4"],
+      "choices": [
+        "(A) 0",
+        "(B) 1",
+        "(C) 2",
+        "(D) 3",
+        "(E) 4"
+      ],
       "answer": "(C) 2",
       "explain": "지금 동물은 모두 1 + 2 + 3 = 6마리예요. 소가 2마리 더 오면 소는 4마리, 전체는 8마리가 되어 전체(8) = 소(4) × 2가 돼요. 답은 2마리!",
       "hint": "소가 1마리 늘면 전체 동물도 1마리 늘어요. 소가 3마리일 때 전체는 7마리 — 전체가 소의 두 배인지 확인해 보세요!",
       "priority": true,
       "source": "2017 매쓰 캥거루 Kinder~초1 p.46 18번"
+    },
+    {
+      "id": "oly_2018k_01",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "다음 중 아래 그림의 어두운 색과 밝은 색을 바꾼 것은 어느 것인가요?",
+      "qEn": "What do you get when you invert the colors?",
+      "image": "assets/olympiad/oly_2018k_01.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(E)",
+      "explain": "원래 그림은 어두운 원 안에 밝은 점과 도넛 모양이 들어 있어요. 색을 반대로 바꾸면 밝은 원 안에 어두운 점과 도넛이 '같은 자리'에 그대로 있어야 해요. (C)는 좌우가 뒤집혀 있고, (E)만 점과 도넛이 원래 자리 그대로 있어요.",
+      "hint": "색만 바꾸고 모양의 위치는 그대로예요. 왼쪽 큰 점, 가운데 점, 오른쪽 아래 도넛의 자리를 하나씩 확인해 보세요.",
+      "priority": true,
+      "source": "2018 매쓰 캥거루 Kinder~Ecolier p.48 1번"
+    },
+    {
+      "id": "oly_2018k_02",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "앨리스는 점이 하나인 무당벌레부터 시작하여 점의 수가 커지는 순서대로 선을 연결하려고 합니다. 다음 중 바르게 연결한 그림은 어느 것인가요?",
+      "qEn": "Alice draws a figure connecting the ladybirds in the order of increasing number of their dots. She starts with the ladybird with one dot. Which figure will she get?",
+      "image": "assets/olympiad/oly_2018k_02.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(D)",
+      "explain": "무당벌레의 점을 세어 보면 왼쪽 1개, 오른쪽 2개, 위 3개, 왼쪽 아래 4개, 오른쪽 아래 5개예요. 1→2→3→4→5 순서로 이으면 왼쪽에서 오른쪽으로, 다시 위로, 다시 왼쪽 아래로, 마지막에 오른쪽 아래로 가는 (D) 모양이 돼요.",
+      "hint": "무당벌레마다 점이 몇 개인지 먼저 세어 보세요. 점이 1개인 것에서 시작해 2개, 3개, 4개, 5개 순서로 이어요.",
+      "priority": true,
+      "source": "2018 매쓰 캥거루 Kinder~Ecolier p.49 2번"
+    },
+    {
+      "id": "oly_2018k_03",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "메리는 왼쪽 그림과 같이 뾰족한 부분이 4개인 별을 여러 개 붙여 오른쪽 그림과 같은 모양을 만들었습니다. 적어도 몇 개의 별을 붙였을까요?",
+      "qEn": "Mary glued 4-ray stars like [star]. At least, how many of these stars did she use?",
+      "image": "assets/olympiad/oly_2018k_03.jpg",
+      "choices": [
+        "(A) 5",
+        "(B) 6",
+        "(C) 7",
+        "(D) 8",
+        "(E) 9"
+      ],
+      "answer": "(D) 8",
+      "explain": "별 하나에는 뾰족한 부분이 4개씩 있어요. 오른쪽 그림의 뾰족한 부분을 세어 보면 32개예요. 32 ÷ 4 = 8이므로 별을 적어도 8개 붙인 거예요.",
+      "hint": "오른쪽 그림의 뾰족한 부분을 모두 세어 보세요(32개). 별 하나에 뾰족한 부분이 4개니까, 4로 나누면 별의 개수를 알 수 있어요.",
+      "priority": true,
+      "source": "2018 매쓰 캥거루 Kinder~Ecolier p.49 3번"
+    },
+    {
+      "id": "oly_2018k_04",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "그림의 피자를 같은 크기의 조각으로 나누었습니다. 빠진 조각은 몇 개인가요?",
+      "qEn": "This pizza was divided into equal parts. How many parts have been taken?",
+      "image": "assets/olympiad/oly_2018k_04.jpg",
+      "choices": [
+        "(A) 1",
+        "(B) 2",
+        "(C) 3",
+        "(D) 4",
+        "(E) 5"
+      ],
+      "answer": "(D) 4",
+      "explain": "피자를 한 바퀴 12조각으로 똑같이 나누었어요. 보이는 조각을 세어 보면 8조각이에요. 12 - 8 = 4이므로 빠진 조각은 4개예요.",
+      "hint": "보이는 조각을 세어 보면 8개예요. 피자 한 바퀴는 12조각으로 나누어져 있으니, 전체에서 보이는 만큼을 빼 보세요.",
+      "priority": true,
+      "source": "2018 매쓰 캥거루 Kinder~Ecolier p.50 4번"
+    },
+    {
+      "id": "oly_2018k_05",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "다음 그림의 두 공원에 캥거루의 수가 같아지도록 캥거루를 옮기려고 합니다. 캥거루 몇 마리를 옮겨야 할까요?",
+      "qEn": "How many kangaroos must be moved from one park to the other in order to get the same number of kangaroos in both parks?",
+      "image": "assets/olympiad/oly_2018k_05.jpg",
+      "choices": [
+        "(A) 4",
+        "(B) 5",
+        "(C) 6",
+        "(D) 7",
+        "(E) 8"
+      ],
+      "answer": "(B) 5",
+      "explain": "왼쪽 공원에는 14마리, 오른쪽 공원에는 4마리예요. 모두 18마리이므로 반으로 나누면 한 공원에 9마리씩이어야 해요. 14 - 9 = 5이므로 왼쪽에서 오른쪽으로 5마리를 옮기면 돼요.",
+      "hint": "두 공원의 캥거루를 모두 세어 반으로 나누면 한 공원에 몇 마리가 있어야 하는지 알 수 있어요. 왼쪽 공원은 14마리예요.",
+      "priority": true,
+      "source": "2018 매쓰 캥거루 Kinder~Ecolier p.50 5번"
+    },
+    {
+      "id": "oly_2018k_06",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "다음 그림에서 무당벌레에 있는 점의 수가 20개가 되기 위해 날아가게 해야 하는 무당벌레는 어느 것인가요?",
+      "qEn": "Which of these ladybirds has to fly away so that the rest of them have 20 dots in total?",
+      "image": "assets/olympiad/oly_2018k_06.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(B)",
+      "explain": "다섯 마리의 점을 세어 보면 5 + 7 + 5 + 6 + 4 = 27개예요. 20개가 되려면 27 - 20 = 7개를 가진 무당벌레가 날아가야 해요. 보기 중 점이 7개인 것은 (B)예요.",
+      "hint": "먼저 다섯 마리의 점을 모두 세어 보세요. 모두 27개예요. 20개가 되려면 점이 몇 개인 무당벌레가 날아가야 할까요?",
+      "priority": true,
+      "source": "2018 매쓰 캥거루 Kinder~Ecolier p.51 6번"
+    },
+    {
+      "id": "oly_2018k_07",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "에밀리는 그림과 같은 규칙으로 모양을 만들었습니다. 다음 중 16번째 모양은 어느 것인가요?",
+      "qEn": "Emilie builds towers in the following pattern: Which one will be the figure number 16?",
+      "image": "assets/olympiad/oly_2018k_07.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(E)",
+      "explain": "탑 모양은 1, 2, 3, 4번 모양이 나오고 다시 1번 모양으로 돌아와요. 4개가 한 바퀴예요. 16 ÷ 4 = 4라서 나머지가 없으므로 16번째는 4번 모양과 같아요. 4번 모양(위부터 노랑, 초록, 파랑 세모, 검은 공)은 (E)예요.",
+      "hint": "5번째 탑이 1번째 탑과 같은지 확인해 보세요. 4개가 한 바퀴 반복돼요. 16은 4로 나누면 나머지가 없으니 4번째 모양이 정답!",
+      "priority": true,
+      "source": "2018 매쓰 캥거루 Kinder~Ecolier p.51 7번"
+    },
+    {
+      "id": "oly_2018k_08",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "어린 테오도르는 그림과 같이 장난감을 쌓았습니다. 위에서 볼 때, 몇 개의 고리가 보일까요?",
+      "qEn": "Little Theodor assembled a stacking toy as in the picture. How many rings will he see looking at it from above?",
+      "image": "assets/olympiad/oly_2018k_08.jpg",
+      "choices": [
+        "(A) 1",
+        "(B) 2",
+        "(C) 3",
+        "(D) 4",
+        "(E) 5"
+      ],
+      "answer": "(C) 3",
+      "explain": "위에서 보면 맨 위 고리 1개가 보이고, 그 아래에 있으면서 위의 고리보다 더 넓은 고리만 둘레가 빼꼼히 보여요. 그림에서는 맨 위 고리, 두 번째 고리(첫 번째보다 넓음), 다섯 번째 고리(아주 넓음)가 보이고, 세 번째와 네 번째 고리는 두 번째 고리보다 좁아서 가려져요. 그래서 모두 3개예요.",
+      "hint": "위에서 보면 맨 위 고리는 꼭 보여요. 그 아래 고리가 위 고리보다 넓어야 빼꼼히 보여요.",
+      "priority": true,
+      "source": "2018 매쓰 캥거루 Kinder~Ecolier p.52 8번"
+    },
+    {
+      "id": "oly_2018k_09",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "마녀 후아나는 그림과 같이 서로 다른 색의 빗자루 5개를 가지고 있습니다. 가장 위에 놓인 것부터 차례대로 한 번에 하나씩 빗자루를 치울 때, 가장 마지막에 치우게 되는 빗자루는 어느 것인가요?",
+      "qEn": "Juana, the friendly witch, has 5 broomsticks in her garage. She removes the broomsticks one by one without moving the others. Which broomstick will Juana take at last?",
+      "image": "assets/olympiad/oly_2018k_09.jpg",
+      "choices": [
+        "(A) A",
+        "(B) B",
+        "(C) C",
+        "(D) D",
+        "(E) E"
+      ],
+      "answer": "(B) B",
+      "explain": "빗자루들이 서로 엇갈려 쌓여 있어요. 위에 놓인 빗자루부터 하나씩 치우면, 맨 아래에 깔려 있던 빗자루가 가장 마지막에 남아요. 그림을 잘 보면 B가 다른 빗자루들 밑에 깔려 있어요.",
+      "hint": "가장 마지막에 치우는 빗자루는 맨 밑에 깔린 빗자루예요. 빗자루들이 서로 어디서 겹치는지 살펴보세요.",
+      "priority": true,
+      "source": "2018 매쓰 캥거루 Kinder~Ecolier p.53 9번"
+    },
+    {
+      "id": "oly_2018k_10",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "그림과 같이 투명한 정사각형에 그림을 그린 뒤 두 장을 겹칠 때, 나타날 수 있는 모양은 어느 것인가요?",
+      "qEn": "The two transparent squares are put on top of each other. What can you see?",
+      "image": "assets/olympiad/oly_2018k_10.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(A)",
+      "explain": "두 정사각형에 각각 보라색 점이 하나씩 있어요. 두 점을 겹치게 맞추면, 첫 번째 그림의 세모난 선과 두 번째 그림의 비스듬한 선이 만나 삼각형 모양이 돼요. 그 모양은 (A)예요.",
+      "hint": "두 장에 있는 보라색 점을 서로 겹쳐 보세요. 선들이 어디에서 만나는지 상상해 보면 삼각형이 보여요.",
+      "priority": true,
+      "source": "2018 매쓰 캥거루 Kinder~Ecolier p.54 10번"
+    },
+    {
+      "id": "oly_2018k_11",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "피터는 다음 그림과 같이 규칙적인 모양을 두 번 그렸습니다. 세 번째 모양을 그릴 때, 지나는 점은 어느 것인가요?",
+      "qEn": "Peter drew a pattern twice, as in the picture. Which point will he reach when he draws the third pattern?",
+      "image": "assets/olympiad/oly_2018k_11.jpg",
+      "choices": [
+        "(A) A",
+        "(B) B",
+        "(C) C",
+        "(D) D",
+        "(E) E"
+      ],
+      "answer": "(D) D",
+      "explain": "한 번 그리는 모양은 위로 3칸, 오른쪽 3칸, 아래로 3칸, 오른쪽 1칸, 위로 2칸, 오른쪽 2칸, 아래로 2칸, 오른쪽 1칸, 위로 1칸, 오른쪽 1칸, 아래로 1칸, 오른쪽 1칸이에요. 이 모양을 세 번째로 그리면 오른쪽 1칸을 간 다음 위로 2칸 올라가는 자리에서 D를 지나요.",
+      "hint": "한 번 그릴 때마다 오른쪽으로 몇 칸씩 가는지 세어 보세요(9칸). 두 번 그린 끝에서 같은 모양을 또 그려 보면 D를 지나요.",
+      "priority": true,
+      "source": "2018 매쓰 캥거루 Kinder~Ecolier p.54 11번"
+    },
+    {
+      "id": "oly_2018k_12",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "리사는 그림과 같은 A, B, C, D의 퍼즐 조각 4개를 갖고 있습니다. 리사가 가진 퍼즐 조각 중 3개를 사용하여 오른쪽 그림과 같은 모양을 만들 때, 사용하지 않는 조각은 어느 것인가요?",
+      "qEn": "Lisa has 4 pieces, but she only needs 3 for her puzzle frame. Which one will be left over?",
+      "image": "assets/olympiad/oly_2018k_12.jpg",
+      "choices": [
+        "(A) A",
+        "(B) B",
+        "(C) C",
+        "(D) D",
+        "(E) C or D"
+      ],
+      "answer": "(A) A",
+      "explain": "오른쪽 틀에는 위·아래로 둥근 돌기가 6개, 양옆에 파인 홈이 2개 있어요. B·C·D는 돌기와 홈이 함께 있어서 돌려 가며 서로 맞물리게 놓으면 틀 모양이 돼요. A는 사방에 둥근 돌기가 4개만 있고 홈이 하나도 없어서 틀에 끼울 수 없어요. 그래서 남는 조각은 A예요.",
+      "hint": "조각마다 둥근 돌기와 파인 홈이 몇 개씩 있는지 세어 보세요. A는 네 방향이 모두 돌기예요.",
+      "priority": true,
+      "source": "2018 매쓰 캥거루 Kinder~Ecolier p.55 12번"
+    },
+    {
+      "id": "oly_2018k_13",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "아래 그림은 다이애나가 화살로 과녁을 맞힌 것입니다. 첫 번째는 6점, 두 번째는 8점을 얻었습니다. 세 번째에 얻은 점수는 얼마인가요?",
+      "qEn": "Diana first got 6 points with three arrows on the target, as on the left picture. The second time she got 8 points, as in the middle picture. How many points did she get the third time?",
+      "image": "assets/olympiad/oly_2018k_13.jpg",
+      "choices": [
+        "(A) 8",
+        "(B) 10",
+        "(C) 12",
+        "(D) 14",
+        "(E) 16"
+      ],
+      "answer": "(C) 12",
+      "explain": "첫 번째는 세 화살이 모두 바깥 고리에 맞아 6점이에요. 그래서 바깥 고리 한 개는 2점이에요. 두 번째는 가운데 원에 1개, 바깥 고리에 2개가 맞아 8점이므로 가운데 원은 8 - 2 - 2 = 4점이에요. 세 번째는 세 화살이 모두 가운데 원에 맞았으니 4 + 4 + 4 = 12점이에요.",
+      "hint": "첫 번째 과녁에서 바깥 고리 한 곳의 점수를 먼저 알아내세요. 6점을 화살 3개로 나누면 2점!",
+      "priority": true,
+      "source": "2018 매쓰 캥거루 Kinder~Ecolier p.55 13번"
+    },
+    {
+      "id": "oly_2018k_14",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "강아지는 길을 따라 먹이를 찾아갑니다. 강아지는 오른쪽으로 세 번, 왼쪽으로 두 번 갔습니다. 다음 중 강아지가 간 길을 바르게 나타낸 것은 어느 것인가요?",
+      "qEn": "The dog went to its food following a path, as shown. At the crossroads it had to turn totally 3 times to the right and 2 times to the left. Which path did the dog follow?",
+      "image": "assets/olympiad/oly_2018k_14.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(C)",
+      "explain": "(C)의 길을 강아지 입장에서 따라가 보면 오른쪽으로 가다가 오른쪽(아래)으로 꺾고, 왼쪽(오른쪽)으로 꺾고, 다시 오른쪽(아래)으로 꺾고, 왼쪽(오른쪽)으로 꺾고, 오른쪽(아래)으로 꺾어요. 오른쪽으로 3번, 왼쪽으로 2번 꺾었어요.",
+      "hint": "강아지가 가는 방향을 따라가며 꺾는 곳마다 오른쪽인지 왼쪽인지 세어 보세요. 계단처럼 내려가는 (C)가 딱 맞아요.",
+      "priority": true,
+      "source": "2018 매쓰 캥거루 Kinder~Ecolier p.56 14번"
+    },
+    {
+      "id": "oly_2018k_15",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "다음 그림에서 오른손은 모두 몇 번 등장하나요?",
+      "qEn": "How many times your own right hand appears in the picture?",
+      "image": "assets/olympiad/oly_2018k_15.jpg",
+      "choices": [
+        "(A) 3",
+        "(B) 4",
+        "(C) 5",
+        "(D) 6",
+        "(E) 7"
+      ],
+      "answer": "(C) 5",
+      "explain": "손 모양마다 엄지손가락이 어느 쪽에 있는지 살펴보면 오른손과 왼손을 구별할 수 있어요. 10개의 손 중에서 오른손은 모두 5개예요.",
+      "hint": "내 오른손으로 손가락 모양을 직접 만들어 보면서 그림과 엄지의 위치를 비교해 보세요.",
+      "priority": true,
+      "source": "2018 매쓰 캥거루 Kinder~Ecolier p.56 15번"
+    },
+    {
+      "id": "oly_2018k_16",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "찰스는 밧줄을 똑같은 길이의 세 부분으로 잘라 각각의 줄마다 같은 모양의 매듭을 만들었습니다. 다음 중 찰스가 매듭을 만든 세 줄의 길이가 올바르게 표현된 것은 어느 것인가요?",
+      "qEn": "Charles cut a rope in three equal pieces and then made some equal knots with them. Which figure shows correctly the three pieces with the knots?",
+      "image": "assets/olympiad/oly_2018k_16.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(B)",
+      "explain": "세 밧줄은 원래 길이가 같았어요. 매듭을 하나 만들 때마다 밧줄이 조금씩 짧아져요. 그래서 매듭이 1개인 줄이 가장 길고, 3개인 줄이 가장 짧아야 해요. 이 순서대로 그려진 것은 (B)예요.",
+      "hint": "밧줄 3개는 처음에 길이가 같았어요. 매듭을 만들면 밧줄이 짧아져요. 매듭이 많이 달린 줄일수록 짧아요!",
+      "priority": true,
+      "source": "2018 매쓰 캥거루 Kinder~Ecolier p.57 16번"
+    },
+    {
+      "id": "oly_2018k_17",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "다음 그림에서 버섯에 그려진 점의 개수는 버섯 밑에 들어갈 수 있는 난쟁이의 인원수이며, 점은 반대쪽에도 같은 개수만큼 있습니다. 만약 30명의 난쟁이가 비를 피해 버섯 밑으로 들어갈 때, 비를 맞게 되는 난쟁이는 몇 명인가요?",
+      "qEn": "The number of dwarfs that can fit under a mushroom is equal to the number of dots on the mushroom cap. The picture below shows one side of each mushroom; the number of dots on the other side is the same. If 30 dwarfs are seeking shelter from the rain, how many dwarfs will get wet?",
+      "image": "assets/olympiad/oly_2018k_17.jpg",
+      "choices": [
+        "(A) 2",
+        "(B) 3",
+        "(C) 4",
+        "(D) 5",
+        "(E) 6"
+      ],
+      "answer": "(A) 2",
+      "explain": "버섯 네 개의 점은 왼쪽부터 3, 4, 2, 5개예요. 반대쪽에도 같은 수만큼 있으니 버섯마다 2배를 해서 6, 8, 4, 10명이 들어갈 수 있어요. 모두 6 + 8 + 4 + 10 = 28명이에요. 30 - 28 = 2명은 비를 맞게 돼요.",
+      "hint": "버섯마다 보이는 점을 두 배 해서 들어갈 수 있는 난쟁이 수를 구한 다음 모두 더해 보세요.",
+      "priority": true,
+      "source": "2018 매쓰 캥거루 Kinder~Ecolier p.58 17번"
+    },
+    {
+      "id": "oly_2018k_18",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "어느 마트에서 아이스크림 1개의 가격은 1유로입니다. 6개의 아이스크림을 사면 5유로로 할인하여 판매할 때, 36유로로 마트에서 살 수 있는 아이스크림의 최대 개수는 얼마인가요?",
+      "qEn": "1 ice-cream costs 1 euro. There is a promotion so you can buy 6 ice-creams for 5 euro. How many ice-creams at most could you buy with 36 euro?",
+      "image": "assets/olympiad/oly_2018k_18.jpg",
+      "choices": [
+        "(A) 30",
+        "(B) 36",
+        "(C) 42",
+        "(D) 43",
+        "(E) 45"
+      ],
+      "answer": "(D) 43",
+      "explain": "6개를 5유로에 사면 1개를 공짜로 받는 셈이에요. 36유로로 5유로짜리 묶음을 7번 사면 35유로를 쓰고 아이스크림 42개를 받아요. 남은 1유로로 1개를 더 살 수 있으니 42 + 1 = 43개예요.",
+      "hint": "5유로를 내면 6개를 받아요. 36유로 안에 5유로가 몇 번 들어가는지 먼저 계산해 보세요.",
+      "priority": true,
+      "source": "2018 매쓰 캥거루 Kinder~Ecolier p.58 18번"
+    },
+    {
+      "id": "oly_2019k_01",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "다음 중 7보다 작은 수만 가지고 있는 구름은 어느 것일까요?",
+      "qEn": "Which cloud contains only numbers less than 7?",
+      "image": "assets/olympiad/oly_2019k_01.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(D)",
+      "explain": "7보다 작은 수는 1, 2, 3, 4, 5, 6이에요. 구름마다 있는 수를 하나씩 확인해 보면 (A)에는 8이, (B)에는 9가, (C)에는 7·6·4·2가, (E)에는 8·10·9가 있어서 7 이상인 수가 들어 있어요. (D)의 1, 3, 2, 5는 모두 7보다 작아요.",
+      "hint": "구름 속에 7, 8, 9, 10처럼 7보다 큰 수가 하나라도 있으면 안 돼요.",
+      "priority": true,
+      "source": "2019 매쓰 캥거루 Kinder~Ecolier p.60 1번"
+    },
+    {
+      "id": "oly_2019k_02",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "다음 중 아래 목걸이의 일부분을 나타내는 그림은 어느 것일까요?",
+      "qEn": "Which figure shows a part of this necklace?",
+      "image": "assets/olympiad/oly_2019k_02.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(C)",
+      "explain": "목걸이는 검은 구슬, 흰 구슬, 회색 구슬이 차례대로 이어져 있어요. 목걸이를 한 바퀴 돌려 보면 '검은 → 흰 → 흰 → 회색'처럼 세 구슬이 나오는 곳이 있어요. 보기 중에서 목걸이의 이웃한 구슬 순서와 똑같은 것은 (C)예요.",
+      "hint": "먼저 목걸이에서 이웃한 세 구슬의 색 순서를 찾아보세요. 보기마다 세 구슬의 색 순서를 목걸이와 비교해 보세요.",
+      "priority": true,
+      "source": "2019 매쓰 캥거루 Kinder~Ecolier p.60 2번"
+    },
+    {
+      "id": "oly_2019k_03",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "엄마 캥거루와 아들 캥거루 점퍼의 무게를 합하면 60 kg입니다. 엄마 캥거루의 무게가 52 kg일 때, 점퍼의 무게는 몇 kg일까요?",
+      "qEn": "Together, mum Kangaroo and her son Jumper weigh 60 kilograms. Mum Kangaroo alone weighs 52 kilograms. How much does Jumper weigh?",
+      "image": null,
+      "choices": [
+        "(A) 2 kg",
+        "(B) 6 kg",
+        "(C) 8 kg",
+        "(D) 30 kg",
+        "(E) 46 kg"
+      ],
+      "answer": "(C) 8 kg",
+      "explain": "둘을 합치면 60 kg이고 엄마는 52 kg이에요. 점퍼의 무게는 60 - 52 = 8 kg이에요.",
+      "hint": "전체 무게에서 엄마의 무게를 빼면 점퍼의 무게가 돼요.",
+      "priority": true,
+      "source": "2019 매쓰 캥거루 Kinder~Ecolier p.61 3번"
+    },
+    {
+      "id": "oly_2019k_04",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "캐런은 그림에서 한 부분을 잘랐습니다. 다음 중 캐런이 자른 부분은 어느 것일까요?",
+      "qEn": "Karen cuts out one piece of this grid: Which piece is the one she cut?",
+      "image": "assets/olympiad/oly_2019k_04.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(E)",
+      "explain": "그림은 3×3 격자이고, 보기는 모두 2칸짜리 조각이에요. 격자에서 옆으로 나란히 붙어 있는 두 칸을 찾아보면, 셋째 줄 오른쪽에 '네모, 동그라미'가 있어요. 이 순서와 똑같은 조각은 (E)예요. 별 옆에는 동그라미가 있지만 (D)는 별 옆에 마름모라서 안 맞고, (A)의 세모·네모, (B)의 ▼, (C)의 ◀도 격자에 없어요.",
+      "hint": "보기마다 2칸이 나란히 붙어 있는 순서가 격자에서 정말 이웃해 있는지 확인해 보세요. 셋째 줄의 네모와 동그라미를 찾아보세요.",
+      "priority": true,
+      "source": "2019 매쓰 캥거루 Kinder~Ecolier p.61 4번"
+    },
+    {
+      "id": "oly_2019k_05",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "그림과 같이 동물원 입구에 12명의 아이들이 줄 서 있습니다. 루시는 앞에서 일곱 번째, 킴은 뒤에서 두 번째에 있을 때, 루시와 킴 사이에 있는 아이들은 몇 명일까요?",
+      "qEn": "As shown, there are 12 children lined up at the entrance of the zoo. Lucy is in front of her seventh, Kim is in the back second, how many children are there between Lucy and Kim?",
+      "image": "assets/olympiad/oly_2019k_05.jpg",
+      "choices": [
+        "(A) 2",
+        "(B) 3",
+        "(C) 4",
+        "(D) 5",
+        "(E) 6"
+      ],
+      "answer": "(B) 3",
+      "explain": "줄은 모두 12명이에요. 루시는 앞에서 7번째예요. 킴은 뒤에서 2번째이므로 앞에서 세면 12 - 2 + 1 = 11번째예요. 루시(7번째)와 킴(11번째) 사이에는 8, 9, 10번째 아이들, 모두 3명이 있어요.",
+      "hint": "킴이 앞에서 몇 번째인지 먼저 구해 보세요. 뒤에서 2번째면 앞에서 11번째예요. 그 사이에 번호를 세어 보세요.",
+      "priority": true,
+      "source": "2019 매쓰 캥거루 Kinder~Ecolier p.62 5번"
+    },
+    {
+      "id": "oly_2019k_06",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "조나단은 같은 숫자가 쓰여 있는 양말끼리 짝을 짓습니다. 그는 몇 켤레를 만들 수 있을까요?",
+      "qEn": "Jonathan pairs his socks so that the numbers match. How many pairs can he make?",
+      "image": "assets/olympiad/oly_2019k_06.jpg",
+      "choices": [
+        "(A) 3",
+        "(B) 4",
+        "(C) 5",
+        "(D) 6",
+        "(E) 8"
+      ],
+      "answer": "(C) 5",
+      "explain": "양말을 돌려 놓으면 숫자가 다르게 보일 수 있어요. 거꾸로 놓인 6은 9처럼 보이지만 실제로는 6이에요. 숫자를 바르게 읽으면 1, 2, 3, 5, 6이 두 개씩 있어 5켤레를 만들 수 있고, 7과 8은 하나씩만 있어요.",
+      "hint": "양말마다 숫자를 하나씩 읽어 보세요. 돌아가 있어도 같은 숫자예요(거꾸로 된 6은 9처럼 보여요!).",
+      "priority": true,
+      "source": "2019 매쓰 캥거루 Kinder~Ecolier p.62 6번"
+    },
+    {
+      "id": "oly_2019k_07",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "꿀벌 마야는 아래 그림에서 사각형 안에 있지만, 삼각형 밖에 있는 모든 꽃에서 꽃가루를 모으고 있었습니다. 마야가 꽃가루를 모은 꽃은 몇 송이일까요?",
+      "qEn": "Maya Bee was gathering pollen from all of the flowers that lie inside the rectangle but are outside the triangle. From how many flowers did she collect pollen?",
+      "image": "assets/olympiad/oly_2019k_07.jpg",
+      "choices": [
+        "(A) 9",
+        "(B) 10",
+        "(C) 13",
+        "(D) 17",
+        "(E) 20"
+      ],
+      "answer": "(A) 9",
+      "explain": "사각형 안에 있으면서 삼각형 밖에 있는 꽃만 세어요. 삼각형 꼭대기 위쪽(사각형 안)의 주황색 꽃 6송이와, 삼각형 아랫선 아래(사각형 안)의 파란 꽃 3송이가 조건에 맞아요. 6 + 3 = 9송이예요.",
+      "hint": "사각형 안의 꽃을 모두 세지 말고, 삼각형에 들어 있는 꽃을 빼고 세어 보세요.",
+      "priority": true,
+      "source": "2019 매쓰 캥거루 Kinder~Ecolier p.63 7번"
+    },
+    {
+      "id": "oly_2019k_08",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "다음 대화의 마지막 질문에 대한 답은 무엇일까요?",
+      "qEn": "What is the answer to the question in the following conversation?",
+      "image": "assets/olympiad/oly_2019k_08.jpg",
+      "choices": [
+        "(A) 5",
+        "(B) 6",
+        "(C) 7",
+        "(D) 8",
+        "(E) 9"
+      ],
+      "answer": "(C) 7",
+      "explain": "사과 두 개가 6센트이므로 사과 한 개는 3센트예요. 배 두 개가 8센트이므로 배 한 개는 4센트예요. 배 하나와 사과 하나를 합하면 4 + 3 = 7센트예요.",
+      "hint": "사과 한 개의 값과 배 한 개의 값을 각각 반으로 나누어 구해 보세요.",
+      "priority": true,
+      "source": "2019 매쓰 캥거루 Kinder~Ecolier p.63 8번"
+    },
+    {
+      "id": "oly_2019k_09",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "미로에서 생쥐가 치즈를 먹지 못하도록 5개의 출입구 중 2개를 닫아야 합니다. 어느 출입구를 닫아야 할까요?",
+      "qEn": "You have to close two of the five gates so that the mouse cannot reach the cheese. Which gates should you close?",
+      "image": "assets/olympiad/oly_2019k_09.jpg",
+      "choices": [
+        "(A) 1 and 2",
+        "(B) 2 and 3",
+        "(C) 3 and 4",
+        "(D) 3 and 5",
+        "(E) 4 and 5"
+      ],
+      "answer": "(E) 4 and 5",
+      "explain": "입구 1, 2, 3으로 들어가는 길은 미로 안에서 결국 같은 길로 이어져서 치즈가 있는 곳까지 갈 수 없어요. 하지만 입구 4와 5는 치즈가 있는 곳으로 바로 이어지는 길이에요. 그래서 4번과 5번을 닫아야 해요.",
+      "hint": "입구마다 길을 따라가 보세요. 1, 2, 3번은 길이 막혀 있어요. 치즈로 이어지는 길은 어느 입구인지 찾아보세요.",
+      "priority": true,
+      "source": "2019 매쓰 캥거루 Kinder~Ecolier p.64 9번"
+    },
+    {
+      "id": "oly_2019k_10",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "페트리샤가 그림과 같이 종이 한 장을 두 번 접어서 자를 때, 종이가 몇 조각이 될까요?",
+      "qEn": "Patricia folds a sheet of paper twice and then cuts it, as shown. How many pieces of paper does she end up with?",
+      "image": "assets/olympiad/oly_2019k_10.jpg",
+      "choices": [
+        "(A) 2",
+        "(B) 3",
+        "(C) 4",
+        "(D) 5",
+        "(E) 6"
+      ],
+      "answer": "(B) 3",
+      "explain": "종이를 반으로 접고 또 반으로 접으면 작은 정사각형이 돼요. 이 정사각형을 가운데 가로선을 따라 잘라 펼치면, 종이가 가로로 세 줄로 나뉘어요. 위 줄 1조각, 가운데 줄 1조각(두 줄이 접힌 곳으로 이어져요), 아래 줄 1조각 — 모두 3조각이에요.",
+      "hint": "접은 종이를 가로로 자르면, 펼쳤을 때 가로선이 두 군데 생겨요. 종이가 몇 줄로 나뉘는지 생각해 보세요.",
+      "priority": true,
+      "source": "2019 매쓰 캥거루 Kinder~Ecolier p.65 10번"
+    },
+    {
+      "id": "oly_2019k_11",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "정사각형 카드 5장이 그림과 같이 탁자 위에 쌓여 있습니다. 위에 있는 것부터 하나씩 카드를 들어낼 때, 어떤 순서로 들어내야 할까요?",
+      "qEn": "Five square cards are stacked on a table, as shown. The cards are removed one by one from the top of the stack. In what order are the cards removed?",
+      "image": "assets/olympiad/oly_2019k_11.jpg",
+      "choices": [
+        "(A) 5-2-3-1-4",
+        "(B) 5-2-3-4-1",
+        "(C) 4-5-2-3-1",
+        "(D) 5-3-2-1-4",
+        "(E) 1-2-3-4-5"
+      ],
+      "answer": "(A) 5-2-3-1-4",
+      "explain": "맨 위에 있는 카드부터 차례로 들어내야 해요. 그림에서 다른 카드 위에 놓인 5(빨강)가 가장 위에 있어요. 5를 들어내면 2(파랑), 그다음 3(흰색), 1(초록), 마지막으로 맨 밑에 깔린 4(노랑)가 남아요. 그래서 순서는 5-2-3-1-4예요.",
+      "hint": "다른 카드에 가려져 있지 않은 맨 위 카드부터 찾아보세요. 5(빨강)가 다른 카드들을 덮고 있어요.",
+      "priority": true,
+      "source": "2019 매쓰 캥거루 Kinder~Ecolier p.66 11번"
+    },
+    {
+      "id": "oly_2019k_12",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "그림과 같은 격자판에 고양이 한 마리와 우유 한 그릇이 있습니다. 고양이가 화살표 방향으로 한 칸씩 이동하여 우유가 있는 칸에 가는 방법은 몇 가지일까요?",
+      "qEn": "A cat and a bowl of milk are in the opposite corners of the board. The cat can only move as shown by the arrows. In how many ways can the cat reach the milk?",
+      "image": "assets/olympiad/oly_2019k_12.jpg",
+      "choices": [
+        "(A) 2",
+        "(B) 3",
+        "(C) 4",
+        "(D) 5",
+        "(E) 6"
+      ],
+      "answer": "(E) 6",
+      "explain": "고양이는 오른쪽과 아래쪽으로만 한 칸씩 갈 수 있어요. 왼쪽 위에서 오른쪽 아래까지 가려면 오른쪽 2번, 아래 2번을 가야 해요. 순서를 바꿔 보면 오른→오른→아래→아래 등 모두 6가지 방법이 있어요.",
+      "hint": "오른쪽으로 2번, 아래로 2번 가는 순서를 하나씩 적어 보세요. (오오아아, 오아오아, ...)",
+      "priority": true,
+      "source": "2019 매쓰 캥거루 Kinder~Ecolier p.66 12번"
+    },
+    {
+      "id": "oly_2019k_13",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "아래 그림과 같이 4개의 줄로 패턴을 만들었습니다. 다음 중 패턴을 뒤쪽에서 바라볼 때의 모습은 어느 것일까요?",
+      "qEn": "Four strips are woven into a pattern, as shown. What do you see when you look at it from the other side?",
+      "image": "assets/olympiad/oly_2019k_13.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(B)",
+      "explain": "뒤에서 보면 앞면이 좌우로 뒤집혀 보여요. 또 위에 있던 줄은 아래로, 아래에 있던 줄은 위로 바뀌어 보여요. 그림을 좌우로 뒤집고 끈이 엇갈린 위·아래를 모두 바꾼 것은 (B)예요.",
+      "hint": "뒤에서 보는 것이니까 ① 좌우가 바뀌고 ② 위·아래 겹침이 바뀌어요. 두 가지를 모두 바꿔 보세요.",
+      "priority": true,
+      "source": "2019 매쓰 캥거루 Kinder~Ecolier p.67 13번"
+    },
+    {
+      "id": "oly_2019k_14",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "다음과 같이 똑같은 쌓기나무 4개를 붙여 만든 모양의 겉면을 색칠할 때, 색칠된 면이 가장 적은 모양은 어느 것일까요?",
+      "qEn": "Each of the shapes shown is made by glueing together four cubes of the same size. The shapes are to be painted. Which shape has the smallest area to be painted?",
+      "image": "assets/olympiad/oly_2019k_14.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(B)",
+      "explain": "쌓기나무 4개를 붙이면 맞닿는 면은 색칠할 수 없어요. 맞닿는 면이 많을수록 색칠하는 면이 적어요. (B)는 2×2 네모 모양으로 네 개의 나무가 서로 많이 맞닿아 있어요(맞닿는 곳 4군데). 그래서 색칠할 면이 가장 적어요.",
+      "hint": "나무와 나무가 맞닿는 곳이 많을수록 색칠할 면이 적어요. 붙어 있는 면을 가장 많이 가진 모양을 찾아보세요.",
+      "priority": true,
+      "source": "2019 매쓰 캥거루 Kinder~Ecolier p.68 14번"
+    },
+    {
+      "id": "oly_2019k_15",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "그림과 같이 마룻바닥이 직사각형 모양의 똑같은 타일로 덮여 있습니다. 각 타일의 짧은 변의 길이가 1 m일 때, 물음표가 있는 곳의 길이는 몇 m일까요?",
+      "qEn": "A floor is covered with identical rectangular tiles as shown. The shorter side of each tile is 1 m. What is the length of the side with the question mark?",
+      "image": "assets/olympiad/oly_2019k_15.jpg",
+      "choices": [
+        "(A) 6 m",
+        "(B) 8 m",
+        "(C) 10 m",
+        "(D) 11 m",
+        "(E) 12 m"
+      ],
+      "answer": "(E) 12 m",
+      "explain": "타일의 짧은 변은 1 m예요. 먼저 타일의 긴 변을 알아내요. 위쪽 가운데를 보면 가로로 놓인 타일 4개가 쌓여 있는 높이와 세로로 놓인 타일 하나의 길이가 같아요. 그래서 긴 변은 4 m예요. 아래쪽 변을 따라가면 세로 타일 1개(1 m) + 가로 타일 1개(4 m) + 세로 타일 2개(2 m) + 가로 타일 1개(4 m) + 세로 타일 1개(1 m) = 12 m예요.",
+      "hint": "세로 타일 1개 길이 = 가로 타일 4개를 쌓은 높이예요. 타일의 긴 변이 몇 m인지 먼저 구하세요.",
+      "priority": true,
+      "source": "2019 매쓰 캥거루 Kinder~Ecolier p.68 15번"
+    },
+    {
+      "id": "oly_2019k_16",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "KANG역에서 AROO역으로 가는 열차는 오전 6시에 출발하여 도중에 정차하지 않고 서로 다른 3개의 역을 지나갑니다. 아래와 같이 두 역 사이의 이동 시간이 나와 있고, 이 열차가 이날 밤 11시에 AROO역에 도착할 때, AROO역과 바로 이전 역 사이의 이동 시간은 얼마일까요?",
+      "qEn": "A train from Kang station to Aroo station leaves at 6:00 in the morning and passes by other three stations on the way, without stopping. The numbers show the journey times between two stations, in hours. The train arrives at Aroo station at 11:00 at night on the same day. What is the journey time between Aroo station and the previous one?",
+      "image": "assets/olympiad/oly_2019k_16.jpg",
+      "choices": [
+        "(A) 2",
+        "(B) 3",
+        "(C) 4",
+        "(D) 5",
+        "(E) 6"
+      ],
+      "answer": "(D) 5",
+      "explain": "오전 6시부터 밤 11시(23시)까지는 모두 23 - 6 = 17시간이에요. 그림에서 나온 시간을 더하면 2 + 3 + 7 = 12시간이에요. 17 - 12 = 5시간이 남으므로 마지막 구간은 5시간이에요.",
+      "hint": "아침 6시에서 밤 11시까지 모두 몇 시간인지 먼저 계산해 보세요. 거기서 그림에 나온 시간을 빼면 돼요.",
+      "priority": true,
+      "source": "2019 매쓰 캥거루 Kinder~Ecolier p.69 16번"
+    },
+    {
+      "id": "oly_2019k_17",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "양과 소를 기르는 어느 농장에서 양은 소보다 8마리 더 많고, 소의 수는 양의 수의 절반입니다. 이 농장에 있는 동물은 모두 몇 마리일까요?",
+      "qEn": "On a farm, there are only sheep and cows. The number of sheep is 8 more than the number of cows. The number of cows is half the number of sheep. How many animals are on the farm?",
+      "image": null,
+      "choices": [
+        "(A) 16",
+        "(B) 18",
+        "(C) 20",
+        "(D) 24",
+        "(E) 28"
+      ],
+      "answer": "(D) 24",
+      "explain": "소는 양의 절반이라고 했으니, 양이 2묶음이면 소는 1묶음이에요. 양과 소의 차이는 1묶음이고, 그 차이가 8마리예요. 그래서 소는 8마리, 양은 16마리예요. 모두 8 + 16 = 24마리예요.",
+      "hint": "양은 소의 2배예요. 양과 소의 차이 1묶음이 8마리라는 뜻이에요. 소가 몇 마리인지 먼저 구해 보세요.",
+      "priority": true,
+      "source": "2019 매쓰 캥거루 Kinder~Ecolier p.70 17번"
+    },
+    {
+      "id": "oly_2019k_18",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "아래 그림과 같이 잘려진 3개의 조각을 붙이면, 다음 중 어떤 모양이 될까요?",
+      "qEn": "A figure has been cut into these 3 pieces. Which figure could have been cut?",
+      "image": "assets/olympiad/oly_2019k_18.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(A)",
+      "explain": "세 조각은 둥근 부분 2개와 뾰족한 삼각형 부분 1개예요. 둥근 조각 2개를 위쪽 좌우에 놓고 삼각형 조각을 아래쪽 뾰족한 부분에 맞추면 하트 모양이 돼요. 그래서 (A)예요.",
+      "hint": "둥근 부분 두 개가 하트의 위쪽 두 볼록한 부분이 되고, 뾰족한 조각이 아래 꼭짓점이 돼요.",
+      "priority": true,
+      "source": "2019 매쓰 캥거루 Kinder~Ecolier p.70 18번"
+    },
+    {
+      "id": "oly_2020k_01",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "동시에 캥거루는 3개의 계단을 올라가고 토끼는 2개의 계단을 내려갑니다. 둘은 어느 계단에서 만날까요?",
+      "qEn": "The kangaroo goes up 3 steps each time the rabbit goes down 2 steps. On which step do they meet?",
+      "image": "assets/olympiad/oly_2020k_01.jpg",
+      "choices": [
+        "(A) 3",
+        "(B) 4",
+        "(C) 5",
+        "(D) 6",
+        "(E) 7"
+      ],
+      "answer": "(D) 6",
+      "explain": "토끼는 10번 계단에, 캥거루는 1번 계단 아래(0)에서 시작해요. 한 번 움직일 때마다 캥거루는 +3, 토끼는 -2예요. 첫 번째에 캥거루 3, 토끼 8이에요. 두 번째에 캥거루 6, 토끼 6이 되어 6번 계단에서 만나요.",
+      "hint": "한 번 움직일 때마다 캥거루는 3칸 올라가고 토끼는 2칸 내려와요. 두 번째 움직였을 때 둘의 위치를 각각 계산해 보세요.",
+      "priority": true,
+      "source": "2020 매쓰 캥거루 Kinder~Ecolier p.72 1번"
+    },
+    {
+      "id": "oly_2020k_02",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "모드카는 이 성 앞에서 셀카를 찍었습니다. 다음 보기 중 어느 것이 모드카의 사진일까요?",
+      "qEn": "Mordka took a selfie in front of this castle. Which of the pictures below could be Mordka's photo?",
+      "image": "assets/olympiad/oly_2020k_02.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(E)",
+      "explain": "셀카는 거울에 비친 모습이 아니라 사진기 앞에서 찍은 그대로라서 좌우가 바뀌지 않아요. 성의 뾰족한 탑이 왼쪽에 있고 성 위쪽이 위로 가야 해요. 게다가 사진을 찍은 모드카가 아래쪽에 보여야 해요. 두 가지가 모두 맞는 것은 (E)예요.",
+      "hint": "성의 탑 모양이 그대로인지, 모드카의 얼굴이 성 앞(아래)에 있는지 확인해 보세요.",
+      "priority": true,
+      "source": "2020 매쓰 캥거루 Kinder~Ecolier p.73 2번"
+    },
+    {
+      "id": "oly_2020k_03",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "넬리는 4개의 조각을 올바르게 놓아 그림을 맞추려 합니다. 조각을 어떤 순서로 놓아야 할까요?",
+      "qEn": "Nelly arranged the 4 pieces to make a picture of a kangaroo. How are the pieces arranged?",
+      "image": "assets/olympiad/oly_2020k_03.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(A)",
+      "explain": "조각들을 돌려서 강아지의 얼굴(3번 조각)이 위쪽 오른쪽에 오게 맞추면, 왼쪽 위에는 4번 조각, 오른쪽 위에는 3번 조각, 왼쪽 아래에는 2번 조각, 오른쪽 아래에는 1번 조각이 와요. 그래서 위에 4·3, 아래에 2·1 순서인 (A)예요.",
+      "hint": "얼굴 조각 3번이 위쪽에 오도록 놓고, 귀 조각 4번과 몸통 조각 2번, 1번을 차례대로 맞춰 보세요.",
+      "priority": true,
+      "source": "2020 매쓰 캥거루 Kinder~Ecolier p.74 3번"
+    },
+    {
+      "id": "oly_2020k_04",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "마술사는 그의 모자에서 장난감을 꺼냅니다. 마술사는 그림과 같이 항상 같은 순서로 장난감을 꺼냅니다. 그림에서 패턴은 항상 5개씩 반복됩니다. 다음에 오는 두 개의 장난감은 무엇일까요?",
+      "qEn": "A magician is pulling toys out of his top hat. He always pulls out the toys in the same order as shown in the picture. The pattern in the picture repeats every five toys. Which two toys does he pull out next?",
+      "image": "assets/olympiad/oly_2020k_04.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(E)",
+      "explain": "장난감은 '생쥐, 달팽이, 새, 새, 개구리' 다섯 개가 한 묶음으로 반복돼요. 그림의 마지막은 생쥐예요. 생쥐는 한 묶음의 첫 번째 장난감이니, 그다음에는 달팽이와 새가 차례로 나와요. 달팽이·새 순서는 (E)예요.",
+      "hint": "5개씩 한 묶음을 찾아보세요: 생쥐, 달팽이, 새, 새, 개구리. 마지막 생쥐 다음에는 어떤 장난감이 올까요?",
+      "priority": true,
+      "source": "2020 매쓰 캥거루 Kinder~Ecolier p.75 4번"
+    },
+    {
+      "id": "oly_2020k_05",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "호세는 같은 크기의 카드 두 장을 가지고 있습니다. 카드 A에는 네 개의 구멍이 뚫어져 있습니다. 호세가 카드 A를 카드 B 위에 겹쳐 놓으면, 어떻게 보일까요?",
+      "qEn": "José has two cards of the same size. Card A has four holes cut in it. José places card A directly on top of card B. What can José see?",
+      "image": "assets/olympiad/oly_2020k_05.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(A)",
+      "explain": "카드 A의 구멍 4개 자리(위·왼쪽·오른쪽·아래)를 카드 B에 비춰 보면, 위·왼쪽·오른쪽 구멍으로는 별이 보이고 아래 구멍 자리에는 별이 없어요. 그래서 위·왼쪽·오른쪽 구멍은 검게(별), 아래 구멍은 하얗게 보이는 (A)예요.",
+      "hint": "카드 A의 구멍 위치와 카드 B의 별 위치를 포개어 보세요. 어느 구멍으로 별이 보이고, 어느 구멍은 비어 있을까요?",
+      "priority": true,
+      "source": "2020 매쓰 캥거루 Kinder~Ecolier p.75 5번"
+    },
+    {
+      "id": "oly_2020k_06",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "메리는 몇 개의 흰색 큐브와 14개의 회색 큐브를 사용하여 아래의 모양을 만들었습니다. 그림에서 보이지 않는 회색 큐브는 몇 개인가요?",
+      "qEn": "Mary made a shape using some white cubes and 14 gray cubes. How many of these gray cubes cannot be seen in the picture?",
+      "image": "assets/olympiad/oly_2020k_06.jpg",
+      "choices": [
+        "(A) 1",
+        "(B) 3",
+        "(C) 5",
+        "(D) 6",
+        "(E) 8"
+      ],
+      "answer": "(D) 6",
+      "explain": "그림에서 눈에 보이는 회색 큐브를 세어 보면 8개예요. 회색 큐브는 모두 14개였으니, 보이지 않는 회색 큐브는 14 - 8 = 6개예요.",
+      "hint": "그림에 보이는 회색 큐브부터 세어 보세요(8개). 전체 14개에서 보이는 만큼을 빼요.",
+      "priority": true,
+      "source": "2020 매쓰 캥거루 Kinder~Ecolier p.76 6번"
+    },
+    {
+      "id": "oly_2020k_07",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "안나는 몇 개의 도형을 그렸습니다. 그녀는 검은색 삼각형 3개를 그리고, 4개보다 적은 개수의 정사각형을 그렸습니다. 어떤 그림이 안나의 그림인가요?",
+      "qEn": "Anna draws a picture of some shapes. Her picture contains 3 black triangles and fewer than 4 squares. Which could be Anna's picture?",
+      "image": "assets/olympiad/oly_2020k_07.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(E)",
+      "explain": "조건은 ① 검은색 삼각형이 3개, ② 정사각형이 4개보다 적게예요. (B)는 검은색 삼각형이 3개지만 정사각형이 4개(마름모처럼 돌아간 정사각형까지 세면)라서 조건에 맞지 않아요. (E)는 짙은(검은색) 삼각형이 3개이고 정사각형은 2개예요. 그래서 답은 (E)예요.",
+      "hint": "정사각형을 45° 돌려 놓은 마름모 모양도 정사각형이에요! 보기마다 검은색 삼각형과 (돌아간 것까지) 정사각형 개수를 세어 보세요.",
+      "priority": true,
+      "source": "2020 매쓰 캥거루 Kinder~Ecolier p.76 7번"
+    },
+    {
+      "id": "oly_2020k_08",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "아래의 그림은 세 가닥의 실로 땋은 것입니다. 그 가닥들은 초록색, 파란색, 빨간색입니다. 각 번호에 맞는 색상은 무엇일까요?",
+      "qEn": "The braid in the picture is composed of three threads. One thread is green, one is blue and one is red. What colors are the three threads?",
+      "image": "assets/olympiad/oly_2020k_08.jpg",
+      "choices": [
+        "(A) 1파랑·2초록·3빨강",
+        "(B) 1초록·2빨강·3파랑",
+        "(C) 1빨강·2파랑·3초록",
+        "(D) 1초록·2파랑·3빨강",
+        "(E) 1파랑·2빨강·3초록"
+      ],
+      "answer": "(D) 1초록·2파랑·3빨강",
+      "explain": "왼쪽에서 세 실을 따라가 보면, 맨 위(1)는 초록색, 가운데(2)는 파란색, 맨 아래(3)는 빨간색이에요. 세 실이 서로 엇갈려 보여도 끝까지 따라가면 색이 그대로예요. 그래서 1은 초록, 2는 파랑, 3은 빨강이에요.",
+      "hint": "실 하나를 골라 왼쪽 끝에서 오른쪽까지 손가락으로 따라가 보세요. 중간에 색이 바뀌지 않아요.",
+      "priority": true,
+      "source": "2020 매쓰 캥거루 Kinder~Ecolier p.77 8번"
+    },
+    {
+      "id": "oly_2020k_09",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "아래의 그림을 완성하기 위한 알맞은 조각은 어느 것인가요?",
+      "qEn": "Which piece completes the picture?",
+      "image": "assets/olympiad/oly_2020k_09.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(C)",
+      "explain": "그림은 같은 무늬가 옆 칸으로 이어지는 규칙이에요. 물음표 칸의 위쪽에는 둥근 잎 모양이 아래로 이어지고, 왼쪽과 오른쪽에는 검은 하트 잎이 비스듬히 이어져요. 물음표 칸에 들어갈 무늬를 맞춰 보면 (C)예요.",
+      "hint": "물음표 칸의 위·아래·왼쪽·오른쪽에 있는 무늬가 가운데로 이어진다고 생각하고 맞춰 보세요.",
+      "priority": true,
+      "source": "2020 매쓰 캥거루 Kinder~Ecolier p.78 9번"
+    },
+    {
+      "id": "oly_2020k_10",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "한 마을에 네 개의 직선 길과 네 개의 원형 길 위에 12채의 집이 있습니다. 지도는 11채의 집을 그렸습니다. 각 직선 길 위에는 3채의 집이 있고, 각 원형 길 위에도 3채의 집이 있습니다. 12번째 집은 어디에 위치해 있어야 할까요?",
+      "qEn": "A village of 12 houses has four straight roads and four circular roads. The map shows 11 of the houses. On each straight road there are 3 houses. On each circular road there are also 3 houses. Where on the map should the 12th house be put?",
+      "image": "assets/olympiad/oly_2020k_10.jpg",
+      "choices": [
+        "(A) at A",
+        "(B) at B",
+        "(C) at C",
+        "(D) at D",
+        "(E) at E"
+      ],
+      "answer": "(C) at C",
+      "explain": "집이 3채씩 없는 길을 찾으면 돼요. 그림을 보면 세로로 난 직선 길 중 하나(왼쪽에서 두 번째)에 집이 2채뿐이고, 원형 길 중 하나(가장 바깥쪽)에도 집이 2채뿐이에요. 그 두 길이 만나는 곳은 C예요.",
+      "hint": "직선 길마다 집이 3채인지, 원형 길마다 집이 3채인지 하나씩 세어 보세요. 집이 2채뿐인 길 두 개가 만나는 점이 답이에요.",
+      "priority": true,
+      "source": "2020 매쓰 캥거루 Kinder~Ecolier p.79 10번"
+    },
+    {
+      "id": "oly_2020k_11",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "정육면체들을 붙여 5개의 도형을 만들었습니다. 다음 중 어떤 도형이 가장 많은 정육면체를 사용하였을까요?",
+      "qEn": "Five shapes are made by glueing cubes together face to face. Which shape uses the most cubes?",
+      "image": "assets/olympiad/oly_2020k_11.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(E)",
+      "explain": "도형마다 쌓여 있는 큐브 수를 세어 보면 (A) 4개, (B) 4개, (C) 5개, (D) 5개, (E) 6개예요. (E)는 바닥에 4개가 깔리고 그 위에 1개, 그 위에 1개가 더 올라가 있어 모두 6개로 가장 많아요.",
+      "hint": "가려진 큐브가 있으면 바닥이나 아래층에 꼭 있다고 생각하고 세어 보세요.",
+      "priority": true,
+      "source": "2020 매쓰 캥거루 Kinder~Ecolier p.79 11번"
+    },
+    {
+      "id": "oly_2020k_12",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "두 송이 꽃의 꽃잎들 위에 숫자가 적혀 있습니다. 하나의 꽃잎은 가려져 있습니다. 이때 각 꽃에 적힌 숫자들의 합은 같습니다. 가려진 꽃잎 위에는 어떤 숫자가 적혀 있을까요?",
+      "qEn": "A number is written on each petal of two flowers. One petal is hidden. The sums of the numbers on the two flowers are equal. What number is written on the hidden petal?",
+      "image": "assets/olympiad/oly_2020k_12.jpg",
+      "choices": [
+        "(A) 0",
+        "(B) 3",
+        "(C) 5",
+        "(D) 7",
+        "(E) 1"
+      ],
+      "answer": "(C) 5",
+      "explain": "왼쪽 꽃의 숫자를 모두 더하면 5 + 3 + 1 + 9 + 7 = 25예요. 오른쪽 꽃의 보이는 숫자는 4 + 2 + 6 + 8 = 20이에요. 합이 25로 같아야 하니 가려진 꽃잎에는 25 - 20 = 5가 들어가야 해요.",
+      "hint": "왼쪽 꽃의 숫자를 먼저 모두 더해 보세요(25). 오른쪽 꽃도 25가 되어야 해요.",
+      "priority": true,
+      "source": "2020 매쓰 캥거루 Kinder~Ecolier p.80 12번"
+    },
+    {
+      "id": "oly_2020k_13",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "다음 보기 중 어느 것이 가장 많이 색칠되어 있나요?",
+      "qEn": "In which of the following pictures is more of the shape shaded than any of the others?",
+      "image": "assets/olympiad/oly_2020k_13.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(B)",
+      "explain": "각 그림은 9칸(3×3)으로 되어 있어요. 색칠되지 않은 흰 부분이 가장 적은 그림을 찾으면 돼요. (B)는 흰 부분이 반쪽 칸 3개뿐이라 색칠된 부분이 가장 넓어요.",
+      "hint": "색칠된 칸을 세기보다 '색칠되지 않은 흰 부분'이 가장 적은 그림을 찾아보세요.",
+      "priority": true,
+      "source": "2020 매쓰 캥거루 Kinder~Ecolier p.80 13번"
+    },
+    {
+      "id": "oly_2020k_14",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "메리는 그림의 6개의 칸에 숫자 1, 2, 3, 4, 5, 6을 적습니다. 각 칸에 다른 숫자를 적을 때, 노란색 칸에 적은 숫자의 합과 파란색 칸에 적은 숫자의 합은 둘 다 10이 되어야 합니다. 물음표가 있는 칸에 들어갈 숫자는 무엇인가요?",
+      "qEn": "Mary wants to write the numbers 1, 2, 3, 4, 5 and 6 inside the six squares of the figure. She wants a different number in each square. She wants both the sum of the numbers in the blue squares and the sum of the numbers in the yellow squares to be 10. What number must she write in the square with the question mark?",
+      "image": "assets/olympiad/oly_2020k_14.jpg",
+      "choices": [
+        "(A) 1",
+        "(B) 2",
+        "(C) 3",
+        "(D) 4",
+        "(E) 5"
+      ],
+      "answer": "(A) 1",
+      "explain": "노란색 칸은 2개인데 합이 10이므로 4와 6을 넣어야 해요(5+5는 같은 수를 쓸 수 없어요). 파란색 칸 3개의 합도 10이 되어야 합니다. 남은 숫자 1, 2, 3, 5 중에서 2 + 3 + 5 = 10이에요. 마지막으로 남는 숫자는 1이므로 물음표 칸에는 1이 들어가요.",
+      "hint": "1부터 6까지 모두 더하면 21이에요. 노랑 10 + 파랑 10 = 20이니, 두 색이 아닌 물음표 칸은 21 - 20 = 1이에요!",
+      "priority": true,
+      "source": "2020 매쓰 캥거루 Kinder~Ecolier p.81 14번"
+    },
+    {
+      "id": "oly_2020k_15",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "그림의 카드가 책상 위에 있습니다. 그 카드를 그림과 같이 위로 한 번 뒤집고, 그 다음 왼쪽으로 한 번 뒤집었습니다. 카드를 두 번 뒤집은 후에 어떤 모양이 될까요?",
+      "qEn": "This card lies on the table. It is flipped over its top edge then flipped over its left edge, as shown in the picture. What does the card look like after the two flips?",
+      "image": "assets/olympiad/oly_2020k_15.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(B)",
+      "explain": "카드에는 ● ■ ▲가 왼쪽부터 놓여 있어요. 위쪽 모서리를 기준으로 위로 뒤집으면 거울처럼 좌우가 바뀌어 ▲ ■ ●가 돼요. 그다음 왼쪽 모서리로 뒤집으면 위아래가 뒤집혀 모양들이 뒤집혀요. 그래서 ▲가 아래로 향한 ▼ ■ ● 모양이 되는 (B)예요.",
+      "hint": "위로 한 번 뒤집으면 좌우가 거울처럼 바뀌어요. 다시 왼쪽으로 뒤집으면 위아래가 뒤집혀요.",
+      "priority": true,
+      "source": "2020 매쓰 캥거루 Kinder~Ecolier p.82 15번"
+    },
+    {
+      "id": "oly_2020k_16",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "할머니는 12개의 쿠키를 구우셨습니다. 할머니는 모든 쿠키를 5명의 손자들에게 똑같이 나누어 주려 합니다. 할머니는 몇 개의 쿠키를 더 구우셔야 할까요?",
+      "qEn": "Grandmother has just baked 12 cookies. She wants to give all of the cookies to her 5 grand-children but also wants to give each of the grandchildren the same number of cookies. How many more cookies should she bake?",
+      "image": null,
+      "choices": [
+        "(A) 0",
+        "(B) 1",
+        "(C) 2",
+        "(D) 3",
+        "(E) 4"
+      ],
+      "answer": "(D) 3",
+      "explain": "쿠키를 5명에게 똑같이 나누려면 쿠키 수가 5의 배수(5, 10, 15, ...)가 되어야 해요. 12 다음의 5의 배수는 15예요. 15 - 12 = 3개를 더 구우면 15개가 되어 한 사람에게 3개씩 나누어 줄 수 있어요.",
+      "hint": "12보다 큰 수 중에서 5로 나누어떨어지는 수를 찾아보세요.",
+      "priority": true,
+      "source": "2020 매쓰 캥거루 Kinder~Ecolier p.82 16번"
+    },
+    {
+      "id": "oly_2020k_17",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "톰은 그림과 같이 카드 9장을 가지고 있습니다. 톰은 카드를 가로 세 장, 세로 세 장으로 보드에 놓아야 하는데, 가로와 세로 줄의 카드들은 서로 다른 모양과 다른 개수여야 합니다. 아래 그림과 같이 세 장의 카드는 놓여져 있습니다. 회색 칸에는 어떤 카드를 놓아야 할까요?",
+      "qEn": "Tom has 9 cards, as shown: He puts the cards on the board so that each horizontal line and each vertical line contains three cards with three different shapes and three different number of shapes. He has already put three of the cards on the board, as shown below. Which card should he put in the gray square?",
+      "image": "assets/olympiad/oly_2020k_17.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(D)",
+      "explain": "회색 칸은 아래 줄 가운데 칸이에요. 아래 줄에는 '삼각형 2개'가 있으니 회색 칸은 삼각형이 아니어야 해요. 가운데 세로줄에는 '동그라미 2개'가 있으니 회색 칸은 동그라미도 아니어야 해요. 그래서 모양은 네모예요. 개수도 아래 줄의 2, 가운데 세로줄의 2와 달라야 하므로 1개 또는 3개예요. 보기 중 네모 1개인 카드는 (D)예요.",
+      "hint": "회색 칸이 속한 '아래 줄'과 '가운데 세로줄'을 먼저 살펴보세요. 같은 모양·같은 개수가 겹치지 않게 골라야 해요.",
+      "priority": true,
+      "source": "2020 매쓰 캥거루 Kinder~Ecolier p.83 17번"
+    },
+    {
+      "id": "oly_2020k_18",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "31개의 칸을 가지고 있는 2개의 똑같은 열차는 서로 반대 방향으로 이동합니다. 한 열차의 19호 칸과 다른 열차의 19호 칸이 마주보는 순간 12호 칸과 마주보는 칸은 어느 것인가요?",
+      "qEn": "Two identical trains, each with 31 cars, are traveling in opposite directions. When car No. 19 of one train is opposite car No. 19 of the other, which car is opposite car No. 12?",
+      "image": "assets/olympiad/oly_2020k_18.jpg",
+      "choices": [
+        "(A) 7",
+        "(B) 12",
+        "(C) 21",
+        "(D) 26",
+        "(E) 31"
+      ],
+      "answer": "(D) 26",
+      "explain": "두 열차는 반대 방향으로 가니 같은 번호끼리 마주봐요. 19호가 19호와 마주볼 때, 12호는 19호보다 7칸 뒤에 있어요(19 - 12 = 7). 반대쪽 열차도 같은 방향으로 7칸 뒤로 가면 19 + 7 = 26호예요.",
+      "hint": "19호와 12호는 몇 칸 차이인지 먼저 구하세요(7). 반대쪽 열차의 19호에서 같은 방향으로 7칸 가면 돼요.",
+      "priority": true,
+      "source": "2020 매쓰 캥거루 Kinder~Ecolier p.84 18번"
+    },
+    {
+      "id": "oly_2021k_01",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "캥거루는 그림과 같은 막대 3개를 바닥에 놓아 모양을 만듭니다. 막대를 구부리거나 자를 수는 없습니다. 캥거루는 어떤 모양을 만들 수 있을까요?",
+      "qEn": "A kangaroo laid out 3 sticks like this to make a shape. It's not allowed to break or to bend the sticks. Which shape could the kangaroo make?",
+      "image": "assets/olympiad/oly_2021k_01.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(E)",
+      "explain": "막대는 3개이고, 구부리거나 자를 수 없으니 반드시 길쭉한 '직선 막대 3개'만 있어야 해요. (A)는 4개, (D)는 4개가 필요해요. (B),(C)는 막대를 휘거나 꺾은 것처럼 보여요. 직선 막대 3개가 한 점에서 만나는 (E)만 만들 수 있어요.",
+      "hint": "막대는 구부릴 수 없으니 보기마다 '곧은 선이 몇 개인지' 세어 보세요. 3개여야 해요.",
+      "priority": true,
+      "source": "2021 매쓰 캥거루 Kinder~Ecolier p.86 1번"
+    },
+    {
+      "id": "oly_2021k_02",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "2개의 버섯이 그려져 있습니다. 버섯 높이의 차이는 얼마일까요?",
+      "qEn": "The picture shows 2 mushrooms. What is the difference between their heights?",
+      "image": "assets/olympiad/oly_2021k_02.jpg",
+      "choices": [
+        "(A) 4",
+        "(B) 5",
+        "(C) 6",
+        "(D) 11",
+        "(E) 17"
+      ],
+      "answer": "(B) 5",
+      "explain": "자로 버섯 꼭대기의 높이를 읽어 보면 큰 버섯은 11, 작은 버섯은 6이에요. 높이 차이는 11 - 6 = 5예요.",
+      "hint": "자 눈금에서 큰 버섯의 꼭대기와 작은 버섯의 꼭대기가 각각 몇인지 읽어 보세요.",
+      "priority": true,
+      "source": "2021 매쓰 캥거루 Kinder~Ecolier p.86 2번"
+    },
+    {
+      "id": "oly_2021k_03",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "가장 긴 길은 어느 것인가요?",
+      "qEn": "Which of the paths shown in the pictures is the longest?",
+      "image": "assets/olympiad/oly_2021k_03.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(A)",
+      "explain": "네모 칸의 변을 따라 길을 한 칸씩 세어 보면 (A)가 가장 많은 칸을 지나가요. (A)는 굽이굽이 여러 번 꺾여서 지나가는 칸 수가 가장 많아요.",
+      "hint": "길마다 지나가는 격자 칸의 변을 하나씩 세어 보세요. 가장 많이 지나가는 길이 가장 길어요.",
+      "priority": true,
+      "source": "2021 매쓰 캥거루 Kinder~Ecolier p.87 3번"
+    },
+    {
+      "id": "oly_2021k_04",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "똑같은 종이 4장이 그림과 같이 놓여 있습니다. 마이클은 한 번에 네 장의 종이에 구멍을 내려 합니다. 어떤 점에 구멍을 뚫어야 할까요?",
+      "qEn": "Four identical pieces of paper are placed as shown. Michael wants to punch a hole that goes through all four pieces. At which point should Michael punch the hole?",
+      "image": "assets/olympiad/oly_2021k_04.jpg",
+      "choices": [
+        "(A) A",
+        "(B) B",
+        "(C) C",
+        "(D) D",
+        "(E) E"
+      ],
+      "answer": "(D) D",
+      "explain": "구멍이 네 장을 모두 뚫으려면 그 점이 종이 4장이 모두 겹쳐 있는 부분에 있어야 해요. A와 B는 위쪽 종이 2장에만 있고, C와 E는 가장 앞 종이에만 있어요. D는 가장 뒤에 있는 종이까지 4장이 모두 겹치는 곳이에요.",
+      "hint": "점마다 그 점을 덮고 있는 종이가 몇 장인지 세어 보세요. 4장 모두에 들어 있는 점은 하나뿐이에요.",
+      "priority": true,
+      "source": "2021 매쓰 캥거루 Kinder~Ecolier p.87 4번"
+    },
+    {
+      "id": "oly_2021k_05",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "엘라는 티셔츠를 입고 거울 앞에 섰습니다. 거울을 통해 그녀가 보는 모양은 어느 것일까요?",
+      "qEn": "Ella puts on this t-shirt and stands in front of a mirror. Which of these images does she see in the mirror?",
+      "image": "assets/olympiad/oly_2021k_05.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(A)",
+      "explain": "거울에 비친 글자는 좌우가 거울처럼 뒤집혀 보여요. '2021'을 좌우로 뒤집으면 왼쪽에서 오른쪽으로 1, 2, 0, 2 모양이 순서가 뒤집혀 보이고, 글자 하나하나도 좌우가 뒤집혀요. 위아래는 바뀌지 않아요. 그래서 (A)가 맞아요.",
+      "hint": "거울은 좌우만 뒤집고 위아래는 그대로예요. 2021의 순서가 어떻게 바뀌는지 생각해 보세요.",
+      "priority": true,
+      "source": "2021 매쓰 캥거루 Kinder~Ecolier p.88 5번"
+    },
+    {
+      "id": "oly_2021k_06",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "분홍색 타워는 빨간색 타워보다 높지만 초록색 타워보다는 낮습니다. 은색 타워는 초록색 타워보다 높습니다. 가장 높은 타워는 어느 것일까요?",
+      "qEn": "The pink tower is taller than the red tower but shorter than the green tower. The silver tower is taller than the green tower. Which tower is the tallest?",
+      "image": null,
+      "choices": [
+        "(A) 분홍색 타워",
+        "(B) 초록색 타워",
+        "(C) 빨간색 타워",
+        "(D) 은색 타워",
+        "(E) 알 수 없음"
+      ],
+      "answer": "(D) 은색 타워",
+      "explain": "빨간색 < 분홍색 < 초록색이에요. 그리고 초록색 < 은색이에요. 그래서 빨간색 < 분홍색 < 초록색 < 은색 순서가 되어 은색 타워가 가장 높아요.",
+      "hint": "높은 것부터 차례대로 줄을 세워 보세요. 부등호로 적으면 빨강 < 분홍 < 초록 < 은색이에요.",
+      "priority": true,
+      "source": "2021 매쓰 캥거루 Kinder~Ecolier p.88 6번"
+    },
+    {
+      "id": "oly_2021k_07",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "아이들이 한 줄로 서 있습니다. 몇몇의 아이들은 앞을 보고 있고, 몇몇은 뒤를 보고 있습니다. 모두 몇 명의 아이들이 오른손으로 친구의 손을 잡고 있을까요?",
+      "qEn": "These children are standing in a line. Some are facing forwards and others are facing backwards. How many children are holding another child's hand with their right hand?",
+      "image": "assets/olympiad/oly_2021k_07.jpg",
+      "choices": [
+        "(A) 2",
+        "(B) 3",
+        "(C) 4",
+        "(D) 5",
+        "(E) 6"
+      ],
+      "answer": "(E) 6",
+      "explain": "앞을 보고 있는 아이는 화면 왼쪽 손이 오른손이고, 뒤를 보고 있는 아이는 화면 오른쪽 손이 오른손이에요. 아이 7명을 왼쪽부터 차례로 확인하면, 맨 왼쪽 여자아이만 오른손이 비어 있고 나머지 6명은 오른손으로 옆 친구의 손을 잡고 있어요.",
+      "hint": "뒤를 보고 있는 아이는 앞을 보고 있을 때와 왼쪽·오른쪽이 반대로 보여요. 맨 왼쪽 아이의 오른손이 어느 쪽인지 먼저 확인해 보세요.",
+      "priority": true,
+      "source": "2021 매쓰 캥거루 Kinder~Ecolier p.89 7번"
+    },
+    {
+      "id": "oly_2021k_08",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "캥거루 별자리의 모든 별들은 3보다 큰 수를 가지고 있고, 수의 합은 20입니다. 다음 중 어느 것이 캥거루 별자리일까요?",
+      "qEn": "In the Kangaroo constellation, all stars have a number greater than 3 and their sum is 20. Which is the Kangaroo constellation?",
+      "image": "assets/olympiad/oly_2021k_08.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(B)",
+      "explain": "모든 별의 수가 3보다 커야 하니 1, 2, 3은 하나도 있으면 안 돼요. 보기마다 별의 수를 더해 보면 (B)는 4 + 6 + 10 = 20이고, 모든 수가 3보다 커요.",
+      "hint": "별에 적힌 수 중 3보다 작거나 같은 수가 있으면 바로 지울 수 있어요. 남은 보기의 합을 더해 20인지 확인하세요.",
+      "priority": true,
+      "source": "2021 매쓰 캥거루 Kinder~Ecolier p.89 8번"
+    },
+    {
+      "id": "oly_2021k_09",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "에드먼드는 리본을 그림과 같이 잘랐습니다. 리본은 모두 몇 조각이 되었을까요?",
+      "qEn": "Edmund cut a ribbon as shown in the picture. How many pieces of the ribbon did he finish with?",
+      "image": "assets/olympiad/oly_2021k_09.jpg",
+      "choices": [
+        "(A) 9",
+        "(B) 10",
+        "(C) 11",
+        "(D) 12",
+        "(E) 13"
+      ],
+      "answer": "(D) 12",
+      "explain": "점선을 따라 리본이 몇 군데 잘리는지 세어 보면 돼요. 리본이 가로로 지나가는 부분을 한 줄씩 따라가며 점선과 만나는 곳마다 자르면... 세어 보면 모두 12조각이 돼요.",
+      "hint": "리본을 위에서 아래로 한 줄씩 따라가며 점선과 만날 때마다 끊기는 곳을 세어 보세요.",
+      "priority": true,
+      "source": "2021 매쓰 캥거루 Kinder~Ecolier p.90 9번"
+    },
+    {
+      "id": "oly_2021k_10",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "고양이 로즈는 벽을 따라 걷고 있습니다. B부터 화살표를 따라 걸어갑니다. 로즈는 총 20 m(미터)를 걸었습니다. 로즈가 멈춘 지점은 어디일까요?",
+      "qEn": "Rose the cat walks along the wall. She starts at point B and follows the direction of the arrows shown in the picture. The cat walks a total of 20 metres. Where does she end up?",
+      "image": "assets/olympiad/oly_2021k_10.jpg",
+      "choices": [
+        "(A) A",
+        "(B) B",
+        "(C) C",
+        "(D) D",
+        "(E) E"
+      ],
+      "answer": "(D) D",
+      "explain": "B에서 화살표를 따라가면 B→C 4 m, C→D 1 m, D→E 5 m, E→A 2 m, A→B 3 m로 한 바퀴가 15 m예요. 20 - 15 = 5 m가 남았어요. 다시 B에서 C까지 4 m를 가면 19 m, D까지 1 m를 더 가면 20 m라서 D에서 멈춰요.",
+      "hint": "한 바퀴가 몇 m인지 먼저 더해 보세요(4+1+5+2+3=15). 20 m까지 남은 거리를 화살표를 따라가 보세요.",
+      "priority": true,
+      "source": "2021 매쓰 캥거루 Kinder~Ecolier p.91 10번"
+    },
+    {
+      "id": "oly_2021k_11",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "줄리아는 그림과 같이 꽃이 심어져 있는 두 개의 화분을 가지고 있습니다. 꽃들을 그대로 두고, 더 많은 꽃을 사서 심은 후 각 화분에 같은 종류의 꽃이 같은 수만큼 있게 하려면 줄리아는 최소한 몇 송이의 꽃을 사야 하나요?",
+      "qEn": "Julia has two pots with flowers, as shown. She keeps the flowers exactly where they are. She buys more flowers and puts them in the pots. After that each pot has the same number of each type of flower. What is the smallest number of flowers she needs to buy?",
+      "image": "assets/olympiad/oly_2021k_11.jpg",
+      "choices": [
+        "(A) 2",
+        "(B) 4",
+        "(C) 6",
+        "(D) 8",
+        "(E) 10"
+      ],
+      "answer": "(C) 6",
+      "explain": "화분마다 꽃 종류별 개수를 세어요. 두 화분의 각 종류를 '더 많은 쪽 개수'로 맞추면 최소가 돼요. 꽃 종류마다 부족한 만큼을 모두 더해 보면 6송이예요.",
+      "hint": "왼쪽 화분과 오른쪽 화분의 꽃 종류별 개수를 각각 세어 표로 정리해 보세요. 적은 쪽에 모자란 만큼만 사면 돼요.",
+      "priority": true,
+      "source": "2021 매쓰 캥거루 Kinder~Ecolier p.92 11번"
+    },
+    {
+      "id": "oly_2021k_12",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "톰은 그림의 보드를 사용하여 암호 단어를 만들었습니다. 예를 들어 단어 PIZZA는 코드 A2 A4 C1 C1 B2 입니다. 톰이 코드 B3 B2 C4 D2로 어떤 단어를 만들었을까요?",
+      "qEn": "Tom encodes words using the board shown. For example, the word PIZZA has the code A2 A4 C1 C1 B2. What word did Tom encode as B3 B2 C4 D2?",
+      "image": "assets/olympiad/oly_2021k_12.jpg",
+      "choices": [
+        "(A) MAZE",
+        "(B) MASK",
+        "(C) MILK",
+        "(D) MATE",
+        "(E) MATH"
+      ],
+      "answer": "(E) MATH",
+      "explain": "보드에서 글자를 찾을 때는 열 알파벳(A~D)과 줄 번호(1~4)가 만나는 칸을 봐요. B3은 M, B2는 A, C4는 T, D2는 H예요. 그래서 만든 단어는 MATH예요.",
+      "hint": "위쪽 A B C D와 왼쪽 1 2 3 4를 차례로 따라가 칸 안의 글자를 찾아보세요. B3은 M이에요.",
+      "priority": true,
+      "source": "2021 매쓰 캥거루 Kinder~Ecolier p.92 12번"
+    },
+    {
+      "id": "oly_2021k_13",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "이 두 조각으로 만들 수 있는 모양은 어느 것일까요?",
+      "qEn": "Which figure can be made from these two pieces?",
+      "image": "assets/olympiad/oly_2021k_13.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(A)",
+      "explain": "두 조각의 칸 수를 세어 보면 한 조각은 6칸, 다른 조각은 5칸으로 모두 11칸이에요. 보기 중 칸 수가 11칸이면서 두 조각을 돌리고 이어 붙여 정확히 만들 수 있는 것은 (A)예요.",
+      "hint": "조각의 네모 칸 수를 세어 보세요(6칸 + 5칸 = 11칸). 칸 수가 안 맞는 보기는 먼저 지워요.",
+      "priority": true,
+      "source": "2021 매쓰 캥거루 Kinder~Ecolier p.93 13번"
+    },
+    {
+      "id": "oly_2021k_14",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "줄리와 엔젤라는 '캥볼'이라는 공놀이를 하고 있습니다. 골을 넣을 때마다 2점을 얻게 됩니다. 줄리는 5골을 넣었고, 엔젤라는 9골을 넣었습니다. 엔젤라는 줄리보다 몇 점을 더 얻었을까요?",
+      "qEn": "Julie and Angela played 'kangball', a ball game. Each goal in their game scores 2 points. Julie scored 5 goals and Angela scored 9 goals. How many more points than Julie did Angela score?",
+      "image": null,
+      "choices": [
+        "(A) 4",
+        "(B) 6",
+        "(C) 8",
+        "(D) 10",
+        "(E) 12"
+      ],
+      "answer": "(C) 8",
+      "explain": "골 수 차이는 9 - 5 = 4골이에요. 골 하나에 2점이니 4 × 2 = 8점을 더 얻었어요.",
+      "hint": "엔젤라가 줄리보다 골을 몇 개 더 넣었는지 먼저 구하고, 2점을 곱하세요.",
+      "priority": true,
+      "source": "2021 매쓰 캥거루 Kinder~Ecolier p.93 14번"
+    },
+    {
+      "id": "oly_2021k_15",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "그림은 다섯 명의 친구들의 집과 학교를 나타냅니다. 학교는 그림에서 가장 큰 빌딩입니다. 도리스와 알리가 학교에 가기 위해서는 레오의 집을 지나가야 하고, 이바는 콜의 집을 지나가야 합니다. 다음 중 어느 것이 이바의 집일까요?",
+      "qEn": "The picture shows the five houses of five friends and their school. The school is the largest building in the picture. To go to school, Doris and Ali walk past Leo's house. Eva walks past Chole's house. Which is Eva's house?",
+      "image": "assets/olympiad/oly_2021k_15.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(B)",
+      "explain": "길을 따라 학교에 가는 길을 보면, 학교로 가는 길은 한 줄로 이어져 있어요. 그 길에서 학교 바로 옆에 있으면서 길이 지나가는 집이 '콜의 집'이에요. 학교에 가는 길이 그 집을 지나야 하는 집이 이바의 집이에요. 그림의 길에서 학교 바로 앞에 있는 집을 찾으면 (B)예요.",
+      "hint": "학교에 이르는 노란 길을 따라가며 '길이 지나가는 집'을 찾아보세요. 두 친구가 지나는 레오의 집은 다른 길에 있어요.",
+      "priority": true,
+      "source": "2021 매쓰 캥거루 Kinder~Ecolier p.94 15번"
+    },
+    {
+      "id": "oly_2021k_16",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "캥거루는 점심식사로 두 개의 나뭇가지를 먹었습니다. 각 나뭇가지는 10개의 잎을 가지고 있습니다. 캥거루는 한 개의 나뭇가지에서 몇 개의 잎을 먹었습니다. 그리고 두 번째 나뭇가지에서는 첫 번째 나뭇가지에 남아있는 잎의 개수만큼 먹었습니다. 이제 두 개의 나뭇가지에는 모두 몇 개의 잎이 남아있을까요?",
+      "qEn": "The kangaroo had two branches for lunch. Each branch had 10 leaves. The kangaroo ate some leaves from one branch. Then, from the second branch, it ate as many leaves as were left on the first branch. How many leaves in total were left on the two branches?",
+      "image": null,
+      "choices": [
+        "(A) 5",
+        "(B) 6",
+        "(C) 8",
+        "(D) 10",
+        "(E) 15"
+      ],
+      "answer": "(D) 10",
+      "explain": "첫 번째 나뭇가지에 남은 잎이 4개라면, 두 번째 나뭇가지에서는 4개를 먹어요. 두 번째 나뭇가지에는 10 - 4 = 6개가 남아요. 두 나뭇가지에 남은 잎은 4 + 6 = 10개예요. 첫 번째에 몇 개를 먹든, 남은 잎(□)과 두 번째에 남은 잎(10 - □)의 합은 항상 10개예요.",
+      "hint": "첫 번째 나뭇가지에 남은 잎을 □라고 해 보세요. 두 번째 나뭇가지에는 10 - □개가 남아요. 둘을 더하면?",
+      "priority": true,
+      "source": "2021 매쓰 캥거루 Kinder~Ecolier p.94 16번"
+    },
+    {
+      "id": "oly_2021k_17",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "마리아는 보기 중 네 개의 모양을 사용하여 아래의 정사각형 모양을 만들었습니다. 다음 중 어떤 모양은 사용되지 않았을까요?",
+      "qEn": "Maria built the square by using four of the following five shapes. Which shape was not used?",
+      "image": "assets/olympiad/oly_2021k_17.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(D)",
+      "explain": "큰 정사각형은 4×4로 16칸이에요. 보기 조각들의 칸 수를 세어 보면 (A) 4칸, (B) 4칸, (C) 3칸, (D) 4칸, (E) 5칸이에요. 이 중 하나를 빼고 넷을 써서 16칸이 되려면 4+4+3+5=16이 되어, 4칸인 (A),(B),(D) 중 하나가 빠져야 해요. 실제로 큰 정사각형의 무늬를 맞춰 보면 별이 4개 들어간 (A) 모양이 들어갈 자리가 없어 (D)가 사용되지 않았어요.",
+      "hint": "조각들의 칸 수를 세어 보세요. 큰 정사각형은 16칸이에요. 무늬(별·마름모·동그라미·화살표)의 개수와 자리도 함께 확인하세요.",
+      "priority": true,
+      "source": "2021 매쓰 캥거루 Kinder~Ecolier p.95 17번"
+    },
+    {
+      "id": "oly_2021k_18",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "마녀는 3개의 사과를 가질 때마다 1개의 바나나로 바꿉니다. 또한 3개의 바나나를 가질 때마다 1개의 사과로 바꿉니다. 마녀가 맨 처음 4개의 사과와 5개의 바나나를 가지고 있었다면, 마지막에는 무엇이 남게 될까요?",
+      "qEn": "Every time the witch has 3 apples she turns them in to 1 banana. Every time she has 3 bananas she turns them in to 1 apple. What will she finish with if she starts with 4 apples and 5 bananas?",
+      "image": "assets/olympiad/oly_2021k_18.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(A)",
+      "explain": "사과 4개 중 3개를 바나나 1개로 바꾸면 사과 1개, 바나나 6개가 돼요. 바나나 6개를 3개씩 두 번 바꾸면 사과 2개가 더해져 사과 3개, 바나나 0개가 돼요. 사과 3개를 다시 바나나 1개로 바꾸면 바나나 1개만 남아요. 그래서 마지막에는 바나나 1개예요.",
+      "hint": "3개가 모이면 하나로 바꾸는 것을 차례대로 해 보세요: 사과 4, 바나나 5 → 사과 1, 바나나 6 → …",
+      "priority": true,
+      "source": "2021 매쓰 캥거루 Kinder~Ecolier p.96 18번"
+    },
+    {
+      "id": "oly_2022k_01",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "다음 중 어느 박스에 가장 많은 삼각형이 있을까요?",
+      "qEn": "Which box has the most triangles?",
+      "image": "assets/olympiad/oly_2022k_01.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(B)",
+      "explain": "박스마다 삼각형의 개수를 세어 보면 (A) 1개, (B) 4개, (C) 2개, (D) 3개, (E) 1개예요. 삼각형이 가장 많은 박스는 (B)예요.",
+      "hint": "동그라미와 네모는 세지 말고, 뾰족한 삼각형만 하나씩 세어 보세요.",
+      "priority": true,
+      "source": "2022 매쓰 캥거루 Kinder~Ecolier p.98 1번"
+    },
+    {
+      "id": "oly_2022k_02",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "아렉은 그림의 중간을 자른 후 두 조각을 합쳤습니다. 다음 중 아렉의 그림 두 조각을 합친 것은 어느 것일까요?",
+      "qEn": "Arek cuts this picture in half and puts the two pieces together. Which option shows the two pieces of Arek's picture?",
+      "image": "assets/olympiad/oly_2022k_02.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(E)",
+      "explain": "그림을 세로로 반 자르면 왼쪽 조각과 오른쪽 조각이 나와요. 두 조각을 순서를 바꾸어 붙이면, 오른쪽 조각(오렌지색 갓의 오른쪽 부분)이 왼쪽에, 왼쪽 조각(회색 기둥 부분)이 오른쪽에 오게 돼요. 그 모양은 (E)예요.",
+      "hint": "그림을 세로로 반으로 잘라 두 조각을 떠올려 보세요. 두 조각을 좌우 순서를 바꿔 붙인 것이 답이에요.",
+      "priority": true,
+      "source": "2022 매쓰 캥거루 Kinder~Ecolier p.99 2번"
+    },
+    {
+      "id": "oly_2022k_03",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "그림에는 5개의 똑같은 벽돌이 놓여있습니다. 정확히 3개의 다른 벽돌과 맞닿아 있는 벽돌은 모두 몇 개인가요?",
+      "qEn": "The picture shows 5 identical bricks. How many are touching exactly 3 other bricks?",
+      "image": "assets/olympiad/oly_2022k_03.jpg",
+      "choices": [
+        "(A) 1",
+        "(B) 2",
+        "(C) 3",
+        "(D) 4",
+        "(E) 5"
+      ],
+      "answer": "(B) 2",
+      "explain": "벽돌 5개가 어떻게 맞닿아 있는지 하나씩 확인해요. 가운데 아래에 낀 벽돌은 위·옆 등 3개의 벽돌과 맞닿아 있고, 옆에 붙은 벽돌 하나도 3개와 맞닿아 있어요. 나머지는 2개 또는 4개와 맞닿아요. 그래서 정확히 3개와 맞닿은 벽돌은 2개예요.",
+      "hint": "벽돌마다 '맞닿은 벽돌'을 선으로 세어 보세요. 정확히 3개인 벽돌만 찾아요.",
+      "priority": true,
+      "source": "2022 매쓰 캥거루 Kinder~Ecolier p.99 3번"
+    },
+    {
+      "id": "oly_2022k_04",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "샌드위치 1개와 주스 1개의 값은 12유로입니다. 샌드위치 1개와 주스 2개의 값은 14유로입니다. 그렇다면 주스 한 개의 값은 얼마인가요?",
+      "qEn": "One sandwich and one juice together cost 12 euro. One sandwich and two juices together cost 14 euro. How much does the juice cost?",
+      "image": "assets/olympiad/oly_2022k_04.jpg",
+      "choices": [
+        "(A) 1",
+        "(B) 2",
+        "(C) 3",
+        "(D) 4",
+        "(E) 5"
+      ],
+      "answer": "(B) 2",
+      "explain": "샌드위치 1개 + 주스 1개 = 12유로, 샌드위치 1개 + 주스 2개 = 14유로예요. 두 경우를 비교하면 주스 1개가 더해진 것뿐이니 주스 1개 값은 14 - 12 = 2유로예요.",
+      "hint": "두 그림에서 다른 점은 주스가 1개 더 있다는 것뿐이에요. 값의 차이를 계산해 보세요.",
+      "priority": true,
+      "source": "2022 매쓰 캥거루 Kinder~Ecolier p.100 4번"
+    },
+    {
+      "id": "oly_2022k_05",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "각각의 가로줄과 세로줄에는 2개의 동전이 놓여 있습니다. 그렇다면 마지막 동전은 어디에 놓아야 할까요?",
+      "qEn": "There has to be 2 coins in each row and each column. Where do you need to put a coin?",
+      "image": "assets/olympiad/oly_2022k_05.jpg",
+      "choices": [
+        "(A) A",
+        "(B) B",
+        "(C) C",
+        "(D) D",
+        "(E) E"
+      ],
+      "answer": "(D) D",
+      "explain": "가로줄과 세로줄마다 동전이 2개씩 있어야 해요. 셋째 줄(세 번째 가로줄)에는 동전이 왼쪽 1개뿐이라 1개가 더 필요해요. 셋째 세로줄에도 동전이 아래 1개뿐이라 1개가 더 필요해요. 두 곳이 만나는 자리는 D예요.",
+      "hint": "동전이 1개뿐인 가로줄과 세로줄을 각각 찾아보세요. 그 두 줄이 만나는 칸이 정답!",
+      "priority": true,
+      "source": "2022 매쓰 캥거루 Kinder~Ecolier p.100 5번"
+    },
+    {
+      "id": "oly_2022k_06",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "원숭이는 잭 선장의 지도의 한 부분을 찢었습니다. 다음 중 찢어진 부분은 어느 것인가요?",
+      "qEn": "A monkey has torn a piece from Captain Jack's map. Help Captain Jack find the correct piece.",
+      "image": "assets/olympiad/oly_2022k_06.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(B)",
+      "explain": "지도에서 찢어진 부분은 오른쪽 아래 쪽이에요. 찢어진 부분의 모양(윗변은 비스듬히, 아랫변은 둥글게 찢김)과 그 안에 그려진 그림(산과 길, 동그란 나침반 무늬)이 지도와 이어지는 것을 찾으면 (B)예요.",
+      "hint": "찢어진 부분의 가장자리 모양이 지도의 빈 자리와 똑같이 맞는지, 그리고 그림 선이 지도와 이어지는지 확인해 보세요.",
+      "priority": true,
+      "source": "2022 매쓰 캥거루 Kinder~Ecolier p.101 6번"
+    },
+    {
+      "id": "oly_2022k_07",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "피터는 4개의 퍼즐 조각을 맞추어 한 개의 정사각형을 만들었습니다. 다음 중 어떤 그림이 그가 만든 것인가요?",
+      "qEn": "Peter puts the 4 puzzle pieces together to make a square. Which picture can he make?",
+      "image": "assets/olympiad/oly_2022k_07.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(B)",
+      "explain": "4개의 조각에는 노란색 부분이 4개 있어요(반달, 물방울 모양 등). 조각을 돌려서 빈틈없이 정사각형으로 맞추면, 노란 부분들이 모여 반달 모양 하나가 만들어져요. 그 그림은 (B)예요.",
+      "hint": "조각마다 노란 부분의 모양을 잘 보세요. 4조각을 돌려서 정사각형 안에 빈틈없이 채워지는 그림을 찾아요.",
+      "priority": true,
+      "source": "2022 매쓰 캥거루 Kinder~Ecolier p.102 7번"
+    },
+    {
+      "id": "oly_2022k_08",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "그림과 같이 정사각형이 그려진 종이 위에 잉크가 쏟아졌습니다. 잉크가 묻은 정사각형은 모두 몇 개일까요?",
+      "qEn": "Some ink spilled on a piece of squared paper, as shown in the picture. How many of the squares have ink on them?",
+      "image": "assets/olympiad/oly_2022k_08.jpg",
+      "choices": [
+        "(A) 16",
+        "(B) 17",
+        "(C) 18",
+        "(D) 19",
+        "(E) 20"
+      ],
+      "answer": "(E) 20",
+      "explain": "정사각형은 모두 6×6으로 36칸이에요. 잉크가 묻지 않은 깨끗한 칸을 네 모서리에서 세어 보면 모두 16칸이에요. 그래서 잉크가 묻은 칸은 36 - 16 = 20칸이에요.",
+      "hint": "잉크가 묻은 칸을 하나씩 세기보다, 잉크가 전혀 없는 깨끗한 칸을 세어 전체에서 빼 보세요.",
+      "priority": true,
+      "source": "2022 매쓰 캥거루 Kinder~Ecolier p.103 8번"
+    },
+    {
+      "id": "oly_2022k_09",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "캥가는 숫자를 적고 각 숫자를 모양으로 덮었습니다. 다른 숫자는 다른 모양으로 덮여있었고, 같은 숫자는 같은 모양으로 덮여있습니다. 이 모양들 아래에 어떤 숫자가 적혀있을까요?",
+      "qEn": "Kanga wrote down a number and then covered each digit with a shape. Different digits were covered by different shapes, and the same digits were covered by the same shape. Which number could be written under these shapes?",
+      "image": "assets/olympiad/oly_2022k_09.jpg",
+      "choices": [
+        "(A) 34426",
+        "(B) 34526",
+        "(C) 34423",
+        "(D) 34424",
+        "(E) 32446"
+      ],
+      "answer": "(A) 34426",
+      "explain": "모양이 5개이고 그중 동그라미가 2개(같은 모양)예요. 그러니 숫자도 서로 다른 숫자 4개로 이루어지고, 가운데 두 자리(2번째와 3번째)는 같은 숫자여야 해요. (A) 34426은 4가 두 번 이어지고 나머지 3, 2, 6도 서로 달라요.",
+      "hint": "같은 모양은 같은 숫자, 다른 모양은 다른 숫자예요. 두 번째와 세 번째 자리가 같은 숫자인 보기를 찾아보세요.",
+      "priority": true,
+      "source": "2022 매쓰 캥거루 Kinder~Ecolier p.103 9번"
+    },
+    {
+      "id": "oly_2022k_10",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "한 바구니에 한 마리의 동물이 잠을 잡니다. 코알라와 여우는 같은 패턴과 모양의 바구니에서 잠을 잡니다. 캥거루와 타조의 바구니는 같은 패턴입니다. 그렇다면 어떤 바구니에서 강아지가 자고 있을까요?",
+      "qEn": "One animal sleeps in each of the baskets. The koala and the fox are sleeping in baskets with the same pattern and shape. The kangaroo and the ostrich have the same pattern on their baskets. Which basket is the puppy sleeping in?",
+      "image": "assets/olympiad/oly_2022k_10.jpg",
+      "choices": [
+        "(A) 바구니 1",
+        "(B) 바구니 2",
+        "(C) 바구니 3",
+        "(D) 바구니 4",
+        "(E) 바구니 5"
+      ],
+      "answer": "(E) 바구니 5",
+      "explain": "바구니 1과 3은 둘 다 '짠 무늬'이고, 바구니 2와 4는 둘 다 '점 무늬'에 위가 뚫린 모양이에요. 캥거루와 타조는 무늬가 같으니 1과 3이고, 코알라와 여우는 모양과 무늬가 모두 같으니 2와 4예요. 남는 바구니 5에 강아지가 자요.",
+      "hint": "바구니의 무늬(짠 무늬/점 무늬)와 모양(위가 뚫림/네모)을 두 가지씩 짝지어 보세요.",
+      "priority": true,
+      "source": "2022 매쓰 캥거루 Kinder~Ecolier p.104 10번"
+    },
+    {
+      "id": "oly_2022k_11",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "캥가는 호수의 일부가 있는 사각형을 지나지 않고 코알라에게 가려고 합니다. 캥가는 어떤 길로 가야 할까요?",
+      "qEn": "Kangaroo wants to reach the koala without going through any square with part of a lake. Which route should she take?",
+      "image": "assets/olympiad/oly_2022k_11.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(A)",
+      "explain": "지도에서 파란 호수가 있는 칸은 지나갈 수 없어요. 캥거루(왼쪽 아래)에서 코알라(오른쪽 위 X)까지 호수 칸을 피해 가는 길을 찾으면, 먼저 오른쪽으로 가서 호수 사이의 빈 칸을 지나 위로 올라가는 길(A)뿐이에요.",
+      "hint": "호수가 있는 칸을 색칠해 막아 두고, 캥거루에서 X까지 빈 칸만 따라가 보세요.",
+      "priority": true,
+      "source": "2022 매쓰 캥거루 Kinder~Ecolier p.105 11번"
+    },
+    {
+      "id": "oly_2022k_12",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "아래 그림 중 하나는 다른 그림에는 없는 조각을 사용하였습니다. 어느 그림인가요?",
+      "qEn": "In one of the pictures below, a shape is used that cannot be seen in the others. Which picture is it?",
+      "image": "assets/olympiad/oly_2022k_12.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(D)",
+      "explain": "보기 그림들을 만드는 데 쓰인 조각의 종류를 비교해 보면, (A),(B),(C),(E)는 모두 같은 종류의 조각(평행사변형과 삼각형 등)으로 만들어져 있어요. (D)에만 그 조각들로는 만들 수 없는 다른 모양의 조각이 들어 있어요.",
+      "hint": "그림마다 사용된 조각의 모양을 하나씩 비교해 보세요. 네 그림에 공통으로 나오지 않는 조각이 있는 그림이 정답이에요.",
+      "priority": true,
+      "source": "2022 매쓰 캥거루 Kinder~Ecolier p.105 12번"
+    },
+    {
+      "id": "oly_2022k_13",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "그림과 같이 쌓아놓은 원판을 위에서 내려다 본 그림은 어느 것인가요?",
+      "qEn": "Which option shows the top view of this stack of discs?",
+      "image": "assets/olympiad/oly_2022k_13.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(A)",
+      "explain": "위에서 내려다보면 가장 위에 있는 원판(노란색 작은 원판)이 가운데 보이고, 그 아래에 있으면서 더 큰 원판들만 둘레가 빼꼼히 보여요. 맨 위부터 노랑 → 초록 → 파랑 → 빨강 순서로 크기가 커지고, 그 아래의 주황색은 파랑보다 작아서 가려져요. 그래서 가운데 노랑부터 (A)예요.",
+      "hint": "위에서 보면 맨 위 원판과, 그보다 더 큰 원판들만 보여요. 원판을 위에서부터 차례로 크기를 비교해 보세요.",
+      "priority": true,
+      "source": "2022 매쓰 캥거루 Kinder~Ecolier p.106 13번"
+    },
+    {
+      "id": "oly_2022k_14",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "그림의 도장을 찍었을 때 나타나는 모양은 어느 것인가요?",
+      "qEn": "Which of the following pictures will we get when we use the stamp?",
+      "image": "assets/olympiad/oly_2022k_14.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(D)",
+      "explain": "도장을 종이에 찍으면 도장 그림이 좌우로 뒤집혀(거울처럼) 나타나요. 도장에는 사과, 오이/멜론 조각, 배가 왼쪽부터 놓여 있으니, 찍힌 그림은 배가 왼쪽, 멜론 조각이 가운데, 사과가 오른쪽에 와야 해요. 그 모양은 (D)예요.",
+      "hint": "도장을 찍은 그림은 거울에 비친 것처럼 좌우가 뒤집혀요. 도장의 왼쪽·오른쪽 순서를 반대로 바꿔 보세요.",
+      "priority": true,
+      "source": "2022 매쓰 캥거루 Kinder~Ecolier p.106 14번"
+    },
+    {
+      "id": "oly_2022k_15",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "카트린은 그림과 같이 타일을 사용하여 정사각형 주위에 길을 만들었습니다. 한 변이 5인 정사각형 주위에 길을 만들기 위하여 몇 개의 타일이 필요할까요?",
+      "qEn": "Katrin builds a path around each square using tiles like the one shown. How many tiles does she use around a square with side 5?",
+      "image": "assets/olympiad/oly_2022k_15.jpg",
+      "choices": [
+        "(A) 10",
+        "(B) 11",
+        "(C) 12",
+        "(D) 14",
+        "(E) 16"
+      ],
+      "answer": "(C) 12",
+      "explain": "타일 하나는 짧은 변 1, 긴 변 2짜리 직사각형이에요. 한 변이 5인 정사각형 주위에 두른 길의 넓이는 (5+2)×(5+2) - 5×5 = 49 - 25 = 24칸이에요. 타일 하나가 2칸을 덮으니 24 ÷ 2 = 12개가 필요해요.",
+      "hint": "정사각형 둘레에 타일 한 줄을 두르면 전체가 (5+2)×(5+2) 크기가 돼요. 안쪽 정사각형 칸 수를 빼고, 타일 1개가 몇 칸인지 나누어 보세요.",
+      "priority": true,
+      "source": "2022 매쓰 캥거루 Kinder~Ecolier p.107 15번"
+    },
+    {
+      "id": "oly_2022k_16",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "앤은 그림과 같은 4개의 스티커를 가지고 있습니다. 그녀는 정사각형 스티커를 붙인 후에 별 스티커를 붙였으며, 삼각형 스티커를 붙이기 전에 별 스티커를 붙였습니다. 다음 중 스티커를 붙인 모양으로 올바른 것은 어느 것인가요?",
+      "qEn": "Ann has 4 stickers as shown. She sticks down the star after she sticks down the square. And she sticks down the star before the triangle. Which picture could she end up with?",
+      "image": "assets/olympiad/oly_2022k_16.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(E)",
+      "explain": "붙인 순서는 '네모 → 별 → 세모'예요. 나중에 붙인 스티커가 위에 보이므로, 별은 네모 위에, 세모는 별 위에 있어야 해요. (E)는 맨 밑에 네모, 그 위에 빨간 동그라미, 그 위에 별, 맨 위에 세모가 있어서 조건에 맞아요.",
+      "hint": "나중에 붙인 스티커가 위에 보여요. 별이 네모보다 위에, 세모가 별보다 위에 있는 그림을 찾으세요.",
+      "priority": true,
+      "source": "2022 매쓰 캥거루 Kinder~Ecolier p.107 16번"
+    },
+    {
+      "id": "oly_2022k_17",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "각 집에 적힌 수 5개의 합은 20입니다. 몇 개의 수에는 색칠이 되어있습니다. 노란색이 칠해진 곳에 들어갈 수는 무엇인가요?",
+      "qEn": "The sum of the five numbers in each house is 20. Some numbers have been painted over. What number has been coloured yellow?",
+      "image": "assets/olympiad/oly_2022k_17.jpg",
+      "choices": [
+        "(A) 3",
+        "(B) 4",
+        "(C) 7",
+        "(D) 9",
+        "(E) 14"
+      ],
+      "answer": "(D) 9",
+      "explain": "왼쪽 집(6, 2, 5, 파랑, 빨강)의 합이 20이므로 빨강 + 파랑 = 20 - 6 - 2 - 5 = 7이에요. 오른쪽 집(빨강, 3, 노랑, 1, 파랑)의 합도 20이에요. 그래서 노랑 = 20 - 3 - 1 - (빨강 + 파랑) = 20 - 4 - 7 = 9예요.",
+      "hint": "빨강과 파랑은 두 집 모두에 들어 있어요. 왼쪽 집에서 빨강+파랑의 합을 먼저 구해 보세요(7).",
+      "priority": true,
+      "source": "2022 매쓰 캥거루 Kinder~Ecolier p.108 17번"
+    },
+    {
+      "id": "oly_2022k_18",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "몇 개의 잔디밭이 그림과 같이 있습니다. 넓이가 가장 작은 잔디밭은 어느 것인가요?",
+      "qEn": "Some lawns are shown below. Which lawn is the smallest?",
+      "image": "assets/olympiad/oly_2022k_18.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(A)",
+      "explain": "잔디밭마다 점(못)을 이어 만든 칸의 수를 세어 보면 돼요. 점과 점 사이를 한 칸으로 보고 삼각형 칸을 세어 보면 (A)가 가장 적어요.",
+      "hint": "점과 점을 이어서 작은 삼각형 칸이 몇 개인지 세어 보세요. 가장 적은 것이 가장 좁은 잔디밭이에요.",
+      "priority": true,
+      "source": "2022 매쓰 캥거루 Kinder~Ecolier p.108 18번"
+    },
+    {
+      "id": "oly_2023k_01",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "그림에는 몇 개의 원이 있나요?",
+      "qEn": "How many circles are there in the figure?",
+      "image": "assets/olympiad/oly_2023k_01.jpg",
+      "choices": [
+        "(A) 5",
+        "(B) 6",
+        "(C) 7",
+        "(D) 8",
+        "(E) 9"
+      ],
+      "answer": "(D) 8",
+      "explain": "그림에서 동그란 원을 모두 찾아보면, 큰 얼굴 1개, 두 귀의 바깥 원 2개, 귀 안의 초록 원 2개, 두 눈 2개, 입 1개예요. 1 + 2 + 2 + 2 + 1 = 8개예요.",
+      "hint": "얼굴 전체도 원이고, 귀 안의 작은 원과 눈도 원이에요. 하나씩 세어 보세요.",
+      "priority": true,
+      "source": "2023 매쓰 캥거루 Kinder~Ecolier p.110 1번"
+    },
+    {
+      "id": "oly_2023k_02",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "사진은 정면에서 본 5개의 정육면체를 보여줍니다. 위에서 본 모습은 어느 것인가요?",
+      "qEn": "The picture shows 5 cubes viewed from the front. What is the view from above?",
+      "image": "assets/olympiad/oly_2023k_02.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(B)",
+      "explain": "아래에 노란 큐브 3개가 나란히 있고, 왼쪽 위에 빨간 큐브, 오른쪽 위에 파란 큐브가 놓여 있어요. 위에서 보면 큐브가 놓인 3개의 기둥이 보여요: 왼쪽은 빨강, 가운데는 노랑, 오른쪽은 파랑이에요. 그래서 (B)예요.",
+      "hint": "위에서 보면 맨 위에 있는 큐브의 색만 보여요. 세로로 쌓인 기둥을 왼쪽부터 차례로 생각해 보세요.",
+      "priority": true,
+      "source": "2023 매쓰 캥거루 Kinder~Ecolier p.110 2번"
+    },
+    {
+      "id": "oly_2023k_03",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "각 그릇에는 그림과 같이 숫자가 적힌 4개의 공이 들어 있습니다. 모든 수의 합이 가장 큰 그릇은 어느 것인가요?",
+      "qEn": "Each bowl contains four numbered balls, as shown. In which bowl is the sum of all the numbers largest?",
+      "image": "assets/olympiad/oly_2023k_03.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(A)",
+      "explain": "그릇마다 공의 수를 모두 더해 보면 (A) 8+7+4+9=28, (B) 4+6+7+9=26, (C) 7+9+4+7=27, (D) 9+7+4+4=24, (E) 7+4+9+5=25예요. 합이 가장 큰 그릇은 (A)예요.",
+      "hint": "그릇마다 네 개의 수를 차례로 더해 보세요. 9가 들어 있는 그릇이 여럿이니 나머지 수까지 꼭 더해야 해요.",
+      "priority": true,
+      "source": "2023 매쓰 캥거루 Kinder~Ecolier p.111 3번"
+    },
+    {
+      "id": "oly_2023k_04",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "비버씨는 조각을 다시 배열하여 캥거루 모양을 만듭니다. 어떤 조각이 없어졌나요?",
+      "qEn": "Mr Beaver rearranges the pieces to make a kangaroo figure. Which piece is missing?",
+      "image": "assets/olympiad/oly_2023k_04.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(A)",
+      "explain": "정사각형은 대각선과 선들로 여러 조각으로 나뉘어 있어요. 이 조각들을 잘 이어 붙여 캥거루 모양을 만들면, 정사각형 안에서 평행사변형 모양 조각 하나가 남아 쓰이지 않아요. 그 조각은 (A)예요.",
+      "hint": "정사각형을 나누는 선들을 따라가 조각의 모양을 떠올려 보세요. 캥거루의 머리·몸통·꼬리·다리에 쓰이지 않은 모양이 있어요.",
+      "priority": true,
+      "source": "2023 매쓰 캥거루 Kinder~Ecolier p.111 4번"
+    },
+    {
+      "id": "oly_2023k_05",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "내 보트에는 1개보다 많은 원이 있습니다. 또한 정사각형보다 삼각형이 2개 더 많습니다. 내 보트는 어떤 것일까요?",
+      "qEn": "My boat has more than 1 circle. It also has 2 more triangles than squares. Which boat is mine?",
+      "image": "assets/olympiad/oly_2023k_05.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(E)",
+      "explain": "보트마다 원, 정사각형, 삼각형의 개수를 세어요. (E)는 돛에 노란 정사각형 2개와 초록 삼각형 4개가 있고, 배에 원(구멍) 3개가 있어요. 원이 1개보다 많고, 삼각형(4)이 정사각형(2)보다 2개 더 많아요. 다른 보트는 조건에 맞지 않아요.",
+      "hint": "보트마다 ① 원이 2개 이상인지, ② 삼각형이 정사각형보다 정확히 2개 더 많은지 세어 보세요.",
+      "priority": true,
+      "source": "2023 매쓰 캥거루 Kinder~Ecolier p.112 5번"
+    },
+    {
+      "id": "oly_2023k_06",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "이것은 할아버지의 생일 케이크입니다. 큰 양초는 10년, 작은 양초는 1년을 의미합니다. 할아버지의 나이는 얼마일까요?",
+      "qEn": "This is my grandfather's birthday cake. A large candle stands for 10 years and a small one for 1 year. How old is my grandfather?",
+      "image": "assets/olympiad/oly_2023k_06.jpg",
+      "choices": [
+        "(A) 65",
+        "(B) 66",
+        "(C) 76",
+        "(D) 77",
+        "(E) 78"
+      ],
+      "answer": "(C) 76",
+      "explain": "큰 양초를 세어 보면 7개, 작은 양초는 6개예요. 큰 양초는 10년씩이니 7 × 10 = 70년, 작은 양초는 6 × 1 = 6년이에요. 모두 70 + 6 = 76살이에요.",
+      "hint": "큰 양초의 개수와 작은 양초의 개수를 따로 세어 보세요. 큰 양초 1개는 10살이에요.",
+      "priority": true,
+      "source": "2023 매쓰 캥거루 Kinder~Ecolier p.112 6번"
+    },
+    {
+      "id": "oly_2023k_07",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "파블로는 이 경주장에 장난감 자동차 10대를 놓습니다. 터널 안에는 몇 대의 자동차가 있을까요?",
+      "qEn": "Pablo puts 10 toy cars on this racetrack. How many cars are in the tunnel?",
+      "image": "assets/olympiad/oly_2023k_07.jpg",
+      "choices": [
+        "(A) 5",
+        "(B) 6",
+        "(C) 7",
+        "(D) 8",
+        "(E) 9"
+      ],
+      "answer": "(B) 6",
+      "explain": "자동차는 모두 10대예요. 그림에서 터널 밖으로 보이는 자동차를 세어 보면 4대예요. 터널 안에 있는 자동차는 10 - 4 = 6대예요.",
+      "hint": "전체 10대 중에서 터널 밖에 보이는 자동차가 몇 대인지 세어 보세요.",
+      "priority": true,
+      "source": "2023 매쓰 캥거루 Kinder~Ecolier p.113 7번"
+    },
+    {
+      "id": "oly_2023k_08",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "스티븐은 X에서 Y까지 운전합니다. 각 교차로에서 그는 직진하기 전에 멈춥니다. 그는 교차로에서 총 몇 번이나 멈출까요?",
+      "qEn": "Steven drives from X to Y. At each crossing, he stops before going straight ahead. In total, how many times does he stop at a crossing?",
+      "image": "assets/olympiad/oly_2023k_08.jpg",
+      "choices": [
+        "(A) 11",
+        "(B) 12",
+        "(C) 13",
+        "(D) 14",
+        "(E) 15"
+      ],
+      "answer": "(D) 14",
+      "explain": "X에서 출발해 화살표를 따라 Y까지 가는 길을 한 바퀴 따라가며, 빨간 점(교차로)을 지날 때마다 하나씩 세어 보면 모두 14번이에요.",
+      "hint": "길을 따라가다가 빨간 점이 나올 때마다 손가락으로 하나씩 세어 보세요. 같은 점을 두 번 지나지 않게 조심하세요.",
+      "priority": true,
+      "source": "2023 매쓰 캥거루 Kinder~Ecolier p.113 8번"
+    },
+    {
+      "id": "oly_2023k_09",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "공원에는 5그루의 나무가 있습니다. 다른 나무들이 또 다른 나무 뒤에 가려져 있기 때문에 비버는 오직 2그루의 나무만 볼 수 있습니다. 표시된 지점 중 어느 곳에 비버가 서 있을까요?",
+      "qEn": "There are 5 trees in a park. A beaver can see only two of the trees because all the others are hidden behind other trees. At which of the marked points is the beaver standing?",
+      "image": "assets/olympiad/oly_2023k_09.jpg",
+      "choices": [
+        "(A) at A",
+        "(B) at B",
+        "(C) at C",
+        "(D) at D",
+        "(E) at E"
+      ],
+      "answer": "(D) at D",
+      "explain": "지점마다 나무들을 바라봤을 때 몇 그루가 보이는지 생각해요. D에 서면 5그루 중 2그루만 보이고, 나머지 3그루는 앞의 나무들 바로 뒤에 일직선으로 놓여 가려져요. 그래서 2그루만 볼 수 있는 곳은 D예요.",
+      "hint": "점과 나무들을 자로 이어 직선을 그어 보세요. 그 직선 위에 나무가 겹쳐 놓여 있는지 확인해요.",
+      "priority": true,
+      "source": "2023 매쓰 캥거루 Kinder~Ecolier p.114 9번"
+    },
+    {
+      "id": "oly_2023k_10",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "그림에는 24개의 정사각형이 있습니다. 수치트는 일부 정사각형을 색칠했습니다. 정사각형의 절반을 색칠하려면 몇 개를 더 색칠해야 할까요?",
+      "qEn": "There are 24 squares in the picture. Suchit has coloured some of the squares. How many more squares need to be coloured so that half of the squares are coloured?",
+      "image": "assets/olympiad/oly_2023k_10.jpg",
+      "choices": [
+        "(A) 1",
+        "(B) 2",
+        "(C) 3",
+        "(D) 4",
+        "(E) 5"
+      ],
+      "answer": "(C) 3",
+      "explain": "전체 24칸의 절반은 12칸이에요. 그림에서 이미 색칠된 칸을 세어 보면 9칸이에요. 12 - 9 = 3칸을 더 색칠하면 절반이 돼요.",
+      "hint": "24의 절반이 몇 칸인지 먼저 구하고(12칸), 이미 색칠된 칸을 세어 보세요.",
+      "priority": true,
+      "source": "2023 매쓰 캥거루 Kinder~Ecolier p.115 10번"
+    },
+    {
+      "id": "oly_2023k_11",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "물음표가 있는 두 개의 동전에 있는 숫자는 같습니다. 모두 더하여 18일 때, 물음표의 숫자는 무엇일까요?",
+      "qEn": "The two tokens with the question mark have the same number. What is each missing number so that the sum is 18?",
+      "image": "assets/olympiad/oly_2023k_11.jpg",
+      "choices": [
+        "(A) 1",
+        "(B) 2",
+        "(C) 3",
+        "(D) 4",
+        "(E) 5"
+      ],
+      "answer": "(C) 3",
+      "explain": "10 + ? + ? + 2 = 18이에요. 10 + 2 = 12이고, 18 - 12 = 6이므로 ? + ? = 6이에요. 같은 수 두 개를 더해 6이 되려면 ? = 3이에요.",
+      "hint": "알고 있는 수(10과 2)를 먼저 더해서 12를 만들어요. 18이 되려면 물음표 두 개를 합쳐 얼마여야 할까요?",
+      "priority": true,
+      "source": "2023 매쓰 캥거루 Kinder~Ecolier p.115 11번"
+    },
+    {
+      "id": "oly_2023k_12",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "라하는 오른쪽의 벌을 보면서 왼쪽의 벌을 완성하려고 합니다. 라하는 벌의 부분들을 그리기 위해 각각의 포인트를 얻어야 합니다. 벌을 완성하려면 몇 점을 얻어야 할까요?",
+      "qEn": "Raha wants to finish the bee on the left according to the model on the right. Raha needs to win points to unlock parts of the bee. How many points does she need to win to complete the bee?",
+      "image": "assets/olympiad/oly_2023k_12.jpg",
+      "choices": [
+        "(A) 9",
+        "(B) 10",
+        "(C) 11",
+        "(D) 12",
+        "(E) 13"
+      ],
+      "answer": "(E) 13",
+      "explain": "왼쪽 벌과 오른쪽 완성된 벌을 비교해 보면, 왼쪽 벌에는 더듬이 1개, 눈 1개, 웃는 입, 날개 1개가 빠져 있어요. 각 부분의 점수는 3점, 1점, 5점, 4점이에요. 3 + 1 + 5 + 4 = 13점이에요.",
+      "hint": "오른쪽 벌과 왼쪽 벌을 나란히 놓고 다른 부분을 하나씩 찾아요. 그 부분의 점수를 목록에서 찾아 더해 보세요.",
+      "priority": true,
+      "source": "2023 매쓰 캥거루 Kinder~Ecolier p.116 12번"
+    },
+    {
+      "id": "oly_2023k_13",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "테이블에는 30개의 상자가 있습니다. 3행, 6행, C열, D열의 상자를 칠한 후에 칠해지지 않은 상자는 몇 개일까요?",
+      "qEn": "The table has 30 boxes. After painting the boxes in row 3, row 6, column C and column D, how many boxes will be not painted?",
+      "image": "assets/olympiad/oly_2023k_13.jpg",
+      "choices": [
+        "(A) 8",
+        "(B) 10",
+        "(C) 12",
+        "(D) 18",
+        "(E) 22"
+      ],
+      "answer": "(C) 12",
+      "explain": "표는 6행 × 5열로 30칸이에요. 3행과 6행을 칠하면 2 × 5 = 10칸, C열과 D열을 칠하면 2 × 6 = 12칸이지만, 겹치는 4칸(2행 × 2열)을 두 번 세었어요. 칠한 칸은 10 + 12 - 4 = 18칸이에요. 칠하지 않은 칸은 30 - 18 = 12칸이에요.",
+      "hint": "행을 칠한 칸과 열을 칠한 칸을 더한 다음, 겹쳐서 두 번 세어진 칸을 빼세요.",
+      "priority": true,
+      "source": "2023 매쓰 캥거루 Kinder~Ecolier p.116 13번"
+    },
+    {
+      "id": "oly_2023k_14",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "한 장의 종이를 반으로 접은 후 정사각형과 원 모양의 구멍을 뚫었습니다. 종이를 다시 펼친 후에는 어떻게 보일까요?",
+      "qEn": "A sheet of paper is folded in half. Square and round holes are punched. How does the sheet look after it is unfolded again?",
+      "image": "assets/olympiad/oly_2023k_14.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(B)",
+      "explain": "반으로 접은 종이에 위쪽에 원, 아래쪽에 네모 구멍을 뚫었어요. 종이를 펼치면 접힌 선을 기준으로 좌우가 대칭이 되어, 위에는 원 2개, 아래에는 네모 2개가 찍혀요. 그 모양은 (B)예요.",
+      "hint": "접힌 선을 거울이라고 생각해 보세요. 구멍이 접힌 선 반대쪽에도 똑같이 생겨요.",
+      "priority": true,
+      "source": "2023 매쓰 캥거루 Kinder~Ecolier p.117 14번"
+    },
+    {
+      "id": "oly_2023k_15",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "한 학생이 12개의 정육면체를 사용하여 다음의 모양을 만들었습니다. 그는 같은 면을 공유하는 (면이 붙어 있는) 두 개의 정육면체 사이에 접착제 한 방울을 떨어뜨렸습니다. 그는 몇 방울의 접착제를 사용했을까요?",
+      "qEn": "A student made the shape shown using 12 cubes. He put one drop of glue between any two cubes that share a common face. How many drops of glue did he use?",
+      "image": "assets/olympiad/oly_2023k_15.jpg",
+      "choices": [
+        "(A) 8",
+        "(B) 9",
+        "(C) 10",
+        "(D) 11",
+        "(E) 12"
+      ],
+      "answer": "(D) 11",
+      "explain": "정육면체끼리 면이 맞닿은 곳마다 접착제를 한 방울씩 떨어뜨렸어요. 그림에서 맞닿은 곳을 하나씩 세어 보면 모두 11군데예요. (맞닿은 곳이 있는 나무가 12개라면 이어 준 곳은 12 - 1 = 11군데가 돼요.)",
+      "hint": "정육면체들이 면으로 맞닿은 곳을 하나씩 세어 보세요. 그리고 12개의 큐브가 한 덩어리로 이어져 있다는 것도 생각해 보세요.",
+      "priority": true,
+      "source": "2023 매쓰 캥거루 Kinder~Ecolier p.117 15번"
+    },
+    {
+      "id": "oly_2023k_16",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "맥스는 다음의 퍼즐을 완성하려고 합니다. 그는 5개의 다른 조각을 가지고 있습니다. 그가 퍼즐을 완성하기 위해 어떤 조각을 사용해야 할까요?",
+      "qEn": "Max wants to complete the puzzle shown. He has 5 different pieces shown. Which pieces does he have to use to complete the puzzle?",
+      "image": "assets/olympiad/oly_2023k_16.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(A)",
+      "explain": "퍼즐에서 비어 있는 칸의 모양은 작은 네모 5개로 이루어져 있어요. 보기 조각들의 칸 수와 모양을 비교해 보면, 빈자리와 똑같은 모양은 (A)예요.",
+      "hint": "퍼즐에서 하얀 빈칸의 모양을 먼저 그리고, 그것과 똑같은 조각을 보기에서 찾아보세요.",
+      "priority": true,
+      "source": "2023 매쓰 캥거루 Kinder~Ecolier p.118 16번"
+    },
+    {
+      "id": "oly_2023k_17",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "엘비스는 다음과 같이 똑같은 6개의 삼각형이 있습니다. 그는 다음 중 어떤 그림을 만들 수 있을까요?",
+      "qEn": "Elvis has 6 identical triangles like this. Which of the following pictures can he make?",
+      "image": "assets/olympiad/oly_2023k_17.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(A)",
+      "explain": "똑같은 삼각형 6개를 빈틈없이 붙여서 만들 수 있는 모양을 찾아요. (A)는 정육각형을 똑같은 삼각형 6개로 정확히 나눌 수 있어요. 다른 보기는 삼각형의 모양이나 개수가 맞지 않아요.",
+      "hint": "삼각형 6개가 겹치지도, 빈틈이 생기지도 않게 들어갈 수 있는 그림을 찾아보세요. 정육각형 가운데에서 만나는 삼각형을 세어 보세요.",
+      "priority": true,
+      "source": "2023 매쓰 캥거루 Kinder~Ecolier p.119 17번"
+    },
+    {
+      "id": "oly_2023k_18",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "다섯 명의 아이들의 생일은 같고 각 아이들은 자신의 생일 케이크를 가지고 있습니다. 리는 호세보다 2살 많지만 알리보다 1살 어립니다. 비토리오는 막내입니다. 그렇다면 사라의 케이크는 어느 것일까요?",
+      "qEn": "Five children share a birthday and each child has their own cake. Lea is two years older than Jose, but one year younger than Ali. Vittorio is the youngest. Which is Sarah's cake?",
+      "image": "assets/olympiad/oly_2023k_18.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(C)",
+      "explain": "리는 호세보다 2살 많고, 리는 알리보다 1살 어려요. 그래서 알리는 호세보다 3살 많아요. 비토리오가 막내이므로 4살이에요. 남은 나이 5, 6, 7, 8에서 호세=5, 리=7, 알리=8이 돼요. 남는 6살이 사라의 케이크예요.",
+      "hint": "호세의 나이를 기준으로 리와 알리의 나이를 각각 나타내 보세요. 막내 비토리오는 4살이에요.",
+      "priority": true,
+      "source": "2023 매쓰 캥거루 Kinder~Ecolier p.120 18번"
+    },
+    {
+      "id": "oly_2024k_01",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "다음 중 삼각형, 사각형, 원 안에 모두 포함되어 있는 수는 무엇일까요?",
+      "qEn": "Which number is inside the triangle, the square and the circle?",
+      "image": "assets/olympiad/oly_2024k_01.jpg",
+      "choices": [
+        "(A) 1",
+        "(B) 4",
+        "(C) 5",
+        "(D) 9",
+        "(E) 12"
+      ],
+      "answer": "(C) 5",
+      "explain": "세 도형이 모두 겹쳐 있는 가운데 부분에 있는 수를 찾아요. 원 안에는 3, 1, 10, 5, 4가 있고, 사각형 안에는 8, 10, 2, 5, 7이 있고, 삼각형 안에는 5, 4, 7이 있어요. 세 도형 모두에 들어 있는 수는 5예요.",
+      "hint": "세 도형이 모두 겹쳐 있는 부분에 어떤 수가 있는지 찾아보세요. 10은 삼각형 밖에 있어요.",
+      "priority": true,
+      "source": "2024 매쓰 캥거루 Kinder~Ecolier p.122 1번"
+    },
+    {
+      "id": "oly_2024k_02",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "아래 그림과 같이 두 개의 투명한 유리판에 각각 모양이 인쇄되어 있습니다. 안나는 하나의 유리판을 회전시키지 않고 다른 유리판 위에 겹쳐 놓았습니다. 그녀는 어떤 모습을 볼 수 있을까요?",
+      "qEn": "Some shapes are printed on 2 pieces of glass. Anna places one on top of the other, without turning either piece. What does she see?",
+      "image": "assets/olympiad/oly_2024k_02.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(A)",
+      "explain": "두 유리판을 돌리지 않고 그대로 포개면, 첫 번째 판의 동그라미·네모·세모와 두 번째 판의 모양이 한 장 위에 같이 보여요. 두 판의 그림을 그대로 포갠 모습은 (A)예요.",
+      "hint": "두 유리판을 돌리지 말고 그대로 위아래로 포갠다고 생각해 보세요. 두 판에 있던 모양이 모두 보여야 해요.",
+      "priority": true,
+      "source": "2024 매쓰 캥거루 Kinder~Ecolier p.122 2번"
+    },
+    {
+      "id": "oly_2024k_03",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "그림에는 이상한 4개의 모양이 있습니다. 안에 3개의 점을 포함하고 있는 모양은 몇 개일까요?",
+      "qEn": "The picture shows 4 strange shapes. How many shapes have 3 dots inside?",
+      "image": "assets/olympiad/oly_2024k_03.jpg",
+      "choices": [
+        "(A) 0",
+        "(B) 1",
+        "(C) 2",
+        "(D) 3",
+        "(E) 4"
+      ],
+      "answer": "(E) 4",
+      "explain": "4개의 이상한 모양마다 안에 들어 있는 검은 점을 세어 보면, 네 모양 모두 점이 3개씩 있어요. 그래서 점이 3개인 모양은 4개예요.",
+      "hint": "모양마다 안에 있는 검은 점을 하나씩 세어 보세요. 점이 다른 모양 안에 겹쳐 있지 않은지도 잘 살펴보세요.",
+      "priority": true,
+      "source": "2024 매쓰 캥거루 Kinder~Ecolier p.123 3번"
+    },
+    {
+      "id": "oly_2024k_04",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "캥거루 케빈은 책상 위에 그림을 놓았습니다. 그는 아래와 같이 그림을 화살표 방향으로 반의 반바퀴 돌렸습니다. 그리고 똑같이 한 번 더 돌렸습니다. 케빈은 어떤 그림을 볼 수 있을까요?",
+      "qEn": "Kevin the kangaroo puts a picture on the table. He rotates the picture through a quarter turn, as shown. He then does the same rotation again. What does Kevin see now?",
+      "image": "assets/olympiad/oly_2024k_04.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(C)",
+      "explain": "그림을 반의 반바퀴(90°) 돌리면 (B) 모양이 돼요. 같은 방향으로 한 번 더 90° 돌리면 처음 그림을 180°(반 바퀴) 돌린 것과 같아요. 180° 돌리면 위아래·왼쪽 오른쪽이 모두 뒤집혀요. 그 모양은 (C)예요.",
+      "hint": "90° 돌리는 것을 두 번 하면 180°(반 바퀴) 돌리는 것과 같아요. 처음 그림을 반 바퀴 돌려 보세요.",
+      "priority": true,
+      "source": "2024 매쓰 캥거루 Kinder~Ecolier p.123 4번"
+    },
+    {
+      "id": "oly_2024k_05",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "그림에는 8개의 다른 얼굴들이 있습니다. 각각의 얼굴은 1개만 빼고 모두 2번씩 그려져 있습니다. 오직 한 번만 그려져 있는 얼굴은 무엇일까요?",
+      "qEn": "In the picture, there are 8 different faces. Each face appears twice, except for one. Which face appears only once?",
+      "image": "assets/olympiad/oly_2024k_05.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(C)",
+      "explain": "얼굴 16개를 서로 같은 얼굴끼리 짝지어 보면, 7쌍이 만들어지고 짝이 없는 얼굴이 하나 남아요. 남는 얼굴은 (C)예요.",
+      "hint": "같은 얼굴끼리 짝을 지어 지워 가 보세요. 머리 모양과 표정(눈·입)을 함께 비교해요.",
+      "priority": true,
+      "source": "2024 매쓰 캥거루 Kinder~Ecolier p.124 5번"
+    },
+    {
+      "id": "oly_2024k_06",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "브루노는 동일한 작은 삼각형 타일들을 이용하여 커다란 삼각형을 만들고 있습니다. 커다란 삼각형을 완성시키기 위해 몇 개의 작은 삼각형 타일이 더 필요할까요?",
+      "qEn": "Bruno is making this large triangle using identical small triangular tiles. How many more tiles does Bruno need to complete the large triangle?",
+      "image": "assets/olympiad/oly_2024k_06.jpg",
+      "choices": [
+        "(A) 3",
+        "(B) 4",
+        "(C) 5",
+        "(D) 6",
+        "(E) 7"
+      ],
+      "answer": "(D) 6",
+      "explain": "작은 삼각형 타일로 만든 큰 삼각형은 4줄이에요. 필요한 타일은 1줄 1개, 2줄 3개, 3줄 5개, 4줄 7개로 모두 1+3+5+7=16개예요. 지금 칠해진 타일을 세어 보면 10개이니 16 - 10 = 6개가 더 필요해요.",
+      "hint": "줄마다 필요한 작은 삼각형의 개수를 세어 보세요(1, 3, 5, 7). 전체 개수에서 이미 놓인 타일 수를 빼요.",
+      "priority": true,
+      "source": "2024 매쓰 캥거루 Kinder~Ecolier p.124 6번"
+    },
+    {
+      "id": "oly_2024k_07",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "아래의 각 숫자는 리본조각을 사용하여 만들었습니다. 가장 긴 리본조각으로 된 숫자는 무엇일까요?",
+      "qEn": "Each number below is made using a piece of ribbon. Which piece of ribbon is the longest?",
+      "image": "assets/olympiad/oly_2024k_07.jpg",
+      "choices": [
+        "(A) 1",
+        "(B) 2",
+        "(C) 5",
+        "(D) 6",
+        "(E) 모두 길이가 같습니다."
+      ],
+      "answer": "(D) 6",
+      "explain": "숫자를 만드는 리본이 지나가는 격자 칸 수를 세어 보면 1은 짧고, 2와 5는 그보다 길어요. 6은 굽이굽이 돌아가며 가장 많은 칸을 지나가요. 그래서 가장 긴 리본으로 만든 숫자는 6이에요.",
+      "hint": "격자 눈금을 따라가며 숫자마다 리본이 지나가는 칸 수를 세어 보세요. 굽은 부분이 많을수록 길어요.",
+      "priority": true,
+      "source": "2024 매쓰 캥거루 Kinder~Ecolier p.125 7번"
+    },
+    {
+      "id": "oly_2024k_08",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "엘레나는 아래의 도장을 사용하여 그림을 완성했습니다. 그녀가 만든 그림은 무엇일까요?",
+      "qEn": "Elena uses the stamp shown to make a picture. Which picture does she make?",
+      "image": "assets/olympiad/oly_2024k_08.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(E)",
+      "explain": "도장을 종이에 찍으면 도장 그림이 좌우로 뒤집혀 나타나요. 도장에는 꼬리가 왼쪽에 있으니 찍힌 그림은 꼬리가 오른쪽에 있어야 해요. 그리고 흰 무늬가 큰 쪽은 왼쪽 아래로, 귀의 흰 부분도 반대쪽(오른쪽 귀)으로 가야 해요. 이 조건에 맞는 것은 (E)예요.",
+      "hint": "도장을 찍은 그림은 거울처럼 좌우가 뒤집혀요. 꼬리 방향과 흰 무늬의 위치를 반대로 바꿔 보세요.",
+      "priority": true,
+      "source": "2024 매쓰 캥거루 Kinder~Ecolier p.125 8번"
+    },
+    {
+      "id": "oly_2024k_09",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "한 학생이 아래와 같은 4개의 블록을 가지고 있습니다. 다음 중 이 4개의 블록들을 이용하여 만들 수 없는 모양은 무엇일까요?",
+      "qEn": "A student has 4 blocks, as shown. Which of the following shapes cannot be made using these 4 blocks?",
+      "image": "assets/olympiad/oly_2024k_09.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(D)",
+      "explain": "4개의 블록은 모두 큐브 2개가 붙은 모양이라, 4개를 다 쓰면 모두 8개의 큐브가 돼요. 보기마다 큐브 수를 세어 보면 (A), (B), (C), (E)는 8개예요. (D)는 큐브가 7개뿐이라 4개의 블록으로 만들 수 없어요.",
+      "hint": "블록 하나가 큐브 몇 개인지 세어 보세요(2개). 4개를 다 쓰면 모두 몇 개인지 계산하고, 보기마다 큐브 수를 세어 보세요.",
+      "priority": true,
+      "source": "2024 매쓰 캥거루 Kinder~Ecolier p.126 9번"
+    },
+    {
+      "id": "oly_2024k_10",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "첸은 각각 4개의 장난감이 들어있는 5개의 바구니를 가지고 있습니다. 그는 그 중 4개의 바구니를 떨어뜨려 그 안의 장난감들이 섞였습니다. 그가 떨어뜨리지 않은 바구니는 어느 것일까요?",
+      "qEn": "Chen has 5 baskets, each containing 4 toys. He dropped 4 of the baskets and the toys were mixed up. Which basket did he not drop?",
+      "image": "assets/olympiad/oly_2024k_10.jpg",
+      "choices": [
+        "(A) A",
+        "(B) B",
+        "(C) C",
+        "(D) D",
+        "(E) E"
+      ],
+      "answer": "(B) B",
+      "explain": "섞인 장난감 16개(4바구니 × 4개)를 종류별로 세어 보면, 어느 한 바구니에 있던 장난감 4개만 하나도 섞이지 않았어요. 바구니마다 든 장난감을 세어 보면 (B) 바구니의 장난감이 섞인 곳에 없어요. 그래서 떨어뜨리지 않은 바구니는 B예요.",
+      "hint": "바구니마다 든 장난감 4개를 적어 두고, 섞인 장난감을 하나씩 지워 보세요. 지워지지 않고 남는 바구니가 정답이에요.",
+      "priority": true,
+      "source": "2024 매쓰 캥거루 Kinder~Ecolier p.127 10번"
+    },
+    {
+      "id": "oly_2024k_11",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "아래의 표에서 각각의 모양은 다른 값을 나타냅니다. 초록색 별 모양이 나타내는 값은 무엇일까요?",
+      "qEn": "In the following diagram, each shape represents a different value. What is the value of the star?",
+      "image": "assets/olympiad/oly_2024k_11.jpg",
+      "choices": [
+        "(A) 2",
+        "(B) 3",
+        "(C) 4",
+        "(D) 5",
+        "(E) 6"
+      ],
+      "answer": "(B) 3",
+      "explain": "첫째 세로줄(웃는 얼굴 + 웃는 얼굴)의 합이 10이므로 웃는 얼굴 = 5예요. 셋째 세로줄(하트 + 하트)의 합이 4이므로 하트 = 2예요. 둘째 줄에서 웃는 얼굴 + 별 + 하트 = 10이므로 5 + 별 + 2 = 10, 별 = 3이에요.",
+      "hint": "세로줄의 합부터 이용해요. 웃는 얼굴 2개로 10, 하트 2개로 4예요. 둘째 줄의 합이 10이 되도록 별의 값을 구하세요.",
+      "priority": true,
+      "source": "2024 매쓰 캥거루 Kinder~Ecolier p.128 11번"
+    },
+    {
+      "id": "oly_2024k_12",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "카트리나는 합이 7인 방들만 지나며 미로를 빠져나가고자 합니다. 카트리나는 어떤 것에 도달할 수 있을까요?",
+      "qEn": "Catrina wants to walk through the maze so that she visits only rooms where the answer to the sum is 7.",
+      "image": "assets/olympiad/oly_2024k_12.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(A)",
+      "explain": "미로의 방마다 덧셈을 해 보며 합이 7인 방만 골라 이어 가요. 합이 7인 방을 따라가면 바나나가 있는 곳에 도달해요. 그래서 (A)예요.",
+      "hint": "방마다 덧셈의 답을 먼저 적어 보세요(예: 3+4=7). 합이 7이 아닌 방은 지나갈 수 없어요.",
+      "priority": true,
+      "source": "2024 매쓰 캥거루 Kinder~Ecolier p.128 12번"
+    },
+    {
+      "id": "oly_2024k_13",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "장난감 조랑말은 높이 1미터, 너비 1미터, 길이 2미터의 상자 안에 있습니다. 그림과 같이 상자를 리본으로 묶으려 합니다. 매듭을 위해 1미터의 리본을 추가로 사용해야 한다면 필요한 리본의 총 길이는 얼마일까요?",
+      "qEn": "A toy pony is inside a box that is 1 metre tall, 1 metre wide and 2 metres long. A ribbon goes around the box, as shown. The knot uses an extra 1 metre of ribbon. How long is the ribbon in total?",
+      "image": "assets/olympiad/oly_2024k_13.jpg",
+      "choices": [
+        "(A) 9 metres",
+        "(B) 11 metres",
+        "(C) 13 metres",
+        "(D) 15 metres",
+        "(E) 17 metres"
+      ],
+      "answer": "(B) 11 metres",
+      "explain": "상자 둘레를 길이 방향으로 한 바퀴 돌면 (길이 2 + 높이 1) × 2 = 6 m, 폭 방향으로 한 바퀴 돌면 (너비 1 + 높이 1) × 2 = 4 m예요. 매듭에 1 m를 더하면 6 + 4 + 1 = 11 m예요.",
+      "hint": "리본은 상자를 가로로 한 바퀴, 세로로 한 바퀴 두르고 있어요. 상자 한 바퀴 길이가 얼마인지 각각 계산해 보세요.",
+      "priority": true,
+      "source": "2024 매쓰 캥거루 Kinder~Ecolier p.129 13번"
+    },
+    {
+      "id": "oly_2024k_14",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "삼각형에 있는 숫자들의 합은 원에 있는 숫자들의 합의 두 배가 되어야 합니다. 물음표에 들어가야 하는 숫자는 무엇일까요?",
+      "qEn": "The sum of the numbers in the triangle should be twice the sum of the numbers in the circle. What number must replace the question mark?",
+      "image": "assets/olympiad/oly_2024k_14.jpg",
+      "choices": [
+        "(A) 3",
+        "(B) 5",
+        "(C) 8",
+        "(D) 11",
+        "(E) 16"
+      ],
+      "answer": "(D) 11",
+      "explain": "원 안에 있는 수는 5와 3이므로 합은 8이에요. 삼각형 안의 수의 합은 그 두 배인 16이 되어야 해요. 삼각형 안에는 ?와 5가 있으니 ? + 5 = 16, ? = 11이에요.",
+      "hint": "원 안의 두 수를 먼저 더해 보세요(8). 삼각형 안의 합은 8의 두 배인 16이 되어야 해요.",
+      "priority": true,
+      "source": "2024 매쓰 캥거루 Kinder~Ecolier p.130 14번"
+    },
+    {
+      "id": "oly_2024k_15",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "다섯 개의 그림의 패턴을 반복하여 한 줄의 그림을 만들기로 합니다. 줄에서 27번째에 있는 그림은 무엇일까요?",
+      "qEn": "A line of pictures is made by repeating this pattern of 5 pictures always in the same order. Which picture is in the 27th position in the line?",
+      "image": "assets/olympiad/oly_2024k_15.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(B)",
+      "explain": "그림은 5개가 한 묶음으로 반복돼요: 해, 유령, 고양이, 달, 불. 27 ÷ 5 = 5 묶음 나머지 2예요. 5묶음을 지나고 다시 첫째(해), 둘째(유령) 차례이므로 27번째는 유령이에요.",
+      "hint": "5개가 한 묶음이에요. 27 안에 5가 몇 번 들어가고, 몇 개가 남는지 계산해 보세요.",
+      "priority": true,
+      "source": "2024 매쓰 캥거루 Kinder~Ecolier p.130 15번"
+    },
+    {
+      "id": "oly_2024k_16",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "그림에 있는 숫자들 중 하나는 그것과 직접 연결되어 있는 숫자들의 합과 같습니다. 이것은 어떤 숫자일까요?",
+      "qEn": "One of the numbers in the picture is equal to the sum of the numbers connected directly to it. Which number is this?",
+      "image": "assets/olympiad/oly_2024k_16.jpg",
+      "choices": [
+        "(A) 3",
+        "(B) 5",
+        "(C) 7",
+        "(D) 10",
+        "(E) 12"
+      ],
+      "answer": "(C) 7",
+      "explain": "숫자마다 직접 선으로 이어진 수를 찾아 더해 보세요. 7은 2와 5에 연결되어 있는데 2 + 5 = 7이에요. 다른 수들은 이어집니다. 그래서 답은 7이에요.",
+      "hint": "수마다 선으로 바로 이어진 수를 찾고, 그 합이 자기 자신과 같은지 확인해 보세요.",
+      "priority": true,
+      "source": "2024 매쓰 캥거루 Kinder~Ecolier p.131 16번"
+    },
+    {
+      "id": "oly_2024k_17",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "키아라는 6개의 작은 큐브가 들어있는 투명한 상자를 가지고 있습니다. 키아라가 위에서 상자를 바라본다면 어떤 모습일까요?",
+      "qEn": "Chiara has a transparent box containing 6 small cubes, as shown. What does Chiara see if she looks at the box from above?",
+      "image": "assets/olympiad/oly_2024k_17.jpg",
+      "choices": [
+        "(A)",
+        "(B)",
+        "(C)",
+        "(D)",
+        "(E)"
+      ],
+      "answer": "(E)",
+      "explain": "투명한 상자 안의 큐브들을 위에서 내려다보면, 큐브가 놓인 세로줄 자리만 초록색으로 보여요. 그림에서 초록 큐브가 있는 자리는 뒤쪽(위쪽) 줄 3칸과 가운데 줄 왼쪽 1칸이에요. 맨 위 큐브 윗면의 작은 흰 점 자리까지 맞춘 모양은 (E)예요.",
+      "hint": "큐브가 놓인 자리를 위에서 내려다본다고 생각하고, 3×3 바닥의 어느 칸에 큐브 기둥이 있는지 하나씩 표시해 보세요.",
+      "priority": true,
+      "source": "2024 매쓰 캥거루 Kinder~Ecolier p.131 17번"
+    },
+    {
+      "id": "oly_2024k_18",
+      "active": true,
+      "level": "Kinder~초1",
+      "q": "에스테반은 보드에서 두 개의 숫자를 선택하여 더하려 합니다. 에스테반은 몇 가지의 다른 결과를 얻을 수 있을까요?",
+      "qEn": "Esteban wants to pick two numbers from the board and add them together. How many different results could Esteban get?",
+      "image": "assets/olympiad/oly_2024k_18.jpg",
+      "choices": [
+        "(A) 5",
+        "(B) 6",
+        "(C) 7",
+        "(D) 8",
+        "(E) 10"
+      ],
+      "answer": "(C) 7",
+      "explain": "보드의 수 1, 2, 3, 4, 5 중에서 두 개를 골라 더한 결과를 모두 적어 보면 3, 4, 5, 5, 6, 6, 7, 7, 8, 9예요. 겹치는 결과를 빼고 다른 결과만 세면 3, 4, 5, 6, 7, 8, 9로 7가지예요.",
+      "hint": "두 수를 골라 더한 결과를 차례대로 적어 보세요. 같은 결과가 여러 번 나오면 한 번만 세요.",
+      "priority": true,
+      "source": "2024 매쓰 캥거루 Kinder~Ecolier p.132 18번"
     }
   ]
 }
