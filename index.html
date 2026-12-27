@@ -1713,7 +1713,11 @@ button.bonus-chip { cursor: pointer; min-height: 32px; }
 .math-mode-row.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .math-mode-row.cols-3 .math-mode-btn { font-size: 12px; padding: 2px 3px; }
 .board-card.oly-card { gap: 8px; overflow-y: auto; }
+.oly-headwrap { flex-shrink: 0; display: flex; flex-direction: column; gap: 5px; }
 .oly-head { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.oly-years { display: flex; flex-wrap: wrap; gap: 5px; }
+.oly-year-btn { padding: 3px 9px; border-radius: 999px; border: 1.5px solid #C5DCF7; background: #F7FBFF; color: #1B4F9C; font-family: "Pretendard Variable", "Pretendard", sans-serif; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.oly-year-btn.on { background: #1B4F9C; border-color: #1B4F9C; color: #FFFFFF; }
 .oly-head-tag { display: inline-flex; align-items: center; gap: 4px; min-width: 0; padding: 2px 10px; border-radius: 999px; background: #FFF4D6; border: 1.5px solid #F2C94C; color: #7A5200; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .oly-counter { flex-shrink: 0; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 14px; color: #1B4F9C; white-space: nowrap; }
 .oly-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 7px; }
@@ -4637,9 +4641,27 @@ function loadOlympiadData() {
     return ok;
   }).catch(function () { return false; });
 }
+function olympiadYearOf(item) {
+  const m = /^oly_(\d{4})/.exec(String(item && item.id || ""));
+  return m ? m[1] : "";
+}
+function olympiadYearList() {
+  const seen = {};
+  for (let i = 0; i < OLYMPIAD_ITEMS.length; i++) {
+    if (OLYMPIAD_ITEMS[i].active === false) continue;
+    const y = olympiadYearOf(OLYMPIAD_ITEMS[i]);
+    if (y) seen[y] = (seen[y] || 0) + 1;
+  }
+  return Object.keys(seen).sort().map(function (y) { return { year: y, count: seen[y] }; });
+}
 function olympiadActiveList() {
   const out = [];
-  for (let i = 0; i < OLYMPIAD_ITEMS.length; i++) if (OLYMPIAD_ITEMS[i].active !== false) out.push(OLYMPIAD_ITEMS[i]);
+  for (let i = 0; i < OLYMPIAD_ITEMS.length; i++) {
+    const it = OLYMPIAD_ITEMS[i];
+    if (it.active === false) continue;
+    if (state.olyYear && state.olyYear !== "all" && olympiadYearOf(it) !== state.olyYear) continue;
+    out.push(it);
+  }
   return out;
 }
 
@@ -7161,7 +7183,7 @@ const state = {
   // v3.2 문장제 도전! (연산도전! 탭 내부 전환)
   mathMode: "gen",      // gen(식 연산) | word(문장제 도전!) | oly(도전! 경시 문제)
   // v3.16 (미리보기) 도전! 경시 문제 — 그림 문제 카드 상태 (세션 메모리만)
-  olyIdx: 0, olyPicked: null, olyHintShown: false,
+  olyIdx: 0, olyPicked: null, olyHintShown: false, olyYear: "all",
   wpQ: null, wpInput: "", wpStatus: "idle", wpHintShown: false, wpPraise: "", wpLastPts: 0, wpCounted: false, wpLastKey: "",
   genQ: null,
   genInput: "",
@@ -10688,6 +10710,12 @@ function renderOlympiadMath(modeRow) {
     el("span", { class: "oly-head-tag", text: "🦘 도전! 경시 문제" + (c.level ? (" · " + c.level) : "") }),
     el("span", { class: "oly-counter", id: "olyCounter", text: "문제 " + (state.olyIdx + 1) + " / " + list.length })
   ]);
+  const allCount = OLYMPIAD_ITEMS.filter(function (x) { return x && x.id && x.q && Array.isArray(x.choices) && x.choices.length >= 2 && x.active !== false; }).length;
+  const yearChips = [el("button", { class: "oly-year-btn" + (state.olyYear === "all" ? " on" : ""), "data-oly-year": "all", text: "전체 " + allCount, onclick: function () { if (state.olyYear === "all") return; state.olyYear = "all"; state.olyIdx = 0; state.olyPicked = null; state.olyHintShown = false; render(); } })].concat(olympiadYearList().map(function (yc) {
+    return el("button", { class: "oly-year-btn" + (state.olyYear === yc.year ? " on" : ""), "data-oly-year": yc.year, text: yc.year + " " + yc.count, onclick: function () { if (state.olyYear === yc.year) return; state.olyYear = yc.year; state.olyIdx = 0; state.olyPicked = null; state.olyHintShown = false; render(); } });
+  }));
+  const yearRow = el("div", { class: "oly-years", id: "olyYears" }, yearChips);
+  const headWrap = el("div", { class: "oly-headwrap" }, [head].concat(yearChips.length > 1 ? [yearRow] : []));
   const figWrap = c.image
     ? el("div", { class: "oly-figure-wrap" }, [el("img", { class: "oly-figure", src: c.image, alt: (c.q || "경시 문제 그림"), draggable: "false" })])
     : null;
@@ -10727,7 +10755,7 @@ function renderOlympiadMath(modeRow) {
     c.source ? el("div", { class: "oly-src", text: c.source }) : null
   ]);
   const body = el("div", { class: "oly-body" + (figWrap ? "" : " no-fig") }, figWrap ? [figWrap, side] : [side]);
-  return el("div", { class: "board-card gen-card oly-card", id: "mathOlyCard" }, [modeRow, head, body]);
+  return el("div", { class: "board-card gen-card oly-card", id: "mathOlyCard" }, [modeRow, headWrap, body]);
 }
 
 function genSetInput(v) {
