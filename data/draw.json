@@ -63,5 +63,10 @@
     "yt30": 5,
     "game30": 3,
     "cc_mallang": 12
+  },
+  "defaultMaxHold": {
+    "yt30": 2,
+    "game30": 2,
+    "cc_mallang": 3
   }
 }

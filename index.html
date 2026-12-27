@@ -2818,8 +2818,10 @@ const DRAW_BASE = {
   mid: { miss: 0, pt10: 15, pt20: 25, pt30: 40, item: 20 },
   low: { miss: 0, pt10: 15, pt20: 25, pt30: 40, item: 20 }
 };
-// v3.8 고정 상품 확률 (%) — 풀에 있는 상품만 이 값 그대로 적용 · 없으면 그 몫은 포인트로 흡수
+// v3.8 고정 상품 확률 (%) — 기본값 (엄마 설정 cfg_draw_pct_<id> 가 있으면 그 값 우선 · 없으면 이 값)
 const DRAW_FIXED_ITEM_PCT = { yt30: 5, game30: 3, cc_mallang: 12 };
+// v3.14 기본 최대 보유량 (보유 :held 만 집계 · 0=무제한 · 엄마 설정 cfg_maxhold_<id> 가 있으면 그 값 우선)
+const DRAW_DEFAULT_MAX_HOLD = { yt30: 2, game30: 2, cc_mallang: 3 };
 const DRAW_PT_AMOUNTS = { pt10: 10, pt20: 20, pt30: 30 };
 const DRAW_TIER_LABELS = { rich: "많음", mid: "보통", low: "적음" };
 const DRAW_PT_FACES = [
@@ -2922,38 +2924,82 @@ function drawFixedItemPct(id) {
   const v = Number(DRAW_FIXED_ITEM_PCT[k]);
   return (isFinite(v) && v > 0) ? Math.min(100, v) : 0;
 }
-function drawProbabilitiesForTier(stateMap, tier, cfgOverride, poolOverride) {
+function drawItemBasePct(stateMap, id, pctMapOverride) {
+  const k = String(id === null || id === undefined ? "" : id);
+  if (pctMapOverride && Object.prototype.hasOwnProperty.call(pctMapOverride, k)) {
+    const ov = Number(pctMapOverride[k]);
+    return (isFinite(ov) && ov >= 0) ? Math.min(100, ov) : 0;
+  }
+  const s = stateMap || {};
+  const key = "cfg_draw_pct_" + k;
+  let raw;
+  if (Object.prototype.hasOwnProperty.call(s, key) && s[key] !== undefined && s[key] !== null && String(s[key]) !== "") raw = s[key];
+  else raw = drawStorageGet(key);
+  if (raw !== undefined && raw !== null && String(raw) !== "") {
+    const n = Number(String(raw));
+    if (isFinite(n) && n >= 0) return Math.min(100, n);
+  }
+  return drawFixedItemPct(k);
+}
+function couponMaxHoldOf(stateMap, id) {
+  const k = String(id === null || id === undefined ? "" : id);
+  const s = stateMap || {};
+  const key = "cfg_maxhold_" + k;
+  let raw;
+  if (Object.prototype.hasOwnProperty.call(s, key) && s[key] !== undefined && s[key] !== null && String(s[key]) !== "") raw = s[key];
+  else raw = drawStorageGet(key);
+  if (raw !== undefined && raw !== null && String(raw) !== "") {
+    const n = parseInt(String(raw), 10);
+    if (isFinite(n) && n >= 0) return Math.min(99, n);
+  }
+  const def = Number(DRAW_DEFAULT_MAX_HOLD[k]);
+  return (isFinite(def) && def >= 0) ? def : 0;
+}
+function couponHeldCount(stateMap, id) {
+  const k = String(id === null || id === undefined ? "" : id);
+  let n = 0;
+  if (typeof cpnList === "function") {
+    cpnList(stateMap || {}).forEach(function (c) {
+      if (c.state === "held" && c.id === k) n++;
+    });
+  }
+  return n;
+}
+// v3.14 보유량(:held만) 감쇠 배수: 1장당 1/2, maxHold(0=무제한) 도달 시 0
+function drawHoldDecayFactor(held, maxHold) {
+  const h = Math.max(0, Math.floor(Number(held) || 0));
+  const m = Math.max(0, Math.floor(Number(maxHold) || 0));
+  if (m > 0 && h >= m) return 0;
+  if (h <= 0) return 1;
+  return Math.pow(0.5, h);
+}
+function drawProbabilitiesForTier(stateMap, tier, cfgOverride, poolOverride, opts) {
   const s = stateMap || {};
   const cfg = cfgOverride || drawCfg(s);
   const t = (tier === "rich" || tier === "mid" || tier === "low") ? tier : "mid";
-  const base = DRAW_BASE.mid;   // v3.8: 고정 확률 — rich/mid/low 모두 같은 값 (구간 밸런스 없음)
+  const base = DRAW_BASE.mid;   // v3.8: 보유 포인트 구간(많음·보통·적음) 무관 고정 기준
   const pool = (poolOverride && typeof poolOverride.length === "number") ? poolOverride : drawPool(s);
-  const extraBudget = Math.max(0, Math.min(100, Number(cfg.itemPct) || 0));
-  let wsum = 0;
-  for (let i = 0; i < pool.length; i++) wsum += pool[i].weight;
+  const o = opts || {};
+  const applyHold = o.applyHold !== false;   // 기본 true (실제 뽑기): :held 보유량에 따라 1/2ⁿ 감쇠 · 상한 시 0%
+  const itemPctOverrides = (cfg && cfg.itemPcts) ? cfg.itemPcts : (o.itemPcts || null);
   const itemEntries = [];
-  let fixedSum = 0;
-  let extraSum = 0;
+  let itemTotal = 0;
   for (let i = 0; i < pool.length; i++) {
     const it = pool[i];
-    const fp = drawFixedItemPct(it.id);
-    let raw = 0;
-    if (fp > 0) {
-      raw = fp;                              // 고정 3종: 풀에 있으면 항상 그 % 그대로 (이월·증폭 없음)
-      fixedSum += raw;
-    } else if (wsum > 0) {
-      raw = extraBudget * it.weight / wsum;  // 그 밖의 커스텀 쿠폰: 가중치 1/price² 비율
-      extraSum += raw;
-    }
-    if (raw > 0) itemEntries.push({ key: "item:" + it.id, type: "item", itemId: it.id, emoji: it.emoji, label: it.name, price: it.price, weight: it.weight, raw: raw });
+    const basePct = drawItemBasePct(s, it.id, itemPctOverrides);
+    const held = couponHeldCount(s, it.id);
+    const maxHold = couponMaxHoldOf(s, it.id);
+    const factor = applyHold ? drawHoldDecayFactor(held, maxHold) : 1;
+    const raw = basePct * factor;
+    itemTotal += raw;
+    itemEntries.push({ key: "item:" + it.id, type: "item", itemId: it.id, emoji: it.emoji, label: it.name, price: it.price, weight: it.weight, basePct: basePct, held: held, maxHold: maxHold, factor: factor, raw: raw });
   }
-  let itemTotal = fixedSum + extraSum;
   if (itemTotal > 100) {   // 안전 상한: 상품 합이 100% 를 넘으면 상품끼리 비례 축소
     const k = 100 / itemTotal;
     for (let i = 0; i < itemEntries.length; i++) itemEntries[i].raw *= k;
     itemTotal = 100;
   }
-  const pointBudget = Math.max(0, 100 - itemTotal);   // 빠진 상품 몫은 전부 포인트로 흡수 (꽝 0 유지)
+  const pointBudget = Math.max(0, 100 - itemTotal);   // 빠진/줄어든 상품 몫은 전부 포인트(+10/+20/+30P)로만 자동 흡수 (15:25:40 비율)
   const nonSum = base.miss + base.pt10 + base.pt20 + base.pt30;
   const scale = nonSum > 0 ? pointBudget / nonSum : 0;
   const entries = [
@@ -2974,7 +3020,7 @@ function drawProbabilitiesForTier(stateMap, tier, cfgOverride, poolOverride) {
   }
   itemPct = Math.round(itemPct * 10) / 10;
   totalPct = Math.round(totalPct * 10) / 10;
-  return { tier: t, tierLabel: DRAW_TIER_LABELS[t], itemPctNominal: Math.round(itemTotal * 10) / 10, itemPct: itemPct, totalPct: totalPct, entries: entries, pool: pool };
+  return { tier: t, tierLabel: DRAW_TIER_LABELS[t], itemPctNominal: Math.round(itemTotal * 10) / 10, itemPct: itemPct, totalPct: totalPct, entries: entries, pool: pool, applyHold: applyHold };
 }
 function drawProbabilities(stateMap, balanceBefore, cfgOverride, poolOverride) {
   const cfg = cfgOverride || drawCfg(stateMap || {});
@@ -3657,6 +3703,7 @@ function applyDrawData(data) {
   if (data.ptAmounts && typeof data.ptAmounts === "object") replaceObjectKeys(DRAW_PT_AMOUNTS, data.ptAmounts);
   if (data.tierLabels && typeof data.tierLabels === "object") replaceObjectKeys(DRAW_TIER_LABELS, data.tierLabels);
   if (data.fixedItemPct && typeof data.fixedItemPct === "object") replaceObjectKeys(DRAW_FIXED_ITEM_PCT, data.fixedItemPct);
+  if (data.defaultMaxHold && typeof data.defaultMaxHold === "object") replaceObjectKeys(DRAW_DEFAULT_MAX_HOLD, data.defaultMaxHold);
   if (Array.isArray(data.ptFaces) && data.ptFaces.length) DRAW_PT_FACES.splice.apply(DRAW_PT_FACES, [0, DRAW_PT_FACES.length].concat(data.ptFaces));
   DRAW_DATA_LOADED = true;
   return true;
@@ -12090,26 +12137,23 @@ function buildGrowthMapModal() {
     el("h2", { class: "sec-title", id: "growth-title", text: "🌱 인생 성장 지도" }),
     el("button", { class: "modal-x", "aria-label": "닫기", text: "✕", onclick: closeModal })
   ]));
-  kids.push(el("div", { class: "growth-sub", id: "growthSub", text: "레벨업하면 다음 단계가 공개돼요!" }));
-  kids.push(el("div", { class: "growth-hero" }, [
+  const stageTxt = info.totalStages > 0 ? (info.stage + "/" + info.totalStages + "단계") : (info.stage + "단계 · 끝 없음!");
+  kids.push(el("div", { class: "growth-hero", id: "growthHero" }, [
+    el("div", { class: "growth-current-tag", text: "📍 지금 여기! · " + stageTxt }),
     el("div", { class: "growth-hero-label", id: "growthLabel", text: info.label }),
     el("div", { class: "growth-track" }, [el("div", { class: "growth-fill", style: "width:" + info.pct + "%" })]),
     el("div", { class: "growth-hero-next", text: "다음까지 " + info.toNext + " XP · 총 " + info.xp + " XP" })
   ]));
   if (gm.completed.length) {
-    kids.push(el("div", { class: "growth-sec-title", text: "✓ 졸업 완료" }));
+    kids.push(el("div", { class: "growth-sec-title", text: "✓ 지난 단계" }));
     kids.push(el("div", { class: "growth-list", id: "growthCompleted" }, gm.completed.map(function (c) {
+      const doneLabel = c.idx === 0 ? "✓ 성장 완료" : "✓ 졸업 완료";
       return el("div", { class: "growth-row done", "data-tier": "done" }, [
         el("span", { class: "growth-row-name", text: c.emoji + " " + c.name }),
-        el("span", { class: "growth-row-meta", text: "✓ 졸업 완료" })
+        el("span", { class: "growth-row-meta", text: doneLabel })
       ]);
     })));
   }
-  const stageTxt = info.totalStages > 0 ? (info.stage + "/" + info.totalStages + "단계") : (info.stage + "단계 · 끝 없음!");
-  kids.push(el("div", { class: "growth-current", id: "growthCurrent" }, [
-    el("div", { class: "growth-current-tag", text: "📍 지금 여기! · " + stageTxt }),
-    el("div", { class: "growth-current-name", text: info.label })
-  ]));
   // v3.3 steering: 앞으로 올 단계(바로 다음 티어까지도!)는 전부 비밀 — 단 하나의 잠금 줄만!
   if (gm.upcoming.length > 0 || gm.mysteryCount > 0) {
     kids.push(el("div", { class: "growth-row mystery", id: "growthMystery", text: "🔒 다음 단계는 비밀! 레벨업하면 공개돼요!" }));

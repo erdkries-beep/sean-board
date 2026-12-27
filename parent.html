@@ -249,7 +249,7 @@ input:focus { border-color: var(--blue-btn); background: var(--card); }
 .draw-prob-table th, .draw-prob-table td { padding: 3px 3px; border-bottom: 1px dashed rgba(138, 90, 0, 0.25); text-align: left; font-weight: 700; line-height: 1.3; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
 .draw-prob-table th:not(:first-child), .draw-prob-table td:not(:first-child) { text-align: right; }
 .draw-prob-table td:not(:first-child) { white-space: nowrap; }
-.draw-prob-table th:first-child, .draw-prob-table td:first-child { width: 37%; }
+.draw-prob-table th:first-child, .draw-prob-table td:first-child { width: 48%; }
 .draw-prob-table th { font-size: 10.5px; color: #6B4B00; }
 .draw-prob-table .draw-prob-sum td { color: #0B7A5E; font-weight: 800; }
 /* ===== v3.12 🎯 일일 학습 목표 (고정 / 자동) 카드 · 면제 가격 행 ===== */
@@ -1419,8 +1419,10 @@ const DRAW_BASE = {
   mid: { miss: 0, pt10: 15, pt20: 25, pt30: 40, item: 20 },
   low: { miss: 0, pt10: 15, pt20: 25, pt30: 40, item: 20 }
 };
-// v3.8 고정 상품 확률 (%) — 풀에 있는 상품만 이 값 그대로 적용 · 없으면 그 몫은 포인트로 흡수
+// v3.8 고정 상품 확률 (%) — 기본값 (엄마 설정 cfg_draw_pct_<id> 가 있으면 그 값 우선 · 없으면 이 값)
 const DRAW_FIXED_ITEM_PCT = { yt30: 5, game30: 3, cc_mallang: 12 };
+// v3.14 기본 최대 보유량 (보유 :held 만 집계 · 0=무제한 · 엄마 설정 cfg_maxhold_<id> 가 있으면 그 값 우선)
+const DRAW_DEFAULT_MAX_HOLD = { yt30: 2, game30: 2, cc_mallang: 3 };
 const DRAW_PT_AMOUNTS = { pt10: 10, pt20: 20, pt30: 30 };
 const DRAW_TIER_LABELS = { rich: "많음", mid: "보통", low: "적음" };
 const DRAW_PT_FACES = [
@@ -1523,38 +1525,82 @@ function drawFixedItemPct(id) {
   const v = Number(DRAW_FIXED_ITEM_PCT[k]);
   return (isFinite(v) && v > 0) ? Math.min(100, v) : 0;
 }
-function drawProbabilitiesForTier(stateMap, tier, cfgOverride, poolOverride) {
+function drawItemBasePct(stateMap, id, pctMapOverride) {
+  const k = String(id === null || id === undefined ? "" : id);
+  if (pctMapOverride && Object.prototype.hasOwnProperty.call(pctMapOverride, k)) {
+    const ov = Number(pctMapOverride[k]);
+    return (isFinite(ov) && ov >= 0) ? Math.min(100, ov) : 0;
+  }
+  const s = stateMap || {};
+  const key = "cfg_draw_pct_" + k;
+  let raw;
+  if (Object.prototype.hasOwnProperty.call(s, key) && s[key] !== undefined && s[key] !== null && String(s[key]) !== "") raw = s[key];
+  else raw = drawStorageGet(key);
+  if (raw !== undefined && raw !== null && String(raw) !== "") {
+    const n = Number(String(raw));
+    if (isFinite(n) && n >= 0) return Math.min(100, n);
+  }
+  return drawFixedItemPct(k);
+}
+function couponMaxHoldOf(stateMap, id) {
+  const k = String(id === null || id === undefined ? "" : id);
+  const s = stateMap || {};
+  const key = "cfg_maxhold_" + k;
+  let raw;
+  if (Object.prototype.hasOwnProperty.call(s, key) && s[key] !== undefined && s[key] !== null && String(s[key]) !== "") raw = s[key];
+  else raw = drawStorageGet(key);
+  if (raw !== undefined && raw !== null && String(raw) !== "") {
+    const n = parseInt(String(raw), 10);
+    if (isFinite(n) && n >= 0) return Math.min(99, n);
+  }
+  const def = Number(DRAW_DEFAULT_MAX_HOLD[k]);
+  return (isFinite(def) && def >= 0) ? def : 0;
+}
+function couponHeldCount(stateMap, id) {
+  const k = String(id === null || id === undefined ? "" : id);
+  let n = 0;
+  if (typeof cpnList === "function") {
+    cpnList(stateMap || {}).forEach(function (c) {
+      if (c.state === "held" && c.id === k) n++;
+    });
+  }
+  return n;
+}
+// v3.14 보유량(:held만) 감쇠 배수: 1장당 1/2, maxHold(0=무제한) 도달 시 0
+function drawHoldDecayFactor(held, maxHold) {
+  const h = Math.max(0, Math.floor(Number(held) || 0));
+  const m = Math.max(0, Math.floor(Number(maxHold) || 0));
+  if (m > 0 && h >= m) return 0;
+  if (h <= 0) return 1;
+  return Math.pow(0.5, h);
+}
+function drawProbabilitiesForTier(stateMap, tier, cfgOverride, poolOverride, opts) {
   const s = stateMap || {};
   const cfg = cfgOverride || drawCfg(s);
   const t = (tier === "rich" || tier === "mid" || tier === "low") ? tier : "mid";
-  const base = DRAW_BASE.mid;   // v3.8: 고정 확률 — rich/mid/low 모두 같은 값 (구간 밸런스 없음)
+  const base = DRAW_BASE.mid;   // v3.8: 보유 포인트 구간(많음·보통·적음) 무관 고정 기준
   const pool = (poolOverride && typeof poolOverride.length === "number") ? poolOverride : drawPool(s);
-  const extraBudget = Math.max(0, Math.min(100, Number(cfg.itemPct) || 0));
-  let wsum = 0;
-  for (let i = 0; i < pool.length; i++) wsum += pool[i].weight;
+  const o = opts || {};
+  const applyHold = o.applyHold !== false;   // 기본 true (실제 뽑기): :held 보유량에 따라 1/2ⁿ 감쇠 · 상한 시 0%
+  const itemPctOverrides = (cfg && cfg.itemPcts) ? cfg.itemPcts : (o.itemPcts || null);
   const itemEntries = [];
-  let fixedSum = 0;
-  let extraSum = 0;
+  let itemTotal = 0;
   for (let i = 0; i < pool.length; i++) {
     const it = pool[i];
-    const fp = drawFixedItemPct(it.id);
-    let raw = 0;
-    if (fp > 0) {
-      raw = fp;                              // 고정 3종: 풀에 있으면 항상 그 % 그대로 (이월·증폭 없음)
-      fixedSum += raw;
-    } else if (wsum > 0) {
-      raw = extraBudget * it.weight / wsum;  // 그 밖의 커스텀 쿠폰: 가중치 1/price² 비율
-      extraSum += raw;
-    }
-    if (raw > 0) itemEntries.push({ key: "item:" + it.id, type: "item", itemId: it.id, emoji: it.emoji, label: it.name, price: it.price, weight: it.weight, raw: raw });
+    const basePct = drawItemBasePct(s, it.id, itemPctOverrides);
+    const held = couponHeldCount(s, it.id);
+    const maxHold = couponMaxHoldOf(s, it.id);
+    const factor = applyHold ? drawHoldDecayFactor(held, maxHold) : 1;
+    const raw = basePct * factor;
+    itemTotal += raw;
+    itemEntries.push({ key: "item:" + it.id, type: "item", itemId: it.id, emoji: it.emoji, label: it.name, price: it.price, weight: it.weight, basePct: basePct, held: held, maxHold: maxHold, factor: factor, raw: raw });
   }
-  let itemTotal = fixedSum + extraSum;
   if (itemTotal > 100) {   // 안전 상한: 상품 합이 100% 를 넘으면 상품끼리 비례 축소
     const k = 100 / itemTotal;
     for (let i = 0; i < itemEntries.length; i++) itemEntries[i].raw *= k;
     itemTotal = 100;
   }
-  const pointBudget = Math.max(0, 100 - itemTotal);   // 빠진 상품 몫은 전부 포인트로 흡수 (꽝 0 유지)
+  const pointBudget = Math.max(0, 100 - itemTotal);   // 빠진/줄어든 상품 몫은 전부 포인트(+10/+20/+30P)로만 자동 흡수 (15:25:40 비율)
   const nonSum = base.miss + base.pt10 + base.pt20 + base.pt30;
   const scale = nonSum > 0 ? pointBudget / nonSum : 0;
   const entries = [
@@ -1575,7 +1621,7 @@ function drawProbabilitiesForTier(stateMap, tier, cfgOverride, poolOverride) {
   }
   itemPct = Math.round(itemPct * 10) / 10;
   totalPct = Math.round(totalPct * 10) / 10;
-  return { tier: t, tierLabel: DRAW_TIER_LABELS[t], itemPctNominal: Math.round(itemTotal * 10) / 10, itemPct: itemPct, totalPct: totalPct, entries: entries, pool: pool };
+  return { tier: t, tierLabel: DRAW_TIER_LABELS[t], itemPctNominal: Math.round(itemTotal * 10) / 10, itemPct: itemPct, totalPct: totalPct, entries: entries, pool: pool, applyHold: applyHold };
 }
 function drawProbabilities(stateMap, balanceBefore, cfgOverride, poolOverride) {
   const cfg = cfgOverride || drawCfg(stateMap || {});
@@ -2258,6 +2304,7 @@ function applyDrawData(data) {
   if (data.ptAmounts && typeof data.ptAmounts === "object") replaceObjectKeys(DRAW_PT_AMOUNTS, data.ptAmounts);
   if (data.tierLabels && typeof data.tierLabels === "object") replaceObjectKeys(DRAW_TIER_LABELS, data.tierLabels);
   if (data.fixedItemPct && typeof data.fixedItemPct === "object") replaceObjectKeys(DRAW_FIXED_ITEM_PCT, data.fixedItemPct);
+  if (data.defaultMaxHold && typeof data.defaultMaxHold === "object") replaceObjectKeys(DRAW_DEFAULT_MAX_HOLD, data.defaultMaxHold);
   if (Array.isArray(data.ptFaces) && data.ptFaces.length) DRAW_PT_FACES.splice.apply(DRAW_PT_FACES, [0, DRAW_PT_FACES.length].concat(data.ptFaces));
   DRAW_DATA_LOADED = true;
   return true;
@@ -4828,7 +4875,7 @@ function savePrices() {
       }
     }
   });
-  // 보상 쿠폰(yt30 · game30) · 전체 면제(all_skip)는 예전처럼 cpnp_<id> 에 저장
+  // 전체 면제(all_skip)는 priceCard 에서, 유튜브·게임 가격은 couponRuleCard 에서 cpnp_<id> 에 저장
   COUPONS.forEach(function (c) {
     if (skipPriceDef(c.id)) return;
     const inp = document.getElementById("price_" + c.id);
@@ -4906,11 +4953,21 @@ function updateGoalPreviewLive() {
   const hEl = document.getElementById("goalHjPreview");
   if (hEl) hEl.textContent = "오늘 국어·한자 적용: " + hEff + "P (" + (hjAuto ? ("미마스터 " + hN + "개 남음 · ") : ("고정 · 미마스터 " + hN + "개 남음 · ")) + "국어 " + kp.done + "/" + kp.total + " · 한자 " + hp.done + "/" + hp.total + (hjAuto ? (" · 자동 " + hMin + "~" + hMax + "P") : "") + ")";
 }
-/* ----- v3.2.1: 🎁 쿠폰 규칙 · 커스텀 쿠폰 관리 (cfg_crule_* · cfg_cc_*) ----- */
+/* ----- v3.2.1 / v3.14: 🎁 쿠폰 규칙 · 가격 · 최대 보유량 · 커스텀 쿠폰 관리 (cpnp_* · cfg_crule_* · cfg_maxhold_* · cfg_cc_*) ----- */
 function saveCouponRule(id) {
+  const priceEl = document.getElementById("crule_price_" + id);
   const limEl = document.getElementById("crule_limit_" + id);
   const consecEl = document.getElementById("crule_consec_" + id);
   const pctEl = document.getElementById("crule_pct_" + id);
+  const holdEl = document.getElementById("crule_maxhold_" + id);
+  let changed = 0;
+  if (priceEl) {
+    let pr = parseInt(priceEl.value, 10);
+    if (isFinite(pr) && pr >= 1) {
+      pr = Math.min(99999, pr);
+      if (lsGet("cpnp_" + id) !== String(pr)) { setVal("cpnp_" + id, String(pr)); changed++; }
+    }
+  }
   let lim = parseInt(limEl ? limEl.value : "", 10);
   if (!isFinite(lim) || lim < 0) lim = 0;
   lim = Math.min(99, lim);
@@ -4919,11 +4976,20 @@ function saveCouponRule(id) {
   pct = Math.min(100, pct);
   const consec = String(consecEl ? consecEl.value : "1") === "1" ? 1 : 0;
   const val = encodeCouponRuleValue(lim, consec, pct);
-  if (lsGet("cfg_crule_" + id) === val) { showToast("바뀐 규칙이 없어요", "warn"); return; }
-  setVal("cfg_crule_" + id, val);
+  if (lsGet("cfg_crule_" + id) !== val) { setVal("cfg_crule_" + id, val); changed++; }
+  if (holdEl) {
+    let mh = parseInt(holdEl.value, 10);
+    if (!isFinite(mh) || mh < 0) mh = 0;
+    mh = Math.min(99, mh);
+    const mhKey = "cfg_maxhold_" + id;
+    if (String(couponMaxHoldOf(readLocalFlags(), id)) !== String(mh) || lsGet(mhKey) !== String(mh)) {
+      if (lsGet(mhKey) !== String(mh)) { setVal(mhKey, String(mh)); changed++; }
+    }
+  }
+  if (!changed) { showToast("바뀐 내용이 없어요", "warn"); return; }
   syncNow(false);
   render();
-  showToast((id === "yt30" ? "유튜브 30분" : "게임하기 30분") + " 규칙을 저장했어요", "ok");
+  showToast((id === "yt30" ? "유튜브 30분" : "게임하기 30분") + " 가격·규칙·최대 보유량을 저장했어요", "ok");
 }
 function saveCustomCoupon(id) {
   const cur = customCouponById(readLocalFlags(), id);
@@ -4937,8 +5003,17 @@ function saveCustomCoupon(id) {
   const consec = String(gv("consec")) === "1" ? 1 : 0;
   const pct = Math.max(0, Math.min(100, _intVal(gv("pct"))));
   const enc = encodeCustomCouponValue(cur.on, emoji, name, price, limit, consec, pct);
-  if (lsGet("cfg_cc_" + id) === enc) { showToast("바뀐 내용이 없어요", "warn"); return; }
-  setVal("cfg_cc_" + id, enc);
+  let changed = 0;
+  if (lsGet("cfg_cc_" + id) !== enc) { setVal("cfg_cc_" + id, enc); changed++; }
+  const mhKey = "cfg_maxhold_" + cur.couponId;
+  const mhEl = document.getElementById("cc_maxhold_" + id);
+  if (mhEl) {
+    let mh = parseInt(mhEl.value, 10);
+    if (!isFinite(mh) || mh < 0) mh = 0;
+    mh = Math.min(99, mh);
+    if (lsGet(mhKey) !== String(mh)) { setVal(mhKey, String(mh)); changed++; }
+  }
+  if (!changed) { showToast("바뀐 내용이 없어요", "warn"); return; }
   syncNow(false);
   render();
   showToast("'" + name + "' 쿠폰을 저장했어요", "ok");
@@ -4977,8 +5052,10 @@ function addCustomCoupon() {
   const limit = Math.max(0, Math.min(99, _intVal(g("limit"))));
   const consec = String(g("consec")) === "1" ? 1 : 0;
   const pct = Math.max(0, Math.min(100, _intVal(g("pct"))));
+  const maxHold = Math.max(0, Math.min(99, _intVal(g("maxhold"))));
   const id = newCustomCouponId();
   setVal("cfg_cc_" + id, encodeCustomCouponValue(true, emoji, name, price, limit, consec, pct));
+  if (maxHold > 0) setVal("cfg_maxhold_cc_" + id, String(maxHold));
   syncNow(false);
   render();
   showToast("'" + name + "' 쿠폰을 추가했어요! ⭐ 쿠폰 상점에 바로 보여요", "ok");
@@ -4994,25 +5071,33 @@ function buildCouponRuleCard(st, today) {
     const rule = couponRuleOf(st, cid);
     const c = COUPONS.filter(function (x) { return x.id === cid; })[0] || { emoji: "🎁", name: cid };
     const usedToday = couponUsedCountOn(st, cid, today);
+    const heldNow = couponHeldCount(st, cid);
+    const maxHold = couponMaxHoldOf(st, cid);
     return el("div", { class: "crule-row", "data-crule": cid }, [
       el("div", { class: "crule-head" }, [
-        el("span", { text: c.emoji + " " + c.name }),
-        el("span", { class: "badge used", text: "오늘 " + usedToday + "/" + (rule.limit || "무제한") + "회" })
+        el("span", { text: c.emoji + " " + c.name + " · " + couponPrice(st, cid) + "P" }),
+        el("span", { class: "badge used", text: "오늘 " + usedToday + "/" + (rule.limit || "무제한") + "회 · 보유 " + heldNow + (maxHold > 0 ? "/" + maxHold : "") + "장" })
       ]),
-      el("div", { class: "crule-grid" }, [
+      el("div", { class: "cc-grid3" }, [
+        el("label", { class: "field" }, [el("span", { text: "가격 P" }), el("input", { id: "crule_price_" + cid, type: "number", inputmode: "numeric", min: "1", max: "99999", value: String(couponPrice(st, cid)) })]),
         el("label", { class: "field" }, [el("span", { text: "하루 한도 (0=무제한)" }), el("input", { id: "crule_limit_" + cid, type: "number", inputmode: "numeric", min: "0", max: "99", value: String(rule.limit) })]),
-        el("label", { class: "field" }, [el("span", { text: "연속 요청" }), couponConsecSelect("crule_consec_" + cid, rule.allowConsec)]),
-        el("label", { class: "field" }, [el("span", { text: "해금 조건 % (0=언제든)" }), el("input", { id: "crule_pct_" + cid, type: "number", inputmode: "numeric", min: "0", max: "100", value: String(rule.pct) })])
+        el("label", { class: "field" }, [el("span", { text: "해금 % (0=언제든)" }), el("input", { id: "crule_pct_" + cid, type: "number", inputmode: "numeric", min: "0", max: "100", value: String(rule.pct) })])
       ]),
-      el("button", { class: "btn btn-primary", style: "min-height:34px;font-size:13px", id: "crule_save_" + cid, text: "규칙 저장", onclick: (function (id) { return function () { saveCouponRule(id); }; })(cid) })
+      el("div", { class: "cc-grid" }, [
+        el("label", { class: "field" }, [el("span", { text: "연속 요청" }), couponConsecSelect("crule_consec_" + cid, rule.allowConsec)]),
+        el("label", { class: "field" }, [el("span", { text: "최대 보유량 (0=무제한 · 조용히 감쇠)" }), el("input", { id: "crule_maxhold_" + cid, type: "number", inputmode: "numeric", min: "0", max: "99", value: String(maxHold) })])
+      ]),
+      el("button", { class: "btn btn-primary", style: "min-height:34px;font-size:13px", id: "crule_save_" + cid, text: "가격·규칙 저장", onclick: (function (id) { return function () { saveCouponRule(id); }; })(cid) })
     ]);
   });
   const ccList = getCustomCouponList(st);
   const ccRows = ccList.map(function (cc) {
     const usedToday = couponUsedCountOn(st, cc.couponId, today);
+    const heldNow = couponHeldCount(st, cc.couponId);
+    const maxHold = couponMaxHoldOf(st, cc.couponId);
     return el("div", { class: "cc-row" + (cc.on ? "" : " off"), "data-cc": cc.id }, [
       el("div", { class: "crule-head" }, [
-        el("span", { text: cc.emoji + " " + cc.name + " · " + cc.price + "P · 오늘 " + (cc.limit ? (usedToday + "/" + cc.limit + "회") : "무제한") }),
+        el("span", { text: cc.emoji + " " + cc.name + " · " + cc.price + "P · 오늘 " + (cc.limit ? (usedToday + "/" + cc.limit + "회") : "무제한") + " · 보유 " + heldNow + (maxHold > 0 ? "/" + maxHold : "") + "장" }),
         el("button", { class: "cc-on " + (cc.on ? "on" : "off"), id: "cc_toggle_" + cc.id, text: cc.on ? "ON" : "OFF", title: "상점에 보이기 ON/OFF", onclick: (function (id) { return function () { toggleCustomCoupon(id); }; })(cc.id) })
       ]),
       el("div", { class: "cc-grid" }, [
@@ -5024,7 +5109,10 @@ function buildCouponRuleCard(st, today) {
         el("label", { class: "field" }, [el("span", { text: "하루 한도 (0=무제한)" }), el("input", { id: "cc_limit_" + cc.id, type: "number", inputmode: "numeric", min: "0", max: "99", value: String(cc.limit) })]),
         el("label", { class: "field" }, [el("span", { text: "해금 %" }), el("input", { id: "cc_pct_" + cc.id, type: "number", inputmode: "numeric", min: "0", max: "100", value: String(cc.pct) })])
       ]),
-      el("label", { class: "field" }, [el("span", { text: "연속 요청" }), couponConsecSelect("cc_consec_" + cc.id, cc.allowConsec)]),
+      el("div", { class: "cc-grid" }, [
+        el("label", { class: "field" }, [el("span", { text: "연속 요청" }), couponConsecSelect("cc_consec_" + cc.id, cc.allowConsec)]),
+        el("label", { class: "field" }, [el("span", { text: "최대 보유량 (0=무제한 · 조용히 감쇠)" }), el("input", { id: "cc_maxhold_" + cc.id, type: "number", inputmode: "numeric", min: "0", max: "99", value: String(maxHold) })])
+      ]),
       el("div", { class: "cc-actions" }, [
         el("button", { class: "btn btn-primary", style: "flex:1;min-height:34px;font-size:13px", id: "cc_save_" + cc.id, text: "저장", onclick: (function (id) { return function () { saveCustomCoupon(id); }; })(cc.id) }),
         el("button", { class: "cc-del", id: "cc_del_" + cc.id, text: "삭제", onclick: (function (id) { return function () { deleteCustomCoupon(id); }; })(cc.id) })
@@ -5042,19 +5130,22 @@ function buildCouponRuleCard(st, today) {
       el("label", { class: "field" }, [el("span", { text: "하루 한도 (0=무제한)" }), el("input", { id: "newcc_limit", type: "number", inputmode: "numeric", min: "0", max: "99", value: "0" })]),
       el("label", { class: "field" }, [el("span", { text: "해금 %" }), el("input", { id: "newcc_pct", type: "number", inputmode: "numeric", min: "0", max: "100", value: "0" })])
     ]),
-    el("label", { class: "field" }, [el("span", { text: "연속 요청" }), couponConsecSelect("newcc_consec", 1)]),
+    el("div", { class: "cc-grid" }, [
+      el("label", { class: "field" }, [el("span", { text: "연속 요청" }), couponConsecSelect("newcc_consec", 1)]),
+      el("label", { class: "field" }, [el("span", { text: "최대 보유량 (0=무제한)" }), el("input", { id: "newcc_maxhold", type: "number", inputmode: "numeric", min: "0", max: "99", value: "0" })])
+    ]),
     el("button", { class: "btn btn-warn", id: "addCustomCouponBtn", text: "＋ 새 쿠폰 추가", onclick: addCustomCoupon })
   ]);
   return el("section", { class: "card", id: "couponRuleCard" }, [
-    el("h2", { class: "card-title" }, ["🎁 쿠폰 규칙 · 커스텀 쿠폰 관리", el("small", { text: "유튜브·게임 규칙 + 내 쿠폰" })]),
-    el("p", { class: "muted", text: "유튜브 30분 · 게임하기 30분의 하루 한도 / 연속 요청 / 해금 조건(%)을 바꾸고, 원하는 보상 쿠폰을 직접 추가·편집·ON/OFF·삭제해요. 해금 조건 N% = 오늘 할 일의 N% 이상을 실제로 완료해야 열려요(0 = 언제든, 100 = 올클리어). 연속 요청 차단 = 직전 요청 이후 실제 완료 과제가 1개 더 있어야 다음 요청이 열려요(첫 요청은 자유, 올클리어·전체 면제일은 예외). 여기서 만든 쿠폰은 ⭐ 쿠폰 상점에 바로 보이고, 요청하면 엄마 확인(사용 완료/취소·환불)으로 처리돼요." }),
+    el("h2", { class: "card-title" }, ["🎁 쿠폰 규칙 · 커스텀 쿠폰 관리", el("small", { text: "유튜브·게임 가격/규칙 + 내 쿠폰" })]),
+    el("p", { class: "muted", text: "유튜브 30분 · 게임하기 30분의 가격 / 하루 한도 / 연속 요청 / 해금 조건(%) / 최대 보유량을 한곳에서 관리하고, 원하는 보상 쿠폰을 직접 추가·편집·ON/OFF·삭제해요. 최대 보유량(보유 쿠폰 :held 기준 · 0=무제한)이 있는 쿠폰은 뽑기에서 1장 보유할 때마다 확률이 절반(1/2)씩 조용히 줄고, 상한에 닿으면 0%가 되며 줄어든 몫은 포인트(+10/+20/+30P)로만 자동 흡수돼요. 아이 화면에는 티가 나지 않아요." }),
     el("div", { class: "cc-list" }, ruleRows),
     el("h3", { class: "dia-subtitle", text: "커스텀 쿠폰 (" + ccList.length + "개)" }),
     ccList.length ? el("div", { class: "cc-list" }, ccRows) : el("p", { class: "empty", text: "아직 커스텀 쿠폰이 없어요. 아래에서 추가해 보세요." }),
     addForm
   ]);
 }
-/* ----- v3.4 🎰 하루 1번 뽑기 설정 (3구간 확률 표 · cfg_draw_*) ----- */
+/* ----- v3.4 / v3.14 🎰 하루 1번 뽑기 설정 (쿠폰별 확률 직접 입력 + 나머지 포인트 자동배분 + 보유량 감쇠 미리보기) ----- */
 function toggleDrawOn() {
   const cfg = drawCfg(readLocalFlags());
   setVal("cfg_draw_on", cfg.on ? "0" : "1");
@@ -5063,8 +5154,9 @@ function toggleDrawOn() {
   showToast(cfg.on ? "하루 1번 뽑기를 껐어요 (아이 상점에서 숨김)" : "하루 1번 뽑기를 켰어요 (아이 상점에 보여요)", "ok");
 }
 function readDrawSettingsInputs() {
-  const cur = drawCfg(readLocalFlags());
-  const readNum = function (id, fallback, min, max) {
+  const st = readLocalFlags();
+  const cur = drawCfg(st);
+  const readInt = function (id, fallback, min, max) {
     const e = document.getElementById(id);
     const raw = e ? String(e.value) : "";
     if (raw === "") return fallback;
@@ -5072,37 +5164,66 @@ function readDrawSettingsInputs() {
     if (!isFinite(n)) return fallback;
     return Math.max(min, Math.min(max, n));
   };
+  const readFloat = function (id, fallback, min, max) {
+    const e = document.getElementById(id);
+    const raw = e ? String(e.value) : "";
+    if (raw === "") return fallback;
+    const n = Number(raw);
+    if (!isFinite(n)) return fallback;
+    return Math.round(Math.max(min, Math.min(max, n)) * 10) / 10;
+  };
+  const itemPcts = {};
+  drawPool(st).forEach(function (it) {
+    const def = drawItemBasePct(st, it.id);
+    itemPcts[it.id] = readFloat("cfg_draw_pct_" + it.id, def, 0, 100);
+  });
   return {
     on: cur.on,
-    price: readNum("cfg_draw_price", cur.price, 0, 99999),
-    max: readNum("cfg_draw_max", cur.max, 0, 99),
-    rich: readNum("cfg_draw_rich", cur.rich, 0, 99999),
-    itemPct: readNum("cfg_draw_item_pct", cur.itemPct, 0, 100)
+    price: readInt("cfg_draw_price", cur.price, 0, 99999),
+    max: readInt("cfg_draw_max", cur.max, 0, 99),
+    rich: cur.rich,
+    itemPct: cur.itemPct,
+    itemPcts: itemPcts
   };
 }
 function drawSettingsTableNode(st, cfgOverride) {
   const cfg = cfgOverride || drawCfg(st);
-  // v3.8: 보유 포인트 구간(많음·보통·적음)과 관계없이 확률이 고정이라 한 열로 보여줘요
-  const pr = drawProbabilitiesForTier(st, "mid", cfg);
-  const head = el("tr", {}, [el("th", { text: "결과" }), el("th", { text: "고정 확률 (보유 포인트 무관)" })]);
-  const rows = pr.entries.filter(function (e) { return !(e.type === "miss" && !(e.pct > 0)); }).map(function (e) {
+  const prBase = drawProbabilitiesForTier(st, "mid", cfg, null, { applyHold: false });
+  const prLive = drawProbabilitiesForTier(st, "mid", cfg, null, { applyHold: true });
+  const liveMap = {};
+  prLive.entries.forEach(function (e) { liveMap[e.key] = e; });
+  const head = el("tr", {}, [el("th", { text: "결과" }), el("th", { text: "기본 %" }), el("th", { text: "현재 적용 % (보유 반영)" })]);
+  const rows = prBase.entries.filter(function (e) { return !(e.type === "miss" && !(e.pct > 0)); }).map(function (e) {
+    const lv = liveMap[e.key] || e;
+    let label = e.emoji + " " + e.label;
+    if (e.type === "item") {
+      const holdTxt = e.maxHold > 0 ? ("보유 " + e.held + "/" + e.maxHold) : ("보유 " + e.held);
+      label += " (" + holdTxt + ")";
+    }
     return el("tr", { class: "draw-prob-row", "data-draw-key": e.key }, [
-      el("td", { text: e.emoji + " " + e.label + (e.type === "item" ? (" (" + e.price + "P 상품)") : "") }),
-      el("td", { text: drawPctText(e.pct) })
+      el("td", { text: label }),
+      el("td", { text: drawPctText(e.pct) }),
+      el("td", { text: drawPctText(lv.pct) })
     ]);
   });
-  rows.push(el("tr", {}, [el("td", { text: "🎁 상품 합계" }), el("td", { text: drawPctText(pr.itemPct) })]));
-  rows.push(el("tr", { class: "draw-prob-sum" }, [el("td", { text: "합계" }), el("td", { text: drawPctText(pr.totalPct) })]));
+  rows.push(el("tr", {}, [el("td", { text: "🎁 상품 합계" }), el("td", { text: drawPctText(prBase.itemPct) }), el("td", { text: drawPctText(prLive.itemPct) })]));
+  rows.push(el("tr", { class: "draw-prob-sum" }, [el("td", { text: "합계" }), el("td", { text: drawPctText(prBase.totalPct) }), el("td", { text: drawPctText(prLive.totalPct) })]));
   return el("table", { class: "draw-prob-table", id: "drawSettingsProbTable" }, [el("thead", {}, [head]), el("tbody", {}, rows)]);
 }
 function drawSettingsLiveText(cfg) {
   const st = (typeof readLocalFlags === "function") ? readLocalFlags() : {};
-  const pr = drawProbabilitiesForTier(st, "mid", cfg);
-  const items = pr.entries.filter(function (e) { return e.type === "item" && e.pct > 0; }).map(function (e) { return e.label + " " + drawPctText(e.pct); });
-  const ptSum = Math.round(pr.entries.filter(function (e) { return e.type === "pt"; }).reduce(function (a, e) { return a + e.pct; }, 0) * 10) / 10;
-  const missEntry = pr.entries.filter(function (e) { return e.type === "miss"; })[0];
-  const missPct = missEntry ? missEntry.pct : 0;
-  return "미리보기 기준: 가격 " + cfg.price + "P · 하루 " + cfg.max + "번 · 보유 포인트 구간과 관계없이 확률 고정 (상품 " + drawPctText(pr.itemPct) + " · 포인트 " + drawPctText(ptSum) + " · 꽝 " + drawPctText(missPct) + ")" + (items.length ? " — " + items.join(" · ") : "");
+  const pool = drawPool(st);
+  let rawItemSum = 0;
+  pool.forEach(function (it) {
+    rawItemSum += drawItemBasePct(st, it.id, cfg && cfg.itemPcts);
+  });
+  rawItemSum = Math.round(rawItemSum * 10) / 10;
+  if (rawItemSum > 100) {
+    return "⚠️ 쿠폰 확률 합계가 " + drawPctText(rawItemSum) + "예요! 100% 이하로 줄여야 저장돼요.";
+  }
+  const prLive = drawProbabilitiesForTier(st, "mid", cfg, pool, { applyHold: true });
+  const ptSum = Math.round(prLive.entries.filter(function (e) { return e.type === "pt"; }).reduce(function (a, e) { return a + e.pct; }, 0) * 10) / 10;
+  return "기본 쿠폰 합계 " + drawPctText(rawItemSum) + " → 나머지 " + drawPctText(Math.round((100 - rawItemSum) * 10) / 10) + " 포인트 자동 배분 (15:25:40) · 현재 보유 반영: 상품 " + drawPctText(prLive.itemPct) + " · 포인트 " + drawPctText(ptSum);
 }
 function updateDrawSettingsPreview() {
   const box = document.getElementById("drawSettingsPreview");
@@ -5113,26 +5234,35 @@ function updateDrawSettingsPreview() {
   const info = document.getElementById("drawSettingsLive");
   if (info) info.textContent = drawSettingsLiveText(cfg);
 }
-function drawNumberField(id, label, val, min, max) {
+function drawNumberField(id, label, val, min, max, step) {
+  const attrs = { id: id, type: "number", inputmode: step ? "decimal" : "numeric", min: String(min), max: String(max), value: String(val), oninput: updateDrawSettingsPreview };
+  if (step) attrs.step = String(step);
   return el("label", { class: "field" }, [
     el("span", { text: label }),
-    el("input", { id: id, type: "number", inputmode: "numeric", min: String(min), max: String(max), value: String(val), oninput: updateDrawSettingsPreview })
+    el("input", attrs)
   ]);
 }
 function buildDrawSettingsCard(st, today) {
   const cfg = drawCfg(st);
   const ds = drawStatus(st, today);
+  const pool = drawPool(st);
   const onBtn = el("button", { class: "cc-on " + (cfg.on ? "on" : "off"), id: "drawOnToggle", text: cfg.on ? "ON" : "OFF", title: "아이 화면 ⭐ 쿠폰 상점에 하루 1번 뽑기 보이기 ON/OFF", onclick: toggleDrawOn });
+  const pctFields = pool.map(function (it) {
+    const bp = drawItemBasePct(st, it.id);
+    const mh = couponMaxHoldOf(st, it.id);
+    const h = couponHeldCount(st, it.id);
+    return drawNumberField("cfg_draw_pct_" + it.id, it.emoji + " " + it.name + " (% · 보유 " + h + (mh > 0 ? "/" + mh : "") + ")", bp, 0, 100, "0.1");
+  });
   return el("section", { class: "card", id: "drawSettingsCard" }, [
     el("h2", { class: "card-title" }, ["🎰 하루 1번 뽑기 설정", el("small", { text: (cfg.on ? "ON" : "OFF") + " · " + cfg.price + "P · 하루 " + cfg.max + "회" })]),
-    el("p", { class: "muted", text: "아이 화면 ⭐ 쿠폰 상점의 🎰 하루 1번 뽑기! — v3.8 고정 확률: 보유 포인트 구간(많음·보통·적음)과 관계없이 항상 같은 확률이에요. (꽝 없음 0% · 최소 +10P! / 👍 유튜브 30분 " + drawPctText(DRAW_FIXED_ITEM_PCT.yt30 || 0) + " · 🎮 게임하기 30분 " + drawPctText(DRAW_FIXED_ITEM_PCT.game30 || 0) + " · 🍡 말랑꾹 10분 " + drawPctText(DRAW_FIXED_ITEM_PCT.cc_mallang || 0) + " = 상품 " + drawPctText(DRAW_BASE.mid.item) + "% / +10P " + drawPctText(DRAW_BASE.mid.pt10) + " · +20P " + drawPctText(DRAW_BASE.mid.pt20) + " · +30P " + drawPctText(DRAW_BASE.mid.pt30) + " = 포인트 " + drawPctText(DRAW_BASE.mid.pt10 + DRAW_BASE.mid.pt20 + DRAW_BASE.mid.pt30) + "%) · 유튜브·게임·말랑꾹이 OFF거나 가격 0P라 풀에서 빠지면 그 몫은 포인트로 흡수돼요(유튜브 " + drawPctText(DRAW_FIXED_ITEM_PCT.yt30 || 0) + "·게임 " + drawPctText(DRAW_FIXED_ITEM_PCT.game30 || 0) + " 초과 없음) · 그 밖에 추가한 커스텀 쿠폰은 가중치 1/가격² 비율로 상품 기준 확률(%) 안에서 몫을 받아요. · 아이 화면에는 확률표를 보여주지 않아요." }),
+    el("p", { class: "muted", text: "쿠폰별 기본 확률(%)만 직접 숫자로 조절하면 나머지(100% − 쿠폰 합계)는 +10P / +20P / +30P에 15 : 25 : 40 비율로 자동 배분돼요(꽝 0%). 보유량(:held만)이 있는 쿠폰은 1장당 절반(1/2)씩 확률이 조용히 줄고, 최대 보유량에 닿으면 0%가 되며 줄어든 몫은 포인트로만 흡수돼요. 아이 화면에는 확률표와 감쇠 안내가 보이지 않아요." }),
     el("div", { class: "crule-head" }, [el("span", { text: "🎰 하루 1번 뽑기 (가챠 쿠폰)" }), onBtn]),
     el("div", { class: "draw-set-grid" }, [
       drawNumberField("cfg_draw_price", "가격 (P)", cfg.price, 0, 99999),
-      drawNumberField("cfg_draw_max", "하루 횟수", cfg.max, 0, 99),
-      drawNumberField("cfg_draw_rich", "포인트 구간 기준 (P · 확률은 고정)", cfg.rich, 0, 99999),
-      drawNumberField("cfg_draw_item_pct", "추가 커스텀 쿠폰 상품 총확률 (%)", cfg.itemPct, 0, 100)
+      drawNumberField("cfg_draw_max", "하루 횟수", cfg.max, 0, 99)
     ]),
+    pctFields.length ? el("h3", { class: "dia-subtitle", text: "쿠폰별 기본 확률 (%) · 나머지는 포인트 자동 배분" }) : null,
+    pctFields.length ? el("div", { class: "draw-set-grid" }, pctFields) : el("p", { class: "empty", text: "활성 상품 쿠폰이 없어요 (100% 포인트 지급)." }),
     el("button", { class: "btn btn-primary", id: "saveDrawSettingsBtn", text: "뽑기 설정 저장", onclick: saveDrawSettings }),
     el("div", { class: "draw-settings-live", id: "drawSettingsLive", text: drawSettingsLiveText(cfg) }),
     el("div", { class: "draw-settings-preview", id: "drawSettingsPreview" }, [drawSettingsTableNode(st, cfg)]),
@@ -5141,13 +5271,23 @@ function buildDrawSettingsCard(st, today) {
   ]);
 }
 function saveDrawSettings() {
+  const st = readLocalFlags();
   const cfg = readDrawSettingsInputs();
+  const pool = drawPool(st);
+  let sum = 0;
+  pool.forEach(function (it) { sum += Number(cfg.itemPcts[it.id] || 0); });
+  sum = Math.round(sum * 10) / 10;
+  if (sum > 100) {
+    showToast("쿠폰 확률 합계가 " + drawPctText(sum) + "예요! 100% 이하로 줄여 주세요", "warn");
+    return;
+  }
   let n = 0;
   const put = function (key, val) { if (lsGet(key) !== String(val)) { setVal(key, String(val)); n++; } };
   put("cfg_draw_price", cfg.price);
   put("cfg_draw_max", cfg.max);
-  put("cfg_draw_rich", cfg.rich);
-  put("cfg_draw_item_pct", cfg.itemPct);
+  pool.forEach(function (it) {
+    put("cfg_draw_pct_" + it.id, cfg.itemPcts[it.id]);
+  });
   syncNow(false);
   render();
   showToast(n ? "뽑기 설정을 저장했어요" : "바뀐 값이 없어요", n ? "ok" : "warn");
@@ -5664,6 +5804,17 @@ function buildManage() {
 
   const dia = calcDiamonds(st, today);
   const ach = achievementStats(st, today);
+  const achHanja = hanjaMasteryProgress(st);
+  const achKorean = koreanMasteryProgress(st);
+  const achHanjaPct = achHanja.total > 0 ? Math.round(achHanja.done * 100 / achHanja.total) : 0;
+  const achKoreanPct = achKorean.total > 0 ? Math.round(achKorean.done * 100 / achKorean.total) : 0;
+  const achGoal = getMasteryGoal(st);
+  const achHanjaPts = hanjaPointsToday(st, today);
+  const achHanjaCap = hanjaDailyCap(st);
+  const achKoPrioLeft = koreanPriorityUnmasteredCount(st);
+  const achGt = calcGitanGoal(st, today);
+  const achGtPct = (achGt && achGt.total > 0) ? Math.round(achGt.done * 100 / achGt.total) : 0;
+  const achOlyN = olympiadActiveCount();
   const achievementCard = el("section", { class: "card", id: "achManage" }, [
     el("h2", { class: "card-title" }, ["📊 성취도 관리", el("small", { text: ach.today + " 기준" })]),
     buildLevelCard(st),
@@ -5679,17 +5830,7 @@ function buildManage() {
         el("span", { class: "muted", text: "쉬는 요일 제외" })
       ])
     ]),
-    el("h3", { class: "dia-subtitle", text: "과목별 완료율 (최근 7일 / 30일 · 요일 일정 반영, 쉬는 날 제외)" }),
-    el("div", { class: "ach-bars" }, ach.tasks.map(function (t) {
-      return el("div", { class: "ach-bar-row" }, [
-        el("div", { class: "ach-bar-head" }, [
-          el("span", { class: "ach-bar-name", text: t.title }),
-          el("span", { class: "ach-bar-meta", text: "7일 " + t.done7 + "/" + t.sched7 + "일 (" + t.rate7 + "%) · 30일 " + t.done30 + "/" + t.sched30 + "일 (" + t.rate30 + "%)" })
-        ]),
-        el("div", { class: "ach-track" }, [el("div", { class: "ach-fill", style: "width:" + t.rate30 + "%" })])
-      ]);
-    })),
-    el("h3", { class: "dia-subtitle", text: "영어 성취도 (" + BOOKS.length + "권 전체 " + ach.english.total + "개)" }),
+    el("h3", { class: "dia-subtitle", text: "📖 영어 성취도 (" + BOOKS.length + "권 전체 " + ach.english.total + "개)" }),
     el("div", { class: "ach-bar-row" }, [
       el("div", { class: "ach-bar-head" }, [
         el("span", { class: "ach-bar-name", text: "전체 마스터" }),
@@ -5712,18 +5853,59 @@ function buildManage() {
         el("div", { class: "ach-track" }, [el("div", { class: "ach-fill", style: "width:" + m.pct + "%" })])
       ]);
     })),
-    el("h3", { class: "dia-subtitle", text: "연산도전! 성취도 (최근 7일)" }),
+    el("h3", { class: "dia-subtitle", text: "🔢 수학 성취도 (숙제 진도 · 최근 7일 도전)" }),
+    achGt ? el("div", { class: "ach-bar-row" }, [
+      el("div", { class: "ach-bar-head" }, [
+        el("span", { class: "ach-bar-name", text: "숙제 진도" }),
+        el("span", { class: "ach-bar-meta", text: achGt.done + "/" + achGt.total + "쪽 (" + achGtPct + "%)" + (achGt.complete ? " · 완주!" : (" · ~" + achGt.dueLabel)) })
+      ]),
+      el("div", { class: "ach-track" }, [el("div", { class: "ach-fill", style: "width:" + achGtPct + "%" })])
+    ]) : null,
     el("div", { class: "stat-line" }, [
-      el("span", { class: "stat-chip ok", text: "푼 문제 " + ach.math.solved }),
+      el("span", { class: "stat-chip ok", text: "연산 푼 문제 " + ach.math.solved }),
       el("span", { class: "stat-chip ok", text: "정답 " + ach.math.correct }),
-      el("span", { class: "stat-chip " + (ach.math.accuracy >= 80 ? "ok" : "warn"), text: "정답률 " + ach.math.accuracy + "%" })
+      el("span", { class: "stat-chip " + (ach.math.accuracy >= 80 ? "ok" : "warn"), text: "연산 정답률 " + ach.math.accuracy + "%" })
     ]),
-    el("h3", { class: "dia-subtitle", text: "문장제 도전! (최근 7일)" }),
     el("div", { class: "stat-line" }, [
-      el("span", { class: "stat-chip ok", text: "총 풀이 " + ach.wordProblem.solved }),
+      el("span", { class: "stat-chip ok", text: "문장제 풀이 " + ach.wordProblem.solved }),
       el("span", { class: "stat-chip ok", text: "맞힌 수 " + ach.wordProblem.correct }),
-      el("span", { class: "stat-chip " + (ach.wordProblem.accuracy >= 80 ? "ok" : "warn"), text: "정답률 " + ach.wordProblem.accuracy + "%" })
+      el("span", { class: "stat-chip " + (ach.wordProblem.accuracy >= 80 ? "ok" : "warn"), text: "문장제 정답률 " + ach.wordProblem.accuracy + "%" }),
+      el("span", { class: "stat-chip", text: "경시 등록 " + achOlyN + "개" })
     ]),
+    el("h3", { class: "dia-subtitle", text: "漢 한자 성취도 (기준 " + achGoal + "회 마스터)" }),
+    el("div", { class: "ach-bar-row", id: "achHanjaBlock" }, [
+      el("div", { class: "ach-bar-head" }, [
+        el("span", { class: "ach-bar-name", text: "활성 한자 마스터" }),
+        el("span", { class: "ach-bar-meta", text: achHanja.done + "/" + achHanja.total + " (" + achHanjaPct + "%)" })
+      ]),
+      el("div", { class: "ach-track" }, [el("div", { class: "ach-fill", style: "width:" + achHanjaPct + "%" })])
+    ]),
+    el("div", { class: "stat-line" }, [
+      el("span", { class: "stat-chip " + (achHanja.allMastered ? "ok" : ""), text: "남은 미마스터 " + Math.max(0, achHanja.total - achHanja.done) + "개" }),
+      el("span", { class: "stat-chip", text: "오늘 국어·한자 " + achHanjaPts + "/" + achHanjaCap + "P" })
+    ]),
+    el("h3", { class: "dia-subtitle", text: "🇰🇷 국어 성취도 (기준 " + achGoal + "회 마스터)" }),
+    el("div", { class: "ach-bar-row", id: "achKoreanBlock" }, [
+      el("div", { class: "ach-bar-head" }, [
+        el("span", { class: "ach-bar-name", text: "활성 국어 마스터" }),
+        el("span", { class: "ach-bar-meta", text: achKorean.done + "/" + achKorean.total + " (" + achKoreanPct + "%)" })
+      ]),
+      el("div", { class: "ach-track" }, [el("div", { class: "ach-fill", style: "width:" + achKoreanPct + "%" })])
+    ]),
+    el("div", { class: "stat-line" }, [
+      el("span", { class: "stat-chip " + (achKorean.allMastered ? "ok" : ""), text: "남은 미마스터 " + Math.max(0, achKorean.total - achKorean.done) + "개" }),
+      el("span", { class: "stat-chip", text: "알짜 미마스터 " + achKoPrioLeft + "개" })
+    ]),
+    el("h3", { class: "dia-subtitle", text: "과목별 완료율 (최근 7일 / 30일 · 요일 일정 반영, 쉬는 날 제외)" }),
+    el("div", { class: "ach-bars" }, ach.tasks.map(function (t) {
+      return el("div", { class: "ach-bar-row" }, [
+        el("div", { class: "ach-bar-head" }, [
+          el("span", { class: "ach-bar-name", text: t.title }),
+          el("span", { class: "ach-bar-meta", text: "7일 " + t.done7 + "/" + t.sched7 + "일 (" + t.rate7 + "%) · 30일 " + t.done30 + "/" + t.sched30 + "일 (" + t.rate30 + "%)" })
+        ]),
+        el("div", { class: "ach-track" }, [el("div", { class: "ach-fill", style: "width:" + t.rate30 + "%" })])
+      ]);
+    })),
     el("h3", { class: "dia-subtitle", text: "주간 다이아 진행" }),
     el("div", { class: "stat-line" }, [
       el("span", { class: "stat-chip " + (ach.diamonds.weekDone >= DIAMOND_WEEK_NEED ? "ok" : "warn"), text: "이번 주 과제 " + ach.diamonds.weekDone + "/" + ach.diamonds.weekNeed + "일" }),
@@ -6010,11 +6192,19 @@ function buildManage() {
       }))
     ]));
   }
+  const emTotalCount = emAll.filter(function (x) { return x.n > 0; }).length;
+  const emFold = emGroups.length ? el("details", {
+    class: "book-done-fold", id: "emManageFold",
+    ontoggle: function (ev) { state.emManageOpen = !!(ev && ev.target && ev.target.open); },
+    open: !!state.emManageOpen
+  }, [
+    el("summary", { class: "book-done-summary", text: "📋 기록된 항목 " + emTotalCount + "개 보기 (마스터 " + emMasteredList.length + " · 진행 " + emProgressList.length + ") ▾" }),
+    el("div", { style: "display:flex;flex-direction:column;gap:8px;margin-top:8px" }, emGroups),
+    el("p", { class: "muted", style: "margin-top:8px", text: "기준 " + emGoal + "회 (🎯 일일 학습 목표 카드에서 변경) · 「다시 출제」를 누르면 em_ 값이 0이 되어 퀴즈에 다시 나와요." })
+  ]) : el("p", { class: "empty", text: "아직 기록된 영어 항목이 없어요. 퀴즈를 맞히면 여기에 책별로 쌓여요." });
   const emCard = el("section", { class: "card", id: "emManage" }, [
-    el("h2", { class: "card-title" }, ["🎓 영어 마스터 (단어·문장·문법 전부)", el("small", { text: "기준 " + emGoal + "회 · 제외 " + emMasteredList.length + "개" })]),
-    emGroups.length ? el("div", { style: "display:flex;flex-direction:column;gap:8px" }, emGroups)
-      : el("p", { class: "empty", text: "아직 기록된 영어 항목이 없어요. 퀴즈를 맞히면 여기에 책별로 쌓여요." }),
-    el("p", { class: "muted", text: "지금 마스터 기준: " + emGoal + "회 — 영어·한자·국어 공통 (⚡ 빠른 복습 = 1회 · 🔍 꼼꼼 모드 = 3회 — 🎯 일일 학습 목표 카드에서 바꿔요). 진행 중: " + (emProgressList.length ? emProgressList.slice(0, 12).map(function (x) { return x.id + " " + x.n + "/" + emGoal; }).join(" · ") + (emProgressList.length > 12 ? " 외 " + (emProgressList.length - 12) + "개" : "") : "없음") + " · 「다시 출제」를 누르면 em_ 값이 0이 되어 퀴즈에 다시 나와요." })
+    el("h2", { class: "card-title" }, ["🎓 영어 마스터 (단어·문장·문법 전부)", el("small", { text: "기준 " + emGoal + "회 · 마스터 " + emMasteredList.length + " · 진행 " + emProgressList.length })]),
+    emFold
   ]);
 
   const carryCard = el("section", { class: "card" }, [
@@ -6217,19 +6407,16 @@ function buildManage() {
         ])
       ]);
     })),
-    el("div", { class: "grid2" }, ["yt30", "game30", "all_skip"].map(function (cid) {
+    el("div", { class: "grid2" }, ["all_skip"].map(function (cid) {
       const c = COUPONS.filter(function (x) { return x.id === cid; })[0];
       if (!c) return null;
       return el("label", { class: "field" }, [
         el("span", { text: c.emoji + " " + c.name }),
-        el("input", { id: "price_" + c.id, type: "number", inputmode: "numeric", min: c.id === "all_skip" ? "0" : "1", max: "99999", value: String(couponPrice(st, c.id)) })
+        el("input", { id: "price_" + c.id, type: "number", inputmode: "numeric", min: "0", max: "99999", value: String(couponPrice(st, c.id)) })
       ]);
     })),
-    el("p", { class: "muted", text: "미루기 = 완료 × 3: 한자 " + deferralCost(st, "hanja_skip") + "P · 에픽(과목 자체를 미루기 — 남은 권수와 상관없이 1회 " + deferralCost(st, "epic_skip") + "P, 다 읽거나 면제되면 0P) · 윤선생 " + deferralCost(st, "eng_skip") + "P · 국어 " + deferralCost(st, "guk_skip") + "P · 수학 " + deferralCost(st, "math_skip") + "P" }),
-    el("p", { class: "muted", text: (function () {
-      const rY = couponRuleOf(st, "yt30"), rG = couponRuleOf(st, "game30");
-      return "🎬 유튜브 30분: 하루 " + (rY.limit || "무제한") + "회(오늘 " + couponUsedCountOn(st, "yt30", today) + "/" + (rY.limit || "∞") + "회)" + (rY.allowConsec === 0 ? " · 연속 차단(요청 사이에 과제 1개 더)" : " · 연속 허용") + (rY.pct > 0 ? " · 과제 " + rY.pct + "% 해금" : "") + " · 🎮 게임하기 30분: 하루 " + (rG.limit || "무제한") + "회(오늘 " + couponUsedCountOn(st, "game30", today) + "/" + (rG.limit || "∞") + "회, 기본 100P)" + (rG.pct > 0 ? " · 과제 " + rG.pct + "% 해금" : "") + (rG.allowConsec === 0 ? " · 연속 차단" : " · 연속 허용") + " (전체 면제 승인일은 예외)! · 에픽 1권 면제는 하루 " + getEpicCount(st) + "회(오늘 " + couponUsedCountOn(st, "epic_skip", today) + "/" + getEpicCount(st) + " — 권수와 같음, 완료×7 = " + couponPrice(st, "epic_skip") + "P) · 한자·윤선생·국어·수학 면제는 각 하루 1회 · 🌴 오늘 전체 면제는 하루 1회(기본 50P, 0P도 가능 · 엄마 승인 필요). 취소/환불하면 다시 카운트에서 빠져요.";
-    })() }),
+    el("p", { class: "muted", text: "미루기 = 완료 × 3: 한자 " + deferralCost(st, "hanja_skip") + "P · 에픽(과목 자체를 미루기 — 남은 권수와 상관없이 1회 " + deferralCost(st, "epic_skip") + "P, 다 읽거나 면제되면 0P) · 윤선생 " + deferralCost(st, "eng_skip") + "P · 국어 " + deferralCost(st, "guk_skip") + "P · 수학 " + deferralCost(st, "math_skip") + "P · 에픽 1권 면제는 하루 " + getEpicCount(st) + "회 · 한자·윤선생·국어·수학 면제는 각 하루 1회 · 🌴 오늘 전체 면제는 하루 1회(기본 50P, 0P도 가능 · 엄마 승인 필요)." }),
+    el("p", { class: "muted", text: "📺 유튜브 30분 · 🎮 게임하기 30분의 가격·하루 한도·연속 요청·해금 조건·최대 보유량은 바로 아래 「🎁 쿠폰 규칙 · 커스텀 쿠폰 관리」 카드에서 한곳에 관리해요." }),
     el("button", { class: "btn btn-primary", text: "가격 저장", onclick: savePrices })
   ]);
 
