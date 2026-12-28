@@ -577,6 +577,8 @@ html, body {
   line-height: 1.28;
 }
 .chk-item.done .chk-title { text-decoration: line-through; opacity: 0.72; }
+/* v3.20: 과목명(국어·한자·수학·영어) 빨강·굵게 강조 */
+.subj-hl { color: #d93025; font-weight: 800; }
 .chk-sub {
   font-size: 11.5px;
   color: var(--ink-muted);
@@ -1874,7 +1876,7 @@ const DAILY_TASKS = [
   { id: "hanja", title: "기탄한자 B2 5호 · 1장" },
   { id: "guk", title: "기탄국어 F-1 · 2장" },
   { id: "math", title: "수학 숙제" },
-  { id: "eng", title: "윤선생 패드수업" }
+  { id: "eng", title: "영어" }
 ];
 
 function todayKey() {
@@ -1893,7 +1895,7 @@ function todayLabel() {
 }
 function dailyFlagKey(id) { return `daily_${todayKey()}_${id}`; }
 function dailyDoneCount() { return dailyCompletedCount(readLocalFlags(), todayKey()); }
-const ROUTINE_LABEL = { epic1: "Epic 1권", epic2: "Epic 2권", epic3: "Epic 3권", hanja: "한자", guk: "기탄국어", math: "수학 숙제", eng: "윤선생 패드수업" };
+const ROUTINE_LABEL = { epic1: "Epic 1권", epic2: "Epic 2권", epic3: "Epic 3권", hanja: "한자", guk: "기탄국어", math: "수학 숙제", eng: "영어" };
 
 /* v3.7.5: ENG_CHECKS (영어 리뷰 8항목) 는 data/reviews.json 에서 불러와요 — [ENGLISH-START] 공유 블록의 applyReviewsData 참고 */
 
@@ -1907,7 +1909,7 @@ const COUPONS = [
   { id: "game30", name: "게임하기 30분", price: 100, emoji: "🎮" },
   { id: "hanja_skip", name: "오늘 한자 면제", price: 35, emoji: "✏️" },
   { id: "epic_skip", name: "오늘 에픽 1권 면제", price: 35, emoji: "📚" },
-  { id: "eng_skip", name: "오늘 윤선생 면제", price: 175, emoji: "🔤" },
+  { id: "eng_skip", name: "오늘 영어 면제", price: 175, emoji: "🔤" },
   { id: "guk_skip", name: "오늘 국어 면제", price: 70, emoji: "📗" },
   { id: "math_skip", name: "오늘 수학 면제", price: 70, emoji: "🔢" },
   { id: "all_skip", name: "오늘 전체 면제 (여행·아플 때)", price: 50, emoji: "🌴" }
@@ -1922,7 +1924,7 @@ const LEGACY_CPNP_DEFAULTS = { hanja_skip: 60, epic_skip: 60, eng_skip: 200 };
 const SKIP_PRICE_DEFS = [
   { subj: "hanja", skipId: "hanja_skip", taskId: "hanja", name: "한자", emoji: "✏️" },
   { subj: "epic", skipId: "epic_skip", taskId: "epic1", name: "에픽", emoji: "📚" },
-  { subj: "eng", skipId: "eng_skip", taskId: "eng", name: "윤선생", emoji: "🔤" },
+  { subj: "eng", skipId: "eng_skip", taskId: "eng", name: "영어", emoji: "🔤" },
   { subj: "guk", skipId: "guk_skip", taskId: "guk", name: "국어", emoji: "📗" },
   { subj: "math", skipId: "math_skip", taskId: "math", name: "수학", emoji: "🔢" }
 ];
@@ -1976,7 +1978,7 @@ function skipRecommendedDiff(stateMap) {
 const SUBJECTS = [
   { subj: "hanja", skipId: "hanja_skip", dailyId: "hanja", name: "한자" },
   { subj: "epic", skipId: "epic_skip", dailyIds: ["epic1", "epic2"], name: "에픽" },
-  { subj: "eng", skipId: "eng_skip", dailyId: "eng", name: "윤선생" }
+  { subj: "eng", skipId: "eng_skip", dailyId: "eng", name: "영어" }
 ];
 const ATT_DATE = "2026-12-25";
 
@@ -2830,7 +2832,7 @@ function reconcileRollover(stateMap, today, maxDays) {
   return { writes: writes, carry: carry, detail: detail, days: used };
 }
 function ledgerTaskLabel(s, id) {
-  const names = { epic1: "Epic 1권", epic2: "Epic 2권", epic3: "Epic 3권", hanja: "한자", guk: "기탄국어", math: "수학 숙제", eng: "윤선생 패드수업" };
+  const names = { epic1: "Epic 1권", epic2: "Epic 2권", epic3: "Epic 3권", hanja: "한자", guk: "기탄국어", math: "수학 숙제", eng: "영어" };
   const ct = (typeof customTaskById === "function") ? customTaskById(s, id) : null;
   if (ct) return ct.title || names[id] || id;
   const ov = (typeof taskTitleOverride === "function") ? taskTitleOverride(s, id) : "";
@@ -3932,9 +3934,18 @@ const TASK_BUILTIN_META = {
   hanja: { title: "기탄한자 B2 5호 · 1장", short: "한자", days: TASK_DEFAULT_DAYS_WEEKDAY },
   guk: { title: "기탄국어 F-1 · 2장", short: "기탄국어", days: TASK_DEFAULT_DAYS_WEEKDAY },
   math: { title: "수학 숙제", short: "수학", days: TASK_DEFAULT_DAYS_ALL },
-  eng: { title: "윤선생 패드수업", short: "윤선생 패드수업", days: TASK_DEFAULT_DAYS_WEEKDAY }
+  eng: { title: "영어", short: "영어", days: TASK_DEFAULT_DAYS_WEEKDAY }
 };
 const TASK_BUILTIN_ORDER = ["epic1", "epic2", "epic3", "hanja", "guk", "math", "eng"];
+// v3.20: 과목명 강조 — 과제 제목을 HTML 이스케이프한 뒤 국어·한자·수학·영어만 빨갛고 굵게 감쌉니다
+function escHtml(raw) {
+  return String(raw === null || raw === undefined ? "" : raw)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function highlightTaskSubjectHtml(rawTitle) {
+  return escHtml(rawTitle).replace(/(국어|한자|수학|영어)/g, '<span class="subj-hl">$1</span>');
+}
 
 function _taskSanitizeText(v, max) {
   return String(v === null || v === undefined ? "" : v).replace(/[|:\r\n]/g, " ").replace(/\s+/g, " ").trim().slice(0, max || 60);
@@ -7229,6 +7240,7 @@ function el(tag, attrs, children) {
     Object.keys(attrs).forEach(k => {
       if (k === "class") n.className = attrs[k];
       else if (k === "text") n.textContent = attrs[k];
+      else if (k === "html") n.innerHTML = attrs[k];
       else if (k.startsWith("on")) n.addEventListener(k.slice(2), attrs[k]);
       else if (k === "disabled" || k === "checked" || k === "selected") n[k] = !!attrs[k];
       else if (attrs[k] === false || attrs[k] === null || attrs[k] === undefined) return;
@@ -10158,8 +10170,8 @@ function renderDailyList(today) {
             el("div", { class: "chk-top" }, [
               el("span", { class: "chk-box", text: "😴" }),
               el("span", { class: "chk-text" }, [
-                el("span", { class: "chk-title", text: (t.title || ROUTINE_LABEL[id] || id) + " · 오늘은 수업 없음" }),
-                el("span", { class: "chk-sub", text: "휴강 — 오늘은 윤선생 없이! (0P · 오늘 할 일 개수에서 빠져요)" })
+                el("span", { class: "chk-title", html: highlightTaskSubjectHtml((t.title || ROUTINE_LABEL[id] || id) + " · 오늘은 수업 없음") }),
+                el("span", { class: "chk-sub", text: "휴강 — 오늘은 영어 수업 없이! (0P · 오늘 할 일 개수에서 빠져요)" })
               ]),
               el("span", { class: "chk-pt", text: "휴강" })
             ]),
@@ -10182,7 +10194,7 @@ function renderDailyList(today) {
       sub += " · 내일로 미룸 → 내일 " + (subj === "epic" ? "오늘 분 + 미룬 권수!" : "2개!");
     }
     const textKids = [
-      el("span", { class: "chk-title", text: label }),
+      el("span", { class: "chk-title", html: highlightTaskSubjectHtml(label) }),
       el("span", { class: "chk-sub", text: sub })
     ];
     if (id === "math" && showMathBar) {
@@ -10231,9 +10243,9 @@ function renderDailyList(today) {
       if (id === "eng") {
         actionNodes.push(el("button", {
           class: "task-act-btn off", "data-act": "eng-off",
-          title: "오늘은 윤선생 수업이 없어요 (0P · 오늘 개수·차감·이월에서 빼요)",
+          title: "오늘은 영어 수업이 없어요 (0P · 오늘 개수·차감·이월에서 빼요)",
           text: "😴 오늘은 없어요",
-          onclick: function (ev) { ev.stopPropagation(); setVal("eng_off_" + today, "1"); syncLuckyBoxState(today); playTone("tap"); showToast("오늘은 윤선생 없이! (휴강)", "ok"); render(); }
+          onclick: function (ev) { ev.stopPropagation(); setVal("eng_off_" + today, "1"); syncLuckyBoxState(today); playTone("tap"); showToast("오늘은 영어 수업 없이! (휴강)", "ok"); render(); }
         }));
       }
     }
@@ -10297,7 +10309,7 @@ function renderDailyList(today) {
     const mainRow = el("div", { class: "chk-item carry-row" }, [
       el("span", { class: "chk-box", text: "↩" }),
       el("span", { class: "chk-text" }, [
-        el("span", { class: "chk-title", text: "이월 숙제 · " + subjName(subj) }),
+        el("span", { class: "chk-title", html: highlightTaskSubjectHtml("이월 숙제 · " + subjName(subj)) }),
         el("span", { class: "chk-sub", text: "주말엔 미룬 과제만! " + cd + "/" + car + "개 완료 (" + (subj === "epic" ? "에픽 1권씩" : "1개씩") + ")" })
       ]),
       el("span", { class: "chk-pt", text: "+" + carryRoutinePts(st, subj) + "P" })
@@ -10582,7 +10594,7 @@ function renderChecklist() {
       const okc = !!(gt && gt.complete);
       const cnt = gt ? (gt.complete ? "완주!" : ("남은 " + gt.remainingPages + "쪽")) : "목표를 정해 봐요";
       return el("div", { class: "today-sec-head", id: "gitanSecHead" }, [
-        el("h2", { class: "today-sec-title", text: "수학 숙제" }),
+        el("h2", { class: "today-sec-title", html: highlightTaskSubjectHtml("수학 숙제") }),
         el("span", { class: "today-sec-count" + (okc ? " ok" : ""), text: cnt })
       ]);
     })(),
@@ -10732,7 +10744,7 @@ function renderPreloadBox(today) {
     }, [
       el("span", { class: "chk-box", text: done ? "✓" : "" }),
       el("span", { class: "chk-text" }, [
-        el("span", { class: "chk-title", text: label }),
+        el("span", { class: "chk-title", html: highlightTaskSubjectHtml(label) }),
         el("span", { class: "chk-sub", text: done ? ("미리 완료 ✓ · " + dateLb + "에 자동으로 완료돼요!") : ("미리하기 · 체크하면 " + dateLb + "에 자동으로 완료!") })
       ]),
       el("span", { class: "chk-pt", text: "+" + pts + "P" })
@@ -12653,7 +12665,7 @@ function ledgerRowNode(en) {
   return el("div", { class: "ledger-row" + (en.state ? " cpn-" + en.state : "") }, [
     el("span", { class: "ledger-left" }, [
       el("span", { class: "ledger-date", text: mmdd || "-" }),
-      el("span", { class: "ledger-name", text: en.label }),
+      el("span", { class: "ledger-name", html: highlightTaskSubjectHtml(en.label) }),
       stBadge ? el("span", { class: "ledger-state " + en.state, text: stBadge }) : null
     ]),
     el("span", { class: "ledger-amt " + amtCls, text: amtTxt })

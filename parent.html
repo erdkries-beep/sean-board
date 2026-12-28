@@ -179,6 +179,8 @@ input:focus { border-color: var(--blue-btn); background: var(--card); }
 .ach-bar-row { display: flex; flex-direction: column; gap: 3px; }
 .ach-bar-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11.5px; font-weight: 800; color: var(--ink); }
 .ach-bar-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* v3.20: 과목명(국어·한자·수학·영어) 빨강·굵게 강조 */
+.subj-hl { color: #d93025; font-weight: 800; }
 .ach-bar-meta { flex-shrink: 0; font-size: 10.5px; font-weight: 700; color: var(--ink-muted); white-space: nowrap; }
 .ach-track { height: 10px; border-radius: 999px; background: var(--card-soft); border: 1px solid var(--line); overflow: hidden; }
 .ach-fill { height: 100%; background: var(--mint); }
@@ -359,7 +361,7 @@ const COUPONS = [
   { id: "game30", name: "게임하기 30분", price: 100, emoji: "🎮" },
   { id: "hanja_skip", name: "오늘 한자 면제", price: 35, emoji: "✏️" },
   { id: "epic_skip", name: "오늘 에픽 1권 면제", price: 35, emoji: "📚" },
-  { id: "eng_skip", name: "오늘 윤선생 면제", price: 175, emoji: "🔤" },
+  { id: "eng_skip", name: "오늘 영어 면제", price: 175, emoji: "🔤" },
   { id: "guk_skip", name: "오늘 국어 면제", price: 70, emoji: "📗" },
   { id: "math_skip", name: "오늘 수학 면제", price: 70, emoji: "🔢" },
   { id: "all_skip", name: "오늘 전체 면제 (여행·아플 때)", price: 50, emoji: "🌴" }
@@ -374,7 +376,7 @@ const LEGACY_CPNP_DEFAULTS = { hanja_skip: 60, epic_skip: 60, eng_skip: 200 };
 const SKIP_PRICE_DEFS = [
   { subj: "hanja", skipId: "hanja_skip", taskId: "hanja", name: "한자", emoji: "✏️" },
   { subj: "epic", skipId: "epic_skip", taskId: "epic1", name: "에픽", emoji: "📚" },
-  { subj: "eng", skipId: "eng_skip", taskId: "eng", name: "윤선생", emoji: "🔤" },
+  { subj: "eng", skipId: "eng_skip", taskId: "eng", name: "영어", emoji: "🔤" },
   { subj: "guk", skipId: "guk_skip", taskId: "guk", name: "국어", emoji: "📗" },
   { subj: "math", skipId: "math_skip", taskId: "math", name: "수학", emoji: "🔢" }
 ];
@@ -428,7 +430,7 @@ function skipRecommendedDiff(stateMap) {
 const SUBJECTS = [
   { subj: "hanja", skipId: "hanja_skip", dailyId: "hanja", name: "한자" },
   { subj: "epic", skipId: "epic_skip", dailyIds: ["epic1", "epic2"], name: "에픽" },
-  { subj: "eng", skipId: "eng_skip", dailyId: "eng", name: "윤선생" }
+  { subj: "eng", skipId: "eng_skip", dailyId: "eng", name: "영어" }
 ];
 const ATT_DATE = "2026-12-25";
 
@@ -1282,7 +1284,7 @@ function reconcileRollover(stateMap, today, maxDays) {
   return { writes: writes, carry: carry, detail: detail, days: used };
 }
 function ledgerTaskLabel(s, id) {
-  const names = { epic1: "Epic 1권", epic2: "Epic 2권", epic3: "Epic 3권", hanja: "한자", guk: "기탄국어", math: "수학 숙제", eng: "윤선생 패드수업" };
+  const names = { epic1: "Epic 1권", epic2: "Epic 2권", epic3: "Epic 3권", hanja: "한자", guk: "기탄국어", math: "수학 숙제", eng: "영어" };
   const ct = (typeof customTaskById === "function") ? customTaskById(s, id) : null;
   if (ct) return ct.title || names[id] || id;
   const ov = (typeof taskTitleOverride === "function") ? taskTitleOverride(s, id) : "";
@@ -2384,9 +2386,18 @@ const TASK_BUILTIN_META = {
   hanja: { title: "기탄한자 B2 5호 · 1장", short: "한자", days: TASK_DEFAULT_DAYS_WEEKDAY },
   guk: { title: "기탄국어 F-1 · 2장", short: "기탄국어", days: TASK_DEFAULT_DAYS_WEEKDAY },
   math: { title: "수학 숙제", short: "수학", days: TASK_DEFAULT_DAYS_ALL },
-  eng: { title: "윤선생 패드수업", short: "윤선생 패드수업", days: TASK_DEFAULT_DAYS_WEEKDAY }
+  eng: { title: "영어", short: "영어", days: TASK_DEFAULT_DAYS_WEEKDAY }
 };
 const TASK_BUILTIN_ORDER = ["epic1", "epic2", "epic3", "hanja", "guk", "math", "eng"];
+// v3.20: 과목명 강조 — 과제 제목을 HTML 이스케이프한 뒤 국어·한자·수학·영어만 빨갛고 굵게 감쌉니다
+function escHtml(raw) {
+  return String(raw === null || raw === undefined ? "" : raw)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function highlightTaskSubjectHtml(rawTitle) {
+  return escHtml(rawTitle).replace(/(국어|한자|수학|영어)/g, '<span class="subj-hl">$1</span>');
+}
 
 function _taskSanitizeText(v, max) {
   return String(v === null || v === undefined ? "" : v).replace(/[|:\r\n]/g, " ").replace(/\s+/g, " ").trim().slice(0, max || 60);
@@ -4225,6 +4236,7 @@ function el(tag, attrs, children) {
     Object.keys(attrs).forEach(function (k) {
       if (k === "class") n.className = attrs[k];
       else if (k === "text") n.textContent = attrs[k];
+      else if (k === "html") n.innerHTML = attrs[k];
       else if (k.indexOf("on") === 0) n.addEventListener(k.slice(2), attrs[k]);
       else if (k === "disabled" || k === "checked" || k === "selected") n[k] = !!attrs[k];
       else if (attrs[k] === false || attrs[k] === null || attrs[k] === undefined) return;
@@ -5797,7 +5809,7 @@ function ledgerRowNode(en) {
   return el("div", { class: "ledger-row" + (en.state ? " cpn-" + en.state : "") }, [
     el("span", { class: "ledger-left" }, [
       el("span", { class: "ledger-date", text: mmdd || "-" }),
-      el("span", { class: "ledger-name", text: (gift ? "💌 " : "") + en.label }),
+      el("span", { class: "ledger-name", html: highlightTaskSubjectHtml((gift ? "💌 " : "") + en.label) }),
       stBadge ? el("span", { class: "ledger-state " + en.state, text: stBadge }) : null
     ]),
     el("span", { class: "ledger-amt " + amtCls, text: amtTxt })
@@ -5926,7 +5938,7 @@ function buildManage() {
       p.bonusAll > 0 ? el("span", { class: "stat-chip ok", id: "bonusAllChip", text: "🔥 열공 보너스: +" + p.bonusAll + "P" }) : null,
       preloadFutureN > 0 ? el("span", { class: "stat-chip ok", id: "preloadChip", text: "⏭ 미리 완료: " + preloadFutureN + "건" }) : null,
       el("span", { class: "stat-chip ok", text: "영어 퀴즈 +" + p.egp + "P" }),
-      isEngOff(st, today) ? el("span", { class: "stat-chip warn", text: "😴 윤선생 휴강 (오늘은 없어요)" }) : null,
+      isEngOff(st, today) ? el("span", { class: "stat-chip warn", text: "😴 영어 휴강 (오늘은 없어요)" }) : null,
       el("span", { class: "stat-chip ok", text: "영어 리뷰 +" + p.engReview + "P" }),
       el("span", { class: "stat-chip", text: "상자 " + p.box + "P" }),
       el("span", { class: "stat-chip", text: "조정 " + (p.padj >= 0 ? "+" : "") + p.padj + "P" }),
@@ -6060,7 +6072,7 @@ function buildManage() {
     el("div", { class: "ach-bars" }, ach.tasks.map(function (t) {
       return el("div", { class: "ach-bar-row" }, [
         el("div", { class: "ach-bar-head" }, [
-          el("span", { class: "ach-bar-name", text: t.title }),
+          el("span", { class: "ach-bar-name", html: highlightTaskSubjectHtml(t.title) }),
           el("span", { class: "ach-bar-meta", text: "7일 " + t.done7 + "/" + t.sched7 + "일 (" + t.rate7 + "%) · 30일 " + t.done30 + "/" + t.sched30 + "일 (" + t.rate30 + "%)" })
         ]),
         el("div", { class: "ach-track" }, [el("div", { class: "ach-fill", style: "width:" + t.rate30 + "%" })])
@@ -6271,7 +6283,7 @@ function buildManage() {
     return el("div", { class: "task-edit-row" + (cfg.on ? "" : " off"), "data-te": "builtin", "data-te-id": id }, [
       el("div", { class: "task-edit-head" }, [
         el("button", { class: "te-toggle " + (cfg.on ? "on" : "off"), "data-te-toggle": id, "data-on": cfg.on ? "1" : "0", text: cfg.on ? "ON" : "OFF", onclick: function () { toggleTaskOn(id); } }),
-        el("span", { class: "te-name", text: meta ? meta.short : id }),
+        el("span", { class: "te-name", html: highlightTaskSubjectHtml(meta ? meta.short : id) }),
         el("span", { class: "muted", text: defLabel })
       ]),
       el("div", { class: "te-extra" }, [
@@ -6324,7 +6336,7 @@ function buildManage() {
     el("div", { class: "epic-count-row" }, [1, 2, 3].map(function (n) {
       return el("button", { class: "epic-count-btn" + (epicCountNow === n ? " active" : ""), "data-epic-count": n, text: n + "권" + (n === 2 ? " (기본)" : ""), onclick: function () { setEpicCount(n); } });
     })),
-    el("p", { class: "muted", text: "일일 활동(루틴) 과제의 포인트를 각 카드에서 바로 바꿔요 — 「완료」는 완료하면 받는 P, 「미룸」은 미루기 쿠폰 P(기본 완료×3), 「면제」는 면제 쿠폰 P(기본 완료×7)예요. 커스텀 과제는 「포인트」 칸에서 정해요. 고친 뒤 「과제 설정 저장」을 누르면 제목·요일·완료·미룸·면제 P가 함께 저장돼요! 기본 일정: Epic·한자·국어·윤선생은 월~금만, 수학 숙제는 매일!" }),
+    el("p", { class: "muted", text: "일일 활동(루틴) 과제의 포인트를 각 카드에서 바로 바꿔요 — 「완료」는 완료하면 받는 P, 「미룸」은 미루기 쿠폰 P(기본 완료×3), 「면제」는 면제 쿠폰 P(기본 완료×7)예요. 커스텀 과제는 「포인트」 칸에서 정해요. 고친 뒤 「과제 설정 저장」을 누르면 제목·요일·완료·미룸·면제 P가 함께 저장돼요! 기본 일정: Epic·한자·국어·영어는 월~금만, 수학 숙제는 매일!" }),
     el("div", { class: "task-edit-list" }, builtinRows),
     el("h3", { class: "dia-subtitle", text: "커스텀 과제 (＋ 과제 추가)" }),
     customRows.length ? el("div", { class: "task-edit-list" }, customRows) : el("p", { class: "empty", text: "추가한 커스텀 과제가 없어요." }),
@@ -6418,13 +6430,13 @@ function buildManage() {
     const ct = customTaskById(st, id);
     return ct ? ct.title.slice(0, 4) : id;
   };
-  const trHead = el("tr", {}, [el("th", { text: "날짜" })].concat(weekTaskIds.map(function (id) { return el("th", { text: weekColLabel(id) }); })).concat([el("th", { text: "이월" })]));
+  const trHead = el("tr", {}, [el("th", { text: "날짜" })].concat(weekTaskIds.map(function (id) { return el("th", { html: highlightTaskSubjectHtml(weekColLabel(id)) }); })).concat([el("th", { text: "이월" })]));
   const trs = days.map(function (d) {
     const tds = [el("td", { class: "date", text: d.slice(5).replace("-", "/") + (d === today ? " 오늘" : "") })];
     weekTaskIds.forEach(function (id) {
       if (id === "eng" && isEngOff(st, d)) {
         // v3.2: 윤선생 '오늘은 없어요' = 휴강 (0P · 개수/차감/이월 제외)
-        tds.push(el("td", { class: "off", title: "윤선생 오늘은 없어요(휴강)", style: "font-size:10px;font-weight:800", text: "휴강" }));
+        tds.push(el("td", { class: "off", title: "영어 오늘은 없어요(휴강)", style: "font-size:10px;font-weight:800", text: "휴강" }));
         return;
       }
       const scheduled = taskScheduledOn(st, id, d);
@@ -6570,7 +6582,7 @@ function buildManage() {
         el("input", { id: "price_" + c.id, type: "number", inputmode: "numeric", min: "0", max: "99999", value: String(couponPrice(st, c.id)) })
       ]);
     })),
-    el("p", { class: "muted", text: "미루기 = 완료 × 3: 한자 " + deferralCost(st, "hanja_skip") + "P · 에픽(과목 자체를 미루기 — 남은 권수와 상관없이 1회 " + deferralCost(st, "epic_skip") + "P, 다 읽거나 면제되면 0P) · 윤선생 " + deferralCost(st, "eng_skip") + "P · 국어 " + deferralCost(st, "guk_skip") + "P · 수학 " + deferralCost(st, "math_skip") + "P · 에픽 1권 면제는 하루 " + getEpicCount(st) + "회 · 한자·윤선생·국어·수학 면제는 각 하루 1회 · 🌴 오늘 전체 면제는 하루 1회(기본 50P, 0P도 가능 · 엄마 승인 필요)." }),
+    el("p", { class: "muted", text: "미루기 = 완료 × 3: 한자 " + deferralCost(st, "hanja_skip") + "P · 에픽(과목 자체를 미루기 — 남은 권수와 상관없이 1회 " + deferralCost(st, "epic_skip") + "P, 다 읽거나 면제되면 0P) · 영어 " + deferralCost(st, "eng_skip") + "P · 국어 " + deferralCost(st, "guk_skip") + "P · 수학 " + deferralCost(st, "math_skip") + "P · 에픽 1권 면제는 하루 " + getEpicCount(st) + "회 · 한자·영어·국어·수학 면제는 각 하루 1회 · 🌴 오늘 전체 면제는 하루 1회(기본 50P, 0P도 가능 · 엄마 승인 필요)." }),
     el("p", { class: "muted", text: "📺 유튜브 30분 · 🎮 게임하기 30분의 가격·하루 한도·연속 요청·해금 조건·최대 보유량은 바로 아래 「🎁 쿠폰 규칙 · 커스텀 쿠폰 관리」 카드에서 한곳에 관리해요." }),
     el("button", { class: "btn btn-primary", text: "가격 저장", onclick: savePrices })
   ]);
