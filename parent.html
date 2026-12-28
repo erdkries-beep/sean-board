@@ -2559,10 +2559,10 @@ function epicSequentialLabel(stateMap, idx, total) {
 function isEngOff(stateMap, day) { return String((stateMap || {})["eng_off_" + day]) === "1"; }
 // v3.21: 수학 숙제 '오늘은 없어요' (math_off_<YYYY-MM-DD> = "1") — 휴강: 0P · 오늘 개수/N/N·행운상자·주간다이아·자정 차감·이월에서 제외
 function isMathOff(stateMap, day) { return String((stateMap || {})["math_off_" + day]) === "1"; }
-// v3.21: 수학 숙제 '범위 설정' ON/OFF — cfg_math_range="off" 일 때만 끔 (없거나 다른 값이면 ON = 기존 동작 유지)
+// v3.21: 수학 숙제 '범위 설정' ON/OFF — cfg_math_range="on" 일 때만 켬 (없거나 다른 값이면 OFF = 체크만)
 function isMathRangeOn(stateMap) {
   const v = stateMap ? stateMap["cfg_math_range"] : "";
-  return String(v === null || v === undefined ? "" : v).trim().toLowerCase() !== "off";
+  return String(v === null || v === undefined ? "" : v).trim().toLowerCase() === "on";
 }
 function taskScheduledOn(stateMap, id, dateKey) {
   const s = stateMap || {};
@@ -4993,7 +4993,7 @@ function setGoalMode(app, mode) {
   render();
   showToast((app === "eng" ? "영어" : "국어·한자") + " 일일 목표: " + (val === "auto" ? "자동(유동)" : "고정") + "으로 바꿨어요", "ok");
 }
-/* ----- v3.21: 📐 수학 숙제 범위 설정 ON/OFF — cfg_math_range (기본 ON = 기존 동작 · OFF = 체크만 하면 완료) ----- */
+/* ----- v3.21: 📐 수학 숙제 범위 설정 ON/OFF — cfg_math_range (기본 OFF = 체크만 하면 완료 · ON = 쪽수·마감일 목표) ----- */
 function setMathRangeMode(on) {
   setVal("cfg_math_range", on ? "on" : "off");
   syncNow(false);
@@ -6258,7 +6258,7 @@ function buildManage() {
     el("div", { class: "goal-sec", id: "mathRangeSec" }, [
       el("div", { class: "goal-sec-head" }, [
         el("span", { class: "goal-sec-title", text: "📐 수학 숙제 범위 설정" }),
-        el("span", { class: "rec-badge", id: "mathRangeBadge", text: mathRangeOn ? "ON · 기본" : "OFF" })
+        el("span", { class: "rec-badge", id: "mathRangeBadge", text: mathRangeOn ? "ON" : "OFF · 기본" })
       ]),
       el("div", { class: "goal-mode-row" }, [
         el("button", { type: "button", class: "goal-mode-btn" + (mathRangeOn ? " active" : ""), id: "mathRangeOnBtn", text: "ON · 쪽수 목표", onclick: function () { setMathRangeMode(true); } }),
