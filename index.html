@@ -1235,10 +1235,6 @@ html, body {
 .hj-char { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(64px, 21vw, 96px); line-height: 1.05; color: var(--ink); text-align: center; }
 .hj-char-quiz { font-size: clamp(56px, 18vw, 84px); }
 .hj-prompt-label { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(26px, 8vw, 34px); line-height: 1.2; color: var(--ink); text-align: center; }
-.hj-char-flip { display: flex; flex-direction: column; gap: 4px; align-items: center; }
-.hj-hun { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 21px; color: var(--ink); text-align: center; }
-.hj-tip { font-size: 13px; font-weight: 700; color: var(--ink-muted); text-align: center; word-break: keep-all; }
-.hj-ex { font-size: 13px; font-weight: 800; color: #1B4F9C; text-align: center; word-break: keep-all; }   /* v3.7.7: 예시 한자어는 카드 뒷면에만 (앞면 발음 스포일러 제거) */
 .hj-choice-char { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 30px; text-align: center; }
 /* ===== v3.11 국어·한자 통합 — 국어 문제(같은 선택형 카드에 q/choices/explain) ===== */
 .ko-q { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 22px; line-height: 1.35; color: var(--ink); text-align: center; word-break: keep-all; overflow-wrap: anywhere; padding: 4px 2px; }
@@ -1699,8 +1695,6 @@ button.bonus-chip { cursor: pointer; min-height: 32px; }
   .split-card .hj-char { font-size: clamp(54px, 15vh, 96px); }
   .split-card .hj-char.hj-char-quiz { font-size: clamp(60px, 17vh, 108px); }
   .split-card .hj-prompt-label { font-size: clamp(26px, 6vh, 38px); }
-  .split-card .hj-hun { font-size: 19px; }
-  .split-card .hj-ex, .split-card .hj-tip { font-size: 12.5px; }
   .split-card .gram-tag { font-size: 11.5px; padding: 2px 9px; }
   .split-card .gram-q { font-size: clamp(17px, 3.6vh, 23px); line-height: 1.25; }
   .split-card .gram-choices { gap: 6px; }
@@ -4859,12 +4853,13 @@ function olyStartFresh() {
 
 /* =====================================================================
    v3.7.5: 한자 탭 (상단 4탭: 오늘 · 영어 · 수학 · 한자) — index.html 전용 UI
-   - 메뉴: 한자 마스터 N/10 · 오늘 한자 포인트 X/10P · 🃏 한자 카드 / ❓ 훈·음 맞추기 / 👀 한자 찾기 / 🔀 섞어 풀기 / 📦 한자 보따리
+   - 메뉴(2×2): ❓ 훈·음 맞추기 / 👀 한자 찾기 / 🔀 섞어 풀기 / 📦 한자 보따리 (v3.19.2: 🃏 한자 카드 제거)
    - 정답 +1P (hjp_<날짜> · cfg_hj_cap 기본 10P 상한) + em_hj_ 마스터 +1 (cfg_em_goal 1~5회 · 영어와 공통)
    - 오답/패스 시 em_hj_ 마스터 -1 · 정답 후 2300ms 자동 다음 문제
-   - 미마스터 우선 → 전부 마스터면 전체 10자 복습 (낮은 점수 우선) + "🎉 10자 모두 마스터! 지금은 복습 모드로 계속 나와요"
-   - 무한모드(inf): hj_read · hj_pick · hj_card
-   - 📦 한자 보따리(HANJA_NOTES): 읽기용 원리 카드 — cards 한 바퀴 끝·복습 모드·마스터 후 mix 에 1장씩 섞임 (점수/차감 없음)
+   - 미마스터 우선 → 전부 마스터면 전체 복습 (낮은 점수 우선) + "🎉 모두 마스터! 지금은 복습 모드로 계속 나와요"
+   - v3.19.2: 🃏 한자 카드 제거 — Instant Mixed 는 훈·음 맞추기 · 한자 찾기(+국어 · 한자 보따리)만 · 옛 hjView="cards" 는 read 로 안전 폴백
+   - 무한모드(inf): hj_read · hj_pick (옛 hj_card 는 hj_read 로 폴백)
+   - 📦 한자 보따리(HANJA_NOTES): 읽기용 원리 이야기 — 6문제마다 1장씩 섞임 (점수/차감 없음 · 제목 표기는 '한자 보따리'로 통일)
    ===================================================================== */
 function hjClearAutoTimer() { if (state.hjAutoTimer) { try { clearTimeout(state.hjAutoTimer); } catch (e) {} } state.hjAutoTimer = null; }
 function hjQuestionToken() {
@@ -4967,88 +4962,8 @@ function dataLoadingNode(idSuffix) {
     el("button", { type: "button", class: "mini-link", text: " 다시 시도", onclick: function () { loadStudyData(function () { render(); }); } })
   ]);
 }
-const HJ_NOTE_EVERY = 3;   // 복습 모드에서 한자 3자마다 한자 보따리 1장
-const HJ_MIXED_NOTE_EVERY = 6;   // v3.8.1: 섞어 풀기·Instant Mixed 에서는 마스터 여부와 상관없이 한자 문제 6개마다 한자 보따리(육서 원리 카드) 1장 — notes 를 돌아가며(상형 → 지사 → 형성 → …)
-// v3.7.6: 한자 카드 2장당 +1P 콤보 — 영어 awardEasy/applyEasyCombo 와 쌍둥이 (로컬 전용 키 · FLAG_PREFIXES 밖)
-//   hj_combo_2(0|1) · hj_combo_2_day · hj_done_<날짜>_card_<id> → 하루 cfg_hj_cap 상한은 hjp_<날짜> 공유
-function hjComboStateMap() {
-  const st = readLocalFlags();
-  st["hj_combo_2"] = storeGet("hj_combo_2");
-  st["hj_combo_2_day"] = storeGet("hj_combo_2_day");
-  return st;
-}
-function hjComboCountOn(stateMap, today) {
-  const s = stateMap || {};
-  if (String(s["hj_combo_2_day"] || "") !== String(today || "")) return 0;
-  const n = _intVal(s["hj_combo_2"]);
-  return n >= 1 ? 1 : 0;
-}
-function hjCardDoneKey(today, itemId) { return "hj_done_" + today + "_card_" + itemId; }
-function applyHanjaCardCombo(stateMap, today, itemId) {
-  const s = stateMap || {};
-  const out = {
-    already: false, advanced: false,
-    countBefore: hjComboCountOn(s, today), countAfter: hjComboCountOn(s, today),
-    payout: 0, capped: false, hjpBefore: _intVal(s["hjp_" + today]), hjpAfter: _intVal(s["hjp_" + today])
-  };
-  const doneKey = hjCardDoneKey(today, itemId);
-  if (String(s[doneKey]) === "1") { out.already = true; return out; }
-  out.advanced = true;
-  if (out.countBefore >= 1) {
-    const cap = hanjaDailyCap(s);
-    const got = cappedAdd(out.hjpBefore, 1, cap);
-    out.payout = got;
-    out.capped = got < 1;
-    out.hjpAfter = out.hjpBefore + got;
-    out.countAfter = 0;
-  } else {
-    out.countAfter = 1;
-  }
-  return out;
-}
-function awardHanjaCardPts(itemId) {
-  const today = todayKey();
-  const st = hjComboStateMap();
-  const dk = hjCardDoneKey(today, itemId);
-  st[dk] = storeGet(dk);
-  const cap = hanjaDailyCap(st);
-  const plan = applyHanjaCardCombo(st, today, itemId);
-  if (plan.already) return { awarded: false, pts: 0, cap: cap, capped: false, reason: "already", comboAfter: plan.countAfter };
-  storeSet(dk, "1");
-  storeSet("hj_combo_2_day", today);
-  storeSet("hj_combo_2", String(plan.countAfter));
-  if (plan.payout > 0) {
-    setVal("hjp_" + today, String(plan.hjpAfter));
-    if (typeof showPointPop === "function") showPointPop(plan.payout, "한자 콤보 보너스");
-  }
-  return { awarded: plan.payout > 0, pts: plan.payout, cap: cap, capped: !!plan.capped, reason: plan.payout > 0 ? "ok" : (plan.capped ? "cap" : "combo1"), comboAfter: plan.countAfter };
-}
-function hjComboBadge() {
-  if (state.hjComboFlash === "pop") return el("span", { class: "mix-combo pop", id: "hjCombo", text: "+1P 콤보 2/2 팡! +1P!" });
-  const c = hjComboCountOn(hjComboStateMap(), todayKey());
-  return el("span", { class: "mix-combo", id: "hjCombo", text: "+1P 콤보 " + c + "/2" });
-}
-function hanjaCardsQueue(stateMap) {
-  const st = stateMap || readLocalFlags();
-  const base = hanjaTabPool(st);
-  const notes = hanjaNotesList();
-  const allM = hanjaMasteryProgress(st).allMastered;
-  const out = [];
-  for (let i = 0; i < base.length; i++) out.push({ type: "char", id: base[i].id });
-  if (!notes.length) return out;
-  if (allM) {
-    const mixed = [];
-    let ni = 0;
-    for (let i = 0; i < out.length; i++) {
-      mixed.push(out[i]);
-      if ((i + 1) % HJ_NOTE_EVERY === 0) { mixed.push({ type: "note", noteId: notes[ni % notes.length].id }); ni++; }
-    }
-    if (mixed.length && mixed[mixed.length - 1].type !== "note") mixed.push({ type: "note", noteId: notes[ni % notes.length].id });
-    return mixed;
-  }
-  out.push({ type: "note", noteId: notes[0].id });   // 한 바퀴 끝에 1장 보따리
-  return out;
-}
+const HJ_MIXED_NOTE_EVERY = 6;   // v3.8.1: 섞어 풀기·Instant Mixed 에서는 마스터 여부와 상관없이 한자 문제 6개마다 한자 보따리 1장 — notes 를 돌아가며
+// v3.19.2: 🃏 한자 카드 제거 — 카드 2장당 +1P 콤보(hjComboStateMap · awardHanjaCardPts · hjComboBadge · hanjaCardsQueue)도 함께 삭제
 function hanjaMixedQueue(stateMap) {
   const st = stateMap || readLocalFlags();
   const base = hanjaTabPool(st);
@@ -5066,9 +4981,10 @@ function hanjaMixedQueue(stateMap) {
   const koCount = base.length ? proportionalKoreanCount(base.length, base.length, koN) : koN;
   return mergeQueuesByRandom(out, buildKoreanQuestionEntries(koCount));
 }
-// v3.7.6: Instant Mixed 한자 — 한자 카드 · 훈·음 맞추기 · 한자 찾기 3종을 영어 buildMixedQuestionsV374 처럼 골고루 섞어 출제
-//   한자 탭 기본 진입(state.hjView = "mixed") · v3.8.1: 마스터 여부와 상관없이 한자 문제 6개마다 한자 보따리(육서 원리 카드)도 돌아가며 섞임(읽기 전용 · 점수/차감 없음)
-const HJ_MIXED_MODES = ["card", "read", "pick"];
+// v3.7.6 / v3.19.2: Instant Mixed 한자 — 훈·음 맞추기(read) · 한자 찾기(pick) 2종을 영어 buildMixedQuestionsV374 처럼 골고루 섞어 출제
+//   v3.19.2: 🃏 한자 카드 제거 — 카드가 있던 자리·비중은 훈·음 맞추기(read)로 대체 (read 2 : pick 1 · 전체 문제 수·국어 비율은 그대로)
+//   한자 탭 기본 진입(state.hjView = "mixed") · v3.8.1: 마스터 여부와 상관없이 한자 문제 6개마다 한자 보따리도 돌아가며 섞임(읽기 전용 · 점수/차감 없음)
+const HJ_MIXED_MODES = ["read", "read", "pick"];   // 슬롯마다 독립 셔플 풀 (같은 모드가 여러 슬롯일 수 있음)
 function buildHanjaMixedQueue(stateMap) {
   const st = stateMap || readLocalFlags();
   const base = hanjaTabPool(st);
@@ -5076,13 +4992,12 @@ function buildHanjaMixedQueue(stateMap) {
   const koN = koreanActiveList().length;   // v3.11: 활성 국어 문제 수 (0이면 아래 merge 가 한자 큐를 그대로 반환 = 기존과 100% 동일)
   if (!base.length && !koN) return [];
   const start = base.length ? Math.floor(Math.random() * HJ_MIXED_MODES.length) : 0;
-  const order = [];
-  for (let i = 0; i < HJ_MIXED_MODES.length; i++) order.push(HJ_MIXED_MODES[(start + i) % HJ_MIXED_MODES.length]);
-  // v3.7.7: 모드별로 각자 독립 셔플한 풀 — 기존에는 세 모드가 같은 base 배열을 공유해서 犬 카드 → 犬 훈·음 → 犬 찾기처럼 같은 한자가 3번 연속 나왔어요!
-  const pools = {};
-  for (let i = 0; i < order.length; i++) pools[order[i]] = shuffle(base.slice());
-  const idx = {};
-  for (let i = 0; i < order.length; i++) idx[order[i]] = 0;
+  const slots = [];   // 라운드 로빈 순서(슬롯 인덱스)
+  for (let i = 0; i < HJ_MIXED_MODES.length; i++) slots.push((start + i) % HJ_MIXED_MODES.length);
+  // v3.7.7: 슬롯별로 각자 독립 셔플한 풀 — 같은 한자가 카드 → 훈·음 → 찾기처럼 연속으로 나오지 않게
+  const pools = [];
+  const idx = [];
+  for (let i = 0; i < slots.length; i++) { pools.push(shuffle(base.slice())); idx.push(0); }
   const out = [];
   let chars = 0;
   let ni = 0;
@@ -5090,17 +5005,18 @@ function buildHanjaMixedQueue(stateMap) {
   let any = true;
   while (any) {
     any = false;
-    for (let k = 0; k < order.length; k++) {
-      const m = order[k];
-      const pool = pools[m];
-      if (idx[m] < pool.length) {
+    for (let k = 0; k < slots.length; k++) {
+      const sIdx = slots[k];
+      const m = HJ_MIXED_MODES[sIdx];
+      const pool = pools[sIdx];
+      if (idx[sIdx] < pool.length) {
         // v3.7.7: 뽑을 자리가 직전 한자와 같으면 아직 안 쓴 뒤쪽 자리 중 다른 한자와 스왑 (base.length > 1)
-        if (base.length > 1 && pool[idx[m]].id === lastCharId) {
-          for (let j = idx[m] + 1; j < pool.length; j++) {
-            if (pool[j].id !== lastCharId) { const t = pool[idx[m]]; pool[idx[m]] = pool[j]; pool[j] = t; break; }
+        if (base.length > 1 && pool[idx[sIdx]].id === lastCharId) {
+          for (let j = idx[sIdx] + 1; j < pool.length; j++) {
+            if (pool[j].id !== lastCharId) { const t = pool[idx[sIdx]]; pool[idx[sIdx]] = pool[j]; pool[j] = t; break; }
           }
         }
-        const pick = pool[idx[m]++];
+        const pick = pool[idx[sIdx]++];
         out.push({ type: "char", id: pick.id, mode: m });
         lastCharId = pick.id;
         chars++;
@@ -5145,9 +5061,9 @@ function renderHanjaMixedTop(mode) {
   const st = readLocalFlags();
   const goal = getMasteryGoal(st);
   const prog = hanjaMasteryProgress(st);
-  const label = mode === "read" ? "훈·음 맞추기" : mode === "pick" ? "한자 찾기" : mode === "note" ? "📦 한자 보따리" : mode === "ko" ? "📖 국어 문제" : "한자 카드";
-  const cls = mode === "read" ? "quiz" : mode === "pick" ? "gram" : mode === "note" ? "" : mode === "ko" ? "sentence" : "card";
-  const ptsTxt = mode === "card" ? " +1P(2개당)" : (mode === "note" ? "" : " +1P");
+  const label = mode === "read" ? "훈·음 맞추기" : mode === "pick" ? "한자 찾기" : mode === "note" ? "📦 한자 보따리" : mode === "ko" ? "📖 국어 문제" : "훈·음 맞추기";
+  const cls = mode === "read" ? "quiz" : mode === "pick" ? "gram" : mode === "note" ? "" : mode === "ko" ? "sentence" : "quiz";
+  const ptsTxt = mode === "note" ? "" : " +1P";
   const rvi = (mode !== "ko" && prog.allMastered) ? "🎉 모두 마스터! 지금은 복습 모드로 계속 나와요" : "";
   return el("div", { class: "mix-top", id: "hjMixTop" }, [
     el("div", { class: "mix-top-left" }, [
@@ -5155,7 +5071,7 @@ function renderHanjaMixedTop(mode) {
       el("span", { class: "book-mode-pill" + (goal === 1 ? " fast" : ""), title: "영어·한자·국어 공통 마스터 기준 (cfg_em_goal) — 엄마 관리 페이지에서 바꿔요", text: goal === 1 ? "⚡ 1회 통과" : ("🔍 " + goal + "회") }),
       el("span", { class: "mix-mode-badge" + (cls ? " " + cls : ""), id: "hjMixModeBadge", text: label + ptsTxt })
     ]),
-    el("button", { class: "mix-menu-btn", id: "hjMenuBtn", title: "모드 고르기 · 한자 메뉴", text: "한자 카드 ▾", onclick: function () { hjClearAutoTimer(); state.hjView = "menu"; render(); } }),
+    el("button", { class: "mix-menu-btn", id: "hjMenuBtn", title: "모드 고르기 · 한자 메뉴", text: "모드 고르기 ▾", onclick: function () { hjClearAutoTimer(); state.hjView = "menu"; render(); } }),
     rvi ? el("div", { class: "eg-cap-note mix-review-note", id: "hjMixReviewNote", text: rvi }) : null
   ]);
 }
@@ -5167,7 +5083,7 @@ function hanjaMixedChrome(mode) {
   return [
     renderHanjaMixedTop(mode),
     el("div", { class: "mix-prog" }, [el("div", { class: "mix-prog-fill", style: "width:" + pct + "%" })]),
-    el("div", { class: "row-between" }, [hjComboBadge(), el("span", { class: "eg-note", text: mode === "card" ? "한자 카드 2장당 +1P · 외웠어요 +1 / 스킵 -1" : "정답 1개 +1P · 마스터 +1" })])
+    el("div", { class: "row-between" }, [el("span", { class: "eg-note", text: "정답 1개 +1P · 마스터 +1" })])
   ];
 }
 function prepareHanjaQuestion(item, mode) {
@@ -5205,24 +5121,12 @@ function loadHanjaAt(idx) {
     return;
   }
   if (state.hjView === "cards" || entry.mode === "card") {
-    state.hjItem = hanjaById(entry.id); state.hjNote = null; state.hjKo = null; state.hjMode = "card"; state.hjAward = null;
-    state.hjCardFlip = false;
-    state.hjShownKey = "hjcards:" + (state.hjLoadSeq || 0) + ":" + entry.id;
-    state.hjShownAt = Date.now();
-    state.hjCardShownAt = state.hjShownAt;   // v3.7.6: 카드 1.5초 보기 가드
-    state.hjCounted = false;
-    state.emDropped = false;   // v3.7.11: 새 카드 인스턴스 — 스킵 마스터 -1 은 카드당 1번만
+    // v3.19.2: 🃏 한자 카드 제거 — 옛 상태/큐의 카드 항목은 훈·음 맞추기(read)로 폴백
+    state.hjView = "read";
+    prepareHanjaQuestion(hanjaById(entry.id), "read");
     return;
   }
   prepareHanjaQuestion(hanjaById(entry.id), entry.mode || (state.hjView === "pick" ? "pick" : "read"));
-}
-function startHanjaCards() {
-  hjClearAutoTimer();
-  state.tab = "hanja"; state.hjView = "cards";
-  state.hjItems = hanjaCardsQueue(readLocalFlags());
-  state.hjIdx = 0; state.hjLoadSeq = (state.hjLoadSeq || 0) + 1; state.score = 0;
-  loadHanjaAt(0);
-  render();
 }
 function startHanjaQuiz(view) {
   hjClearAutoTimer();
@@ -5231,16 +5135,16 @@ function startHanjaQuiz(view) {
   else if (state.hjView === "mixed") state.hjItems = buildHanjaMixedQueue(readLocalFlags());
   else state.hjItems = hanjaTabPool(readLocalFlags()).map(function (x) { return { type: "char", id: x.id, mode: state.hjView }; });
   state.hjIdx = 0; state.hjLoadSeq = (state.hjLoadSeq || 0) + 1; state.score = 0;
-  state.hjAward = null; state.hjComboFlash = "";
+  state.hjAward = null;
   loadHanjaAt(0);
   render();
 }
-function startHanjaMixed() {   // v3.7.6: 한자 탭 기본 진입 — 한자 카드 + 훈·음 맞추기 + 한자 찾기 Instant Mixed
+function startHanjaMixed() {   // v3.7.6 / v3.19.2: 한자 탭 기본 진입 — 훈·음 맞추기 + 한자 찾기 Instant Mixed
   hjClearAutoTimer();
   state.tab = "hanja"; state.hjView = "mixed";
   state.hjItems = buildHanjaMixedQueue(readLocalFlags());
   state.hjIdx = 0; state.hjLoadSeq = (state.hjLoadSeq || 0) + 1; state.score = 0;
-  state.hjAward = null; state.hjComboFlash = ""; state.hjItem = null; state.hjNote = null; state.hjKo = null;
+  state.hjAward = null; state.hjItem = null; state.hjNote = null; state.hjKo = null;
   if (state.hjItems.length) loadHanjaAt(0);
   render();
 }
@@ -5251,12 +5155,7 @@ function hjAdvance() {
     if (state.hjIdx >= state.hjItems.length) { startHanjaQuiz(state.hjView); return; }
     loadHanjaAt(state.hjIdx); render(); return;
   }
-  // cards: 한 바퀴 끝 → 현재 마스터 진도로 새 큐
-  state.hjIdx++;
-  if (state.hjIdx >= state.hjItems.length) {
-    state.hjItems = hanjaCardsQueue(readLocalFlags()); state.hjLoadSeq = (state.hjLoadSeq || 0) + 1; state.hjIdx = 0;
-  }
-  loadHanjaAt(state.hjIdx); render();
+  startHanjaQuiz("read");   // v3.19.2: 한자 카드 제거 — 옛 흐름은 훈·음 맞추기로 안전 폴백
 }
 function awardHanjaPts() {
   const today = todayKey();
@@ -5431,15 +5330,26 @@ function hanjaNoteNode(note) {
     ]);
   });
   return el("div", { class: "hj-note", id: "hanjaNoteCard" }, [
-    el("div", { class: "hj-note-head" }, [el("span", { class: "hj-note-pill", text: "📦 한자 보따리" }), el("span", { class: "hj-note-title", text: note.title || "" })]),
+    el("div", { class: "hj-note-head" }, [el("span", { class: "hj-note-pill", text: "📦 한자 보따리" }), el("span", { class: "hj-note-title", id: "hanjaNoteTitle", text: hanjaNoteTitle(note) })]),
     el("div", { class: "hj-note-body", text: note.body || "" }),
     el("div", { class: "hj-note-ex-list" }, exs)
   ]);
+}
+// v3.19.2: 사용자에게 보이는 제목은 '한자 보따리'로 통일 — data/hanja.json 의 "육서 N - 상형(象形)" 접두어는 표시할 때만 걷어내요 (원본 데이터는 그대로)
+function hanjaNoteTitle(note) {
+  const raw = String((note && note.title) || "").trim();
+  const tail = raw.replace(/^육서\s*\d*\s*[-–—·:]?\s*/, "").trim();
+  return tail || "한자 보따리";
 }
 function renderHanjaNoteView() {
   const notes = hanjaNotesList();
   return el("div", { class: "board-card eng-menu-card", id: "hanjaNoteView" }, [
     renderHjHeader("← 한자", function () { hjClearAutoTimer(); state.hjView = "menu"; render(); }),
+    el("div", { class: "book-head" }, [
+      el("div", { class: "book-title-row" }, [
+        el("span", { class: "book-title", id: "hanjaNoteViewTitle", text: "📦 한자 보따리" })
+      ])
+    ]),
     notes.length ? el("div", {}, notes.map(function (n) { return hanjaNoteNode(n); })) : el("p", { class: "empty", text: "한자 보따리가 아직 없어요." }),
     el("p", { class: "shop-note", text: "읽기만 하는 원리 이야기예요 — 퀴즈 점수·마스터와는 상관없어요." })
   ]);
@@ -5464,7 +5374,6 @@ function renderHanjaMenu() {
   const rvi = (prog.allMastered && koProg.allMastered) ? "🎉 국어·한자 모두 마스터! 지금은 복습 모드로 계속 나와요" : "";
   const upcoming = UPCOMING_HANJA || [];
   const upTxt = upcoming.length ? ("B단계 2집 이번 주 예정: " + upcoming.map(function (u) { return u.char + " (" + (u.label || "") + ")"; }).join(" · ")) : "";
-  const notes = hanjaNotesList();
   return el("div", { class: "board-card eng-menu-card", id: "hanjaMenuCard" }, [
     el("div", { class: "row-between", id: "hjMenuTopRow" }, [
       el("button", { class: "back-inline", id: "hjMenuBackMixedBtn", text: "← 섞어 풀기", onclick: function () { hjClearAutoTimer(); startHanjaMixed(); } })
@@ -5479,11 +5388,8 @@ function renderHanjaMenu() {
     ]),
     (!HANJA_LOADED || !HANJA_ITEMS.length) ? dataLoadingNode("Hj") : null,
     el("div", { class: "shop-note", id: "hanjaMixNote", text: "📖 국어 문제와 한자를 토글 없이 문제 수 비례해서 랜덤으로 섞어요" + (koreanActiveList().length ? "" : " · 지금은 한자만 나와요") }),
-    el("div", { class: "mode-grid mode-grid-5" }, [
-      el("button", { class: "mode-btn mode-cards", id: "hjCardsBtn", onclick: startHanjaCards }, [
-        el("div", { class: "mode-title" }, ["🃏 한자 카드", el("span", { class: "mode-pt", text: "+1P(2개당)" })]),
-        el("div", { class: "mode-desc", text: "큰 한자 + 훈·음·예시 한자어" })
-      ]),
+    // v3.19.2: 한자 카드 버튼 제거 — 남은 4개(훈·음 · 찾기 · 섞어 · 한자 보따리)를 한 그리드 2×2로
+    el("div", { class: "mode-grid mode-grid-5", id: "hjModeGrid" }, [
       el("button", { class: "mode-btn mode-quiz", id: "hjReadBtn", onclick: function () { startHanjaQuiz("read"); } }, [
         el("div", { class: "mode-title" }, ["❓ 훈·음 맞추기", el("span", { class: "mode-pt", text: "+1P" })]),
         el("div", { class: "mode-desc", text: "한자를 보고 훈·음을 골라요" })
@@ -5495,119 +5401,16 @@ function renderHanjaMenu() {
       el("button", { class: "mode-btn mode-sentence", id: "hjMixBtn", onclick: function () { startHanjaQuiz("mix"); } }, [
         el("div", { class: "mode-title" }, ["🔀 섞어 풀기", el("span", { class: "mode-pt", text: "+1P" })]),
         el("div", { class: "mode-desc", text: "찾기 + 맞추기 섞어서" })
+      ]),
+      el("button", { class: "mode-btn mode-cards", id: "hjNoteBtn", onclick: function () { state.hjView = "note"; render(); } }, [
+        el("div", { class: "mode-title", text: "📦 한자 보따리" }),
+        el("div", { class: "mode-desc", text: "원리 이야기 읽기" })
       ])
     ]),
     rvi ? el("div", { class: "eg-cap-note", id: "hanjaReviewNote", text: rvi }) : null,
-    pts >= cap ? el("div", { class: "eg-cap-note", id: "hanjaCapNote", text: "오늘 국어·한자 포인트 " + cap + "/" + cap + "P 완료! 카드·퀴즈는 계속 볼 수 있어요" }) : null,
-    el("button", { class: "btn btn-secondary", id: "hjNoteBtn", style: "width:100%", text: notes.length ? ("📦 한자 보따리 · " + (notes[0].title || "원리 이야기") + " 보기") : "📦 한자 보따리", onclick: function () { state.hjView = "note"; render(); } }),
+    pts >= cap ? el("div", { class: "eg-cap-note", id: "hanjaCapNote", text: "오늘 국어·한자 포인트 " + cap + "/" + cap + "P 완료! 문제는 계속 볼 수 있어요" }) : null,
     upTxt ? el("div", { class: "shop-note", id: "hanjaUpcomingBox", text: upTxt }) : null
   ]);
-}
-function hanjaCardView(c, inf) {
-  const cardKey = inf ? ("inf:" + (state.infSeq || 0) + ":" + c.id) : ("hjcards:" + (state.hjLoadSeq || 0) + ":" + c.id);
-  if (state.hjShownKey !== cardKey) { state.hjShownKey = cardKey; state.hjShownAt = Date.now(); state.hjCardShownAt = state.hjShownAt; state.hjCardFlip = false; }
-  if (inf && state.cardShownKey !== cardKey) { state.cardShownKey = cardKey; state.cardShownAt = Date.now(); }   // tryBonusCard 1.5초 가드용
-  const flip = !!state.hjCardFlip;
-  const mCnt = emCount(c.id);
-  const goal = getMasteryGoal(readLocalFlags());
-  const mastered = mCnt >= goal;
-  const mixed = !inf && state.hjView === "mixed";   // v3.7.6: Instant Mixed 한자 카드 (영어 혼합 단어 카드와 쌍둥이)
-  const top = inf ? [infTopBar("hj_card")] : (mixed ? hanjaMixedChrome("card") : [renderHjHeader("← 한자", function () { hjClearAutoTimer(); state.hjView = "menu"; render(); })]);
-  const today = todayKey();
-  const doneToday = storeGet(hjCardDoneKey(today, c.id)) === "1";
-  let ackLocked = false;   // v3.7.6: 연타 중복 채점 방지 (영어 단어 카드 ackLocked 와 동일)
-  // v3.7.11: 한자 카드도 마스터 반영 — 「모르겠어요 / 스킵」 = 마스터 -1 (콤보·포인트 없음) · 「외웠어요! 다음 →」 = 마스터 +1 (기존 2장당 +1P 콤보는 그대로)
-  const skipBtn = el("button", { class: "btn btn-secondary", id: "hjCardSkipBtn", text: "모르겠어요 / 스킵", title: "마스터 -1 · 모르는 한자는 넘어가요 (0P)", onclick: function () {
-        if (ackLocked) return;
-        if (inf ? (state.tab !== "inf" || state.infItem !== c) : (state.hjItem !== c)) return;   // 같은 카드에서 중복 클릭 가드
-        ackLocked = true;
-        dropMasteryOnce(c.id);   // 패스/스킵 = 마스터 -1 (카드당 1번만 · 0 미만 X)
-        playTone("tap");
-        if (inf) infNext(); else hjAdvance();
-      } });
-  const nextBtn = inf
-    ? el("button", { class: "btn btn-primary", id: "hjCardNextBtn", text: "외웠어요! 다음 →", onclick: function () {
-        if (ackLocked) return;
-        if (state.tab !== "inf" || state.infItem !== c) return;   // 같은 카드에서 중복 클릭 가드
-        ackLocked = true;
-        const allClearBefore = isAllClearToday(readLocalFlags(), todayKey());
-        const res = tryBonusCard(c, allClearBefore);
-        state.infAward = { pts: res.counted ? (res.awarded || 1) : 0, reason: res.reason || "" };
-        if (!res.counted && res.reason === "too_fast") { ackLocked = false; render(); return; }   // 1.5초 가드: 아직 머무름
-        bumpMastery(c.id);   // v3.7.11: 외웠어요 = 마스터 +1 (1.5초 가드 통과 후 1번만)
-        playTone(res.counted ? "ok" : "tap");
-        infNext();
-      } })
-    : el("button", { class: "btn btn-primary", id: "hjCardNextBtn", text: "외웠어요! 다음 →", onclick: function () {
-        if (ackLocked) return;
-        if (state.hjItem !== c) return;   // 같은 카드에서 중복 클릭 가드
-        ackLocked = true;
-        const waited = Date.now() - (state.hjCardShownAt || 0);
-        if (waited >= 1500) state.hjAward = awardHanjaCardPts(c.id);   // v3.7.6: 한자 카드 2장당 +1P 콤보 (hjp_ · cfg_hj_cap 공유)
-        else state.hjAward = { pts: 0, cap: hanjaDailyCap(readLocalFlags()), capped: false, reason: "too_fast" };
-        const res = state.hjAward;
-        bumpMastery(c.id);   // v3.7.11: 외웠어요 = 마스터 +1 (1.5초 가드는 콤보 포인트에만 적용 · 카드는 어느 경우든 다음으로 넘어감)
-        playTone(res && res.pts > 0 ? "ok" : "tap");
-        hjAdvance();
-        if (res && res.pts > 0) {   // 콤보 +1P 팡! 배지는 다음 카드에서 잠깐 보여 주고 지워요
-          state.hjComboFlash = "pop";
-          state.hjComboFlashSeq = (state.hjComboFlashSeq || 0) + 1;
-          const seq = state.hjComboFlashSeq;
-          render();
-          setTimeout(function () {
-            if (state.hjComboFlash === "pop" && state.hjComboFlashSeq === seq && state.tab === "hanja" && state.hjView === "mixed") { state.hjComboFlash = ""; render(); }
-          }, 1300);
-        }
-      } });
-  return el("div", { class: "board-card eng-quiz-card split-card" + (inf ? " infinite-card" : ""), id: inf ? "infiniteCard" : "hanjaCardsCard" }, [
-    el("div", { class: "quiz-top" }, top),
-    el("div", { class: "flash-box hj-flash", role: "button", tabindex: "0", id: "hjFlashBox", onclick: function () { state.hjCardFlip = !state.hjCardFlip; render(); } }, [
-      el("span", { class: "badge-note", id: "hjCardBadge", text: (c.group || "한자") }),   // v3.7.7: 앞면에는 급수/출처만 (예시 한자어는 발음 스포일러 → 뒷면에만!)
-      priorityBadge(c),
-      mastered ? el("span", { class: "master-badge full", text: "🏅 마스터!" }) : null,
-      el("div", { class: "hj-char", text: c.char }),
-      flip ? el("div", { class: "hj-char-flip", id: "hjCardBack" }, [
-        el("div", { class: "hj-hun", text: (c.label || ((c.hun || "") + " " + (c.eum || ""))) }),
-        c.ex ? el("div", { class: "hj-ex", id: "hjCardEx", text: "예: " + c.ex }) : null,
-        el("div", { class: "hj-tip", text: c.tip || "" })
-      ]) : el("div", { class: "flash-sub", id: "hjCardFrontHint", text: "눌러서 훈·음 보기" })
-    ]),
-    inf && state.infAward && state.infAward.reason === "same_card"
-      ? el("div", { class: "feedback pass", text: "같은 한자가 이어 나와서 0P · 다음 한자로 넘어가요!" })
-      : (inf ? el("div", { class: "feedback ok", text: "1.5초 이상 보고 「외웠어요!」 누르면 🔥 +1P · 마스터 +1" })
-        : el("div", { class: "feedback " + (doneToday ? "pass" : "ok"), text: doneToday ? "오늘 이미 본 한자예요 · 콤보는 새 한자만 (마스터는 +1)" : "한자를 읽었으면 「외웠어요!」 콤보 +1 (2장당 +1P) · 마스터 +1" })),
-    el("div", { class: "action-row card-mastery-row" }, [
-      (inf || mixed) ? null : el("button", { class: "btn btn-secondary btn-prev", text: "← 이전", onclick: function () { hjClearAutoTimer(); state.hjIdx = (state.hjIdx - 1 + state.hjItems.length) % state.hjItems.length; state.hjLoadSeq = (state.hjLoadSeq || 0) + 1; loadHanjaAt(state.hjIdx); render(); } }),
-      skipBtn,
-      nextBtn
-    ])
-  ]);
-}
-function renderHanjaCards() {
-  const inf = isInfinite();
-  if (inf) {
-    const c = state.infItem;
-    if (!c) return renderInfiniteGuard();
-    return hanjaCardView(c, true);
-  }
-  if (!state.hjItems.length) return el("div", { class: "board-card" }, [renderHjHeader("← 한자", function () { hjClearAutoTimer(); state.hjView = "menu"; render(); }), el("p", { class: "empty", text: "한자 카드가 아직 없어요. 데이터를 불러오는 중이에요." })]);
-  if (state.hjIdx >= state.hjItems.length) state.hjIdx = 0;
-  const entry = state.hjItems[state.hjIdx];
-  if (entry && entry.type === "note") {
-    const note = hanjaNoteById(entry.noteId);
-    if (!note) { hjAdvance(); return el("div", {}); }
-    return el("div", { class: "board-card eng-quiz-card", id: "hanjaCardsCard" }, [
-      renderHjHeader("← 한자", function () { hjClearAutoTimer(); state.hjView = "menu"; render(); }),
-      hanjaNoteNode(note),
-      el("div", { class: "action-row" }, [
-        el("button", { class: "btn btn-secondary", text: "한자 메뉴로", onclick: function () { hjClearAutoTimer(); state.hjView = "menu"; render(); } }),
-        el("button", { class: "btn btn-primary", id: "hjNoteNextBtn", text: "다음 →", onclick: hjAdvance })
-      ])
-    ]);
-  }
-  const c = hanjaById(entry.id);
-  if (!c) { hjAdvance(); return el("div", {}); }
-  return hanjaCardView(c, false);
 }
 function renderHanjaQuiz() {
   const inf = isInfinite();
@@ -5697,7 +5500,7 @@ function renderHanjaQuiz() {
       : el("div", { class: "action-row" }, [el("button", { class: "btn btn-secondary", id: "hjPassBtn", text: "모르겠어요 · 패스 →", title: "정답을 알려 주고 넘어가요 (0P)", onclick: pass })])
   ]);
 }
-function renderHanjaMixed() {   // v3.7.6: 한자 탭 기본 진입 — 한자 카드 · 훈·음 맞추기 · 한자 찾기 Instant Mixed
+function renderHanjaMixed() {   // v3.7.6 / v3.19.2: 한자 탭 기본 진입 — 훈·음 맞추기 · 한자 찾기 Instant Mixed
   if (!state.hjItems.length && (hanjaActiveList().length || koreanActiveList().length)) {   // v3.11: 국어 문제만 있어도 큐 구성
     state.hjItems = buildHanjaMixedQueue(readLocalFlags());   // 데이터 로드 직후 다시 렌더될 때 큐 자동 구성
     state.hjIdx = 0; state.hjLoadSeq = (state.hjLoadSeq || 0) + 1;
@@ -5705,7 +5508,7 @@ function renderHanjaMixed() {   // v3.7.6: 한자 탭 기본 진입 — 한자 �
   }
   if (!state.hjItems.length) {
     return el("div", { class: "board-card eng-quiz-card", id: "hanjaMixedCard" }, [
-      renderHanjaMixedTop("card"),
+      renderHanjaMixedTop("read"),
       dataLoadingNode("HjMix")
     ]);
   }
@@ -5731,11 +5534,22 @@ function renderHanjaMixed() {   // v3.7.6: 한자 탭 기본 진입 — 한자 �
   }
   const c = hanjaById(entry.id);
   if (!c) { hjAdvance(); return el("div", {}); }
-  if (entry.mode === "card") return hanjaCardView(c, false);
   return renderHanjaQuiz();
 }
 function renderHanja() {
-  if (state.hjView === "cards") return renderHanjaCards();
+  if (state.hjView === "cards") {   // v3.19.2: 🃏 한자 카드 제거 — 옛 상태/링크로 들어오면 훈·음 맞추기(read)로 안전 폴백
+    state.hjView = "read";
+    state.hjItems = hanjaTabPool(readLocalFlags()).map(function (x) { return { type: "char", id: x.id, mode: "read" }; });
+    state.hjIdx = 0; state.hjLoadSeq = (state.hjLoadSeq || 0) + 1; state.hjAward = null;
+    if (state.hjItems.length) loadHanjaAt(0);
+  }
+  if ((state.hjView === "read" || state.hjView === "pick" || state.hjView === "mix") && !state.hjItems.length && hanjaActiveList().length) {
+    // 데이터 로드 직후 다시 렌더됐는데 큐가 비어 있으면 해당 뷰의 큐를 여기서 구성 (탭 열 때 데이터가 늦게 온 경우)
+    if (state.hjView === "mix") state.hjItems = hanjaMixedQueue(readLocalFlags());
+    else state.hjItems = hanjaTabPool(readLocalFlags()).map(function (x) { return { type: "char", id: x.id, mode: state.hjView }; });
+    state.hjIdx = 0; state.hjLoadSeq = (state.hjLoadSeq || 0) + 1; state.hjAward = null;
+    loadHanjaAt(0);
+  }
   if (state.hjView === "read" || state.hjView === "pick" || state.hjView === "mix") return renderHanjaQuiz();
   if (state.hjView === "mixed") return renderHanjaMixed();
   if (state.hjView === "note") return renderHanjaNoteView();
@@ -7431,12 +7245,11 @@ const state = {
   infLastCardId: "", infLastWordId: "", infLastSentId: "", infLastGramId: "", infWpLastKey: "",
   // v3.7.4: 오답/패스 시 em_ 마스터 -1 (문제 인스턴스당 1번만) · 미마스터/낮은 점수 우선 출제
   emDropped: false,
-  // v3.7.5: 한자 탭 (mixed | menu | cards | read | pick | mix | note) + 무한모드 한자 + 포인트 내역 더 보기
-  // v3.7.6: 기본 진입 = mixed (한자 카드 + 훈·음 맞추기 + 한자 찾기 Instant Mixed) · 한자 카드 2장당 +1P 콤보
+  // v3.7.5 / v3.19.2: 한자 탭 (mixed | menu | read | pick | mix | note) + 무한모드 한자 + 포인트 내역 더 보기
+  // v3.7.6: 기본 진입 = mixed (훈·음 맞추기 + 한자 찾기 Instant Mixed) — v3.19.2: 🃏 한자 카드 제거
   hjView: "mixed", hjItems: [], hjIdx: 0, hjItem: null, hjNote: null, hjKo: null, hjMode: "", hjPicked: null, hjChoices: [],
-  hjAward: null, hjCardFlip: false, hjSeq: 0, hjCounted: false, hjShownAt: 0, hjShownKey: "", hjAutoTimer: null, hjLoadSeq: 0,
-  hjCardShownAt: 0, hjComboFlash: "", hjComboFlashSeq: 0,
-  infLastHanjaId: "", infHjCardId: "", shopLedgerShown: 30,
+  hjAward: null, hjSeq: 0, hjCounted: false, hjShownAt: 0, hjShownKey: "", hjAutoTimer: null, hjLoadSeq: 0,
+  infLastHanjaId: "", shopLedgerShown: 30,
   badgeNewHighlight: [],   // v3.7.9: 이번 도감 열람 동안만 .is-new 강조할 배지 ID 목록 (모달 닫으면 비움)
   drawStarting: false, drawConfirmOpen: false, drawConfirmCancel: null, appConfirmCancel: null   // v3.13: 인앱 확인 모달 상태 (뽑기 · 쿠폰 사용 등)
 };
@@ -8493,16 +8306,18 @@ function renderBonusBar() {
   return null;
 }
 
-// ===== v3.7.2 / v3.7.5 / v3.19: 🔥 무한모드 — 영어(4종: 뜻·스펠링·문장·문법) + 수학(2종) + 한자(3종) 섞어 무한 출제 (과목 선택 없이 바로 시작 · 1개마다 +1P → bp_<날짜>) =====
-//   · 10종류 가방(bag)을 섞되 같은 종류 연속 금지 · 같은 과목(영어/수학/한자) 3연속 금지 → 골고루 섞여 나와요
+// ===== v3.7.2 / v3.7.5 / v3.19.2: 🔥 무한모드 — 영어(4종: 뜻·스펠링·문장·문법) + 수학(2종) + 한자(2종) 섞어 무한 출제 (과목 선택 없이 바로 시작 · 1개마다 +1P → bp_<날짜>) =====
+//   · 8종류 가방(bag)을 섞되 같은 종류 연속 금지 · 같은 과목(영어/수학/한자) 3연속 금지 → 골고루 섞여 나와요
+//   · v3.19.2: 🃏 한자 카드(hj_card) 제거 — 옛 저장값·상태가 들어와도 hj_read(한자 훈·음)로 안전 폴백
 //   · 점수: recordBonusAll / tryBonusCard / recordEnglishBonusOnce 를 그대로 재사용 (새 동기화 키 0 · bp_<날짜> 만 +1P · egp_/mgp_/wgp_/hjp_ 미터치)
-const INF_TYPES = ["quiz", "spell", "sent", "gram", "math", "word", "hj_read", "hj_pick", "hj_card"];
-const INF_CAT = { quiz: "eng", spell: "eng", sent: "eng", gram: "eng", math: "math", word: "math", hj_read: "hanja", hj_pick: "hanja", hj_card: "hanja" };
+const INF_TYPES = ["quiz", "spell", "sent", "gram", "math", "word", "hj_read", "hj_pick"];
+const INF_CAT = { quiz: "eng", spell: "eng", sent: "eng", gram: "eng", math: "math", word: "math", hj_read: "hanja", hj_pick: "hanja" };
 const INF_TYPE_LABEL = {
   quiz: "🇺🇸 영어 뜻", spell: "🔤 스펠링", sent: "🧩 문장 순서",
   gram: "📏 문법", math: "🔢 식 연산", word: "📝 문장제",
-  hj_read: "🈶 한자 훈·음", hj_pick: "👀 한자 찾기", hj_card: "🃏 한자 카드"
+  hj_read: "🈶 한자 훈·음", hj_pick: "👀 한자 찾기"
 };
+function infNormalizeType(t) { return t === "hj_card" ? "hj_read" : t; }   // v3.19.2: 옛 hj_card → hj_read 안전 폴백
 function isInfinite() { return state.tab === "inf"; }
 function infRefillBag() { state.infBag = shuffle(INF_TYPES.slice()); }
 function infPickType() {
@@ -8603,8 +8418,8 @@ function infNewWordProblem() {
   state.genPointerId = null;
   storeSet("wp_last_key", q.key);
 }
-function pickNextInfiniteItem() {
-  const type = infPickType();
+function pickNextInfiniteItem(forceType) {
+  let type = infNormalizeType(forceType || infPickType());
   clearEngAutoTimer();
   clearMathAutoTimer();   // v3.7.3: 무한모드 다음 문제로 넘어가면 예약된 수학 자동 전환 취소
   state.infType = type;
@@ -8648,21 +8463,17 @@ function pickNextInfiniteItem() {
   } else if (type === "word") {
     infNewWordProblem();
     item = state.wpQ;
-  } else if (type === "hj_read" || type === "hj_pick" || type === "hj_card") {   // v3.7.5: 한자 3종 (em_hj_ 미마스터 → 복습 · 낮은 점수 우선)
+  } else if (type === "hj_read" || type === "hj_pick") {   // v3.7.5 / v3.19.2: 한자 2종 (em_hj_ 미마스터 → 복습 · 낮은 점수 우선)
     const pool = pickLowestMasteryPool(shuffle(hanjaActiveList()));
     let c = null;
     for (let i = 0; i < 30 && pool.length; i++) {
       const cand = pool[Math.floor(Math.random() * pool.length)];
-      if (type === "hj_card" && (cand.id === state.infHjCardId || cand.id === (state.lastBonusCardId || ""))) continue;
-      if (type !== "hj_card" && cand.id === state.infLastHanjaId) continue;
+      if (cand.id === state.infLastHanjaId) continue;
       c = cand; break;
     }
     if (!c && pool.length) c = pool[Math.floor(Math.random() * pool.length)];
     item = c;
-    if (c) {
-      if (type === "hj_card") { state.infHjCardId = c.id; state.hjCardFlip = false; }
-      else { state.infLastHanjaId = c.id; prepareHanjaQuestion(c, type === "hj_read" ? "read" : "pick"); }
-    }
+    if (c) { state.infLastHanjaId = c.id; prepareHanjaQuestion(c, type === "hj_read" ? "read" : "pick"); }
   }
   state.infItem = item;
   return { type: type, item: item };
@@ -8676,7 +8487,7 @@ function startInfinite() {
   state.infType = ""; state.infItem = null; state.infSeq = 0;
   state.infCounted = false; state.infAward = null;
   state.infLastCardId = ""; state.infLastWordId = ""; state.infLastSentId = ""; state.infLastGramId = "";
-  state.infLastHanjaId = ""; state.infHjCardId = "";   // v3.7.5: 한자 연속 방지 가드 리셋
+  state.infLastHanjaId = "";   // v3.7.5: 한자 연속 방지 가드 리셋
   state.cardShownKey = ""; state.cardShownAt = 0;   // 첫 카드도 1.5초 타이머를 새로 시작
   if (!isAllClearToday(readLocalFlags(), todayKey())) { render(); return; }
   pickNextInfiniteItem();
@@ -8807,14 +8618,15 @@ function renderInfWord() {
 function renderInfinite() {
   const today = todayKey();
   if (!isAllClearToday(readLocalFlags(), today)) return renderInfiniteGuard();
-  if (!state.infType || !state.infItem) pickNextInfiniteItem();
+  // v3.19.2: 🃏 한자 카드 제거 — 옛 상태(hj_card)로 들어오면 hj_read(한자 훈·음)로 안전 폴백
+  if (state.infType === "hj_card") { state.infType = "hj_read"; state.infItem = null; }
+  if (!state.infType || !state.infItem) pickNextInfiniteItem(state.infType === "hj_read" && !state.infItem ? "hj_read" : "");
   if (state.infType === "quiz") return renderQuiz();
   if (state.infType === "spell") return renderSpell();
   if (state.infType === "sent") return renderSentence();
   if (state.infType === "gram") return renderGrammar();
   if (state.infType === "math") return renderInfMath();
   if (state.infType === "word") return renderInfWord();
-  if (state.infType === "hj_card") return renderHanjaCards();   // v3.7.5: 무한모드 한자 카드
   if (state.infType === "hj_read" || state.infType === "hj_pick") return renderHanjaQuiz();   // v3.7.5: 무한모드 한자 퀴즈
   return renderInfiniteGuard();
 }
