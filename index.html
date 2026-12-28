@@ -1208,6 +1208,8 @@ html, body {
 .book-prog-fill { height: 100%; background: var(--mint); transition: width 0.2s ease; }
 .book-prog-txt { font-size: 11px; font-weight: 700; color: var(--ink-muted); }
 .mode-grid.mode-grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: minmax(74px, auto); gap: 9px; }
+/* v3.19.2: 한자 메뉴 4카드 2×2 — 360px 좁은 화면에서도 단어 중간이 끊기지 않게 (keep-all) */
+#hjModeGrid .mode-title, #hjModeGrid .mode-desc { word-break: keep-all; }
 .mode-gram { background: #7B5BE6; box-shadow: 0 5px 0 #5A3FC0; }
 .quiz-body.gram-body { flex: none; justify-content: flex-start; gap: 9px; }
 .gram-tag { align-self: flex-start; display: inline-block; padding: 3px 10px; border-radius: 999px; background: #EFE9FF; color: #4B32A8; font-size: 12px; font-weight: 800; }
