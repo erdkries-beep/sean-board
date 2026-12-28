@@ -5176,19 +5176,86 @@ function awardHanjaPts() {
 /* ----- v3.11 국어·한자 통합: 국어 문제 (data/korean.json) 준비 · 렌더 -----
    · 정답 +1P 는 한자와 같은 hjp_<날짜> · cfg_hj_cap 상한에 합산 (④탭 올클리어 · 보너스 계산 그대로)
    · v3.12: 국어 문제도 em_ko_<id> 마스터 추적 — 정답 +1 (cfg_em_goal 도달 시 출제 풀 제외) · 오답/패스 -1 · 알짜(priority:true) 배지 표시 */
-function prepareKoreanQuestion(item) {
+/* ----- v3.20: 관용구·고사성어 양방향(표현→뜻 / 뜻→표현) 출제 -----
+   · item.kind === "idiom" 또는 "gosa" 이고 term·meaning 이 있으면 50% 확률로 방향을 골라요
+   · 정방향(fwd): 기존 q·choices·answer·explain 그대로 (보기만 셔플)
+   · 역방향(rev): 문제 = "'<뜻>' — 알맞은 관용구/고사성어는?" · 보기 = 정답 term + 같은 kind 의 다른 term 3개
+   · 어느 방향이든 원본 항목 그대로 · 마스터 키 em_ko_<id> 1개를 공유하고 원본 데이터는 바꾸지 않아요 (준비된 사본만 state.hjKo 에 둠) */
+function koreanKindLabel(kind) {
+  if (kind === "idiom") return "관용구";
+  if (kind === "gosa") return "고사성어";
+  return "";
+}
+function koreanKindBadge(kind) {
+  if (kind === "idiom") return "💬 관용구";
+  if (kind === "gosa") return "📜 고사성어";
+  return "";
+}
+function koreanIsBidirectional(item) {
+  return !!(item && (item.kind === "idiom" || item.kind === "gosa") && item.term && item.meaning);
+}
+// 방향 결정 헬퍼: 50:50 랜덤 · rnd 를 넘기면 테스트에서 방향을 고정할 수 있어요 (0.5 미만 fwd · 0.5 이상 rev)
+function koreanQuestionDirection(item, rnd) {
+  if (!koreanIsBidirectional(item)) return "fwd";
+  const r = (typeof rnd === "function") ? rnd() : Math.random();
+  return r < 0.5 ? "fwd" : "rev";
+}
+// 역방향 보기: 정답 term + 같은 kind(관용구끼리 / 고사성어끼리)의 다른 term 3개 (중복 제거)
+function koreanReverseChoices(item) {
+  if (!item) return null;
+  const pool = koreanActiveList().filter(function (x) {
+    return x.kind === item.kind && x.term && String(x.term) !== String(item.term);
+  });
+  const cand = shuffle(pool.slice());
+  const seen = {};
+  seen[String(item.term)] = true;
+  const picked = [];
+  for (let i = 0; i < cand.length && picked.length < 3; i++) {
+    const t = String(cand[i].term);
+    if (seen[t]) continue;
+    seen[t] = true; picked.push(t);
+  }
+  if (picked.length < 3) return null;
+  return [String(item.term)].concat(picked);
+}
+// 문제 준비용 사본 만들기 — 원본 item 은 그대로 두고 q·choices 만 방향에 맞게 바꿔요
+function buildKoreanPreparedItem(item, dir) {
+  if (!item) return null;
+  if (dir === "rev" && koreanIsBidirectional(item)) {
+    const chs = koreanReverseChoices(item);
+    if (chs) {
+      const kindName = koreanKindLabel(item.kind);
+      return {
+        id: item.id, active: item.active, priority: item.priority, kind: item.kind,
+        term: item.term, meaning: item.meaning, explain: item.explain,
+        q: "'" + String(item.meaning) + "' — 알맞은 " + kindName + "는?",
+        choices: chs, answer: String(item.term),
+        _dir: "rev", _source: item
+      };
+    }
+  }
+  const out = {};
+  for (const k in item) if (Object.prototype.hasOwnProperty.call(item, k)) out[k] = item[k];
+  out._dir = "fwd"; out._source = item;
+  return out;
+}
+function prepareKoreanQuestion(item, dirForce) {
   hjClearAutoTimer();
   state.hjItem = null;
   state.hjNote = null;
-  state.hjKo = item || null;
   state.hjMode = "ko";
   state.hjPicked = null;
   state.hjAward = null;
   state.emDropped = false;
   state.hjSeq = (state.hjSeq || 0) + 1;
   state.hjCounted = false;
-  const chs = (item && Array.isArray(item.choices)) ? item.choices.slice() : [];
-  const ansIdx = koreanAnswerIndex(item);
+  const base = item || null;
+  const dir = (dirForce === "fwd" || dirForce === "rev") ? dirForce : koreanQuestionDirection(base);
+  const qv = buildKoreanPreparedItem(base, dir);
+  state.hjKo = qv;
+  state.koDir = qv ? (qv._dir || "fwd") : "fwd";
+  const chs = (qv && Array.isArray(qv.choices)) ? qv.choices.slice() : [];
+  const ansIdx = koreanAnswerIndex(qv);
   state.hjChoices = shuffle(chs.map(function (text, i) { return { text: String(text), ok: i === ansIdx, id: "ko_" + i }; }));
 }
 function koreanMixedChrome() {
@@ -5273,10 +5340,14 @@ function renderKoreanQuiz() {
     el("div", { class: "quiz-top" }, top),
     el("div", { class: "quiz-body gram-body quiz-cols" }, [
       el("div", { class: "quiz-main" }, [
-        el("span", { class: "gram-tag", text: "📖 국어 · 알맞은 답 고르기" }),
+        el("span", { class: "gram-tag", id: "koKindTag", text: (function () { const kb = koreanKindBadge(c.kind); return kb ? (kb + " · 알맞은 답 고르기") : "📖 국어 · 알맞은 답 고르기"; })() }),
         priorityBadge(c),
         buildKoreanQuestionNode(c.q),
-        el("div", { class: "gram-q", style: "font-size:15px;text-align:center;", text: "정답을 골라요" })
+        el("div", { class: "gram-q", style: "font-size:15px;text-align:center;", text: (function () {
+          const kl = koreanKindLabel(c.kind);
+          if (!kl) return "정답을 골라요";
+          return c._dir === "rev" ? ("뜻에 알맞은 " + kl + "를 골라요") : (kl + "의 뜻을 골라요");
+        })() })
       ]),
       el("div", { class: "quiz-side" }, [
         el("div", { class: "gram-choices ko-choices" }, state.hjChoices.map(function (ch, i) {
@@ -7249,7 +7320,7 @@ const state = {
   emDropped: false,
   // v3.7.5 / v3.19.2: 한자 탭 (mixed | menu | read | pick | mix | note) + 무한모드 한자 + 포인트 내역 더 보기
   // v3.7.6: 기본 진입 = mixed (훈·음 맞추기 + 한자 찾기 Instant Mixed) — v3.19.2: 🃏 한자 카드 제거
-  hjView: "mixed", hjItems: [], hjIdx: 0, hjItem: null, hjNote: null, hjKo: null, hjMode: "", hjPicked: null, hjChoices: [],
+  hjView: "mixed", hjItems: [], hjIdx: 0, hjItem: null, hjNote: null, hjKo: null, hjMode: "", hjPicked: null, hjChoices: [], koDir: "fwd",
   hjAward: null, hjSeq: 0, hjCounted: false, hjShownAt: 0, hjShownKey: "", hjAutoTimer: null, hjLoadSeq: 0,
   infLastHanjaId: "", shopLedgerShown: 30,
   badgeNewHighlight: [],   // v3.7.9: 이번 도감 열람 동안만 .is-new 강조할 배지 ID 목록 (모달 닫으면 비움)
