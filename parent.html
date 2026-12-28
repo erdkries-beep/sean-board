@@ -2121,7 +2121,7 @@ function badgeContext(stateMap) {
     }
   } else {
     Object.keys(s).forEach(function (k) {
-      if (k.indexOf("em_") !== 0 || k.indexOf("em_hj_") === 0 || k.indexOf("em_ko_") === 0) return;
+      if (k.indexOf("em_") !== 0 || k.indexOf("em_hj_") === 0 || k.indexOf("em_ko_") === 0 || k.indexOf("em_oly_") === 0) return;   // v3.19.1: 경시 마스터는 영어 마스터 수에 안 섞이게
       if (emCountOf(s, k.slice(3)) >= goal) engMastered++;
     });
   }
@@ -6335,7 +6335,7 @@ function buildManage() {
   ]);
 
   // 🎓 영어 마스터 — 7권 단어·문장·문법 전체 (책별 묶음 · 다시 출제)
-  const emAll = Object.keys(st).filter(function (k) { return k.indexOf("em_") === 0; })
+  const emAll = Object.keys(st).filter(function (k) { return k.indexOf("em_") === 0 && k.indexOf("em_oly_") !== 0; })   // v3.19.1: 경시 마스터(em_oly_)는 영어 마스터 목록에서 제외
     .map(function (k) { const id = k.slice(3); return { key: k, id: id, n: emCountOf(st, id), info: engItemInfo(id), mastered: emMastered(st, id) }; })
     .sort(function (a, b) { return b.n - a.n || (a.id < b.id ? -1 : 1); });
   const emMasteredList = emAll.filter(function (x) { return x.mastered; });

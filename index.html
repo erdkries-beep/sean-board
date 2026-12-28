@@ -1833,6 +1833,10 @@ button.bonus-chip { cursor: pointer; min-height: 32px; }
 .oly-year-btn.on { background: #1B4F9C; border-color: #1B4F9C; color: #FFFFFF; }
 .oly-head-tag { display: inline-flex; align-items: center; gap: 4px; min-width: 0; padding: 2px 10px; border-radius: 999px; background: #FFF4D6; border: 1.5px solid #F2C94C; color: #7A5200; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .oly-counter { flex-shrink: 0; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 14px; color: #1B4F9C; white-space: nowrap; }
+.oly-head .master-badge { flex-shrink: 0; white-space: nowrap; }
+/* v3.19.1: 경시 마스터 칩 (지금 연도 필터 기준 마스터 N/전체) */
+.oly-master-chip { background: #FFF3BF; color: #8A5A00; }
+.oly-master-chip.full { background: var(--mint-soft); color: #0B7A5E; }
 .oly-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 7px; }
 .oly-figure-wrap { flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: #FFFFFF; border: 2px solid #D6E3F5; border-radius: 16px; padding: 6px; min-height: 0; }
 .oly-figure { display: block; max-width: 100%; max-height: min(26dvh, 250px); width: auto; height: auto; border-radius: 10px; }
@@ -3669,7 +3673,7 @@ function badgeContext(stateMap) {
     }
   } else {
     Object.keys(s).forEach(function (k) {
-      if (k.indexOf("em_") !== 0 || k.indexOf("em_hj_") === 0 || k.indexOf("em_ko_") === 0) return;
+      if (k.indexOf("em_") !== 0 || k.indexOf("em_hj_") === 0 || k.indexOf("em_ko_") === 0 || k.indexOf("em_oly_") === 0) return;   // v3.19.1: 경시 마스터는 영어 마스터 수에 안 섞이게
       if (emCountOf(s, k.slice(3)) >= goal) engMastered++;
     });
   }
@@ -4818,15 +4822,39 @@ function olympiadYearList() {
   }
   return Object.keys(seen).sort().map(function (y) { return { year: y, count: seen[y] }; });
 }
+// v3.19.1: 미마스터(em_oly_<id> < cfg_em_goal)를 앞 → 마스터 완료는 뒤(후순위)로. 각 그룹 안에서는 기존 순서 유지.
 function olympiadActiveList() {
-  const out = [];
+  const out = [], done = [];
+  const st = readLocalFlags();
   for (let i = 0; i < OLYMPIAD_ITEMS.length; i++) {
     const it = OLYMPIAD_ITEMS[i];
     if (it.active === false) continue;
     if (state.olyYear && state.olyYear !== "all" && olympiadYearOf(it) !== state.olyYear) continue;
-    out.push(it);
+    if (emMastered(st, it.id)) done.push(it); else out.push(it);
   }
-  return out;
+  return out.concat(done);
+}
+// v3.19.1: 지금 보고 있는 문제를 id(olyCurId)로 고정 — 정답을 맞혀 em_oly_ 가 올라가 순서가 재정렬돼도
+// 해설을 읽는 동안 화면의 문제가 다음 문제로 튀지 않게. (state.olyIdx 는 새 정렬에서 이 문제의 위치로 동기화)
+function olyCurrentItem(list) {
+  const l = list || olympiadActiveList();
+  if (!l.length) return null;
+  if (state.olyCurId) {
+    for (let i = 0; i < l.length; i++) {
+      if (l[i].id === state.olyCurId) { state.olyIdx = i; return l[i]; }
+    }
+    state.olyCurId = null;   // 연도 필터 등으로 이 목록에 없으면 처음(아직 안 푼 문제)부터
+  }
+  if (state.olyIdx < 0 || state.olyIdx >= l.length) state.olyIdx = 0;
+  const c = l[state.olyIdx];
+  state.olyCurId = c ? c.id : null;
+  return c;
+}
+// v3.19.1: 연도 필터 변경·탭 새로 열기 → 고정 해제하고 새 정렬의 첫 문제(아직 안 푼 문제부터)
+function olyStartFresh() {
+  state.olyCurId = null;
+  state.olyIdx = 0;
+  olyResetPick();
 }
 
 /* =====================================================================
@@ -7353,8 +7381,8 @@ const state = {
   // v3.2 문장제 도전! (연산도전! 탭 내부 전환)
   mathMode: "gen",      // gen(식 연산) | word(문장제 도전!) | oly(도전! 경시 문제)
   // v3.16 (미리보기) 도전! 경시 문제 — 그림 문제 카드 상태 (세션 메모리만)
-  olyIdx: 0, olyPicked: null, olyHintShown: false, olyYear: "all",
-  olyCounted: false, olyLastPts: 0, olyDup: false, olyPraise: "",   // v3.18 경시 포인트 적립(중복 방지) 상태
+  olyIdx: 0, olyCurId: null, olyPicked: null, olyHintShown: false, olyYear: "all",
+  olyCounted: false, olyLastPts: 0, olyDup: false, olyPraise: "",   // v3.18 경시 포인트 적립(중복 방지) 상태 · v3.19.1 olyCurId = 보고 있는 문제 고정용 id
   wpQ: null, wpInput: "", wpStatus: "idle", wpHintShown: false, wpPraise: "", wpLastPts: 0, wpCounted: false, wpLastKey: "",
   genQ: null,
   genInput: "",
@@ -10947,7 +10975,7 @@ function mathModeRow(st) {
   return el("div", { class: "math-mode-row cols-3", id: "mathModeRow" }, [
     el("button", { class: "math-mode-btn" + (mode === "gen" ? " active" : ""), "data-math-mode": "gen", text: "식 연산 (" + (genRem > 0 ? genRem + "P 남음" : "완료 ✓") + ")", onclick: function () { if (state.mathMode === "gen") return; state.mathMode = "gen"; newGenQuestion(); render(); } }),
     el("button", { class: "math-mode-btn" + (mode === "word" ? " active" : ""), "data-math-mode": "word", text: "문장제 도전! (" + (wpRem > 0 ? wpRem + "P 남음" : "완료 ✓") + ")", onclick: function () { if (state.mathMode === "word") return; clearMathAutoTimer(); state.mathMode = "word"; ensureWordProblem(); render(); } }),
-    el("button", { class: "math-mode-btn" + (mode === "oly" ? " active" : ""), "data-math-mode": "oly", text: "도전! 경시 (" + (olyRem > 0 ? olyRem + "P 남음" : "완료 ✓") + ")", onclick: function () { if (state.mathMode === "oly") return; clearMathAutoTimer(); state.mathMode = "oly"; olyResetPick(); if (!OLYMPIAD_LOADED) loadOlympiadData().then(function () { render(); }); render(); } })
+    el("button", { class: "math-mode-btn" + (mode === "oly" ? " active" : ""), "data-math-mode": "oly", text: "도전! 경시 (" + (olyRem > 0 ? olyRem + "P 남음" : "완료 ✓") + ")", onclick: function () { if (state.mathMode === "oly") return; clearMathAutoTimer(); state.mathMode = "oly"; olyStartFresh(); if (!OLYMPIAD_LOADED) loadOlympiadData().then(function () { render(); }); render(); } })
   ]);
 }
 function renderMath() {
@@ -11280,8 +11308,7 @@ function olyAnswerIndex(item) {
   return -1;
 }
 function olyPick(i) {
-  const list = olympiadActiveList();
-  const c = list[state.olyIdx];
+  const c = olyCurrentItem();
   if (!c || state.olyPicked !== null) return;
   state.olyPicked = i;
   const okIdx = olyAnswerIndex(c);
@@ -11298,6 +11325,7 @@ function olyPick(i) {
         const flags0 = readLocalFlags();
         const allClearBefore = isAllClearToday(flags0, todayKey());
         pts = bumpOlympiadTally(1, olympiadPts(flags0));
+        bumpMastery(c.id);   // v3.19.1: 정답 = 영구 마스터 기록 em_oly_<id> +1 (오늘 처음 맞힌 한 번만 · cfg_em_goal 공통 · 포인트 상한과 무관)
         recordBonusAll(todayKey(), allClearBefore);   // v3.5: 🔥 보너스 타임 — 새로운 경시 정답 1개
         if (pts > 0) showPointPop(pts, "경시 정답");
       }
@@ -11315,8 +11343,7 @@ function olyPick(i) {
   render();
 }
 function olyPass() {
-  const list = olympiadActiveList();
-  const c = list[state.olyIdx];
+  const c = olyCurrentItem();   // v3.19.1: 모르겠어요·정답 보기는 0P · 마스터(em_oly_)는 건드리지 않아요
   if (!c || state.olyPicked !== null) return;
   state.olyPicked = "__pass__";
   state.olyLastPts = 0;
@@ -11335,7 +11362,9 @@ function olyPass() {
 function olyNext() {
   const list = olympiadActiveList();
   if (!list.length) return;
+  olyCurrentItem(list);   // 지금 문제의 새 정렬 위치로 olyIdx 동기화 (마스터된 문제는 맨 뒤로 밀려 있음)
   state.olyIdx = (state.olyIdx + 1) % list.length;
+  state.olyCurId = null;
   olyResetPick();
   playTone("tap");
   render();
@@ -11350,7 +11379,6 @@ function renderOlympiadMath(modeRow) {
       !OLYMPIAD_LOADED ? dataLoadingNode("Oly") : null
     ]);
   }
-  if (state.olyIdx < 0 || state.olyIdx >= list.length) state.olyIdx = 0;
   const today = todayKey();
   const st = readLocalFlags();
   const olyTally = readOgc(today);
@@ -11363,24 +11391,34 @@ function renderOlympiadMath(modeRow) {
   const olyProgN = olyGoal > 0 ? Math.min(olyDoneToday, olyGoal) : olyDoneToday;
   const olyProgTxt = olyGoal > 0 ? ("오늘 경시 " + olyProgN + "/" + olyGoal + (olyDoneToday >= olyGoal ? " 완료 ✓" : "")) : ("오늘 경시 " + olyDoneToday + "문제");
   const olyPtsTxt = "정답 +" + olyPtsPer + "P (" + (olyRem > 0 ? olyRem + "P 남음" : "완료 ✓") + ")";
-  const c = list[state.olyIdx];
+  const c = olyCurrentItem(list);   // v3.19.1: 보고 있는 문제 고정 (정답 직후 재정렬돼도 화면이 안 튀게)
   const picked = state.olyPicked;
   const answered = picked !== null;
   const passed = picked === "__pass__";
   const okIdx = olyAnswerIndex(c);
   const ok = answered && !passed && picked === okIdx;
   const correctText = okIdx >= 0 ? String(c.choices[okIdx]) : String(c.answer || "");
+  const emGoal = getMasteryGoal(st);
+  const emCount = emCountOf(st, c.id);
+  const cMastered = emCount >= emGoal;
+  let olyMasteredCount = 0;
+  for (let i = 0; i < list.length; i++) if (emMastered(st, list[i].id)) olyMasteredCount++;
+  const masterBadge = cMastered
+    ? el("span", { class: "master-badge full", id: "olyMasterBadge", text: "🏅 마스터!" })
+    : (emGoal > 1 && emCount > 0 ? el("span", { class: "master-badge", id: "olyMasterBadge", text: emCount + "/" + emGoal }) : null);
   const head = el("div", { class: "oly-head" }, [
     el("span", { class: "oly-head-tag", text: "🦘 도전! 경시 문제" + (c.level ? (" · " + c.level) : "") }),
+    masterBadge,
     el("span", { class: "oly-counter", id: "olyCounter", text: "문제 " + (state.olyIdx + 1) + " / " + list.length })
   ]);
   const statRow = el("div", { class: "gen-statrow", id: "olyStatRow" }, [
     el("span", { class: "gen-stat", id: "olyTodayProg", text: olyProgTxt }),
+    el("span", { class: "gen-badge oly-master-chip" + (list.length && olyMasteredCount >= list.length ? " full" : ""), id: "olyMasterChip", text: "마스터 " + olyMasteredCount + "/" + list.length }),
     el("span", { class: "gen-badge", id: "olyTodayPts", text: olyPtsTxt })
   ]);
   const allCount = OLYMPIAD_ITEMS.filter(function (x) { return x && x.id && x.q && Array.isArray(x.choices) && x.choices.length >= 2 && x.active !== false; }).length;
-  const yearChips = [el("button", { class: "oly-year-btn" + (state.olyYear === "all" ? " on" : ""), "data-oly-year": "all", text: "전체 " + allCount, onclick: function () { if (state.olyYear === "all") return; state.olyYear = "all"; state.olyIdx = 0; olyResetPick(); render(); } })].concat(olympiadYearList().map(function (yc) {
-    return el("button", { class: "oly-year-btn" + (state.olyYear === yc.year ? " on" : ""), "data-oly-year": yc.year, text: yc.year + " " + yc.count, onclick: function () { if (state.olyYear === yc.year) return; state.olyYear = yc.year; state.olyIdx = 0; olyResetPick(); render(); } });
+  const yearChips = [el("button", { class: "oly-year-btn" + (state.olyYear === "all" ? " on" : ""), "data-oly-year": "all", text: "전체 " + allCount, onclick: function () { if (state.olyYear === "all") return; state.olyYear = "all"; olyStartFresh(); render(); } })].concat(olympiadYearList().map(function (yc) {
+    return el("button", { class: "oly-year-btn" + (state.olyYear === yc.year ? " on" : ""), "data-oly-year": yc.year, text: yc.year + " " + yc.count, onclick: function () { if (state.olyYear === yc.year) return; state.olyYear = yc.year; olyStartFresh(); render(); } });
   }));
   const yearRow = el("div", { class: "oly-years", id: "olyYears" }, yearChips);
   const headWrap = el("div", { class: "oly-headwrap" }, [head, statRow].concat(yearChips.length > 1 ? [yearRow] : []));
