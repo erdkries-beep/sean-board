@@ -1604,7 +1604,7 @@ button.bonus-chip { cursor: pointer; min-height: 32px; }
   #todayBoard { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; align-content: start; gap: 10px 16px; overflow-y: auto; }
   #todayBoard > * { min-width: 0; }
   #todayBoard > .chk-list { min-height: auto; }   /* grid 아이템에서 min-height:0 이면 auto row 가 내용 높이를 못 잡아 겹침 → auto 로 */
-  #todayBoard > .today-top-row, #todayBoard > .today-max-note, #todayBoard > #bonusHintRow, #todayBoard > #allClearTicketBanner,
+  #todayBoard > .today-top-row, #todayBoard > .today-max-note, #todayBoard > #allClearTicketHint, #todayBoard > #allClearTicketBanner,
   #todayBoard > .allskip-banner, #todayBoard > .neg-alert, #todayBoard > .xp-bar-btn, #todayBoard > .dia-chip-row,
   #todayBoard > .today-divider, #todayBoard > .today-shortcut-row, #todayBoard > .done-cats-box, #todayBoard > #preloadBox,
   #todayBoard > #gitanTopCard, #todayBoard > #gitanBelowCard, #todayBoard > .chk-list:not(.daily),
@@ -5187,11 +5187,18 @@ function awardHanjaPts() {
   const cur = _intVal(st["hjp_" + today]);
   if (state.hjCounted) return { awarded: false, pts: 0, cap: cap, capped: false, reason: "same_instance" };
   state.hjCounted = true;
+  const bonusBefore = bonusUnlocked("hanja", st, today);   // v3.23: 국어·한자 탭 상한을 이미 다 채웠으면 +1P 무한보너스
   const got = cappedAdd(cur, 1, cap);
   if (got > 0) {
     setVal("hjp_" + today, String(cur + got));
     if (typeof showPointPop === "function") showPointPop(got, "국어·한자");
   }
+  let bonus = 0;
+  if (bonusBefore) {
+    const rb = recordBonusAll(today, true, "hanja");
+    if (rb && rb.counted) bonus = rb.awarded || 1;
+  }
+  if (bonus > 0) return { awarded: false, bonus: bonus, pts: bonus, cap: cap, capped: false, reason: "bonus" };
   return { awarded: got > 0, pts: got, cap: cap, capped: got === 0, reason: got > 0 ? "ok" : "cap" };
 }
 /* ----- v3.11 국어·한자 통합: 국어 문제 (data/korean.json) 준비 · 렌더 -----
@@ -5404,6 +5411,7 @@ function renderKoreanQuiz() {
 }
 function hjAwardNote(a) {
   if (!a) return null;
+  if (a.bonus > 0) return el("span", { class: "eg-gain", text: " · 🔥 +" + a.pts + "P!" });   // v3.23: 탭별 무한보너스
   if (a.pts > 0) return el("span", { class: "eg-gain", text: " · +" + a.pts + "P!" });
   if (a.reason === "cap") return el("span", { class: "eg-note", text: " · 오늘 국어·한자 포인트 완료 (" + a.cap + "P)" });
   if (a.reason === "too_fast") return el("span", { class: "eg-note", text: " · 1.5초 이상 보고 눌러 주세요" });
@@ -5502,7 +5510,7 @@ function renderHanjaMenu() {
       ])
     ]),
     rvi ? el("div", { class: "eg-cap-note", id: "hanjaReviewNote", text: rvi }) : null,
-    pts >= cap ? el("div", { class: "eg-cap-note", id: "hanjaCapNote", text: "오늘 국어·한자 포인트 " + cap + "/" + cap + "P 완료! 문제는 계속 볼 수 있어요" }) : null,
+    bonusUnlocked("hanja", st, today) ? el("div", { class: "eg-cap-note", id: "hanjaCapNote", text: "오늘 국어·한자 포인트 " + cap + "/" + cap + "P 완료! 🔥 무한보너스 — 문제 1개마다 +1P" }) : null,
     upTxt ? el("div", { class: "shop-note", id: "hanjaUpcomingBox", text: upTxt }) : null
   ]);
 }
@@ -5565,9 +5573,9 @@ function renderHanjaQuiz() {
           state.hjPicked = i;
           const isOk = !!ch.ok;
           if (isOk) {
-            const allClearBefore = isAllClearToday(readLocalFlags(), todayKey());
+            const unlockedBefore = bonusUnlocked("hanja", readLocalFlags(), todayKey());   // v3.23: 탭별 무한보너스 — 국어·한자 상한을 다 채웠을 때만
             if (inf) {
-              state.score++; playTone("ok"); state.infAward = infAwardOk(state.infType, c.id, allClearBefore);
+              state.score++; playTone("ok"); state.infAward = infAwardOk(state.infType, c.id, unlockedBefore);
               bumpMastery(c.id);
             } else {
               state.score++; playTone("ok"); state.hjAward = awardHanjaPts();
@@ -7338,7 +7346,7 @@ const state = {
   bonusFlash: "", bonusFlashSeq: 0,
   bonusOpenPreviewShown: false,
   // v3.7.2: 🔥 무한모드 — 영어(5종) + 수학(2종) 섞어 무한 출제 (과목 선택 없이 바로 시작 · 1개마다 +1P → bp_<날짜>)
-  infBag: [], infLastType: "", infCatLast: "", infCatRun: 0,
+  infBag: [], infLastType: "", infCatLast: "", infCatRun: 0, infScope: "",   // v3.23: 탭별 무한보너스 과목("eng" | "math" | "hanja")
   infType: "", infItem: null, infSeq: 0, infCounted: false, infAward: null,
   infLastCardId: "", infLastWordId: "", infLastSentId: "", infLastGramId: "", infWpLastKey: "",
   // v3.7.4: 오답/패스 시 em_ 마스터 -1 (문제 인스턴스당 1번만) · 미마스터/낮은 점수 우선 출제
@@ -8249,15 +8257,27 @@ function todayTotalRemainingPoints(stateMap, today) {
   return todayRemainingPoints(s, today) + todayBonusRemainingPoints(s, today) + todayEngReviewRemainingPoints(s, today);
 }
 
-// ===== v3.5 / v3.7.1 / v3.7.7: 🔥 올클리어 열공 보너스 타임 — 4탭(오늘 · 영어 · 수학 · 한자) 모두 '완료 ✓'(0P 남음)면 단어카드·영어·연산·한자 1개(1문제)마다 +1P 무한 적립 =====
-//   · 조건: 오늘 과제 0P + 영어 상한 달성 + 연산·문장제·경시 상한 달성 + 한자 상한 달성 (자율 보너스·영어 리뷰는 빼요 · cfg_hj_cap=0이면 한자는 자연 통과)
+// ===== v3.5 / v3.7.1 / v3.7.7 → v3.23 🔥 탭별 무한보너스 — 그 과목 탭의 오늘 포인트 상한을 다 채우면(0P 남음) 그 과목 문제 1개마다 +1P 무한 적립 =====
+//   · 탭별 조건: 영어 = englishRemainingToday 0 · 수학 = mathRemainingToday 0(연산·문장제·경시 합) · 국어·한자 = hanjaRemainingToday 0
+//   · 상한이 0P 로 꺼져 있으면(예: cfg_hj_cap=0) 그 탭은 '완료'가 아니라 '꺼짐' → 무한보너스 잠금 해제 아님
+//   · 4탭 올클리어(isAllClearToday)는 🎟️ 무료 뽑기권 전용으로 그대로 유지 (v3.23)
 //   · 동기화 키: bp_<YYYY-MM-DD> (FLAG_PREFIXES 등록 · Sheets 안전) — 진행 카운터는 로컬 seanboard_bc_<날짜> 로만 저장 (BONUS_ALL_EVERY = 1 → 매번 0 유지)
 const BONUS_ALL_EVERY = 1;
 const BONUS_CARD_MIN_MS = 1500;
+const BONUS_CAT_LABEL = { eng: "영어", math: "수학", hanja: "국어·한자" };
 function isAllClearToday(stateMap, today) {
   const s = stateMap || {};
   const day = (today && /^\d{4}-\d{2}-\d{2}$/.test(String(today))) ? String(today) : todayKey();
   return todayRemainingPoints(s, day) === 0 && englishRemainingToday(s, day) === 0 && mathRemainingToday(s, day) === 0 && hanjaRemainingToday(s, day) === 0;
+}
+// v3.23: 탭별 무한보너스 잠금 해제 — 그 탭의 오늘 포인트 상한을 다 채웠고(잔여 0P) 상한이 0P 는 아닐 때 (cat = "eng" | "math" | "hanja")
+function bonusUnlocked(cat, stateMap, today) {
+  const s = stateMap || {};
+  const day = (today && /^\d{4}-\d{2}-\d{2}$/.test(String(today))) ? String(today) : todayKey();
+  if (cat === "eng") return englishDailyCap(s) > 0 && englishRemainingToday(s, day) === 0;
+  if (cat === "math") return mathTabTotalPts(s) > 0 && mathRemainingToday(s, day) === 0;
+  if (cat === "hanja") return hanjaDailyCap(s) > 0 && hanjaRemainingToday(s, day) === 0;
+  return false;
 }
 // v3.7.10: 4탭 완료 배너용 — 아직 남은(미완료) 탭 이름들 (isAllClearToday 와 같은 판정 함수 사용)
 function allClearTabsLeft(stateMap, today) {
@@ -8282,12 +8302,12 @@ function bonusPointsToday(stateMap, today) {
   return Math.max(0, _intVal(s["bp_" + day]));
 }
 function bonusLastCardKey(today) { return "seanboard_bonus_card_" + today; }
-// 유효한 열공 완료 1개 기록 → 1개(1문제)마다 +1P (bp_<날짜>). allClearBefore 를 넘기면 그 시점 판정을 그대로 써요.
-//   · BONUS_ALL_EVERY = 1: next = 0 + 1 >= 1 → 진행 키는 "0" 으로 리셋 · bp_<날짜> +1 · showPointPop(1, "🔥 열공 보너스") · bonusFlash = "pop"
-function recordBonusAll(today, allClearBefore) {
+// 보너스 1개(1문제) 기록 → +1P (bp_<날짜>). unlockedBefore 를 넘기면 그 시점 판정을 그대로 써요 · cat = "eng" | "math" | "hanja"
+//   · BONUS_ALL_EVERY = 1: next = 0 + 1 >= 1 → 진행 키는 "0" 으로 리셋 · bp_<날짜> +1 · showPointPop(1, "🔥 영어 보너스") · bonusFlash = "pop"
+function recordBonusAll(today, unlockedBefore, cat) {
   const day = today || todayKey();
-  const allClear = (typeof allClearBefore === "boolean") ? allClearBefore : isAllClearToday(readLocalFlags(), day);
-  if (!allClear) return { counted: false, progress: bonusProgressToday(day), awarded: 0 };
+  const unlocked = (typeof unlockedBefore === "boolean") ? unlockedBefore : (cat ? bonusUnlocked(cat, readLocalFlags(), day) : isAllClearToday(readLocalFlags(), day));
+  if (!unlocked) return { counted: false, progress: bonusProgressToday(day), awarded: 0 };
   const next = bonusProgressToday(day) + 1;
   if (next >= BONUS_ALL_EVERY) {
     storeSet(bonusProgressKey(day), "0");
@@ -8297,7 +8317,8 @@ function recordBonusAll(today, allClearBefore) {
     state.bonusFlash = "pop";
     state.bonusFlashSeq = (state.bonusFlashSeq || 0) + 1;
     const seq = state.bonusFlashSeq;
-    if (typeof showPointPop === "function") showPointPop(1, "🔥 열공 보너스", true);
+    const label = BONUS_CAT_LABEL[cat] || "열공";
+    if (typeof showPointPop === "function") showPointPop(1, "🔥 " + label + " 보너스", true);
     setTimeout(function () {
       if (state.bonusFlash === "pop" && state.bonusFlashSeq === seq) { state.bonusFlash = ""; render(); }
     }, 1400);
@@ -8306,11 +8327,11 @@ function recordBonusAll(today, allClearBefore) {
   storeSet(bonusProgressKey(day), String(next));
   return { counted: true, progress: next, awarded: 0 };
 }
-// 단어 카드 1장 보너스 판정 — 1.5초 이상 봤고 · 바로 전 보너스 카드와 다른 단어일 때만 (이미 본 단어도 보너스 타임엔 OK)
-function tryBonusCard(w, allClearBefore) {
+// 단어 카드 1장 보너스 판정 — 1.5초 이상 봤고 · 바로 전 보너스 카드와 다른 단어일 때만 (v3.19 단어 카드 제거 뒤 호출 없음 · 호환용: 영어 탭 기준)
+function tryBonusCard(w, unlockedBefore) {
   const today = todayKey();
-  const allClear = (typeof allClearBefore === "boolean") ? allClearBefore : isAllClearToday(readLocalFlags(), today);
-  if (!allClear) return { counted: false, reason: "not_all_clear", progress: bonusProgressToday(today), awarded: 0 };
+  const unlocked = (typeof unlockedBefore === "boolean") ? unlockedBefore : bonusUnlocked("eng", readLocalFlags(), today);
+  if (!unlocked) return { counted: false, reason: "not_bonus", progress: bonusProgressToday(today), awarded: 0 };
   const id = (w && w.id) ? String(w.id) : "";
   if (!id) return { counted: false, reason: "no_id", progress: bonusProgressToday(today), awarded: 0 };
   if (Date.now() - (Number(state.cardShownAt) || 0) < BONUS_CARD_MIN_MS) {
@@ -8322,95 +8343,48 @@ function tryBonusCard(w, allClearBefore) {
   state.lastBonusCardId = id;
   state.lastBonusCardIdDay = today;
   storeSet(bonusLastCardKey(today), id);
-  return recordBonusAll(today, true);
+  return recordBonusAll(today, true, "eng");
 }
-// 영어 퀴즈(뜻/스펠링/문장/문법) 정답 1문제당 1회 — 같은 문제 인스턴스 중복 카운트 방지
-function recordEnglishBonusOnce(mode, itemId, allClearBefore) {
+// 영어 퀴즈(뜻/스펠링/문장/문법) 정답 1문제당 1회 — 같은 문제 인스턴스 중복 카운트 방지 (cat 기본 "eng" · 무한보너스는 그 탭 cat)
+function recordEnglishBonusOnce(mode, itemId, unlockedBefore, cat) {
   const tok = state.bonusQuizSeq || 0;
   if (state.lastBonusQuizSeq === tok) return { counted: false, reason: "same_instance", progress: bonusProgressToday(todayKey()), awarded: 0 };
   state.lastBonusQuizSeq = tok;
-  return recordBonusAll(todayKey(), allClearBefore);
+  return recordBonusAll(todayKey(), unlockedBefore, cat || "eng");
 }
-function closeBonusOpenModal() {
-  const m = document.getElementById("bonusOpenModal");
-  if (m && m.parentNode) m.parentNode.removeChild(m);
-  render();
-}
-function showBonusOpenBanner() {
-  try {
-    if (document.getElementById("bonusOpenModal")) return;
-    const card = el("div", { class: "att-greet-card bonus-open-card", role: "dialog", "aria-modal": "true", "aria-label": "올클리어 열공 보너스 타임" }, [
-      el("div", { class: "bonus-open-emoji", text: "🔥" }),
-      el("div", { class: "att-greet-title", id: "bonusOpenTitle", text: "🔥 올클리어! 열공 보너스 타임 OPEN!" }),
-      el("div", { class: "att-greet-sub", id: "bonusOpenSub", text: "영어 · 수학 · 한자 1개마다 +1P 계속 벌 수 있어요!" }),
-      el("button", {
-        type: "button", class: "bonus-start-btn bonus-open-start", id: "bonusOpenStartBtn", text: "🔥 무한모드 바로 시작!",
-        title: "영어·수학 섞어 무한으로 풀기 (1개마다 +1P)",
-        onclick: function (ev) {
-          if (ev && ev.stopPropagation) ev.stopPropagation();
-          const m = document.getElementById("bonusOpenModal");
-          if (m && m.parentNode) m.parentNode.removeChild(m);
-          startInfinite();
-        }
-      }),
-      el("div", { class: "att-greet-close", text: "탭해서 닫기" })
-    ]);
-    const wrap = el("div", { class: "att-greet bonus-open-overlay", id: "bonusOpenModal", onclick: closeBonusOpenModal }, [card]);
-    document.body.appendChild(wrap);
-  } catch (e) {}
-}
-// 하루 1번만 OPEN 축하 팝업 (localStorage["seanboard_bonus_open_<날짜>"] — 동기화 키 아님 · PREVIEW 는 메모리만)
-function maybeBonusOpenPopup() {
-  const today = todayKey();
-  if (!isAllClearToday(readLocalFlags(), today)) return false;
-  if (PREVIEW) {
-    if (state.bonusOpenPreviewShown) return false;
-    state.bonusOpenPreviewShown = true;
-  } else {
-    const key = "seanboard_bonus_open_" + today;
-    if (storeGet(key) === "1") return false;
-    storeSet(key, "1");
-  }
-  showBonusOpenBanner();
-  return true;
-}
+// v3.23: 탭별 무한보너스 바 — 과목 탭(영어 · 수학 · 국어·한자)에서 그 탭의 오늘 포인트 상한을 다 채우면 🔥 무한보너스 시작! 버튼 표시
+//   · 오늘(check) 탭에는 그리지 않아요 · 무한보너스(inf) 안에서는 infTopBar 가 대신해요
 function renderBonusBar() {
   const today = todayKey();
-  if (!isAllClearToday(readLocalFlags(), today)) return null;
-  const got = bonusPointsToday(readLocalFlags(), today);
+  const scope = (state.tab === "eng" || state.tab === "math" || state.tab === "hanja") ? state.tab : "";
+  if (!scope) return null;
+  const st = readLocalFlags();
+  if (!bonusUnlocked(scope, st, today)) return null;
+  const got = bonusPointsToday(st, today);
   const flash = state.bonusFlash === "pop";
-  if (state.tab === "check") {
-    return el("div", { class: "bonus-bar" + (flash ? " pop" : ""), id: "bonusTodayBar" }, [
-      el("div", { class: "bonus-bar-main" }, [
-        el("span", { class: "bonus-bar-title", id: "bonusBarTitle", text: "🔥 올클리어! 열공 보너스 타임" }),
-        el("span", { class: "bonus-bar-sub", id: "bonusBarSub", text: "오늘 +" + got + "P · 1개마다 +1P" })
-      ]),
-      el("button", {
-        type: "button", class: "bonus-start-btn", id: "startInfiniteBtn", text: "🔥 무한모드 시작 →",
-        title: "영어·수학 섞어 무한으로 풀기 (1개마다 +1P)",
-        onclick: startInfinite
-      })
-    ]);
-  }
-  if (state.tab === "eng" || state.tab === "math") {
-    return el("div", { class: "bonus-chip-row" }, [
-      el("button", {
-        type: "button", class: "bonus-chip" + (flash ? " pop" : ""), id: "bonusChip",
-        text: flash ? "🔥 보너스 팡! +1P!" : ("🔥 무한모드 · 오늘 +" + got + "P →"),
-        title: "영어·수학 섞어 무한모드 시작",
-        onclick: startInfinite
-      })
-    ]);
-  }
-  return null;
+  const label = BONUS_CAT_LABEL[scope];
+  return el("div", { class: "bonus-bar bonus-bar-tab" + (flash ? " pop" : ""), id: "bonusTodayBar" }, [
+    el("div", { class: "bonus-bar-main" }, [
+      el("span", { class: "bonus-bar-title", id: "bonusBarTitle", text: "🔥 " + label + " 무한보너스" }),
+      el("span", { class: "bonus-bar-sub", id: "bonusBarSub", text: "오늘 +" + got + "P · 1개마다 +1P" })
+    ]),
+    el("button", {
+      type: "button", class: "bonus-start-btn", id: "startInfiniteBtn", text: "🔥 무한보너스 시작!",
+      title: label + "만 무한으로 풀기 (1개마다 +1P)",
+      onclick: function () { startInfinite(scope); }
+    })
+  ]);
 }
 
-// ===== v3.7.2 / v3.7.5 / v3.19.2: 🔥 무한모드 — 영어(4종: 뜻·스펠링·문장·문법) + 수학(2종) + 한자(2종) 섞어 무한 출제 (과목 선택 없이 바로 시작 · 1개마다 +1P → bp_<날짜>) =====
-//   · 8종류 가방(bag)을 섞되 같은 종류 연속 금지 · 같은 과목(영어/수학/한자) 3연속 금지 → 골고루 섞여 나와요
+// ===== v3.7.2 / v3.7.5 / v3.19.2 → v3.23: 🔥 탭별 무한보너스 — 그 과목 탭의 문제 종류만 모아 무한 출제 (영어 4종 · 수학 2종 · 국어·한자 2종) · 1개마다 +1P → bp_<날짜> =====
+//   · state.infScope = "eng" | "math" | "hanja" (그 탭에서 🔥 무한보너스 시작! 을 누르면 그 과목만) · 빈 값이면 옛 전체 혼합(INF_TYPES 8종)
+//   · 같은 종류 연속 금지 · (전체 혼합일 때만) 같은 과목 3연속 금지 → 골고루 섞여 나와요
 //   · v3.19.2: 🃏 한자 카드(hj_card) 제거 — 옛 저장값·상태가 들어와도 hj_read(한자 훈·음)로 안전 폴백
-//   · 점수: recordBonusAll / tryBonusCard / recordEnglishBonusOnce 를 그대로 재사용 (새 동기화 키 0 · bp_<날짜> 만 +1P · egp_/mgp_/wgp_/hjp_ 미터치)
+//   · 점수: recordBonusAll / recordEnglishBonusOnce 를 그대로 재사용 (새 동기화 키 0 · bp_<날짜> 만 +1P · egp_/mgp_/wgp_/hjp_ 미터치)
 const INF_TYPES = ["quiz", "spell", "sent", "gram", "math", "word", "hj_read", "hj_pick"];
 const INF_CAT = { quiz: "eng", spell: "eng", sent: "eng", gram: "eng", math: "math", word: "math", hj_read: "hanja", hj_pick: "hanja" };
+const INF_SCOPE_TYPES = { eng: ["quiz", "spell", "sent", "gram"], math: ["math", "word"], hanja: ["hj_read", "hj_pick"] };
+function infTypesForScope(scope) { return (scope && INF_SCOPE_TYPES[scope]) ? INF_SCOPE_TYPES[scope] : INF_TYPES; }
 const INF_TYPE_LABEL = {
   quiz: "🇺🇸 영어 뜻", spell: "🔤 스펠링", sent: "🧩 문장 순서",
   gram: "📏 문법", math: "🔢 식 연산", word: "📝 문장제",
@@ -8418,8 +8392,10 @@ const INF_TYPE_LABEL = {
 };
 function infNormalizeType(t) { return t === "hj_card" ? "hj_read" : t; }   // v3.19.2: 옛 hj_card → hj_read 안전 폴백
 function isInfinite() { return state.tab === "inf"; }
-function infRefillBag() { state.infBag = shuffle(INF_TYPES.slice()); }
+function infRefillBag() { state.infBag = shuffle(infTypesForScope(state.infScope).slice()); }
 function infPickType() {
+  const scopeTypes = infTypesForScope(state.infScope);
+  const multiCat = scopeTypes.length > 0 && scopeTypes.some(function (t) { return INF_CAT[t] !== INF_CAT[scopeTypes[0]]; });
   if (!state.infBag || !state.infBag.length) infRefillBag();
   for (let attempt = 0; attempt < 3; attempt++) {
     const bag = state.infBag;
@@ -8428,7 +8404,7 @@ function infPickType() {
       const t = bag[i];
       if (t === state.infLastType) continue;                                          // 같은 종류 2연속 금지
       const cat = INF_CAT[t];
-      if ((state.infCatRun || 0) >= 2 && cat === state.infCatLast) continue;          // 같은 과목 3연속 금지
+      if (multiCat && (state.infCatRun || 0) >= 2 && cat === state.infCatLast) continue;   // (전체 혼합일 때만) 같은 과목 3연속 금지
       okIdx.push(i);
     }
     if (okIdx.length) {
@@ -8442,8 +8418,8 @@ function infPickType() {
     }
     infRefillBag();   // 남은 가방에서 조건에 맞는 게 없으면 새 가방으로 (3연속·연속 중복 방지 유지)
   }
-  // 마지막 안전장치 (여기까지 올 일은 없음)
-  const t = INF_TYPES[Math.floor(Math.random() * INF_TYPES.length)];
+  // 마지막 안전장치 (여기까지 올 일은 없음) — 지금 탭(scope)의 종류 안에서만 고릅니다
+  const t = scopeTypes[Math.floor(Math.random() * scopeTypes.length)] || INF_TYPES[0];
   state.infLastType = t; state.infCatLast = INF_CAT[t]; state.infCatRun = 1;
   return t;
 }
@@ -8452,9 +8428,10 @@ function infTopBar(type) {
   const got = bonusPointsToday(readLocalFlags(), today);
   const flash = state.bonusFlash === "pop";
   const cat = INF_CAT[type] === "math" ? " math" : (INF_CAT[type] === "hanja" ? " hanja" : " eng");
+  const scopeLabel = BONUS_CAT_LABEL[state.infScope] || "";
   return el("div", { class: "inf-top", id: "infTopBar" }, [
-    el("button", { type: "button", class: "inf-exit", id: "infExitBtn", text: "← 나가기", title: "무한모드 나가기 (오늘 탭으로)", onclick: infExit }),
-    el("span", { class: "inf-type-pill" + cat, id: "infTypePill", text: "🔥 무한모드 · " + (INF_TYPE_LABEL[type] || "") }),
+    el("button", { type: "button", class: "inf-exit", id: "infExitBtn", text: "← 나가기", title: "무한보너스 나가기 (" + (scopeLabel ? scopeLabel + " 탭으로" : "오늘 탭으로") + ")", onclick: infExit }),
+    el("span", { class: "inf-type-pill" + cat, id: "infTypePill", text: "🔥 무한보너스 · " + (INF_TYPE_LABEL[type] || "") }),
     el("span", { class: "inf-pts" + (flash ? " pop" : ""), id: "infPtsBadge", text: "오늘 +" + got + "P" })
   ]);
 }
@@ -8462,17 +8439,18 @@ function infAwardNote(info) {
   if (!info) return null;
   if (info.pts > 0) return el("span", { class: "eg-gain", text: " · 🔥 +1P!" });
   if (info.reason === "same_instance") return el("span", { class: "eg-note", text: " · 이미 받은 문제예요" });
-  if (info.reason === "not_all_clear") return el("span", { class: "eg-note", text: " · 지금은 보너스 시간이 아니에요" });
+  if (info.reason === "not_bonus" || info.reason === "not_all_clear") return el("span", { class: "eg-note", text: " · 지금은 무한보너스 시간이 아니에요" });
   return el("span", { class: "eg-note", text: " · 0P" });
 }
-// 무한모드 영어 퀴즈(뜻/스펠링/문장/문법) 정답 1문제 = recordEnglishBonusOnce 로 bp_<날짜> +1P (한 문제당 1회)
-function infAwardOk(mode, itemId, allClearBefore) {
+// 탭별 무한보너스 정답 1문제 = recordEnglishBonusOnce 로 bp_<날짜> +1P (한 문제당 1회) · cat 은 지금 나온 문제 종류(state.infType)의 탭
+function infAwardOk(mode, itemId, unlockedBefore) {
   const today = todayKey();
-  const allClear = (typeof allClearBefore === "boolean") ? allClearBefore : isAllClearToday(readLocalFlags(), today);
-  if (!allClear) return { pts: 0, reason: "not_all_clear" };
+  const cat = INF_CAT[infNormalizeType(state.infType)] || state.infScope || "eng";
+  const unlocked = (typeof unlockedBefore === "boolean") ? unlockedBefore : bonusUnlocked(cat, readLocalFlags(), today);
+  if (!unlocked) return { pts: 0, reason: "not_bonus" };
   if (state.infCounted) return { pts: 0, reason: "same_instance" };
   state.infCounted = true;
-  const res = recordEnglishBonusOnce(mode, itemId, true);
+  const res = recordEnglishBonusOnce(mode, itemId, true, cat);
   if (!res.counted) return { pts: 0, reason: res.reason || "not_counted" };
   return { pts: (res.awarded || 1), total: res.total };
 }
@@ -8519,6 +8497,8 @@ function infNewWordProblem() {
 }
 function pickNextInfiniteItem(forceType) {
   let type = infNormalizeType(forceType || infPickType());
+  const scope = state.infScope || "";
+  if (scope && INF_CAT[type] !== scope) type = infNormalizeType(infPickType());   // v3.23: 탭별 무한보너스 — 그 과목 종류만
   clearEngAutoTimer();
   clearMathAutoTimer();   // v3.7.3: 무한모드 다음 문제로 넘어가면 예약된 수학 자동 전환 취소
   state.infType = type;
@@ -8577,10 +8557,13 @@ function pickNextInfiniteItem(forceType) {
   state.infItem = item;
   return { type: type, item: item };
 }
-// 메인(오늘) 탭의 🔥 무한모드 시작 → · OPEN 팝업 🔥 무한모드 바로 시작! · 영어/연산 칩 → 바로 무한모드(과목 선택 없이 첫 문제부터)
-function startInfinite() {
+// v3.23: 탭별 🔥 무한보너스 시작! — 그 과목 탭(영어 · 수학 · 국어·한자)에서만 열려요 (그 탭의 오늘 포인트 상한을 다 채웠을 때)
+function bonusScopeOfTab(tab) { return (tab === "eng" || tab === "math" || tab === "hanja") ? tab : ""; }
+function startInfinite(scope) {
   clearEngAutoTimer();
   clearMathAutoTimer();
+  const cat = bonusScopeOfTab(scope);
+  state.infScope = cat;
   state.tab = "inf";
   state.infBag = []; state.infLastType = ""; state.infCatLast = ""; state.infCatRun = 0;
   state.infType = ""; state.infItem = null; state.infSeq = 0;
@@ -8588,14 +8571,15 @@ function startInfinite() {
   state.infLastCardId = ""; state.infLastWordId = ""; state.infLastSentId = ""; state.infLastGramId = "";
   state.infLastHanjaId = "";   // v3.7.5: 한자 연속 방지 가드 리셋
   state.cardShownKey = ""; state.cardShownAt = 0;   // 첫 카드도 1.5초 타이머를 새로 시작
-  if (!isAllClearToday(readLocalFlags(), todayKey())) { render(); return; }
+  if (!cat || !bonusUnlocked(cat, readLocalFlags(), todayKey())) { render(); return; }
   pickNextInfiniteItem();
   render();
 }
 function infNext() {
   clearEngAutoTimer();
   clearMathAutoTimer();   // v3.7.3: 수동 다음 문제 → 예약된 자동 전환 취소
-  if (!isAllClearToday(readLocalFlags(), todayKey())) { state.infType = ""; state.infItem = null; render(); return; }
+  const cat = state.infScope || "";
+  if (!cat || !bonusUnlocked(cat, readLocalFlags(), todayKey())) { state.infType = ""; state.infItem = null; render(); return; }
   pickNextInfiniteItem();
   render();
 }
@@ -8603,18 +8587,28 @@ function infExit() {
   clearEngAutoTimer();
   clearMathAutoTimer();
   hjClearAutoTimer();   // v3.7.6: 무한모드 한자 자동 전환 예약도 취소
-  state.tab = "check";
+  const scope = state.infScope || "";
+  state.infScope = "";
   state.infType = ""; state.infItem = null; state.infCounted = false; state.infAward = null;
+  if (scope === "eng") { state.tab = "eng"; startMixed(false); return; }   // v3.23: 나온 과목 탭으로 돌아가요
+  if (scope === "hanja") { startHanjaMixed(); return; }
+  if (scope === "math") { state.tab = "math"; render(); return; }
+  state.tab = "check";
   render();
 }
 function renderInfiniteGuard() {
+  const cat = state.infScope || "";
+  const label = BONUS_CAT_LABEL[cat] || "";
+  const subTxt = label
+    ? ("오늘 " + label + " 포인트를 다 채우면 🔥 무한보너스가 열려요!")
+    : "과목 탭에서 🔥 무한보너스 시작! 을 눌러 주세요!";
   return el("div", { class: "board-card infinite-card", id: "infiniteCard" }, [
     el("div", { class: "done-box" }, [
       el("div", { style: "font-size:54px;line-height:1", text: "🔒" }),
-      el("h2", { class: "done-title", text: "아직 무한모드를 열 수 없어요" }),
-      el("p", { class: "done-sub", text: "오늘 4탭(오늘 · 영어 · 수학 · 국어·한자)을 모두 완료하면 🔥 무한모드가 열려요!" }),
+      el("h2", { class: "done-title", text: "아직 무한보너스를 열 수 없어요" }),
+      el("p", { class: "done-sub", text: subTxt }),
       el("div", { class: "action-row", style: "width:100%" }, [
-        el("button", { class: "btn btn-primary", id: "infGuardBackBtn", text: "← 오늘로", onclick: infExit })
+        el("button", { class: "btn btn-primary", id: "infGuardBackBtn", text: "← " + (label || "오늘") + "로", onclick: infExit })
       ])
     ])
   ]);
@@ -8716,7 +8710,8 @@ function renderInfWord() {
 }
 function renderInfinite() {
   const today = todayKey();
-  if (!isAllClearToday(readLocalFlags(), today)) return renderInfiniteGuard();
+  const scope = state.infScope || "";
+  if (!scope || !bonusUnlocked(scope, readLocalFlags(), today)) return renderInfiniteGuard();   // v3.23: 탭별 무한보너스 — 그 과목 상한을 채웠을 때만
   // v3.19.2: 🃏 한자 카드 제거 — 옛 상태(hj_card)로 들어오면 hj_read(한자 훈·음)로 안전 폴백
   if (state.infType === "hj_card") { state.infType = "hj_read"; state.infItem = null; }
   if (!state.infType || !state.infItem) pickNextInfiniteItem(state.infType === "hj_read" && !state.infItem ? "hj_read" : "");
@@ -8742,7 +8737,8 @@ function renderTabs() {
   const remEng = englishRemainingToday(st, today);
   const remMath = mathRemainingToday(st, today);
   const remHanja = hanjaRemainingToday(st, today);
-  const bonusTitle = isAllClearToday(st, today) ? " · 🔥 열공 보너스 타임 진행 중!" : "";
+  // v3.23: 탭별 무한보너스 — 그 탭 상한을 채우면 탭 제목에 표시 (오늘 탭은 4탭 무료 뽑기권 기준 그대로)
+  const bonusTitleOf = function (id) { return bonusUnlocked(id, st, today) ? (" · 🔥 " + BONUS_CAT_LABEL[id] + " 무한보너스 진행 중!") : ""; };
   // v3.7.5: 상단 4탭 — 오늘 · 영어 · 수학 · 한자 ("연산도전!" → "수학" 짧게 · 360px 120% 가로 넘침 0)
   const tabs = [
     { id: "check", main: "오늘", sub: navRemainLabel(remToday), title: "오늘 남은 포인트 합계 (필수 과제 + 독서·보너스 + 영어 리뷰)" },
@@ -8750,10 +8746,10 @@ function renderTabs() {
     { id: "math", main: "수학", sub: navRemainLabel(remMath), title: "오늘 연산·문장제·경시 남은 포인트 (하루 최대 " + mathTabTotalPts(st) + "P)" },
     { id: "hanja", main: "국어·한자", sub: navRemainLabel(remHanja), title: "오늘 국어·한자 남은 포인트 (하루 최대 " + hanjaDailyCap(st) + "P)" }
   ];
-  const activeTab = state.tab === "inf" ? "check" : state.tab;   // v3.7.2: 무한모드에서도 오늘 탭이 활성 표시
+  const activeTab = state.tab === "inf" ? (state.infScope || "check") : state.tab;   // v3.23: 무한보너스 중에는 그 과목 탭이 활성
   return el("div", { class: "nav-tabs" }, tabs.map(t => el("button", {
     class: "nav-tab" + (activeTab === t.id ? " active" : ""),
-    title: t.title + bonusTitle,
+    title: t.title + (t.id === "check" ? "" : bonusTitleOf(t.id)),
     onclick: () => {
       clearEngAutoTimer();   // v3.3.1: 탭 이동 시 예약된 자동 다음 문제 취소
       clearMathAutoTimer();  // v3.7.3: 탭 이동 시 예약된 수학 자동 전환 취소
@@ -9355,7 +9351,7 @@ function renderEngMenu() {
     ]),
     renderHiddenEntryCard(),   // v3.16: 🔍 숨은 단어 찾기 보너스 카드
     rvi.note ? el("div", { class: "eg-cap-note", id: "engReviewNote", text: rvi.note }) : null,
-    egpToday >= eCap ? el("div", { class: "eg-cap-note", text: "오늘 영어 포인트 " + eCap + "/" + eCap + "P 완료! 퀴즈·별 스티커는 계속 돼요" }) : null,
+    bonusUnlocked("eng", st, todayKey()) ? el("div", { class: "eg-cap-note", id: "engBonusNote", text: "오늘 영어 포인트 " + eCap + "/" + eCap + "P 완료! 🔥 무한보너스 — 문제 1개마다 +1P · 퀴즈·별 스티커는 계속 돼요" }) : null,
     el("div", { class: "mini-summary" }, [
       el("span", {}, ["오늘 루틴: ", el("strong", { text: `${dailyDoneCount()}/${taskIdsForDay(st, todayKey()).length}` }), ` · 남은 숙제: `, el("strong", { text: `영어 리뷰 ${ENG_CHECKS.length - engDoneCount()}곳` })]),
       el("button", { class: "mini-link", text: "체크 →", onclick: () => { clearEngAutoTimer(); clearMathAutoTimer(); state.tab = "check"; render(); } })
@@ -9691,14 +9687,15 @@ function renderGrammar() {
             state.gramPicked = i;
             const isOk = !!c.ok;
             if (isOk) {
-              const allClearBefore = isAllClearToday(readLocalFlags(), todayKey());
-              if (inf) {   // v3.7.4 🔥 무한모드: 정답 1문제 = bp_<날짜> +1P + em_ 마스터 +1 (영어 포인트·별 스티커 미터치)
+              const unlockedBefore = bonusUnlocked("eng", readLocalFlags(), todayKey());   // v3.23: 탭별 무한보너스 — 영어 상한을 다 채웠을 때만
+              if (inf) {   // v3.7.4 🔥 무한보너스: 정답 1문제 = bp_<날짜> +1P + em_ 마스터 +1 (영어 포인트·별 스티커 미터치)
                 state.score++; playTone("ok"); state.engAward = null;
-                state.infAward = infAwardOk("gram", g.id, allClearBefore);
+                state.infAward = infAwardOk("gram", g.id, unlockedBefore);
                 bumpMastery(g.id);
               } else {
                 state.score++; playTone("ok"); state.engAward = awardModePoint("gram", g.id); bumpMastery(g.id);
-                recordEnglishBonusOnce("gram", g.id, allClearBefore);
+                const rb = recordEnglishBonusOnce("gram", g.id, unlockedBefore, "eng");
+                if (rb && rb.counted) state.engAward = Object.assign({}, state.engAward || {}, { bonus: rb.awarded || 1 });
               }
             }
             else { state.engAward = null; playTone("bad"); dropMasteryOnce(g.id); }
@@ -9745,16 +9742,17 @@ function renderSpell() {
   const check = () => {
     const attempt = state.spellSlots.map(s => (s.isSpace ? " " : s.ch)).join("");
     if (attempt === w.en) {
-      const allClearBefore = isAllClearToday(readLocalFlags(), todayKey());
-      if (inf) {   // v3.7.4 🔥 무한모드: 정답 1문제 = bp_<날짜> +1P + em_ 마스터 +1 (영어 포인트·별 스티커 미터치)
+      const unlockedBefore = bonusUnlocked("eng", readLocalFlags(), todayKey());   // v3.23: 탭별 무한보너스 — 영어 상한을 다 채웠을 때만
+      if (inf) {   // v3.7.4 🔥 무한보너스: 정답 1문제 = bp_<날짜> +1P + em_ 마스터 +1 (영어 포인트·별 스티커 미터치)
         state.spellState = "ok"; state.score++; playTone("ok"); state.engAward = null;
-        state.infAward = infAwardOk("spell", w.id, allClearBefore);
+        state.infAward = infAwardOk("spell", w.id, unlockedBefore);
         bumpMastery(w.id);
         speakEn(w.en);
       } else {
         state.spellState = "ok"; state.score++; setFlag("star_" + w.id, true); playTone("ok");
         state.engAward = awardModePoint("spell", w.id, spellPenalty, spellHintCount);
-        recordEnglishBonusOnce("spell", w.id, allClearBefore);
+        const rb = recordEnglishBonusOnce("spell", w.id, unlockedBefore, "eng");
+        if (rb && rb.counted) state.engAward = Object.assign({}, state.engAward || {}, { bonus: rb.awarded || 1 });
         bumpMastery(w.id);
         speakEn(w.en);
       }
@@ -9896,17 +9894,18 @@ function renderQuiz() {
           style: en2ko ? undefined : "font-size:15px;line-height:1.15;padding:6px 4px;",
           onclick: () => {
             if (ans) return;
-            const allClearBefore = (c.id === w.id) ? isAllClearToday(readLocalFlags(), todayKey()) : false;
+            const unlockedBefore = (c.id === w.id) ? bonusUnlocked("eng", readLocalFlags(), todayKey()) : false;   // v3.23: 탭별 무한보너스
             state.quizPicked = c.id;
             if (c.id === w.id) {
-              if (inf) {   // v3.7.4 🔥 무한모드: 정답 1문제 = bp_<날짜> +1P + em_ 마스터 +1 (영어 포인트·별 스티커 미터치)
+              if (inf) {   // v3.7.4 🔥 무한보너스: 정답 1문제 = bp_<날짜> +1P + em_ 마스터 +1 (영어 포인트·별 스티커 미터치)
                 state.score++; playTone("ok"); state.engAward = null;
-                state.infAward = infAwardOk("quiz", w.id, allClearBefore);
+                state.infAward = infAwardOk("quiz", w.id, unlockedBefore);
                 bumpMastery(w.id);
               } else {
                 state.score++; setFlag("star_" + w.id, true); playTone("ok");
                 state.engAward = awardModePoint("quiz", w.id);
-                recordEnglishBonusOnce("quiz", w.id, allClearBefore);
+                const rb = recordEnglishBonusOnce("quiz", w.id, unlockedBefore, "eng");
+                if (rb && rb.counted) state.engAward = Object.assign({}, state.engAward || {}, { bonus: rb.awarded || 1 });
                 if (mixed && state.engAward && state.engAward.pts > 0) state.comboFlash = "pop";
                 bumpMastery(w.id);
               }
@@ -9988,16 +9987,17 @@ function renderSentence() {
           t.used = true; state.sentPicked.push({ text: t.text, tileId: t.id }); state.sentState = "idle"; playTone("tap");
           if (state.sentPicked.length === s.words.length) {
             if (state.sentPicked.map(x => x.text).join(" ") === s.words.join(" ")) {
-              const allClearBefore = isAllClearToday(readLocalFlags(), todayKey());
-              if (inf) {   // v3.7.4 🔥 무한모드: 정답 1문제 = bp_<날짜> +1P + em_ 마스터 +1 (영어 포인트·별 스티커 미터치)
+              const unlockedBefore = bonusUnlocked("eng", readLocalFlags(), todayKey());   // v3.23: 탭별 무한보너스
+              if (inf) {   // v3.7.4 🔥 무한보너스: 정답 1문제 = bp_<날짜> +1P + em_ 마스터 +1 (영어 포인트·별 스티커 미터치)
                 state.sentState = "ok"; state.score++; playTone("ok"); state.engAward = null;
-                state.infAward = infAwardOk("sentence", s.id, allClearBefore);
+                state.infAward = infAwardOk("sentence", s.id, unlockedBefore);
                 bumpMastery(s.id);
                 speakEn(sentenceTxt);
               } else {
                 state.sentState = "ok"; state.score++; playTone("ok");
                 state.engAward = awardModePoint("sentence", s.id);
-                recordEnglishBonusOnce("sentence", s.id, allClearBefore);
+                const rb = recordEnglishBonusOnce("sentence", s.id, unlockedBefore, "eng");
+                if (rb && rb.counted) state.engAward = Object.assign({}, state.engAward || {}, { bonus: rb.awarded || 1 });
                 bumpMastery(s.id);
                 speakEn(sentenceTxt);
               }
@@ -10669,7 +10669,7 @@ function renderChecklist() {
   const engNoteNode = el("div", { class: "eng-note-row", id: "engReviewNote", text: "교재 복습 · 마감 " + due.dueLabel + "까지 · 완료할 때마다 +" + engPts + "P" });
   const engBlockNodes = [engHeader, engNoteNode, engList, engDoneFold].filter(Boolean);
   const nodes = [];
-  // v3.7.10: 4탭 완료 배너 — 핵심 보상은 🎟️ 무료 뽑기권 +1장(주인공) · 🔥 무한 보너스 타임은 작게/옅게 덤으로 표시 (isAllClearToday 조건은 그대로)
+  // v3.7.10 / v3.23: 4탭 완료 배너 — 오늘 탭에는 🎟️ 무료 뽑기권(4탭 올클리어 보상)만 보여 줘요 (무한보너스는 과목 탭별로 이동 · isAllClearToday 조건은 그대로)
   if (!isAllClearToday(st, today)) {
     const leftTabs = allClearTabsLeft(st, today);
     const nLeft = leftTabs.length;
@@ -10679,11 +10679,8 @@ function renderChecklist() {
     else if (nLeft === 2) hintMain = leftTabs.join(" · ") + "만 더 하면 🎟️ 무료 뽑기권 +1장!";
     else if (nLeft === 1) hintMain = "딱 하나! " + leftTabs[0] + "만 남았다, 화이팅! 🎟️ 무료 뽑기권 +1장!";
     else hintMain = "오늘 · 영어 · 수학 · 국어·한자 모두 완료하면 🎟️ 무료 뽑기권 +1장!";
-    nodes.push(el("div", { class: "bonus-hint-row", id: "bonusHintRow" }, [
-      el("div", { class: "bonus-hint ticket", id: "bonusHint" }, [
-        el("span", { class: "bonus-hint-main", text: hintMain }),
-        el("span", { class: "bonus-hint-extra", text: "🔥 무한 보너스 타임" })
-      ])
+    nodes.push(el("div", { class: "bonus-hint ticket", id: "allClearTicketHint" }, [
+      el("span", { class: "bonus-hint-main", text: hintMain })
     ]));
   } else {
     nodes.push(el("div", { class: "bonus-hint allclear", id: "allClearTicketBanner", text: "✅ 4탭 올클리어! 🎟️ 무료 뽑기권 지급 완료" }));
@@ -11146,11 +11143,11 @@ function wpCheck(keepFocus) {
     let pts = 0;
     state.wpStatus = "ok";
     state.wpPraise = genPick(GEN_PRAISES);
-    if (isInfinite()) {   // v3.7.2 🔥 무한모드: 정답 1문제 = bp_<날짜> +1P (wgp_/wgc_/wp_done_ 미터치)
+    if (isInfinite()) {   // v3.7.2 🔥 무한보너스: 정답 1문제 = bp_<날짜> +1P (wgp_/wgc_/wp_done_ 미터치)
       if (!state.wpCounted) {
         state.wpCounted = true;
-        const allClearBefore = isAllClearToday(readLocalFlags(), todayKey());
-        const rb = recordBonusAll(todayKey(), allClearBefore);
+        const unlockedBefore = bonusUnlocked("math", readLocalFlags(), todayKey());
+        const rb = recordBonusAll(todayKey(), unlockedBefore, "math");
         pts = rb.counted ? (rb.awarded || 1) : 0;
         state.infCounted = true;
         state.infAward = { pts: pts };
@@ -11161,16 +11158,17 @@ function wpCheck(keepFocus) {
       const already = state.wpCounted || getVal(wordDoneKey()) === q.key;   // wp_done: 같은 문제 중복 채점 방지
       if (!already) {
         state.wpCounted = true;
-        const allClearBefore = isAllClearToday(readLocalFlags(), todayKey());
+        const unlockedBefore = bonusUnlocked("math", readLocalFlags(), todayKey());   // v3.23: 수학 탭 상한을 다 채웠으면 +1P 무한보너스
         const want = wordProblemPts(readLocalFlags());
-        pts = bumpWordTally(1, want);
+        const normalPts = bumpWordTally(1, want);
         setVal(wordDoneKey(), q.key);
         setGenStreak(getGenStreak() + 1);
-        recordBonusAll(todayKey(), allClearBefore);   // v3.5: 🔥 보너스 타임 — 새로운 문장제 정답 1개
+        const rb = recordBonusAll(todayKey(), unlockedBefore, "math");   // v3.23: 탭별 무한보너스 — 문장제 정답 1개
+        pts = normalPts + ((rb && rb.counted && unlockedBefore) ? (rb.awarded || 1) : 0);
+        if (normalPts > 0) showPointPop(normalPts, "문장제 정답");
       }
       state.wpLastPts = pts;
       playTone("ok");
-      if (pts > 0) showPointPop(pts, "문장제 정답");
     }
     scheduleMathAutoNext(function () { if (isInfinite()) infNext(); else wpNext(); });   // v3.7.3: 정답 2.3초 리뷰 후 자동 다음 문제
   } else {
@@ -11267,11 +11265,12 @@ function olyPick(i) {
       } else {
         storeSet(dk, "1");
         const flags0 = readLocalFlags();
-        const allClearBefore = isAllClearToday(flags0, todayKey());
-        pts = bumpOlympiadTally(1, olympiadPts(flags0));
+        const unlockedBefore = bonusUnlocked("math", flags0, todayKey());   // v3.23: 수학 탭 상한을 다 채웠으면 +1P 무한보너스
+        const normalPts = bumpOlympiadTally(1, olympiadPts(flags0));
         bumpMastery(c.id);   // v3.19.1: 정답 = 영구 마스터 기록 em_oly_<id> +1 (오늘 처음 맞힌 한 번만 · cfg_em_goal 공통 · 포인트 상한과 무관)
-        recordBonusAll(todayKey(), allClearBefore);   // v3.5: 🔥 보너스 타임 — 새로운 경시 정답 1개
-        if (pts > 0) showPointPop(pts, "경시 정답");
+        const rb = recordBonusAll(todayKey(), unlockedBefore, "math");   // v3.23: 탭별 무한보너스 — 경시 정답 1개
+        pts = normalPts + ((rb && rb.counted && unlockedBefore) ? (rb.awarded || 1) : 0);
+        if (normalPts > 0) showPointPop(normalPts, "경시 정답");
       }
     } else {
       dup = true;
@@ -11595,22 +11594,23 @@ function genCheck(keepFocus) {
     state.genPraise = genPick(GEN_PRAISES);
     if (!state.genCounted) {
       state.genCounted = true;
-      const allClearBefore = isAllClearToday(readLocalFlags(), todayKey());
-      if (isInfinite()) {   // v3.7.2 🔥 무한모드: 정답 1문제 = bp_<날짜> +1P (mgp_/mgc_/gen_streak 미터치)
-        const rb = recordBonusAll(todayKey(), allClearBefore);
+      const unlockedBefore = bonusUnlocked("math", readLocalFlags(), todayKey());   // v3.23: 수학 탭 상한을 다 채웠으면 +1P 무한보너스
+      if (isInfinite()) {   // v3.7.2 🔥 무한보너스: 정답 1문제 = bp_<날짜> +1P (mgp_/mgc_/gen_streak 미터치)
+        const rb = recordBonusAll(todayKey(), unlockedBefore, "math");
         pts = rb.counted ? (rb.awarded || 1) : 0;
         state.infCounted = true;
         state.infAward = { pts: pts };
       } else {
         const want = mathPointsForLevel(state.mathLevel, readLocalFlags());
-        pts = bumpMathTally(1, want);
+        const normalPts = bumpMathTally(1, want);
         setGenStreak(getGenStreak() + 1);
-        recordBonusAll(todayKey(), allClearBefore);   // v3.5: 🔥 보너스 타임 — 새로운 연산 정답 1개
+        const rb = recordBonusAll(todayKey(), unlockedBefore, "math");   // v3.23: 탭별 무한보너스 — 연산 정답 1개
+        pts = normalPts + ((rb && rb.counted && unlockedBefore) ? (rb.awarded || 1) : 0);
+        if (normalPts > 0) showPointPop(normalPts, "연산 정답");
       }
     }
     state.genLastPts = pts;
     playTone("ok");
-    if (pts > 0 && !isInfinite()) showPointPop(pts, "연산 정답");
     scheduleMathAutoNext(function () { if (isInfinite()) infNext(); else genNext(); });   // v3.7.3: 정답 2.3초 리뷰 후 자동 다음 문제
   } else {
     state.genStatus = "bad";
@@ -11829,6 +11829,7 @@ function awardEnglishPts(mode, itemId, penalty, hintCount) {
 }
 function engAwardNote(info) {
   if (!info) return null;
+  if (info.bonus > 0) return el("span", { class: "eg-gain", text: " · 🔥 +" + info.bonus + "P!" });   // v3.23: 탭별 무한보너스
   if (!info.awarded) return el("span", { class: "eg-note", text: " · 오늘 이미 포인트 받음" });
   if (info.capped) return el("span", { class: "eg-note", text: " · 오늘 영어 포인트 " + info.cap + "/" + info.cap + "P 완료!" });
   if (info.penalty > 0) {
@@ -14060,7 +14061,7 @@ function render() {
   if (PREVIEW) root.appendChild(el("div", { class: "preview-bar", text: "👀 미리보기 (풀어 봐도 저장·동기화 안 돼요)" }));
   root.appendChild(renderTop());
   root.appendChild(renderTabs());
-  const bonusBarNode = renderBonusBar();   // v3.5: 🔥 올클리어 열공 보너스 타임 (4탭 모두 완료 ✓ 일 때만)
+  const bonusBarNode = renderBonusBar();   // v3.23: 🔥 탭별 무한보너스 바 (그 과목 탭의 오늘 상한을 다 채웠을 때만 · 오늘 탭에는 없음)
   if (bonusBarNode) root.appendChild(bonusBarNode);
 
   const stage = el("div", { class: "stage" });
@@ -14089,7 +14090,6 @@ function render() {
   mathKpAfterRender();   // v3.8: 수학 인앱 숫자 키패드 — 같은 화면/문제면 유지 + 위치 갱신, 바뀌면 닫기
   if (!PREVIEW) requestGiftPopup();
   if (!PREVIEW) levelAfterRender();
-  maybeBonusOpenPopup();   // v3.5: 하루 1번 올클리어 OPEN 축하 팝업 (PREVIEW 는 메모리 1회)
 }
 
 const urlCfgApplied = applyUrlConfig();
