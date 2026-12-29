@@ -1380,6 +1380,15 @@ html, body {
 .gift-amt { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 30px; color: #C77800; }
 .gift-msg { font-size: 15px; font-weight: 800; color: var(--ink); line-height: 1.45; background: #FFFFFF; border: 2px solid #FFE08A; border-radius: 14px; padding: 10px 12px; word-break: keep-all; }
 .gift-ok { min-height: 42px; padding: 6px 18px; border: none; border-radius: 12px; background: var(--mint); color: #fff; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 15px; box-shadow: 0 3px 0 var(--mint-edge); cursor: pointer; }
+/* ===== v3.24 🐱 고양이 키우기 COMING SOON — 딱 1번만 뜨는 첫 화면 공지 팝업 ===== */
+.cat-teaser-overlay { z-index: 175; padding: 14px; }
+.cat-teaser-card { width: min(360px, calc(100vw - 28px)); max-width: 360px; max-height: calc(100dvh - 24px); overflow-y: auto; padding: 12px 12px 14px; gap: 8px; border: 2.5px solid #FFC078; border-radius: 22px; background: linear-gradient(170deg, #FFF9EF 0%, #FFFFFF 52%, #EEF9FF 100%); cursor: default; }
+.cat-teaser-kicker { display: inline-block; flex-shrink: 0; padding: 3px 12px; border-radius: 999px; background: #FFE8CC; border: 1.5px solid #FF922B; color: #B45309; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(12px, 3.5vw, 14px); font-weight: 800; line-height: 1.3; letter-spacing: 0.2px; white-space: nowrap; }
+.cat-teaser-img { display: block; flex-shrink: 1; width: 100%; max-width: 320px; max-height: min(44dvh, 340px); height: auto; object-fit: contain; margin: 0 auto; border-radius: 16px; border: 2px solid #FFE3BF; box-shadow: 0 4px 12px rgba(191, 132, 60, 0.18); }
+.cat-teaser-body { font-family: "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(13px, 3.7vw, 15px); font-weight: 700; line-height: 1.48; color: #3B2B1C; text-align: center; word-break: keep-all; overflow-wrap: anywhere; }
+.cat-teaser-ok { width: 100%; flex-shrink: 0; min-height: 46px; border-radius: 14px; font-size: 16px; background: linear-gradient(135deg, #FF922B 0%, #F76707 100%); box-shadow: 0 3px 0 #C2410C; }
+.cat-teaser-ok:active { transform: translateY(2px); box-shadow: 0 1px 0 #C2410C; }
+@media (max-height: 700px) { .cat-teaser-img { max-height: 36dvh; } .cat-teaser-card { gap: 6px; padding: 10px 10px 12px; } }
 .note-list { display: flex; flex-direction: column; gap: 6px; width: 100%; text-align: left; }
 .note-row { padding: 8px 10px; border-radius: 12px; background: #FFFFFF; border: 2px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
 .note-row-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 10.5px; font-weight: 700; color: var(--ink-muted); }
@@ -7078,7 +7087,7 @@ const CFG = {
   last: "seanboard_last_sync",
   hanjaStart: "seanboard_hanja_start"   // 이 기기 전용 표시 설정 (동기화 대상 아님)
 };
-const FLAG_PREFIXES = ["daily_", "chk_eng_", "star_", "box_", "mgp_", "mgc_", "wgp_", "wgc_", "ogp_", "ogc_", "egp_", "bp_", "hjp_", "hwp_", "cpn_", "cpnp_", "padj_", "def_", "ad_", "cd_", "carry_", "bonus_", "cfg_", "wk_", "dia_", "dia_sp_", "bill_", "gt_", "gt_auto_", "em_", "eng_book", "eng_off_", "math_off_", "note_", "ytgate_", "ccgate_", "lv_", "draw_", "ptts_", "rstart"];
+const FLAG_PREFIXES = ["daily_", "chk_eng_", "star_", "box_", "mgp_", "mgc_", "wgp_", "wgc_", "ogp_", "ogc_", "egp_", "bp_", "hjp_", "hwp_", "cpn_", "cpnp_", "padj_", "def_", "ad_", "cd_", "carry_", "bonus_", "cfg_", "wk_", "dia_", "dia_sp_", "bill_", "gt_", "gt_auto_", "em_", "eng_book", "eng_off_", "math_off_", "note_", "ytgate_", "ccgate_", "lv_", "draw_", "ptts_", "notice_", "rstart"];
 
 function isFlagKey(k) {
   for (let i = 0; i < FLAG_PREFIXES.length; i++) {
@@ -7535,6 +7544,84 @@ function flushPendingBillModal() {
   const p = pendingBillModal;
   pendingBillModal = null;
   setTimeout(function () { showBillArriveModal(p.amount, p.monday); }, 90);
+  return true;
+}
+/* ----- v3.24 🐱 고양이 키우기 COMING SOON — 딱 1번만 뜨는 첫 화면 공지 팝업 -----
+   · 시트 동기화 플래그 notice_cat_teaser_v1 = "1" (FLAG_PREFIXES "notice_" 등록) — 한 기기에서 확인하면 시트에 저장돼 다른 기기에서도 다시 안 떠요
+   · 이 기기 폴백 localStorage["seanboard_cat_teaser_v1"] = "1" — 오프라인·시트 연결 전에도 다시 안 뜨게
+   · 시트 동기화(cfgApi) 중이면 sync.loaded(시트 load 성공) 뒤에만 판정 — 출석·지폐 용돈과 같은 규칙 (빈 기기가 서버 값을 덮어쓰지 않게)
+   · ?preview=1 에서는 자동으로 안 떠요 — 미리보기 캡처는 showCatTeaserModal() 을 직접 호출 */
+const CAT_TEASER_FLAG_KEY = "notice_cat_teaser_v1";
+const CAT_TEASER_LOCAL_KEY = "seanboard_cat_teaser_v1";
+const CAT_TEASER_BODY = "시현이가 기다리던 고양이 키우기가 준비 중이에요! 엄마·아빠 고양이부터 귀여운 아기 고양이까지 만날 수 있게, 조금만 더 열심히 하고 있으면 곧 찾아올게요! 🐾";
+let catTeaserFlowDone = false;
+let catTeaserTimer = null;
+let catTeaserTries = 0;
+let catTeaserArmed = false;
+function catTeaserSeen(stateMap) {
+  const s = stateMap || readLocalFlags();
+  if (String(s[CAT_TEASER_FLAG_KEY] || "") === "1") return true;
+  try { if (storeGet(CAT_TEASER_LOCAL_KEY) === "1") return true; } catch (e) {}
+  return false;
+}
+function catTeaserDeferred() { return !!(cfgApi() && !(sync && sync.loaded)); }
+function catTeaserModalBlocked() {
+  if (typeof modalOpen !== "undefined" && modalOpen) return true;
+  try { if (typeof pendingBillModal !== "undefined" && pendingBillModal) return true; } catch (e) {}
+  const ids = ["greetModal", "billArriveModal", "levelUpModal", "badgeCelebrateModal", "giftModal", "catTeaserModal"];
+  for (let i = 0; i < ids.length; i++) if (document.getElementById(ids[i])) return true;
+  try { if (document.querySelector && document.querySelector(".att-greet, .modal-backdrop, #boxCelebrate")) return true; } catch (e) {}
+  return false;
+}
+function showCatTeaserModal() {
+  if (document.getElementById("catTeaserModal")) return true;
+  const card = el("div", { class: "att-greet-card cat-teaser-card", role: "dialog", "aria-modal": "true", "aria-label": "고양이 키우기 COMING SOON", onclick: function (ev) { if (ev && ev.stopPropagation) ev.stopPropagation(); } }, [
+    el("span", { class: "cat-teaser-kicker", id: "catTeaserKicker", text: "곧 찾아와요! (COMING SOON)" }),
+    el("img", { src: "assets/cat-family-teaser.png", class: "cat-teaser-img", id: "catTeaserImg", alt: "엄마·아빠 고양이와 아기 고양이들", draggable: "false" }),
+    el("div", { class: "cat-teaser-body", id: "catTeaserBody", text: CAT_TEASER_BODY }),
+    el("button", { type: "button", class: "gift-ok cat-teaser-ok", id: "catTeaserOkBtn", text: "기대돼요! 확인", onclick: function (ev) { if (ev && ev.stopPropagation) ev.stopPropagation(); closeCatTeaserModal(); } })
+  ]);
+  const wrap = el("div", { class: "att-greet cat-teaser-overlay", id: "catTeaserModal", onclick: closeCatTeaserModal }, [card]);
+  document.body.appendChild(wrap);
+  try { playTone("ok"); } catch (e) {}
+  return true;
+}
+function closeCatTeaserModal() {
+  const m = document.getElementById("catTeaserModal");
+  if (m && m.parentNode) m.parentNode.removeChild(m);
+  // 영구 기록 — 이 기기 폴백 + 시트 동기화 플래그 (notice_cat_teaser_v1 = "1" → 다음 동기화에 시트로 올라감)
+  try { storeSet(CAT_TEASER_LOCAL_KEY, "1"); } catch (e) {}
+  try { if (String(storeGet(CAT_TEASER_FLAG_KEY) || "") !== "1") setVal(CAT_TEASER_FLAG_KEY, "1"); } catch (e) {}
+  catTeaserFlowDone = true;
+  catTeaserArmed = false;
+  if (catTeaserTimer) { clearTimeout(catTeaserTimer); catTeaserTimer = null; }
+  if (typeof flushPendingBillModal === "function" && flushPendingBillModal()) return;
+  if (typeof levelAfterRender === "function") setTimeout(function () { try { levelAfterRender(); } catch (e) {} }, 40);
+}
+function tryShowCatTeaserModal() {
+  if (PREVIEW) return false;
+  if (catTeaserSeen(readLocalFlags())) { catTeaserArmed = false; return false; }
+  if (catTeaserDeferred()) return false;   // 시트 load 가 끝나면 syncNow 가 다시 호출해요
+  if (document.getElementById("catTeaserModal")) return true;
+  if (catTeaserModalBlocked()) {   // 인사·용돈·레벨업·배지 팝업 등이 닫힌 뒤에 보여 줘요
+    catTeaserArmed = false;
+    if (catTeaserTries < 600) { catTeaserTries++; catTeaserTimer = setTimeout(tryShowCatTeaserModal, 500); }
+    return false;
+  }
+  if (!catTeaserArmed) {   // 다른 팝업이 막 닫힌 직후 이어서 뜨는 팝업(레벨업·지폐 용돈 등)과 겹치지 않게 잠깐 기다렸다가 한 번 더 확인
+    catTeaserArmed = true;
+    catTeaserTimer = setTimeout(tryShowCatTeaserModal, 350);
+    return false;
+  }
+  catTeaserArmed = false;
+  return showCatTeaserModal();
+}
+function runCatTeaserFlow() {
+  if (PREVIEW) return false;
+  if (catTeaserFlowDone) return false;
+  if (catTeaserSeen(readLocalFlags())) { catTeaserFlowDone = true; return false; }
+  if (catTeaserDeferred()) return false;
+  setTimeout(function () { tryShowCatTeaserModal(); }, 320);
   return true;
 }
 function showAttGreetModal(att, dateKey) {
@@ -13555,6 +13642,7 @@ function ensureDefaultsAndRollover(opts) {
   // opts.skipAttendance = 시트 load 직후 syncNow 가 runDailyAttendanceFlow · runWeeklyBillFlow 를 직접 호출하는 경우
   if (!(opts && opts.skipAttendance)) runDailyAttendanceFlow(today);
   if (!(opts && opts.skipAttendance)) runWeeklyBillFlow(today);   // v3.10: 월요일 지폐 용돈 자동 +cfg_bill_weekly 장
+  if (!(opts && opts.skipAttendance)) runCatTeaserFlow();   // v3.24 🐱 고양이 키우기 COMING SOON — 딱 1번 공지 (시트 연결 시엔 syncNow 가 호출)
 }
 function pruneOldGenKeys() {
   if (PREVIEW) return;
@@ -13754,6 +13842,7 @@ async function syncNow(manual) {
   // v3.8: 시트 load 가 성공한 뒤에만 오늘 출석 지급 (이미 시트에 padj_att_<오늘> 이 있으면 그대로 두고 지급 X)
   if (ok && !PREVIEW) runDailyAttendanceFlow(todayKey());
   if (ok && !PREVIEW) runWeeklyBillFlow(todayKey());   // v3.10: 시트 load 성공 뒤에만 이번 주 월요일 지폐 용돈 지급
+  if (ok && !PREVIEW) runCatTeaserFlow();   // v3.24 🐱 고양이 키우기 COMING SOON — 시트 load 성공 뒤에만 딱 1번 공지
   setSyncState(ok ? "synced" : "error");
   if (manual) showToast(ok ? "시트와 동기화했어요" : ("동기화 실패 — " + (sync.lastError || "잠시 후 다시 시도해 주세요")), ok ? "ok" : "bad");
   if (sync.again) { sync.again = false; scheduleSync(150); }
