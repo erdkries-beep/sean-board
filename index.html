@@ -1914,7 +1914,7 @@ const ROUTINE_LABEL = { epic1: "Epic 1권", epic2: "Epic 2권", epic3: "Epic 3�
    - 모든 상태는 { key: "문자열 값" } 객체(stateMap)로 넘겨받습니다.
    ===================================================================== */
 const COUPONS = [
-  { id: "yt30", name: "유튜브 30분", price: 80, emoji: "📺" },
+  { id: "yt30", name: "유튜브 30분", price: 60, emoji: "📺" },
   { id: "game30", name: "게임하기 30분", price: 100, emoji: "🎮" },
   { id: "hanja_skip", name: "오늘 한자 면제", price: 35, emoji: "✏️" },
   { id: "epic_skip", name: "오늘 에픽 1권 면제", price: 35, emoji: "📚" },
@@ -2006,7 +2006,7 @@ const ROUTINE_IDS = ["epic1", "epic2", "epic3", "hanja", "guk", "math", "eng"];
 // ×5 스케일 확정 기본값 (한자·에픽 5P, 윤선생 25P, 국어·수학 10P) — parent.html 밸런스 설정에서 언제든 수정
 const ROUTINE_DEFAULTS = { epic1: 5, epic2: 5, epic3: 5, hanja: 5, guk: 10, math: 10, eng: 25 };
 // ⚠️ seedScaleDefaults 는 '값이 없는 키만' 채웁니다 — 이미 저장된 값(예: 엄마가 바꾼 cfg_e_cap=50)은 절대 덮지 않습니다.
-const SCALE_DEFAULTS = { cfg_r_epic1: "5", cfg_r_epic2: "5", cfg_r_epic3: "5", cfg_r_hanja: "5", cfg_r_guk: "10", cfg_r_math: "10", cfg_r_eng: "25", cfg_e_quiz: "1", cfg_e_spell: "2", cfg_e_sent: "2", cfg_e_gram: "2", cfg_eng_chk: "1", cfg_m_cap: "30", cfg_wp_pts: "5", cfg_wp_max: "4", cfg_oly_pts: "5", cfg_oly_max: "2", cfg_hw_pts: "5", cfg_e_cap: "15", cfg_hj_cap: "10", cfg_e_cap_min: "10", cfg_e_cap_max: "20", cfg_hj_cap_min: "5", cfg_hj_cap_max: "15", cfg_goal_mode_eng: "fixed", cfg_goal_mode_hj: "fixed", cfg_em_goal: "1", cfg_att: "10", cfg_neg_dia_step: "500", cfg_book_max: "5", cfg_comic_max: "1", cfg_love: "5", cfg_love_max: "2", cfg_dad: "5", cfg_dad_max: "2", cpnp_yt30: "80", cpnp_game30: "100", cpnp_all_skip: "50", cfg_cc_mallang: "on|🍡|말랑꾹 10분|25|0|1|0" };
+const SCALE_DEFAULTS = { cfg_r_epic1: "5", cfg_r_epic2: "5", cfg_r_epic3: "5", cfg_r_hanja: "5", cfg_r_guk: "10", cfg_r_math: "10", cfg_r_eng: "25", cfg_e_quiz: "1", cfg_e_spell: "2", cfg_e_sent: "2", cfg_e_gram: "2", cfg_eng_chk: "1", cfg_m_cap: "30", cfg_wp_pts: "5", cfg_wp_max: "4", cfg_oly_pts: "5", cfg_oly_max: "2", cfg_hw_pts: "5", cfg_e_cap: "15", cfg_hj_cap: "10", cfg_e_cap_min: "10", cfg_e_cap_max: "20", cfg_hj_cap_min: "5", cfg_hj_cap_max: "15", cfg_goal_mode_eng: "fixed", cfg_goal_mode_hj: "fixed", cfg_em_goal: "1", cfg_att: "10", cfg_neg_dia_step: "500", cfg_book_max: "5", cfg_comic_max: "1", cfg_love: "5", cfg_love_max: "2", cfg_dad: "5", cfg_dad_max: "2", cpnp_yt30: "60", cpnp_game30: "100", cpnp_all_skip: "50", cfg_cc_mallang: "on|🍡|말랑꾹 10분|25|0|1|0" };
 function routineDefPts(taskId) {
   return Object.prototype.hasOwnProperty.call(ROUTINE_DEFAULTS, taskId) ? ROUTINE_DEFAULTS[taskId] : 10;
 }
@@ -2263,9 +2263,9 @@ function couponEmoji(id, stateMap) {
 }
 // ===== v3.2.1: 커스텀 쿠폰(cfg_cc_<id>) + 보상 쿠폰 규칙(cfg_crule_<id>) — '|' 구분(시트 안전 · ':' 없음) =====
 // cfg_cc_<id>      = "<on|off>|<이모지>|<이름>|<가격 P>|<일일한도 0=무제한>|<연속허용 0/1>|<해금% 0-100>"
-// cfg_crule_<id>   = "<일일한도>|<연속허용 0/1>|<해금% 0-100>" (yt30 기본 3|0|0 · game30 기본 2|1|50)
+// cfg_crule_<id>   = "<일일한도>|<연속허용 0/1>|<해금% 0-100>" (yt30 기본 4|0|0 · game30 기본 2|1|50)
 // 삭제한 커스텀 쿠폰은 cfg_cc_<id> = "del" 센티널로 남겨 기본값(말랑꾹)이 다시 살아나지 않게 해요.
-const COUPON_RULE_DEFAULTS = { yt30: { limit: 3, allowConsec: 0, pct: 0 }, game30: { limit: 2, allowConsec: 1, pct: 50 } };
+const COUPON_RULE_DEFAULTS = { yt30: { limit: 4, allowConsec: 0, pct: 0 }, game30: { limit: 2, allowConsec: 1, pct: 50 } };
 function _ccSanitize(v, max) {
   return String(v === null || v === undefined ? "" : v).replace(/[|:\r\n]/g, " ").replace(/\s+/g, " ").trim().slice(0, max || 40);
 }
@@ -2363,7 +2363,7 @@ function couponGateText(g) {
   if (g.reason === "consec") return "과제 1개 더 하면 열려요!";
   return "";
 }
-// 유튜브 30분(yt30)은 하루 3회까지만 구매/요청 가능 (req/used만 집계, cancel 제외) — cfg_crule_yt30 으로 엄마가 변경 가능
+// 유튜브 30분(yt30)은 하루 4회까지만 구매/요청 가능 (req/used만 집계, cancel 제외) — cfg_crule_yt30 으로 엄마가 변경 가능
 // 에픽 1권 면제(epic_skip)는 하루 한도를 '에픽 권수'(cfg_epic_count, 기본 2)와 같게 맞춤 · 전체 면제(all_skip)는 하루 1회
 function couponDailyLimit(id, stateMap) {
   const s = stateMap || {};
@@ -2371,7 +2371,7 @@ function couponDailyLimit(id, stateMap) {
   if (sid === "yt30" || sid === "game30") {
     const r = parseCouponRuleValue(s["cfg_crule_" + sid]);
     if (r) return r.limit;
-    return sid === "yt30" ? 3 : 2;
+    return sid === "yt30" ? 4 : 2;
   }
   if (sid.indexOf("cc_") === 0) {
     const cc = customCouponById(s, sid.slice(3));
