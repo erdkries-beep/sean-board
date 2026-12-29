@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "title": "독서통장",
+  "updated": "2026-12-29",
+  "note": "2026-12-29 새 대여 18권 (만화 8 · 동화 2 · 그림책 8). 이전 2026-11-25 대여분은 제외.",
+  "rounds": [
+    {
+      "id": "r1",
+      "name": "1회차",
+      "rented": "2026-12-29",
+      "due": ""
+    }
+  ],
+  "books": [
+    {
+      "id": "rb01",
+      "round": "r1",
+      "type": "comic",
+      "title": "소맥거핀의 인체 친구들 7"
+    },
+    {
+      "id": "rb02",
+      "round": "r1",
+      "type": "comic",
+      "title": "소맥거핀 오늘도 초비상! 1 : 자연재해"
+    },
+    {
+      "id": "rb03",
+      "round": "r1",
+      "type": "comic",
+      "title": "소맥거핀 오늘도 초비상! 2 : 일상 사고"
+    },
+    {
+      "id": "rb04",
+      "round": "r1",
+      "type": "comic",
+      "title": "천하무적 개냥이 수사대 1"
+    },
+    {
+      "id": "rb05",
+      "round": "r1",
+      "type": "comic",
+      "title": "천하무적 개냥이 수사대 2"
+    },
+    {
+      "id": "rb06",
+      "round": "r1",
+      "type": "comic",
+      "title": "천하무적 개냥이 수사대 3"
+    },
+    {
+      "id": "rb07",
+      "round": "r1",
+      "type": "comic",
+      "title": "천하무적 개냥이 수사대 4"
+    },
+    {
+      "id": "rb08",
+      "round": "r1",
+      "type": "comic",
+      "title": "천하무적 개냥이 수사대 5"
+    },
+    {
+      "id": "rb09",
+      "round": "r1",
+      "type": "story",
+      "title": "잔소리카락을 뽑아라"
+    },
+    {
+      "id": "rb10",
+      "round": "r1",
+      "type": "story",
+      "title": "내가 할배냥"
+    },
+    {
+      "id": "rb11",
+      "round": "r1",
+      "type": "picture",
+      "title": "건전지 할머니"
+    },
+    {
+      "id": "rb12",
+      "round": "r1",
+      "type": "picture",
+      "title": "오싹오싹 팬티!"
+    },
+    {
+      "id": "rb13",
+      "round": "r1",
+      "type": "picture",
+      "title": "오싹오싹 편의점"
+    },
+    {
+      "id": "rb14",
+      "round": "r1",
+      "type": "picture",
+      "title": "오싹오싹 친구들! : 공포의 편도선"
+    },
+    {
+      "id": "rb15",
+      "round": "r1",
+      "type": "picture",
+      "title": "오싹오싹 친구들! : 끔찍한 샐러드"
+    },
+    {
+      "id": "rb16",
+      "round": "r1",
+      "type": "picture",
+      "title": "구멍청"
+    },
+    {
+      "id": "rb17",
+      "round": "r1",
+      "type": "picture",
+      "title": "알사탕 제조법"
+    },
+    {
+      "id": "rb18",
+      "round": "r1",
+      "type": "picture",
+      "title": "네 꿈을 응원해, 권투 장갑!"
+    }
+  ]
+}

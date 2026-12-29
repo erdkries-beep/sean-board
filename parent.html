@@ -287,6 +287,24 @@ input:focus { border-color: var(--blue-btn); background: var(--card); }
   #parentQuickSummary { grid-column: 1 / -1; }
   #drawSettingsPreview { overflow-x: auto; }
 }
+
+/* ===== v3.27 📚 독서통장 — 엄마 페이지 요약 · 설정 카드 ===== */
+.rd-p-rounds { display: flex; flex-direction: column; gap: 8px; }
+.rd-p-round { display: flex; flex-direction: column; gap: 5px; padding: 8px 9px; border-radius: 12px; background: var(--card-soft); border: 1.5px solid var(--line); }
+.rd-p-round-head { display: flex; align-items: baseline; gap: 4px 6px; flex-wrap: wrap; }
+.rd-p-round-name { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 14px; color: #12335C; }
+.rd-p-round-period { font-size: 10.5px; font-weight: 700; color: var(--ink-muted); }
+.rd-p-round-pct { margin-left: auto; font-size: 11.5px; font-weight: 800; color: #0B5796; white-space: nowrap; }
+.rd-p-round-pct.ok { color: #0B7A5E; }
+.rd-p-bar { height: 8px; border-radius: 999px; background: #DCE9F8; overflow: hidden; }
+.rd-p-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #4DABF7 0%, #20C997 100%); }
+.rd-p-honest { display: flex; flex-direction: column; gap: 5px; }
+.rd-p-honest-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 6px 8px; border-radius: 10px; background: #FFF6F0; border: 1.5px solid #FFD4BF; }
+.rd-p-honest-chip { flex: 0 0 auto; padding: 2px 6px; border-radius: 999px; background: #FFFFFF; border: 1px solid #FFD4BF; color: #A34A1A; font-size: 10.5px; font-weight: 800; white-space: nowrap; }
+.rd-p-honest-title { flex: 1 1 auto; min-width: 0; font-size: 12px; font-weight: 800; color: var(--ink); word-break: keep-all; overflow-wrap: anywhere; }
+.rd-p-honest-meta { flex: 0 0 auto; font-size: 10.5px; font-weight: 700; color: var(--ink-muted); white-space: nowrap; }
+.rd-p-other-row { background: #FFF9DB; border-color: #FFE08A; }
+.rd-p-other-chip { border-color: #FFE08A; color: #6B4A00; }
 </style>
 </head>
 <body>
@@ -300,7 +318,7 @@ const CFG = {
   last: "seanboard_last_sync",
   hanjaStart: "seanboard_hanja_start"
 };
-const FLAG_PREFIXES = ["daily_", "chk_eng_", "star_", "box_", "mgp_", "mgc_", "wgp_", "wgc_", "ogp_", "ogc_", "egp_", "bp_", "hjp_", "hwp_", "cpn_", "cpnp_", "padj_", "def_", "ad_", "cd_", "carry_", "bonus_", "cfg_", "wk_", "dia_", "dia_sp_", "bill_", "gt_", "gt_auto_", "em_", "eng_book", "eng_off_", "math_off_", "note_", "ytgate_", "ccgate_", "lv_", "draw_", "ptts_", "rstart"];
+const FLAG_PREFIXES = ["daily_", "chk_eng_", "star_", "box_", "mgp_", "mgc_", "wgp_", "wgc_", "ogp_", "ogc_", "egp_", "bp_", "hjp_", "hwp_", "cpn_", "cpnp_", "padj_", "def_", "ad_", "cd_", "carry_", "bonus_", "cfg_", "wk_", "dia_", "dia_sp_", "bill_", "gt_", "gt_auto_", "em_", "eng_book", "eng_off_", "math_off_", "note_", "ytgate_", "ccgate_", "lv_", "draw_", "ptts_", "rd_", "rstart"];
 const ROUTINES = [
   { id: "epic1", label: "Epic1" },
   { id: "epic2", label: "Epic2" },
@@ -351,6 +369,298 @@ function todayLabel() {
   const k = todayKey();
   return k.slice(5, 7) + "/" + k.slice(8, 10);
 }
+
+/* =====================================================================
+   [READING-START] v3.27 📚 독서통장 (회차별 · 2026-12-29 새 대여 18권) — index.html · parent.html 공통 (바이트 동일)
+   - data/reading_books.json: { rounds:[{id,name,rented,due}], books:[{id,round,type,title}] }
+       · type: picture(그림책) · comic(만화) · story(동화)
+   - 시트 동기화 키 (둘 다 시트 키 접두사 rd_):
+       · rd_<bookId>        = "YYYY-MM-DD|별점|느낌칩"  — 「다 봤다」(1권 완독 + 별점 + 느낌 칩 5종)
+           (별점 1~5 · 느낌칩은 READING_CHIPS의 label · 날짜는 normalizeDateStr 로 정리 · 파서/생성기 readingParseValue/FormatValue)
+       · rd_seen_<YYYY-MM-DD> = "1"                     — 「오늘 봤다」(하루 1회 1탭 · 조금이라도 읽었을 때) → 🚶 산책권 +1
+       · rd_other_<YYYYMMDD>_<n> = "YYYY-MM-DD|책이름(선택)" — 「📖 다른 책 봤어요!」(18권 밖 집·학교·도서관 책) → 바로 +5P
+   - 포인트(「다 봤다」·「다른 책」): 그림책 cfg_rd_pts_pic(5) · 만화 cfg_rd_pts_comic(5) · 동화 cfg_rd_pts_story(10) · 다른 책 cfg_rd_pts_other(5)
+       · 하루 상한 cfg_rd_cap(기본 0 = 무제한) — 날짜별 독서 포인트 합이 상한을 넘지 않음
+       · 어떤 느낌칩(🔥 😂 🥹 🥱 😱)이든 포인트·독서일 똑같이 인정 (솔직 평가 동일!)
+       · 4탭 올클리어(필수 과제) 조건에는 포함되지 않음 (자율 활동)
+   - 책고양이 연동 훅: getReadingDaysCount() · hasReadToday() · getWalkTicketFromReading(date) · 📚 독서 N일째 배지
+   ===================================================================== */
+const READING_CHIPS = [
+  { key: "best", emoji: "🔥", label: "🔥 최고에요!", honest: false },
+  { key: "fun", emoji: "😂", label: "😂 꿀잼", honest: false },
+  { key: "warm", emoji: "🥹", label: "🥹 따뜻해요", honest: false },
+  { key: "boring", emoji: "🥱", label: "🥱 지루해요", honest: true },
+  { key: "scary", emoji: "😱", label: "😱 무서워요", honest: true }
+];
+const READING_TYPES = {
+  picture: { key: "picture", name: "그림책", emoji: "🖼️", cfgKey: "cfg_rd_pts_pic", defPts: 5 },
+  comic: { key: "comic", name: "만화", emoji: "💬", cfgKey: "cfg_rd_pts_comic", defPts: 5 },
+  story: { key: "story", name: "동화", emoji: "📖", cfgKey: "cfg_rd_pts_story", defPts: 10 }
+};
+const READING_DEFAULT_CFG = { cfg_rd_pts_pic: "5", cfg_rd_pts_comic: "5", cfg_rd_pts_story: "10", cfg_rd_pts_other: "5", cfg_rd_cap: "0" };
+const DATA_READING_URL = "./data/reading_books.json";
+const DATA_READING_CACHE = "sean_cache_reading_books_v1";
+let READING_DATA = { rounds: [], books: [] };
+
+function applyReadingBooksData(obj) {
+  if (!obj || !Array.isArray(obj.books)) return false;
+  const rounds = Array.isArray(obj.rounds) ? obj.rounds.filter(function (r) { return r && r.id; }) : [];
+  const books = obj.books.filter(function (b) { return b && b.id && b.title && READING_TYPES[b.type]; });
+  if (!books.length) return false;
+  READING_DATA = { rounds: rounds, books: books };
+  return true;
+}
+function loadReadingBooksData(cb) {
+  const cached = dataCacheRead(DATA_READING_CACHE);
+  if (cached) applyReadingBooksData(cached);
+  const p = dataFetchJson(DATA_READING_URL + "?v=" + Date.now()).then(function (obj) {
+    const ok = applyReadingBooksData(obj);
+    if (ok) dataCacheWrite(DATA_READING_CACHE, obj);
+    return ok;
+  }).catch(function () { return false; });
+  if (typeof cb === "function") p.then(cb, cb);
+  return p;
+}
+function readingRounds() { return READING_DATA.rounds || []; }
+function readingBooks() { return READING_DATA.books || []; }
+function readingRoundById(id) {
+  const rs = readingRounds();
+  for (let i = 0; i < rs.length; i++) if (rs[i].id === id) return rs[i];
+  return null;
+}
+function readingBookById(id) {
+  const bs = readingBooks();
+  for (let i = 0; i < bs.length; i++) if (bs[i].id === id) return bs[i];
+  return null;
+}
+function readingBooksInRound(roundId) {
+  return readingBooks().filter(function (b) { return b.round === roundId; });
+}
+function readingTypeInfo(type) { return READING_TYPES[type] || READING_TYPES.comic; }
+function readingChipByLabel(label) {
+  const raw = String(label === null || label === undefined ? "" : label).trim();
+  if (!raw) return null;
+  for (let i = 0; i < READING_CHIPS.length; i++) {
+    const c = READING_CHIPS[i];
+    if (c.label === raw || raw.indexOf(c.emoji) === 0 || raw.indexOf(c.label.replace(c.emoji, "").trim()) !== -1) return c;
+  }
+  return null;
+}
+// ---- 설정값 (cfgNum = 0 이상 정수 · 없으면 기본값) ----
+function readingTypePts(stateMap, type) {
+  const t = readingTypeInfo(type);
+  return cfgNum(stateMap || {}, t.cfgKey, t.defPts);
+}
+function readingBookPts(stateMap, book) { return readingTypePts(stateMap, book ? book.type : ""); }
+function readingCap(stateMap) { return cfgNum(stateMap || {}, "cfg_rd_cap", 0); }
+// ---- rd_<bookId> 값: "YYYY-MM-DD|별점|느낌칩" ----
+function readingFormatValue(date, stars, chipLabel) {
+  const d = normalizeDateStr(date);
+  const n = parseInt(stars, 10);
+  const s = (isFinite(n) && n >= 1) ? Math.min(5, n) : 1;
+  return d + "|" + s + "|" + String(chipLabel || "");
+}
+function readingParseValue(v) {
+  const raw = String(v === null || v === undefined ? "" : v);
+  if (!raw || raw === "0") return null;
+  const parts = raw.split("|");
+  if (parts.length < 2) return null;
+  const date = normalizeDateStr(parts[0]);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+  const n = parseInt(parts[1], 10);
+  const stars = (isFinite(n) && n >= 1) ? Math.min(5, n) : 0;
+  return { date: date, stars: stars, chip: parts.slice(2).join("|") };
+}
+function readingRecordOf(stateMap, bookId) { return readingParseValue((stateMap || {})["rd_" + bookId]); }
+// ---- 「오늘 봤다」 (하루 1회 · 조금이라도 읽으면 1탭 → 🚶 산책권 +1) : rd_seen_<YYYY-MM-DD> = "1" ----
+const READING_SEEN_PREFIX = "rd_seen_";
+function readingSeenKey(date) {
+  const d = normalizeDateStr(date);
+  return /^\d{4}-\d{2}-\d{2}$/.test(d) ? (READING_SEEN_PREFIX + d) : "";
+}
+function readingSeenOn(stateMap, date) {
+  const k = readingSeenKey(date);
+  if (!k) return false;
+  return String((stateMap || {})[k] || "") === "1";
+}
+// ---- 「📖 다른 책 봤어요!」 (18권 목록 밖 책 · 제목 선택 · 바로 +5P) : rd_other_<YYYYMMDD>_<n> = "YYYY-MM-DD|책이름" ----
+function readingFormatOtherValue(date, title) {
+  const d = normalizeDateStr(date);
+  const t = String(title === null || title === undefined ? "" : title).replace(/[|\r\n]/g, " ").replace(/\s+/g, " ").trim().slice(0, 40);
+  return d + "|" + t;
+}
+function readingParseOtherValue(v) {
+  const raw = String(v === null || v === undefined ? "" : v);
+  if (!raw || raw === "0") return null;
+  const i = raw.indexOf("|");
+  const date = normalizeDateStr(i === -1 ? raw : raw.slice(0, i));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+  return { date: date, title: i === -1 ? "" : raw.slice(i + 1) };
+}
+function readingOtherKey(date, seq) {
+  const d = normalizeDateStr(date);
+  return "rd_other_" + d.replace(/-/g, "") + "_" + String(seq || 1);
+}
+function readingNextOtherSeq(stateMap, date) {
+  const d = normalizeDateStr(date);
+  const pre = "rd_other_" + d.replace(/-/g, "") + "_";
+  let max = 0;
+  Object.keys(stateMap || {}).forEach(function (k) {
+    if (k.indexOf(pre) !== 0) return;
+    const n = parseInt(k.slice(pre.length), 10);
+    if (isFinite(n) && n > max) max = n;
+  });
+  return max + 1;
+}
+function readingOtherPts(stateMap) { return cfgNum(stateMap || {}, "cfg_rd_pts_other", 5); }
+function readingOtherList(stateMap) {
+  const s = stateMap || {};
+  const out = [];
+  Object.keys(s).forEach(function (k) {
+    if (k.indexOf("rd_other_") !== 0) return;
+    const o = readingParseOtherValue(s[k]);
+    if (o) out.push({ key: k, date: o.date, title: o.title, pts: readingOtherPts(s) });
+  });
+  out.sort(function (a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : (a.key < b.key ? 1 : -1)); });
+  return out;
+}
+// ---- 표시 도우미 ----
+function readingDotDate(d) {
+  const s = normalizeDateStr(d);
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) ? (s.slice(0, 4) + "." + s.slice(5, 7) + "." + s.slice(8, 10)) : "";
+}
+function readingMmdd(d) {
+  const s = normalizeDateStr(d);
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) ? (s.slice(5, 7) + "." + s.slice(8, 10)) : "";
+}
+function readingStarsText(n) {
+  const k = Math.max(0, Math.min(5, parseInt(n, 10) || 0));
+  let out = "";
+  for (let i = 1; i <= 5; i++) out += (i <= k ? "★" : "☆");
+  return out;
+}
+function readingRoundPeriodText(r) {
+  if (!r) return "";
+  const f = readingDotDate(r.rented || "");
+  const t = readingDotDate(r.due || "");
+  if (f && t) return f + " 대여 ~ " + t + " 반납";
+  if (f) return f + " 대여 · 반납일 미정";
+  if (t) return "반납 " + t;
+  return "";
+}
+// ---- 포인트 · 독서일 계산 (순수 · stateMap) ----
+function readingPointsByDate(stateMap) {
+  const s = stateMap || {};
+  const map = {};
+  Object.keys(s).forEach(function (k) {
+    if (k.indexOf("rd_other_") === 0) {
+      const orec = readingParseOtherValue(s[k]);
+      if (!orec) return;
+      const opts = readingOtherPts(s);
+      if (opts <= 0) return;
+      map[orec.date] = (map[orec.date] || 0) + opts;
+      return;
+    }
+    if (k.indexOf("rd_") !== 0) return;
+    const rec = readingParseValue(s[k]);
+    if (!rec) return;
+    const book = readingBookById(k.slice(3));
+    if (!book) return;
+    const pts = readingBookPts(s, book);
+    if (pts <= 0) return;
+    map[rec.date] = (map[rec.date] || 0) + pts;
+  });
+  const cap = readingCap(s);
+  if (cap > 0) Object.keys(map).forEach(function (d) { if (map[d] > cap) map[d] = cap; });
+  return map;
+}
+function readingPointsOn(stateMap, date) {
+  const d = normalizeDateStr(date);
+  const m = readingPointsByDate(stateMap);
+  return m[d] || 0;
+}
+function readingPointsTotal(stateMap) {
+  const m = readingPointsByDate(stateMap);
+  let sum = 0;
+  Object.keys(m).forEach(function (d) { sum += m[d]; });
+  return sum;
+}
+function readingDatesList(stateMap) {
+  const s = stateMap || {};
+  const seen = {};
+  Object.keys(s).forEach(function (k) {
+    if (k.indexOf(READING_SEEN_PREFIX) === 0) {   // 「오늘 봤다」 체크한 날도 독서한 날!
+      const d = normalizeDateStr(k.slice(READING_SEEN_PREFIX.length));
+      if (/^\d{4}-\d{2}-\d{2}$/.test(d) && String(s[k]) === "1") seen[d] = 1;
+      return;
+    }
+    if (k.indexOf("rd_other_") === 0) {            // 「다른 책 봤어요!」도 독서한 날!
+      const orec = readingParseOtherValue(s[k]);
+      if (orec) seen[orec.date] = 1;
+      return;
+    }
+    if (k.indexOf("rd_") !== 0) return;
+    const rec = readingParseValue(s[k]);
+    if (rec) seen[rec.date] = 1;
+  });
+  return Object.keys(seen).sort();
+}
+function readingDaysCount(stateMap) { return readingDatesList(stateMap).length; }
+function readingStateArg(stateMap) {
+  if (stateMap) return stateMap;
+  return (typeof readLocalFlags === "function") ? readLocalFlags() : {};
+}
+// 📚 책고양이 연동 훅 — 독서한 서로 다른 날짜 수 · 오늘 읽었는지 (인자 없으면 이 기기 저장소 기준)
+function getReadingDaysCount(stateMap) { return readingDaysCount(readingStateArg(stateMap)); }
+function hasReadOn(stateMap, date) {
+  const d = normalizeDateStr(date);
+  if (!d) return false;
+  return readingDatesList(stateMap || {}).indexOf(d) !== -1;
+}
+function hasReadToday(stateMap) {
+  const s = readingStateArg(stateMap);
+  const today = (typeof todayKey === "function") ? todayKey() : "";
+  return readingSeenOn(s, today) || hasReadOn(s, today);
+}
+// 🚶 산책권 +1 — 「오늘 봤다」(rd_seen_<날짜>)를 누른 날이면 1, 아니면 0 (고양이 키우기 연동용 · date 생략 시 오늘)
+function getWalkTicketFromReading(date, stateMap) {
+  const d = normalizeDateStr(date) || ((typeof todayKey === "function") ? todayKey() : "");
+  if (!d) return 0;
+  return readingSeenOn(readingStateArg(stateMap), d) ? 1 : 0;
+}
+function readingRecordedList(stateMap) {
+  const s = stateMap || {};
+  const out = [];
+  readingBooks().forEach(function (b) {
+    const rec = readingRecordOf(s, b.id);
+    if (rec) out.push({ book: b, date: rec.date, stars: rec.stars, chip: rec.chip, chipInfo: readingChipByLabel(rec.chip) });
+  });
+  return out;
+}
+function readingRoundStats(stateMap) {
+  const s = stateMap || {};
+  return readingRounds().map(function (r) {
+    const list = readingBooksInRound(r.id);
+    let done = 0;
+    list.forEach(function (b) { if (readingRecordOf(s, b.id)) done++; });
+    const total = list.length;
+    return { round: r, id: r.id, done: done, total: total, pct: total ? Math.round(done * 100 / total) : 0, complete: total > 0 && done >= total };
+  });
+}
+function readingOverallStats(stateMap) {
+  const s = stateMap || {};
+  const all = readingBooks();
+  let done = 0;
+  all.forEach(function (b) { if (readingRecordOf(s, b.id)) done++; });
+  const total = all.length;
+  return { done: done, total: total, pct: total ? Math.round(done * 100 / total) : 0 };
+}
+// 😱 무서워요 · 🥱 지루해요 처럼 솔직한 느낌을 남긴 책 모아 보기 (최신 날짜순)
+function readingHonestList(stateMap) {
+  return readingRecordedList(stateMap).filter(function (x) { return !!(x.chipInfo && x.chipInfo.honest); })
+    .sort(function (a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
+}
+// [READING-END]
 
 /* =====================================================================
    [POINTS-START] 포인트 · 쿠폰 상점 · 내일로 미루기 · 누적 이월 (순수 계산)
@@ -582,6 +892,7 @@ function isPointTimestampKey(key) {
   if (/^bonus_\d{4}-\d{2}-\d{2}_(?:book|comic|love|dad)$/.test(k)) return true;   // 독서 · 만화 · 사랑 보너스
   if (/^(?:box|mgp|egp|wgp|ogp|hjp|bp)_\d{4}-\d{2}-\d{2}$/.test(k)) return true;      // 행운 상자 · 연산 · 영어 퀴즈 · 문장제 · 경시 · 한자 · 열공
   if (/^hwp_/.test(k)) return true;                                                 // v3.19 숨은 단어 찾기 완주 보너스
+  if (/^rd_/.test(k) && !/^rd_seen_/.test(k)) return true;                          // v3.27 독서통장 기록 (rd_<bookId> · rd_other_* · rd_seen_ 은 0P)
   if (/^padj_att_\d{4}-\d{2}-\d{2}$/.test(k)) return true;                        // 오늘 출석
   if (/^draw_ft_earn_\d{4}-\d{2}-\d{2}$/.test(k)) return true;                    // 무료 뽑기권 +1장
   if (/^draw_ft_use_\d{4}-\d{2}-\d{2}_\d+$/.test(k)) return true;                 // 무료 뽑기권 사용 (0P)
@@ -1081,6 +1392,7 @@ function calcPoints(stateMap) {
   const cp = bonusPts(s, "comic");
   const lp = bonusPts(s, "love");
   const dp = bonusPts(s, "dad");
+  const rdPts = readingPointsTotal(s);   // v3.27 📚 독서통장 (그림책·만화·동화·다른 책 · 느낌 칩과 상관없이 똑같이)
   let daily = 0, bookN = 0, comicN = 0, loveN = 0, dadN = 0, box = 0, mgp = 0, egp = 0, wgp = 0, ogp = 0, bpall = 0, hjp = 0, hwpN = 0, engChkN = 0, padj = 0;
   Object.keys(s).forEach(function (k) {
     const v = String(s[k]);
@@ -1114,10 +1426,10 @@ function calcPoints(stateMap) {
   const bonus = bookN * bp + comicN * cp + loveN * lp + dadN * dp;
   const engReview = engChkN * engReviewPts(s);
   const hwp = hwpN * hiddenWordPts(s);
-  const total = daily + bonus + box + mgp + egp + wgp + ogp + bpall + hjp + hwp + engReview + padj;
+  const total = daily + bonus + box + mgp + egp + wgp + ogp + bpall + hjp + hwp + engReview + rdPts + padj;
   let spent = 0;
   cpnList(s).forEach(function (c) { if (c.state === "req" || c.state === "used") spent += c.cost; });
-  return { daily: daily, bonus: bonus, box: box, mgp: mgp, egp: egp, wgp: wgp, ogp: ogp, hjp: hjp, hwp: hwp, bonusAll: bpall, engReview: engReview, padj: padj, total: total, spent: spent, available: total - spent };
+  return { daily: daily, bonus: bonus, box: box, mgp: mgp, egp: egp, wgp: wgp, ogp: ogp, hjp: hjp, hwp: hwp, bonusAll: bpall, engReview: engReview, reading: rdPts, padj: padj, total: total, spent: spent, available: total - spent };
 }
 function subjectDayDone(s, sub, day) {
   const st = s || {};
@@ -1380,6 +1692,25 @@ function pointsLedger(stateMap) {
       const amt = hiddenWordPts(s);
       const ts = pointLedgerTs(s, k, 0);
       if (amt) out.push({ ts: ts, date: ts ? kstDateKeyFromTs(ts) : "", label: "숨은 단어 찾기 완주", amount: amt, kind: "hw" });
+      return;
+    }
+    if (k.indexOf("rd_") === 0) {   // v3.27 📚 독서통장 (rd_<bookId> · rd_other_<id> · rd_seen_<날짜>)
+      if (k.indexOf("rd_other_") === 0) {
+        const orec = readingParseOtherValue(v);
+        if (!orec) return;
+        const opts = readingOtherPts(s);
+        if (opts <= 0) return;
+        out.push({ ts: pointLedgerTs(s, k, dateKeyTs(orec.date) + 3), date: orec.date, label: "독서통장 · 다른 책" + (orec.title ? (" · " + orec.title) : ""), amount: opts, kind: "reading" });
+        return;
+      }
+      if (k.indexOf("rd_seen_") === 0) return;   // 「오늘 봤다」 = 0P (🚶 산책권 +1)
+      const rrec = readingParseValue(v);
+      if (!rrec) return;
+      const rbook = readingBookById(k.slice(3));
+      if (!rbook) return;
+      const rpts = readingBookPts(s, rbook);
+      if (rpts <= 0) return;
+      out.push({ ts: pointLedgerTs(s, k, dateKeyTs(rrec.date) + 3), date: rrec.date, label: "독서통장 · " + rbook.title, amount: rpts, kind: "reading" });
       return;
     }
     if (k.indexOf("padj_") === 0) {
@@ -3757,7 +4088,7 @@ function calcBills(flags, today) {
 /* =====================================================================
    [LEVEL-START] 인생 성장 RPG — 무한 레벨업 (v3.3) — index.html · parent.html 공통
    - XP 재료(순수 공부 노력): 루틴(daily_*) + 독서(줄글책·만화책) + 연산(mgp_) + 문장제(wgp_) + 경시(ogp_)
-     + 영어 퀴즈(egp_) + 영어 리뷰(chk_eng_) + 행운 상자(box_* 활성) + 주간 다이아 보너스(dia_w_* 1개당 300 XP)
+     + 영어 퀴즈(egp_) + 영어 리뷰(chk_eng_) + 독서통장(rd_*) + 행운 상자(box_* 활성) + 주간 다이아 보너스(dia_w_* 1개당 300 XP)
    - XP 제외: padj_start(시작 300P) · padj_att_(출석) · 엄마/아빠 사랑 보너스 · 쿠폰 사용(cpn_*) · 회수된 상자(box |hold)
      → 쿠폰을 써도 레벨은 절대 내려가지 않음! (순수 노력만 쌓임)
    - 레벨 곡선: step(lv) = 70 + (lv-1)×11  →  xpForLevel(lv) = 70·n + 11·n(n-1)/2  (n = lv-1)
@@ -3954,6 +4285,7 @@ function calcStudyXp(stateMap) {
   const s = stateMap || {};
   const bp = bonusPts(s, "book");
   const cp = bonusPts(s, "comic");
+  const rdXp = readingPointsTotal(s);   // v3.27 📚 독서통장도 순수 공부 노력 → XP 포함
   let routine = 0, bookN = 0, comicN = 0, box = 0, mgp = 0, egp = 0, wgp = 0, ogp = 0, bpall = 0, engChkN = 0, diaCount = 0, hwp = 0;
   Object.keys(s).forEach(function (k) {
     const v = String(s[k]);
@@ -3981,7 +4313,7 @@ function calcStudyXp(stateMap) {
     if (k.indexOf("hwp_") === 0 && v === "1") { hwp += hiddenWordPts(s); return; }   // v3.19 숨은 단어 찾기 완주 = 순수 공부 노력 → XP 포함
     if (k.indexOf("dia_w_") === 0) { const wk = k.slice(6); if (/^\d{8}$/.test(wk) && v === "1") diaCount++; return; }
   });
-  const studyPts = Math.max(0, routine + bookN * bp + comicN * cp + box + mgp + egp + wgp + ogp + bpall + hwp + engChkN * engReviewPts(s));
+  const studyPts = Math.max(0, routine + bookN * bp + comicN * cp + box + mgp + egp + wgp + ogp + bpall + hwp + rdXp + engChkN * engReviewPts(s));
   const diaBonusXp = Math.max(0, diaCount * LEVEL_DIA_XP);
   return { xp: studyPts + diaBonusXp, studyPts: studyPts, diaBonusXp: diaBonusXp, diaCount: diaCount };
 }
@@ -5790,10 +6122,16 @@ function buildParentQuickSummary() {
       el("span", { class: "quick-val", text: txt })
     ]);
   };
+  const rdOverall = readingOverallStats(st);   // v3.27 📚 독서통장 요약
+  const rdDays = readingDaysCount(st);
+  const rdToday = hasReadToday(st);
+  const rdOtherN = readingOtherList(st).length;
+  const rdTxt = "완독 " + rdOverall.done + "/" + rdOverall.total + "권 · 📚 독서 " + rdDays + "일째" + (rdOtherN > 0 ? (" · 다른 책 " + rdOtherN + "권") : "") + (rdToday ? " · 오늘 읽음 ✓" : "");
   return el("section", { class: "card quick-summary", id: "parentQuickSummary" }, [
     row("quickEng", "📖 영어", engTxt, engPts >= engCap && sp.pending.length === 0),
     row("quickKoHanja", "📖 국어·한자", koHanjaTxt, hj.allMastered && ko.allMastered),
-    row("quickMath", "🔢 수학", mathTxt + " · " + olyTxt, !!(gt && gt.complete))
+    row("quickMath", "🔢 수학", mathTxt + " · " + olyTxt, !!(gt && gt.complete)),
+    row("quickReading", "📚 독서통장", rdTxt, rdToday)
   ]);
 }
 function renderHeader() {
@@ -5920,6 +6258,98 @@ function buildLevelCard(st) {
     ])
   ]);
 }
+/* =====================================================================
+   v3.27 📚 독서통장 — 엄마 페이지 요약 · 설정 카드 (parent.html 전용 UI)
+   - 회차별 완독률 · 오늘 봤다/🚶 산책권 · 😱 무서워요 / 🥱 지루해요 모아 보기 · 📖 다른 책 봤어요 목록
+   - 포인트 설정: cfg_rd_pts_pic(5) · cfg_rd_pts_comic(5) · cfg_rd_pts_story(10) · cfg_rd_pts_other(5) · cfg_rd_cap(0=무제한)
+   ===================================================================== */
+function buildReadingManageCard(st, today) {
+  const overall = readingOverallStats(st);
+  const days = readingDaysCount(st);
+  const readToday = hasReadToday(st);
+  const seenToday = readingSeenOn(st, today);
+  const ticket = getWalkTicketFromReading(today, st);
+  const roundStats = readingRoundStats(st);
+  const honest = readingHonestList(st);
+  const others = readingOtherList(st);
+  const ptsDefs = [
+    { key: "cfg_rd_pts_pic", label: "그림책 1권 (P)", def: 5 },
+    { key: "cfg_rd_pts_comic", label: "만화 1권 (P)", def: 5 },
+    { key: "cfg_rd_pts_story", label: "동화 1권 (P)", def: 10 },
+    { key: "cfg_rd_pts_other", label: "다른 책 1권 (P)", def: 5 },
+    { key: "cfg_rd_cap", label: "하루 상한 (P · 0=무제한)", def: 0 }
+  ];
+  const ptsInput = function (d) {
+    return el("label", { class: "field" }, [
+      el("span", { text: d.label }),
+      el("input", { id: "cfg_" + d.key, type: "number", inputmode: "numeric", min: "0", max: "99999", value: String(cfgNum(st, d.key, d.def)) })
+    ]);
+  };
+  const roundNodes = roundStats.map(function (rs) {
+    const r = rs.round || { id: rs.id, name: rs.id };
+    return el("div", { class: "rd-p-round", "data-rd-p-round": rs.id }, [
+      el("div", { class: "rd-p-round-head" }, [
+        el("span", { class: "rd-p-round-name", text: r.name || r.id }),
+        el("span", { class: "rd-p-round-period", text: readingRoundPeriodText(r) }),
+        el("span", { class: "rd-p-round-pct" + (rs.complete ? " ok" : ""), id: "rdPRoundPct_" + rs.id, text: rs.done + "/" + rs.total + "권 · " + rs.pct + "%" })
+      ]),
+      el("div", { class: "rd-p-bar" }, [el("div", { class: "rd-p-bar-fill", style: "width:" + rs.pct + "%" })])
+    ]);
+  });
+  const honestNodes = honest.length ? honest.map(function (x) {
+    const r = readingRoundById(x.book.round);
+    return el("div", { class: "rd-p-honest-row", "data-rd-honest": x.book.id }, [
+      el("span", { class: "rd-p-honest-chip", text: x.chipInfo.label }),
+      el("span", { class: "rd-p-honest-title", text: x.book.title }),
+      el("span", { class: "rd-p-honest-meta", text: (r ? r.name + " · " : "") + readingMmdd(x.date) + " · " + readingStarsText(x.stars) })
+    ]);
+  }) : [el("p", { class: "empty", text: "아직 😱 무서워요 · 🥱 지루해요 느낌을 남긴 책이 없어요." })];
+  const otherNodes = others.length ? others.map(function (o) {
+    return el("div", { class: "rd-p-honest-row rd-p-other-row", "data-rd-other": o.key }, [
+      el("span", { class: "rd-p-honest-chip rd-p-other-chip", text: "📖 다른 책" }),
+      el("span", { class: "rd-p-honest-title", text: o.title || "(제목 없음)" }),
+      el("span", { class: "rd-p-honest-meta", text: readingMmdd(o.date) + " · +" + o.pts + "P" })
+    ]);
+  }) : [el("p", { class: "empty", text: "아직 다른 책 기록이 없어요." })];
+  return el("section", { class: "card", id: "readingManageCard" }, [
+    el("h2", { class: "card-title" }, ["📚 독서통장", el("small", { id: "rdParentOverall", text: "완독 " + overall.done + "/" + overall.total + "권 (" + overall.pct + "%) · 📚 독서 " + days + "일째" })]),
+    el("div", { class: "stat-line" }, [
+      el("span", { class: "stat-chip ok", id: "rdParentDone", text: "완독 " + overall.done + "/" + overall.total + "권" }),
+      el("span", { class: "stat-chip", id: "rdParentDays", text: "📚 독서 " + days + "일째" }),
+      el("span", { class: "stat-chip " + (seenToday ? "ok" : "warn"), id: "rdParentToday", text: seenToday ? "오늘 봤다 ✓" : "오늘 봤다 아직" }),
+      el("span", { class: "stat-chip " + (ticket > 0 ? "ok" : ""), id: "rdParentTicket", text: "🚶 산책권 +" + ticket }),
+      el("span", { class: "stat-chip", id: "rdParentOther", text: "📖 다른 책 " + others.length + "권" }),
+      el("span", { class: "stat-chip", id: "rdParentPts", text: "독서 포인트 +" + readingPointsTotal(st) + "P" })
+    ]),
+    el("h3", { class: "dia-subtitle", text: "회차별 완독률" }),
+    el("div", { class: "rd-p-rounds", id: "rdParentRounds" }, roundNodes.length ? roundNodes : [el("p", { class: "empty", text: "책 목록을 불러오는 중이에요…" })]),
+    el("p", { class: "muted", text: "아이 화면 「오늘」 탭 아래 📚 독서통장 서랍에서 「오늘 봤다」(하루 1회 → 🚶 산책권 +1) · 「다 봤다」(1권 완독 + 별점 + 느낌 칩 → 만화·그림책 " + readingTypePts(st, "comic") + "P / 동화 " + readingTypePts(st, "story") + "P) · 「📖 다른 책 봤어요!」(18권 밖 책 · 제목 선택 → " + readingOtherPts(st) + "P)를 기록해요. 어떤 느낌이든 포인트·독서일은 똑같이 인정! " + overall.total + "권을 다 읽어도 4탭 올클리어(필수 과제) 조건에는 들어가지 않아요." }),
+    el("h3", { class: "dia-subtitle", text: "포인트 설정 (느낌 칩과 상관없이 똑같이 지급)" }),
+    el("div", { class: "grid2", id: "rdParentPtsGrid" }, ptsDefs.map(ptsInput)),
+    el("button", { class: "btn btn-primary", id: "rdParentSaveBtn", text: "📚 독서통장 설정 저장", onclick: saveReadingSettings }),
+    el("h3", { class: "dia-subtitle", id: "rdParentHonestTitle", text: "😱 무서워요 · 🥱 지루해요 표시한 책 모아 보기 (" + honest.length + "권)" }),
+    el("div", { class: "rd-p-honest", id: "rdParentHonest" }, honestNodes),
+    el("h3", { class: "dia-subtitle", id: "rdParentOtherTitle", text: "📖 다른 책 봤어요! (" + others.length + "권)" }),
+    el("div", { class: "rd-p-honest", id: "rdParentOthers" }, otherNodes)
+  ]);
+}
+function saveReadingSettings() {
+  const defs = ["cfg_rd_pts_pic", "cfg_rd_pts_comic", "cfg_rd_pts_story", "cfg_rd_pts_other", "cfg_rd_cap"];
+  let n = 0;
+  defs.forEach(function (key) {
+    const inp = document.getElementById("cfg_" + key);
+    if (!inp) return;
+    let v = parseInt(inp.value, 10);
+    if (!isFinite(v) || v < 0) return;
+    v = Math.min(99999, v);
+    const cur = lsGet(key);
+    if (cur !== String(v)) { setVal(key, String(v)); n++; }
+  });
+  if (typeof syncNow === "function") syncNow(false);
+  showToast(n ? "독서통장 설정을 저장했어요" : "바뀐 값이 없어요", n ? "ok" : "warn");
+  render();
+}
+
 function buildManage() {
   const today = todayKey();
   const st = readLocalFlags();
@@ -6871,6 +7301,7 @@ function buildManage() {
 
   const negSummary = negAlertNode("Summary");
   const billCard = buildBillManageCard(st, today);   // v3.10: 💸 지폐(1,000원) 용돈 관리 — 매주 월요일 자동 장수 · 시작 지폐 · 주기/빼기 · 승인/취소
+  const readingCard = buildReadingManageCard(st, today);   // v3.27 📚 독서통장 요약 · 설정 (회차별 완독률 · 솔직 느낌 모아 보기)
   const tab = state.tab;
   let cards;
   // v3.19: 5탭 재편성 — 성취 / 일일학습관리 / 퀴즈관리(영어→한자→수학·경시) / 쿠폰·보상·내역 / 시스템설정
@@ -6878,7 +7309,7 @@ function buildManage() {
   else if (tab === "quiz") cards = [tabSettingsCard, balanceCard, engBookCard, emCard];
   else if (tab === "rewards") cards = [couponCard, billCard, priceCard, buildCouponRuleCard(st, today), diaCard, buildDrawSettingsCard(st, today), noteCard, adjCard, ledgerCard];
   else if (tab === "system") cards = [syncCard, rstartCard, buildBadgeResetCard(st)];
-  else cards = [negSummary, summary, achievementCard, weekCard, bonusCard];
+  else cards = [negSummary, summary, achievementCard, readingCard, weekCard, bonusCard];
   return el("div", { class: "manage-cards", style: "display:flex;flex-direction:column;gap:10px" }, cards.filter(function (c) { return !!c; }));
 }
 function buildPreviewPane() {
@@ -6930,6 +7361,7 @@ loadBadgesData(function () { render(); });   // v3.7.8: data/badges.json (캐시
 loadLevelsData(function () { render(); });   // v3.7.8: data/levels.json (성장 레벨 상수)
 loadDrawData(function () { render(); });   // v3.7.8: data/draw.json (뽑기 확률표 상수)
 loadOlympiadData(function () { render(); });   // v3.12: data/math_olympiad.json (경시문제 개수)
+loadReadingBooksData(function () { render(); });   // v3.27 📚 독서통장 책 목록 (data/reading_books.json)
 render();
 loadStudyData(function () { render(); });   // v3.7.5: data/*.json 로드 후 다시 렌더 (캐시 있으면 첫 렌더부터 정확)
 sync.lastAt = Number(lsGet(CFG.last) || 0) || 0;
