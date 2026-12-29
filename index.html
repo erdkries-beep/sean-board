@@ -15846,10 +15846,11 @@ function catDrawTabby(ctx, W, H, kind, f, asset) {
   ctx.restore();
 }
 
-/* ===== v3 (별·하트 반점) — 큼직하고 선명한 스티커풍 ★·♥ 스탬프 =====
-   · 털색 대비를 계산해 색을 고릅니다: 밝은 털 = 골드/네이비 별 + 베리/딥베리 하트, 어두운 털 = 크림 별 + 핑크 하트
-   · 모든 스탬프에 진한 테두리(outline) + 밝은 광택(shine) → 작은 도감 썸네일에서도 한눈에 읽힘
-   · 이마·볼·몸통·꼬리 위치는 CAT_TABBY_GEO 의 얼굴/가슴/꼬리 기하를 그대로 따릅니다(에셋 8종 각각 대응) */
+/* ===== v3.1 (별·하트 반점) — 외곽선 없는 자연스러운 ★·♥ 털무늬 =====
+   · 털색 대비를 계산해 면(fill) 색만 고릅니다: 밝은 털 = 골드/네이비 별 + 베리/딥베리 하트, 어두운 털 = 크림 별 + 핑크 하트
+   · 외곽선(stroke)·광택 없이 면 색으로만 그려 털에 스며든 무늬처럼 보이게 합니다
+   · 이마·볼·몸통·꼬리에 일렬·좌우대칭 없이 비대칭으로 흩뿌리고(에셋 8종 개별 좌표), 모든 점이 털 마스크 안에 완전히 들어가
+     눈·코·입·수염·귀 안쪽 분홍·외곽선에 잘리지 않습니다 */
 function catRelLum(hex) {
   const c = catHexToRgb(hex).map(function (v) { v = v / 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
   return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
@@ -15859,12 +15860,12 @@ function catContrastRatio(a, b) {
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
 const CAT_STARHEART_PAL = {
-  starGold:  { fill: "#FFB300", line: "#5B2E00", shine: "#FFF6CF" },   // 밝은 털 — 진한 골드 별
-  starNavy:  { fill: "#3552C6", line: "#131B52", shine: "#DCE6FF" },   // 골드 대비가 낮은 털(치즈·크림 등) — 네이비 별
-  starCream: { fill: "#FFF1A8", line: "#7A4E00", shine: "#FFFFFF" },   // 어두운 털 — 크림 별
-  heartBerry: { fill: "#E8336E", line: "#6E0E33", shine: "#FFD6E6" },  // 밝은 털 — 베리 하트
-  heartDeep:  { fill: "#C2185B", line: "#5A0A2A", shine: "#FFD6E6" },  // 베리 대비가 낮은 털 — 딥베리 하트
-  heartPink:  { fill: "#FF9CC4", line: "#6B1A40", shine: "#FFFFFF" }   // 어두운 털 — 핑크 하트
+  starGold:  { fill: "#FFB300" },   // 밝은 털 — 진한 골드 별
+  starNavy:  { fill: "#3552C6" },   // 골드 대비가 낮은 털(치즈·크림 등) — 네이비 별
+  starCream: { fill: "#FFF1A8" },   // 어두운 털 — 크림 별
+  heartBerry: { fill: "#E8336E" },  // 밝은 털 — 베리 하트
+  heartDeep:  { fill: "#C2185B" },  // 베리 대비가 낮은 털 — 딥베리 하트
+  heartPink:  { fill: "#FF9CC4" }   // 어두운 털 — 핑크 하트
 };
 function catStarHeartPalette(furHex) {
   if (catLumaHex(furHex) < 110) return { star: CAT_STARHEART_PAL.starCream, heart: CAT_STARHEART_PAL.heartPink };
@@ -15872,16 +15873,83 @@ function catStarHeartPalette(furHex) {
   const heart = catContrastRatio(furHex, CAT_STARHEART_PAL.heartBerry.fill) >= 1.9 ? CAT_STARHEART_PAL.heartBerry : CAT_STARHEART_PAL.heartDeep;
   return { star: star, heart: heart };
 }
-function catStarHeartGeo(asset) {
-  let g = CAT_TABBY_GEO[asset] || CAT_TABBY_GEO.cat_adult_normal;
+/* 에셋별 자연 배치: [종류 s|h, x, y, 반지름(W 대비), 기울기(rad)] — 좌표는 에셋 정규화 [0..1]
+   · 이마 별은 한가운데서 살짝 비켜 기울이고, 볼 하트는 한쪽(오른쪽 관자놀이)에만 작게
+   · 가슴·몸통은 높낮이·간격·크기를 엇갈려 흩뿌리고, 꼬리는 곡선을 따라 별·하트 2개만 여유 있게
+   · cat_adult_petite 는 cat_adult_normal 기하와 같은 비율이라 같은 좌표를 씁니다 */
+const CAT_STARHEART_SPOTS = {
+  cat_adult_normal: [
+    ["s", 0.425, 0.172, 0.062, -0.14],
+    ["h", 0.692, 0.292, 0.036, 0.25],
+    ["h", 0.365, 0.552, 0.050, -0.18],
+    ["s", 0.555, 0.655, 0.062, 0.16],
+    ["s", 0.282, 0.712, 0.046, -0.30],
+    ["s", 0.886, 0.730, 0.040, 0.12],
+    ["h", 0.869, 0.548, 0.038, -0.18]
+  ],
+  cat_adult_slim: [
+    ["s", 0.335, 0.160, 0.052, -0.14],
+    ["h", 0.560, 0.282, 0.030, 0.25],
+    ["h", 0.330, 0.445, 0.042, -0.18],
+    ["s", 0.660, 0.575, 0.058, 0.18],
+    ["s", 0.455, 0.660, 0.040, -0.28],
+    ["s", 0.878, 0.320, 0.028, 0.12],
+    ["h", 0.905, 0.140, 0.032, -0.20]
+  ],
+  cat_adult_chubby: [
+    ["s", 0.425, 0.165, 0.060, -0.12],
+    ["h", 0.700, 0.275, 0.036, 0.25],
+    ["h", 0.400, 0.610, 0.048, -0.16],
+    ["s", 0.525, 0.560, 0.044, 0.18],
+    ["s", 0.328, 0.785, 0.044, -0.28],
+    ["s", 0.867, 0.662, 0.032, 0.12],
+    ["h", 0.905, 0.535, 0.032, -0.15]
+  ],
+  cat_adult_big: [
+    ["s", 0.428, 0.168, 0.062, -0.10],
+    ["h", 0.682, 0.262, 0.036, 0.22],
+    ["h", 0.465, 0.560, 0.048, -0.18],
+    ["s", 0.575, 0.740, 0.056, 0.20],
+    ["s", 0.290, 0.760, 0.046, -0.30],
+    ["s", 0.886, 0.704, 0.040, 0.10],
+    ["h", 0.880, 0.470, 0.033, -0.15]
+  ],
+  cat_baby: [
+    ["s", 0.545, 0.190, 0.060, -0.12],
+    ["h", 0.360, 0.270, 0.038, -0.25],
+    ["h", 0.520, 0.660, 0.044, -0.16],
+    ["s", 0.640, 0.710, 0.048, 0.18],
+    ["s", 0.275, 0.800, 0.040, -0.28],
+    ["s", 0.115, 0.825, 0.028, 0.10],
+    ["h", 0.052, 0.750, 0.022, -0.15]
+  ],
+  cat_kid: [
+    ["s", 0.665, 0.220, 0.056, -0.12],
+    ["h", 0.472, 0.320, 0.034, -0.25],
+    ["h", 0.600, 0.520, 0.040, -0.16],
+    ["s", 0.318, 0.620, 0.060, 0.16],
+    ["s", 0.505, 0.680, 0.038, -0.28],
+    ["s", 0.105, 0.360, 0.030, 0.12],
+    ["h", 0.095, 0.225, 0.028, -0.20]
+  ],
+  cat_walk_back: [
+    ["s", 0.330, 0.215, 0.058, -0.14],
+    ["h", 0.470, 0.305, 0.034, 0.22],
+    ["s", 0.300, 0.565, 0.054, 0.15],
+    ["h", 0.475, 0.660, 0.044, -0.18],
+    ["s", 0.822, 0.470, 0.036, 0.10],
+    ["h", 0.875, 0.335, 0.030, -0.15]
+  ]
+};
+function catStarHeartSpots(asset) {
+  let key = asset;
   let guard = 0;
-  while (typeof g === "string" && guard++ < 5) g = CAT_TABBY_GEO[g] || CAT_TABBY_GEO.cat_adult_normal;
-  return g;
+  while (typeof CAT_TABBY_GEO[key] === "string" && guard++ < 5) key = CAT_TABBY_GEO[key];
+  return CAT_STARHEART_SPOTS[key] || CAT_STARHEART_SPOTS.cat_adult_normal;
 }
 function catDrawStampStar(ctx, cx, cy, r, rot, pal) {
   ctx.save();
   ctx.translate(cx, cy); ctx.rotate(rot || 0);
-  ctx.lineJoin = "round"; ctx.lineCap = "round";
   ctx.beginPath();
   for (let k = 0; k < 10; k++) {
     const a = -Math.PI / 2 + k * Math.PI / 5, rr = (k % 2 === 0) ? r : r * 0.48;
@@ -15889,67 +15957,30 @@ function catDrawStampStar(ctx, cx, cy, r, rot, pal) {
     if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
   }
   ctx.closePath();
-  ctx.lineWidth = r * 0.36; ctx.strokeStyle = pal.line; ctx.fillStyle = pal.fill;
-  ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.arc(-r * 0.20, -r * 0.30, r * 0.15, 0, Math.PI * 2);
-  ctx.globalAlpha = 0.92; ctx.fillStyle = pal.shine; ctx.fill(); ctx.globalAlpha = 1;
+  ctx.fillStyle = pal.fill;
+  ctx.fill();
   ctx.restore();
 }
 function catDrawStampHeart(ctx, cx, cy, r, rot, pal) {
   ctx.save();
   ctx.translate(cx, cy); ctx.rotate(rot || 0);
-  ctx.lineJoin = "round"; ctx.lineCap = "round";
   ctx.beginPath();
   ctx.moveTo(0, r * 0.92);
   ctx.bezierCurveTo(-r * 1.55, r * 0.02, -r * 0.95, -r * 1.12, 0, -r * 0.34);
   ctx.bezierCurveTo(r * 0.95, -r * 1.12, r * 1.55, r * 0.02, 0, r * 0.92);
   ctx.closePath();
-  ctx.lineWidth = r * 0.36; ctx.strokeStyle = pal.line; ctx.fillStyle = pal.fill;
-  ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.ellipse(-r * 0.46, -r * 0.30, r * 0.21, r * 0.14, -0.6, 0, Math.PI * 2);
-  ctx.globalAlpha = 0.92; ctx.fillStyle = pal.shine; ctx.fill(); ctx.globalAlpha = 1;
+  ctx.fillStyle = pal.fill;
+  ctx.fill();
   ctx.restore();
 }
 function catDrawStarlight(ctx, W, H, f, asset) {
-  const g = catStarHeartGeo(asset);
-  const hd = g.head || [0.45, 0.26, 0.39, 0.21];
-  const hw = hd[2] * W;                        // 머리 반폭(px) 기준으로 스탬프 크기 결정
   const pal = catStarHeartPalette(f.hex);
-  const spots = [];
-  const push = function (kind, nx, ny, r, rot) { spots.push([kind, nx * W, ny * H, r, rot || 0]); };
-  if (g.back) {
-    // 뒷모습: 뒤통수 + 등 + 꼬리
-    push("s", hd[0], hd[1] - hd[3] * 0.30, hw * 0.245, -0.12);
-    push("h", hd[0] - hd[2] * 0.66, hd[1] + hd[3] * 0.16, hw * 0.115, -0.22);
-    push("h", hd[0] + hd[2] * 0.66, hd[1] + hd[3] * 0.16, hw * 0.115, 0.22);
-    const bx = (g.mx !== undefined) ? g.mx : 0.42;
-    push("s", bx - 0.15, 0.60, hw * 0.185, -0.14);
-    push("h", bx + 0.01, 0.70, hw * 0.14, 0.08);
-    push("s", bx + 0.17, 0.78, hw * 0.17, 0.16);
-    push("s", bx - 0.15, 0.80, hw * 0.125, 0.22);
-  } else {
-    // 앞모습: 이마 별(큼직) + 이마 양옆 작은 별 + 양 볼 하트 + 몸통(가슴 하트 · 옆구리 별)
-    push("s", hd[0], hd[1] - hd[3] * 0.62, hw * 0.255, -0.10);
-    push("s", hd[0] - hd[2] * 0.44, hd[1] - hd[3] * 0.90, hw * 0.125, 0.22);
-    push("s", hd[0] + hd[2] * 0.44, hd[1] - hd[3] * 0.90, hw * 0.125, -0.22);
-    push("h", hd[0] - hd[2] * 0.74, hd[1] + hd[3] * 0.27, hw * 0.13, -0.22);
-    push("h", hd[0] + hd[2] * 0.74, hd[1] + hd[3] * 0.27, hw * 0.13, 0.22);
-    const ch = g.chest || [hd[0], 0.65, 0.12, 0.14];
-    push("h", ch[0], ch[1] + ch[3] * 0.08, hw * 0.155, 0.05);
-    push("s", ch[0] - ch[2] * 1.58, ch[1] + ch[3] * 0.22, hw * 0.205, -0.14);
-    push("s", ch[0] + ch[2] * 1.58, ch[1] + ch[3] * 0.30, hw * 0.185, 0.15);
+  const spots = catStarHeartSpots(asset);
+  for (let i = 0; i < spots.length; i++) {
+    const q = spots[i], cx = q[1] * W, cy = q[2] * H, r = q[3] * W, rot = q[4] || 0;
+    if (q[0] === "s") catDrawStampStar(ctx, cx, cy, r, rot, pal.star);
+    else catDrawStampHeart(ctx, cx, cy, r, rot, pal.heart);
   }
-  if (g.tail && g.tail.pts && g.tail.pts.length >= 2) {
-    const tp = g.tail.pts.map(function (p) { return [p[0] * W, p[1] * H]; });
-    [0.26, 0.56, 0.86].forEach(function (t, k) {
-      const q = catTabbyPolyAt(tp, t);
-      spots.push([k === 1 ? "h" : "s", q.x, q.y, hw * (k === 1 ? 0.115 : 0.16), k === 0 ? -0.16 : 0.16]);
-    });
-  }
-  spots.forEach(function (q) {
-    if (q[0] === "s") catDrawStampStar(ctx, q[1], q[2], q[3], q[4], pal.star);
-    else catDrawStampHeart(ctx, q[1], q[2], q[3], q[4], pal.heart);
-  });
 }
 
 /* ---------- 무늬 그리기 (마스크로 털 영역에만 클립됨) ---------- */
