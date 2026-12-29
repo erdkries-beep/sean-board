@@ -300,7 +300,7 @@ const CFG = {
   last: "seanboard_last_sync",
   hanjaStart: "seanboard_hanja_start"
 };
-const FLAG_PREFIXES = ["daily_", "chk_eng_", "star_", "box_", "mgp_", "mgc_", "wgp_", "wgc_", "ogp_", "ogc_", "egp_", "bp_", "hjp_", "hwp_", "cpn_", "cpnp_", "padj_", "def_", "ad_", "cd_", "carry_", "bonus_", "cfg_", "wk_", "dia_", "dia_sp_", "bill_", "gt_", "gt_auto_", "em_", "eng_book", "eng_off_", "note_", "ytgate_", "ccgate_", "lv_", "draw_", "ptts_", "rstart"];
+const FLAG_PREFIXES = ["daily_", "chk_eng_", "star_", "box_", "mgp_", "mgc_", "wgp_", "wgc_", "ogp_", "ogc_", "egp_", "bp_", "hjp_", "hwp_", "cpn_", "cpnp_", "padj_", "def_", "ad_", "cd_", "carry_", "bonus_", "cfg_", "wk_", "dia_", "dia_sp_", "bill_", "gt_", "gt_auto_", "em_", "eng_book", "eng_off_", "math_off_", "note_", "ytgate_", "ccgate_", "lv_", "draw_", "ptts_", "rstart"];
 const ROUTINES = [
   { id: "epic1", label: "Epic1" },
   { id: "epic2", label: "Epic2" },
@@ -2557,12 +2557,20 @@ function epicSequentialLabel(stateMap, idx, total) {
 }
 // v3.2: 윤선생 '오늘은 없어요' (eng_off_<YYYY-MM-DD> = "1") — 휴강: 0P · 오늘 개수/N/N·행운상자·주간다이아·자정 차감·이월에서 제외
 function isEngOff(stateMap, day) { return String((stateMap || {})["eng_off_" + day]) === "1"; }
+// v3.21: 수학 숙제 '오늘은 없어요' (math_off_<YYYY-MM-DD> = "1") — 휴강: 0P · 오늘 개수/N/N·행운상자·주간다이아·자정 차감·이월에서 제외
+function isMathOff(stateMap, day) { return String((stateMap || {})["math_off_" + day]) === "1"; }
+// v3.21: 수학 숙제 '범위 설정' ON/OFF — cfg_math_range="on" 일 때만 켬 (없거나 다른 값이면 OFF = 체크만)
+function isMathRangeOn(stateMap) {
+  const v = stateMap ? stateMap["cfg_math_range"] : "";
+  return String(v === null || v === undefined ? "" : v).trim().toLowerCase() === "on";
+}
 function taskScheduledOn(stateMap, id, dateKey) {
   const s = stateMap || {};
   if (/^epic[1-3]$/.test(id)) return epicSlotIdsForDay(s, dateKey).indexOf(id) !== -1;
   if (TASK_BUILTIN_META[id]) {
     const cfg = taskCfgOf(s, id);
     if (id === "eng" && isEngOff(s, dateKey)) return false;
+    if (id === "math" && isMathOff(s, dateKey)) return false;
     return cfg.on && taskDayScheduled(cfg.days, dateKey);
   }
   const ct = customTaskById(s, id);
@@ -2613,8 +2621,9 @@ function taskDefsForDay(stateMap, dateKey) {
 }
 function taskIdsForDay(stateMap, dateKey) {
   const s = stateMap || {};
-  const off = isEngOff(s, dateKey);
-  return taskDefsForDay(s, dateKey).map(function (t) { return t.id; }).filter(function (id) { return !(off && id === "eng"); });
+  const engOff = isEngOff(s, dateKey);
+  const mathOff = isMathOff(s, dateKey);
+  return taskDefsForDay(s, dateKey).map(function (t) { return t.id; }).filter(function (id) { return !(engOff && id === "eng") && !(mathOff && id === "math"); });
 }
 function subjectTaskIdsForDay(stateMap, subj, dateKey) {
   const s = stateMap || {};
@@ -2651,7 +2660,7 @@ function preloadTaskIdsForDay(stateMap, dateKey) {
   for (let i = 0; i < all.length; i++) {
     const id = all[i];
     if (/^epic[1-3]$/.test(id) && typeof epicSlotVisibleOn === "function" && !epicSlotVisibleOn(s, dateKey, id)) continue;   // v3.13: Epic 은 앞 권을 끝내야 다음 권이 보여요
-    if (id === "math") {
+    if (id === "math" && isMathRangeOn(s)) {
       const gt = (typeof calcGitanGoal === "function") ? calcGitanGoal(s, dateKey) : null;
       const doneFlag = String(s["daily_" + dateKey + "_math"]) === "1";
       // 목표가 끝났거나 없으면 숨김 — 단, 이미 미리 체크해 둔 칸은 해제할 수 있게 계속 보여요
@@ -2670,7 +2679,8 @@ function findNextTaskDay(stateMap, today) {
     const d = shiftDateKey(base, i);
     const ids = preloadTaskIdsForDay(s, d);
     let hasCore = false;
-    for (let j = 0; j < ids.length; j++) if (ids[j] !== "math") { hasCore = true; break; }
+    const mathPlain = !isMathRangeOn(s);   // v3.21: 범위 설정 OFF → 수학도 일반 체크 과제
+    for (let j = 0; j < ids.length; j++) if (ids[j] !== "math" || mathPlain) { hasCore = true; break; }
     if (hasCore) return d;
     if (ids.indexOf("math") !== -1) {
       const gt = (typeof calcGitanGoal === "function") ? calcGitanGoal(s, d) : null;
@@ -4043,6 +4053,7 @@ function todayRoutineMax(stateMap, today) {
   let sum = 0;
   for (let i = 0; i < defs.length; i++) {
     if (defs[i].id === "eng" && typeof isEngOff === "function" && isEngOff(s, day)) continue;   // v3.2 휴강일 = 0P
+    if (defs[i].id === "math" && typeof isMathOff === "function" && isMathOff(s, day)) continue;   // v3.21 수학 휴강일 = 0P
     sum += defs[i].pts;
   }
   return sum;
@@ -4982,6 +4993,13 @@ function setGoalMode(app, mode) {
   render();
   showToast((app === "eng" ? "영어" : "국어·한자") + " 일일 목표: " + (val === "auto" ? "자동(유동)" : "고정") + "으로 바꿨어요", "ok");
 }
+/* ----- v3.21: 📐 수학 숙제 범위 설정 ON/OFF — cfg_math_range (기본 OFF = 체크만 하면 완료 · ON = 쪽수·마감일 목표) ----- */
+function setMathRangeMode(on) {
+  setVal("cfg_math_range", on ? "on" : "off");
+  syncNow(false);
+  render();
+  showToast("수학 숙제 범위 설정: " + (on ? "ON (쪽수·마감일 목표)" : "OFF (체크만 하면 완료)") + "으로 바꿨어요", "ok");
+}
 function _goalInputVal(id, def) {
   const e = document.getElementById(id);
   if (!e) return def;
@@ -5755,8 +5773,11 @@ function buildParentQuickSummary() {
   const hjPts = hanjaPointsToday(st, today);
   const hjCap = hanjaDailyCap(st);
   const koHanjaTxt = "한자 " + hj.done + "/" + hj.total + " · 국어 " + ko.done + "/" + ko.total + " · 오늘 " + hjPts + "/" + hjCap + "P";
-  const gt = calcGitanGoal(st, today);
-  const mathTxt = gt ? (gt.complete ? (gt.done + "/" + gt.total + "쪽 · ✅ 완주!") : (gt.done + "/" + gt.total + "쪽 · ~" + gt.dueLabel + "까지")) : "숙제 목표 없음";
+  const mathRange = isMathRangeOn(st);
+  const gt = mathRange ? calcGitanGoal(st, today) : null;
+  const mathTxt = isMathOff(st, today) ? "😴 오늘은 숙제 없음 (휴강)"
+    : (!mathRange ? "범위 설정 OFF · 체크만 하면 완료"
+      : (gt ? (gt.complete ? (gt.done + "/" + gt.total + "쪽 · ✅ 완주!") : (gt.done + "/" + gt.total + "쪽 · ~" + gt.dueLabel + "까지")) : "숙제 목표 없음"));
   const olyN = olympiadActiveCount();
   const olyGoal = olympiadMax(st);
   const olyToday = parseOgcValue(st["ogc_" + today]).correct;
@@ -5939,6 +5960,7 @@ function buildManage() {
       preloadFutureN > 0 ? el("span", { class: "stat-chip ok", id: "preloadChip", text: "⏭ 미리 완료: " + preloadFutureN + "건" }) : null,
       el("span", { class: "stat-chip ok", text: "영어 퀴즈 +" + p.egp + "P" }),
       isEngOff(st, today) ? el("span", { class: "stat-chip warn", text: "😴 영어 휴강 (오늘은 없어요)" }) : null,
+      isMathOff(st, today) ? el("span", { class: "stat-chip warn", text: "😴 수학 휴강 (오늘은 없어요)" }) : null,
       el("span", { class: "stat-chip ok", text: "영어 리뷰 +" + p.engReview + "P" }),
       el("span", { class: "stat-chip", text: "상자 " + p.box + "P" }),
       el("span", { class: "stat-chip", text: "조정 " + (p.padj >= 0 ? "+" : "") + p.padj + "P" }),
@@ -5979,7 +6001,7 @@ function buildManage() {
   const achHanjaPts = hanjaPointsToday(st, today);
   const achHanjaCap = hanjaDailyCap(st);
   const achKoPrioLeft = koreanPriorityUnmasteredCount(st);
-  const achGt = calcGitanGoal(st, today);
+  const achGt = isMathRangeOn(st) ? calcGitanGoal(st, today) : null;   // v3.21: 범위 설정 OFF 면 숙제 진도 바 숨김 (데이터는 보존)
   const achGtPct = (achGt && achGt.total > 0) ? Math.round(achGt.done * 100 / achGt.total) : 0;
   const achOlyN = olympiadActiveCount();
   const achievementCard = el("section", { class: "card", id: "achManage" }, [
@@ -6227,17 +6249,36 @@ function buildManage() {
     el("p", { class: "muted", text: "아이가 알약 버튼을 누를 때마다 +1씩 쌓여요. 실수로 눌렀으면 여기서 −1 로 고쳐요. 한도는 설정 탭의 하루 최대 횟수에서 바꿔요." })
   ]);
 
-  const gt = calcGitanGoal(st, today);
+  const mathRangeOn = isMathRangeOn(st);   // v3.21: 수학 숙제 범위 설정 ON/OFF
+  const gtStored = calcGitanGoal(st, today);   // OFF 여도 보존된 목표 표시용 (지우지 않음)
+  const gt = mathRangeOn ? gtStored : null;
   const gtEditingForm = !!(gt && !gt.complete);
   const gtCard = el("section", { class: "card", id: "gtManage" }, [
-    el("h2", { class: "card-title" }, ["📘 수학 숙제 목표", el("small", { text: gt ? ("총 " + gt.total + "쪽 · " + gt.dueLabel + " 마감") : "목표 없음" })]),
-    gt ? el("div", { class: "stat-line" }, [
+    el("h2", { class: "card-title" }, ["📘 수학 숙제 목표", el("small", { text: mathRangeOn ? (gt ? ("총 " + gt.total + "쪽 · " + gt.dueLabel + " 마감") : "목표 없음") : "범위 설정 OFF" })]),
+    el("div", { class: "goal-sec", id: "mathRangeSec" }, [
+      el("div", { class: "goal-sec-head" }, [
+        el("span", { class: "goal-sec-title", text: "📐 수학 숙제 범위 설정" }),
+        el("span", { class: "rec-badge", id: "mathRangeBadge", text: mathRangeOn ? "ON" : "OFF · 기본" })
+      ]),
+      el("div", { class: "goal-mode-row" }, [
+        el("button", { type: "button", class: "goal-mode-btn" + (mathRangeOn ? " active" : ""), id: "mathRangeOnBtn", text: "ON · 쪽수 목표", onclick: function () { setMathRangeMode(true); } }),
+        el("button", { type: "button", class: "goal-mode-btn" + (!mathRangeOn ? " active" : ""), id: "mathRangeOffBtn", text: "OFF · 체크만", onclick: function () { setMathRangeMode(false); } })
+      ]),
+      el("div", { class: "muted", id: "mathRangeNote", text: mathRangeOn
+        ? "아이 화면에 쪽수·마감일 범위 카드와 진행바가 보여요. OFF 로 바꾸면 범위 카드·진행바가 사라지고 「수학 숙제」를 체크만 하면 완료 포인트(+" + routinePtsFor(st, "math") + "P)를 받아요. 저장된 목표는 지워지지 않고 보존돼요."
+        : "범위 설정이 OFF — 아이 화면에 쪽수·마감일 카드와 진행바가 안 나오고, 「수학 숙제」를 체크만 하면 완료 포인트(+" + routinePtsFor(st, "math") + "P)를 받아요. 기존 목표(gt_goal·gt_done)는 지워지지 않고 보존돼요." })
+    ]),
+    mathRangeOn ? (gt ? el("div", { class: "stat-line" }, [
       el("span", { class: "stat-chip " + (gt.complete ? "ok" : (gt.overdue ? "bad" : "warn")), text: gt.done + "/" + gt.total + "쪽" }),
       el("span", { class: "stat-chip ok", text: "오늘 목표 " + gt.todayGoal + "쪽" }),
       el("span", { class: "stat-chip " + (gt.overdue ? "bad" : ""), text: gt.overdue ? "마감 지남!" : ("남은 " + gt.daysLeft + "일 · " + gt.dueLabel + "까지") }),
       el("span", { class: "stat-chip", text: "남은 쪽 " + gt.remainingPages })
-    ]) : el("p", { class: "empty", text: "아직 목표가 없어요. 아래에서 총 쪽수와 마감일을 넣어 저장하세요!" }),
-    el("div", { class: "gt-form-parent", id: "gtParentForm" }, [
+    ]) : el("p", { class: "empty", text: "아직 목표가 없어요. 아래에서 총 쪽수와 마감일을 넣어 저장하세요!" })) : null,
+    (!mathRangeOn && gtStored) ? el("div", { class: "stat-line", id: "mathRangeStored" }, [
+      el("span", { class: "stat-chip", text: "보존된 목표 " + gtStored.done + "/" + gtStored.total + "쪽" }),
+      el("span", { class: "stat-chip", text: "~" + gtStored.dueLabel + " 마감 · " + (gtStored.complete ? "완주" : ("남은 쪽 " + gtStored.remainingPages)) })
+    ]) : null,
+    mathRangeOn ? el("div", { class: "gt-form-parent", id: "gtParentForm" }, [
       el("div", { class: "muted", style: "font-weight:800", color: "var(--ink)", text: "엄마도 여기서 바로 입력 — 아이 화면과 같은 gt_goal/gt_done 키로 동기화!" }),
       el("div", { class: "grid2" }, [
         el("label", { class: "field" }, [el("span", { text: "총 쪽수" }), el("input", { id: "gtTotalP", type: "number", inputmode: "numeric", min: "1", max: "999", value: gtEditingForm ? String(gt.total) : "", placeholder: "예: 12" })])
@@ -6260,13 +6301,13 @@ function buildManage() {
         ]);
       })(),
       el("button", { class: "btn btn-primary", id: "gtSaveParentBtn", text: "목표 저장", onclick: saveGtGoalFromParent })
-    ]),
-    gt ? el("div", { class: "row" }, [
+    ]) : null,
+    (mathRangeOn && gt) ? el("div", { class: "row" }, [
       el("button", { class: "btn btn-primary", style: "flex:1", text: "＋1쪽", onclick: function () { gtAdjust(1); } }),
       el("button", { class: "btn btn-secondary", style: "flex:1", text: "−1쪽", onclick: function () { gtAdjust(-1); } }),
       el("button", { class: "btn btn-secondary", style: "flex:1", text: "초기화", onclick: gtResetGoal })
     ]) : null,
-    el("p", { class: "muted", text: "오늘 목표 = 남은 쪽수를 남은 날수(오늘 포함)로 나눈 올림 값. 마감일은 내일·모레·이번주/다음주 <요일> 칩으로 1탭 선택(스마트 기본값: 월·화·수→내일, 목→다음 주 월, 금(+3)·토(+2)·일(+1)→다가오는 월요일). 여기 ＋1/−1쪽은 엄마용 수동 조정이고, 아이 화면은 '수학 숙제' 체크로만 자동으로 움직여요. 누가 먼저 넣어도 같은 키로 함께 반영돼요." })
+    el("p", { class: "muted", text: "오늘 목표 = 남은 쪽수를 남은 날수(오늘 포함)로 나눈 올림 값. 마감일은 내일·모레·이번주/다음주 <요일> 칩으로 1탭 선택(스마트 기본값: 월·화·수→내일, 목→다음 주 월, 금(+3)·토(+2)·일(+1)→다가오는 월요일). 여기 ＋1/−1쪽은 엄마용 수동 조정이고, 아이 화면은 '수학 숙제' 체크로만 자동으로 움직여요. 누가 먼저 넣어도 같은 키로 함께 반영돼요. 범위 설정을 OFF 로 바꾸면 범위 카드·진행바 없이 체크만으로 완료돼요(기존 목표는 보존)." })
   ]);
 
   // 📋 과제 종류·수량·요일 편집
@@ -6439,6 +6480,11 @@ function buildManage() {
         tds.push(el("td", { class: "off", title: "영어 오늘은 없어요(휴강)", style: "font-size:10px;font-weight:800", text: "휴강" }));
         return;
       }
+      if (id === "math" && isMathOff(st, d)) {
+        // v3.21: 수학 숙제 '오늘은 없어요' = 휴강 (0P · 개수/차감/이월 제외)
+        tds.push(el("td", { class: "off", title: "수학 오늘은 숙제 없음(휴강)", style: "font-size:10px;font-weight:800", text: "휴강" }));
+        return;
+      }
       const scheduled = taskScheduledOn(st, id, d);
       const doneFlag = st["daily_" + d + "_" + id] === "1";
       const skipped = isTaskSkipped(st, id, d);
@@ -6464,7 +6510,7 @@ function buildManage() {
     return el("tr", { class: d === today ? "today" : "" }, tds);
   });
   const weekCard = el("section", { class: "card" }, [
-    el("h2", { class: "card-title" }, ["최근 7일 현황", el("small", { text: "O 완료 · △ 일부 · 면 면제 · → 미룸/차감 · · 쉬는 날" })]),
+    el("h2", { class: "card-title" }, ["최근 7일 현황", el("small", { text: "O 완료 · △ 일부 · 면 면제 · → 미룸/차감 · 휴강 없음 · · 쉬는 날" })]),
     el("table", { class: "week" }, [el("thead", {}, trHead), el("tbody", {}, trs)])
   ]);
 

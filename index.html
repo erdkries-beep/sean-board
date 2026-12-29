@@ -1339,10 +1339,10 @@ html, body {
 .task-act-btn.off { background: #F1F5F9; border-color: #B9C8D9; color: #46586E; }
 .task-act-btn.undo { background: #F1F5F9; border-color: #B9C8D9; color: #46586E; }
 .task-act-btn.disabled, .task-act-btn:disabled { opacity: 0.55; cursor: default; }
-.chk-item.eng-off { background: #F4F6FA; border-color: #C9D6E5; border-style: dashed; }
-.chk-item.eng-off .chk-title { opacity: 0.75; }
-.chk-item.eng-off .chk-box { font-size: 13px; background: #EEF2F7; border-color: #C9D6E5; color: #46586E; }
-.chk-item.eng-off .chk-pt { background: #E9EEF5; color: #46586E; }
+.chk-item.eng-off, .chk-item.math-off { background: #F4F6FA; border-color: #C9D6E5; border-style: dashed; }
+.chk-item.eng-off .chk-title, .chk-item.math-off .chk-title { opacity: 0.75; }
+.chk-item.eng-off .chk-box, .chk-item.math-off .chk-box { font-size: 13px; background: #EEF2F7; border-color: #C9D6E5; color: #46586E; }
+.chk-item.eng-off .chk-pt, .chk-item.math-off .chk-pt { background: #E9EEF5; color: #46586E; }
 .chk-item.skipped { background: #F3F0FF; border-color: #B197FC; }
 .chk-item.skipped .chk-box { background: #B197FC; border-color: #8B6BE0; }
 .bonus-row.bonus-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -4105,12 +4105,20 @@ function epicSequentialLabel(stateMap, idx, total) {
 }
 // v3.2: 윤선생 '오늘은 없어요' (eng_off_<YYYY-MM-DD> = "1") — 휴강: 0P · 오늘 개수/N/N·행운상자·주간다이아·자정 차감·이월에서 제외
 function isEngOff(stateMap, day) { return String((stateMap || {})["eng_off_" + day]) === "1"; }
+// v3.21: 수학 숙제 '오늘은 없어요' (math_off_<YYYY-MM-DD> = "1") — 휴강: 0P · 오늘 개수/N/N·행운상자·주간다이아·자정 차감·이월에서 제외
+function isMathOff(stateMap, day) { return String((stateMap || {})["math_off_" + day]) === "1"; }
+// v3.21: 수학 숙제 '범위 설정' ON/OFF — cfg_math_range="on" 일 때만 켬 (없거나 다른 값이면 OFF = 체크만)
+function isMathRangeOn(stateMap) {
+  const v = stateMap ? stateMap["cfg_math_range"] : "";
+  return String(v === null || v === undefined ? "" : v).trim().toLowerCase() === "on";
+}
 function taskScheduledOn(stateMap, id, dateKey) {
   const s = stateMap || {};
   if (/^epic[1-3]$/.test(id)) return epicSlotIdsForDay(s, dateKey).indexOf(id) !== -1;
   if (TASK_BUILTIN_META[id]) {
     const cfg = taskCfgOf(s, id);
     if (id === "eng" && isEngOff(s, dateKey)) return false;
+    if (id === "math" && isMathOff(s, dateKey)) return false;
     return cfg.on && taskDayScheduled(cfg.days, dateKey);
   }
   const ct = customTaskById(s, id);
@@ -4161,8 +4169,9 @@ function taskDefsForDay(stateMap, dateKey) {
 }
 function taskIdsForDay(stateMap, dateKey) {
   const s = stateMap || {};
-  const off = isEngOff(s, dateKey);
-  return taskDefsForDay(s, dateKey).map(function (t) { return t.id; }).filter(function (id) { return !(off && id === "eng"); });
+  const engOff = isEngOff(s, dateKey);
+  const mathOff = isMathOff(s, dateKey);
+  return taskDefsForDay(s, dateKey).map(function (t) { return t.id; }).filter(function (id) { return !(engOff && id === "eng") && !(mathOff && id === "math"); });
 }
 function subjectTaskIdsForDay(stateMap, subj, dateKey) {
   const s = stateMap || {};
@@ -4199,7 +4208,7 @@ function preloadTaskIdsForDay(stateMap, dateKey) {
   for (let i = 0; i < all.length; i++) {
     const id = all[i];
     if (/^epic[1-3]$/.test(id) && typeof epicSlotVisibleOn === "function" && !epicSlotVisibleOn(s, dateKey, id)) continue;   // v3.13: Epic 은 앞 권을 끝내야 다음 권이 보여요
-    if (id === "math") {
+    if (id === "math" && isMathRangeOn(s)) {
       const gt = (typeof calcGitanGoal === "function") ? calcGitanGoal(s, dateKey) : null;
       const doneFlag = String(s["daily_" + dateKey + "_math"]) === "1";
       // 목표가 끝났거나 없으면 숨김 — 단, 이미 미리 체크해 둔 칸은 해제할 수 있게 계속 보여요
@@ -4218,7 +4227,8 @@ function findNextTaskDay(stateMap, today) {
     const d = shiftDateKey(base, i);
     const ids = preloadTaskIdsForDay(s, d);
     let hasCore = false;
-    for (let j = 0; j < ids.length; j++) if (ids[j] !== "math") { hasCore = true; break; }
+    const mathPlain = !isMathRangeOn(s);   // v3.21: 범위 설정 OFF → 수학도 일반 체크 과제
+    for (let j = 0; j < ids.length; j++) if (ids[j] !== "math" || mathPlain) { hasCore = true; break; }
     if (hasCore) return d;
     if (ids.indexOf("math") !== -1) {
       const gt = (typeof calcGitanGoal === "function") ? calcGitanGoal(s, d) : null;
@@ -6439,6 +6449,7 @@ function todayRoutineMax(stateMap, today) {
   let sum = 0;
   for (let i = 0; i < defs.length; i++) {
     if (defs[i].id === "eng" && typeof isEngOff === "function" && isEngOff(s, day)) continue;   // v3.2 휴강일 = 0P
+    if (defs[i].id === "math" && typeof isMathOff === "function" && isMathOff(s, day)) continue;   // v3.21 수학 휴강일 = 0P
     sum += defs[i].pts;
   }
   return sum;
@@ -7059,7 +7070,7 @@ const CFG = {
   last: "seanboard_last_sync",
   hanjaStart: "seanboard_hanja_start"   // 이 기기 전용 표시 설정 (동기화 대상 아님)
 };
-const FLAG_PREFIXES = ["daily_", "chk_eng_", "star_", "box_", "mgp_", "mgc_", "wgp_", "wgc_", "ogp_", "ogc_", "egp_", "bp_", "hjp_", "hwp_", "cpn_", "cpnp_", "padj_", "def_", "ad_", "cd_", "carry_", "bonus_", "cfg_", "wk_", "dia_", "dia_sp_", "bill_", "gt_", "gt_auto_", "em_", "eng_book", "eng_off_", "note_", "ytgate_", "ccgate_", "lv_", "draw_", "ptts_", "rstart"];
+const FLAG_PREFIXES = ["daily_", "chk_eng_", "star_", "box_", "mgp_", "mgc_", "wgp_", "wgc_", "ogp_", "ogc_", "egp_", "bp_", "hjp_", "hwp_", "cpn_", "cpnp_", "padj_", "def_", "ad_", "cd_", "carry_", "bonus_", "cfg_", "wk_", "dia_", "dia_sp_", "bill_", "gt_", "gt_auto_", "em_", "eng_book", "eng_off_", "math_off_", "note_", "ytgate_", "ccgate_", "lv_", "draw_", "ptts_", "rstart"];
 
 function isFlagKey(k) {
   for (let i = 0; i < FLAG_PREFIXES.length; i++) {
@@ -7180,6 +7191,7 @@ function dailySub(task, st, today) {
   const s = st || readLocalFlags();
   const day = today || todayKey();
   if (task.id === "math") {
+    if (!isMathRangeOn(s)) return "오늘 수학 숙제를 다 하면 체크해요!";   // v3.21: 범위 설정 OFF — 쪽수 목표 없이 체크만
     const gt = calcGitanGoal(s, day);
     if (gt && !gt.complete) {
       // v3.7.10: 마감 날짜(12/28) 대신 남은 일수로 표시 — calcGitanGoal 의 daysLeft 는 오늘 포함 카운트 (마감일 당일 = 1, 지난 날 = 0 이하)
@@ -8194,6 +8206,7 @@ function todayRemainingPoints(stateMap, today) {
   for (let i = 0; i < defs.length; i++) {
     const id = defs[i].id;
     if (id === "eng" && typeof isEngOff === "function" && isEngOff(s, day)) continue;
+    if (id === "math" && typeof isMathOff === "function" && isMathOff(s, day)) continue;   // v3.21 수학 휴강일 = 0P
     if (taskDoneOn(s, id, day)) continue;   // 체크 완료 · 면제(쿠폰) 포함
     const subj = (typeof taskSubjOf === "function") ? taskSubjOf(id) : null;
     if (subj && String(s["def_" + day + "_" + subj]) === "1") continue;   // 오늘로 미룸
@@ -10147,8 +10160,9 @@ function renderDailyList(today) {
   epicSeq.rows.forEach(function (r) { epicInfo[r.id] = r; if (r.visible) epicVisibleIds.push(r.id); });
   const lastEpicId = epicVisibleIds.length ? epicVisibleIds[epicVisibleIds.length - 1] : "";
   const epicSideId = epicSeq.currentId || lastEpicId;
-  const gtToday = calcGitanGoal(st, today);
-  const showMathBar = !!(gtToday && gitanIsMultiDay(gtToday));
+  const mathRangeOn = isMathRangeOn(st);   // v3.21: 수학 숙제 범위 설정 ON/OFF
+  const gtToday = mathRangeOn ? calcGitanGoal(st, today) : null;
+  const showMathBar = mathRangeOn && !!(gtToday && gitanIsMultiDay(gtToday));
   const rows = [];
   defs.forEach(function (t) {
     const id = t.id;
@@ -10177,6 +10191,28 @@ function renderDailyList(today) {
             ]),
             el("div", { class: "task-actions" }, [
               el("button", { class: "task-act-btn undo", "data-act": "eng-off-undo", text: "↩ 되돌리기", title: "오늘은 없어요 취소", onclick: function (ev) { ev.stopPropagation(); setVal("eng_off_" + today, ""); playTone("tap"); syncLuckyBoxState(today); render(); } })
+            ])
+          ])
+        ]),
+        doneSort: true
+      });
+      return;
+    }
+    if (id === "math" && isMathOff(st, today)) {
+      // v3.21: 수학 숙제 '오늘은 없어요' — 맨 아래에 조용히 표시 + 되돌리기 (0P · 개수/차감/이월 제외)
+      rows.push({
+        node: el("div", { class: "task-wrap", "data-task-wrap": id, "data-math-off": "1" }, [
+          el("div", { class: "chk-item math-off has-actions", "data-task": id }, [
+            el("div", { class: "chk-top" }, [
+              el("span", { class: "chk-box", text: "😴" }),
+              el("span", { class: "chk-text" }, [
+                el("span", { class: "chk-title", html: highlightTaskSubjectHtml((t.title || ROUTINE_LABEL[id] || id) + " · 오늘은 숙제 없음") }),
+                el("span", { class: "chk-sub", text: "오늘은 숙제 없음 — 오늘은 수학 숙제가 없어요! (0P · 오늘 할 일 개수에서 빠져요)" })
+              ]),
+              el("span", { class: "chk-pt", text: "휴강" })
+            ]),
+            el("div", { class: "task-actions" }, [
+              el("button", { class: "task-act-btn undo", "data-act": "math-off-undo", text: "↩ 되돌리기", title: "오늘은 없어요 취소", onclick: function (ev) { ev.stopPropagation(); setVal("math_off_" + today, ""); playTone("tap"); syncLuckyBoxState(today); render(); } })
             ])
           ])
         ]),
@@ -10248,6 +10284,14 @@ function renderDailyList(today) {
           onclick: function (ev) { ev.stopPropagation(); setVal("eng_off_" + today, "1"); syncLuckyBoxState(today); playTone("tap"); showToast("오늘은 영어 수업 없이! (휴강)", "ok"); render(); }
         }));
       }
+      if (id === "math") {
+        actionNodes.push(el("button", {
+          class: "task-act-btn off", "data-act": "math-off",
+          title: "오늘은 수학 숙제가 없어요 (0P · 오늘 개수·차감·이월에서 빼요)",
+          text: "😴 오늘은 없어요",
+          onclick: function (ev) { ev.stopPropagation(); setVal("math_off_" + today, "1"); syncLuckyBoxState(today); playTone("tap"); showToast("오늘은 수학 숙제 없이! (휴강)", "ok"); render(); }
+        }));
+      }
     }
     if (subj && (subj !== "epic" || id === epicSideId)) {
       const side = renderCarrySide(subj, today, st);
@@ -10271,7 +10315,8 @@ function renderDailyList(today) {
         const was = String(readLocalFlags()[flagKey]) === "1";
         setFlag(flagKey, !was);
         // v3.2: 오늘 '수학 숙제' 체크 ↔ gt_done 자동 연동 (체크하면 기본 1장 +, 해제하면 스냅샷만큼 − · v3.13)
-        if (id === "math" && !PREVIEW) {
+        // v3.21: 범위 설정 OFF 면 gt_goal/gt_done 은 그대로 두고 일반 체크 포인트만 지급
+        if (id === "math" && !PREVIEW && isMathRangeOn(readLocalFlags())) {
           const stNow = readLocalFlags();
           if (!was) {
             const resOn = applyMathCheckOn(stNow, today);
@@ -10506,7 +10551,8 @@ function renderChecklist() {
     }
     return true;
   })();
-  const gt = calcGitanGoal(st, today);
+  const mathRangeOn = isMathRangeOn(st) && !isMathOff(st, today);   // v3.21: 범위 설정 OFF 또는 오늘 수학 휴강이면 범위 UI 숨김
+  const gt = mathRangeOn ? calcGitanGoal(st, today) : null;
   const gitanFormMode = !gt || gt.complete || state.gtEdit;
   // v3.7.10: 과제 목록의 「수학 숙제」 행에 인라인 −/+ 진행바가 보이면 하단 카드에서는 −/+ 를 중복 표시하지 않음
   const mathInlineSteps = !!(gt && gitanIsMultiDay(gt)) && !allDailyDone && taskIdsForDay(st, today).indexOf("math") >= 0;
@@ -10641,14 +10687,14 @@ function renderChecklist() {
   } else {
     nodes.push(el("div", { class: "bonus-hint allclear", id: "allClearTicketBanner", text: "✅ 4탭 올클리어! 🎟️ 무료 뽑기권 지급 완료" }));
   }
-  if (gitanFormMode && !mathCatDone) {
+  if (mathRangeOn && gitanFormMode && !mathCatDone) {
     nodes.push(el("div", { class: "gt-wrap", id: "gitanTopCard" }, gitanSectionNodes));
   }
   if (!allDailyDone) {
     dailyBlockNodes.forEach(function (n) { nodes.push(n); });
   }
   nodes.push(bonusNode);   // v3.13: 보너스 줄은 항상 펼쳐진 채로 표시
-  if (!gitanFormMode && !mathCatDone) nodes.push(el("div", { class: "gt-wrap", id: "gitanBelowCard" }, [gitanGoalUI]));
+  if (mathRangeOn && !gitanFormMode && !mathCatDone) nodes.push(el("div", { class: "gt-wrap", id: "gitanBelowCard" }, [gitanGoalUI]));
   if (allSkipSt === "used") nodes.push(el("div", { class: "allskip-banner used", text: "🌴 오늘 전체 면제 적용됨! 푹 쉬세요" }));
   else if (allSkipSt === "req") nodes.push(el("div", { class: "allskip-banner", text: "🌴 전체 면제 요청됨 · 엄마 확인 대기" }));
   if (negWarn) nodes.push(negWarn);
@@ -10697,7 +10743,7 @@ function togglePreloadTask(nextDate, id) {
   const flagKey = "daily_" + nextDate + "_" + id;
   const was = String(st[flagKey]) === "1";
   setFlag(flagKey, !was);
-  if (id === "math" && !PREVIEW) {
+  if (id === "math" && !PREVIEW && isMathRangeOn(readLocalFlags())) {
     const stNow = readLocalFlags();
     if (!was) {
       const resOn = applyMathCheckOn(stNow, nextDate);
