@@ -2061,31 +2061,49 @@ button.bonus-chip { cursor: pointer; min-height: 32px; }
 .cat-dtype-choice { border-color: #B9D8F4; background: #F6FBFF; }
 .cat-diary-empty { text-align: center; font-size: 13px; font-weight: 700; color: #9A7A55; padding: 20px 8px; }
 
-/* 무늬 도감 */
+/* 무늬 도감 v2 — 무늬 15종 카드(무늬별 털색 12 원형 스탬프) */
 .cat-dex-summary { padding: 10px 12px; border-radius: 16px; background: linear-gradient(135deg, #FFF3D6, #FFE6EE); border: 2px solid #F3C98B; display: flex; flex-direction: column; gap: 7px; }
 .cat-dex-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .cat-dex-title { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 18px; color: #6B3A0E; }
 .cat-dex-rare { font-size: 12px; font-weight: 800; color: #7A4BA8; background: #F2E8FF; border: 1.5px solid #D3B9F5; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+.cat-dex-combo { display: flex; flex-direction: column; gap: 4px; }
+.cat-dex-combo-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 800; color: #7A5836; }
+.cat-dex-combo-row b { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 13px; color: #6B3A0E; }
 .cat-dex-bar { height: 10px; border-radius: 999px; background: #F3DFC4; overflow: hidden; }
 .cat-dex-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #FFC078, #FF922B); }
-.cat-dex-sec-title { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 14px; color: #6B4220; margin-top: 4px; display: flex; align-items: center; justify-content: space-between; }
+.cat-dex-sec-title { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 14px; color: #6B4220; margin-top: 4px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .cat-dex-sec-title span { font-size: 11.5px; color: #9A7A55; }
-.cat-dex-grid { display: grid; gap: 6px; }
-.cat-dex-furs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.cat-dex-pats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.cat-dex-small { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.cat-dex-small.cat-dex-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.cat-dex-card { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 4px; border-radius: 13px; background: #FFFFFF; border: 2px solid #F1D3A8; text-align: center; min-width: 0; }
-.cat-dex-card.rare { border-color: #D3B9F5; background: #FBF7FF; }
-.cat-dex-card.locked { background: #F7F1E6; border-color: #E9DCC6; border-style: dashed; }
-.cat-dex-card-pat .cat-dex-pic { width: 100%; height: 56px; }
-.cat-dex-pic { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 44px; }
+.cat-dex-pat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.cat-dex-pat { display: flex; flex-direction: column; gap: 6px; padding: 8px 8px 9px; border-radius: 15px; background: #FFFFFF; border: 2px solid #F1D3A8; box-shadow: 0 2px 0 #F0DBBD; min-width: 0; }
+.cat-dex-pat.rare { border-color: #D3B9F5; background: #FBF7FF; box-shadow: 0 2px 0 #E2D2F5; }
+.cat-dex-pat.done { border-color: #F2B33D; background: linear-gradient(180deg, #FFF9E6 0%, #FFEFC0 100%); box-shadow: 0 2px 0 #E7AC3C, 0 0 0 2px rgba(255, 214, 102, 0.4); }
+.cat-dex-pat.locked { background: #F7F1E6; border-color: #E3D5BD; border-style: dashed; box-shadow: none; }
+.cat-dex-pat-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.cat-dex-pic { display: flex; align-items: flex-end; justify-content: center; flex: 0 0 58px; width: 58px; height: 58px; }
 .cat-dex-svg { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
-.cat-dex-q { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 22px; color: #C4B08F; height: 100%; display: flex; align-items: center; justify-content: center; }
-.cat-fur-swatch { width: 34px; height: 34px; border-radius: 50%; border: 2.5px solid #B88A55; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.08); }
-.cat-fur-swatch.locked { background: #E9DCC6; border-color: #D6C4A6; }
-.cat-dex-name { font-size: 10.5px; font-weight: 800; color: #5B3A1A; line-height: 1.15; word-break: keep-all; }
-.cat-dex-card.locked .cat-dex-name { color: #BBA88A; }
+.cat-dex-q { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 30px; color: #C4B08F; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.cat-dex-pat-meta { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.cat-dex-name { font-size: 11.5px; font-weight: 800; color: #5B3A1A; line-height: 1.2; word-break: keep-all; }
+.cat-dex-pat.locked .cat-dex-name { color: #BBA88A; letter-spacing: 1px; }
+.cat-dex-pat.done .cat-dex-name { color: #7A4A00; }
+.cat-dex-count { display: inline-block; padding: 1px 7px; border-radius: 999px; background: #FFF1D6; border: 1.5px solid #E9C08B; color: #8A4B12; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 11.5px; font-weight: 800; white-space: nowrap; line-height: 1.35; }
+.cat-dex-count.zero { background: #EFE7DA; border-color: #DDD0BA; color: #A9967A; }
+.cat-dex-count.done { background: linear-gradient(180deg, #FFE986, #FFC83D); border-color: #E0A418; color: #6B4200; box-shadow: 0 1px 0 #D99A14; font-size: 12px; }
+.cat-dex-dots { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.cat-dex-dot { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; max-width: 23px; aspect-ratio: 1 / 1; margin: 0 auto; border-radius: 50%; }
+.cat-dex-dot.off { background: #F1E8D9; border: 1.5px dashed #D5C4A8; }
+.cat-dex-dot.on { border: 2px solid #B88A55; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.10); }
+.cat-dex-dot.on.rare { border-color: #9B6BD6; box-shadow: 0 0 0 1.5px #FFD45C, 0 0 5px rgba(155, 107, 214, 0.8), inset 0 -2px 0 rgba(0, 0, 0, 0.10); }
+.cat-dex-dot-ck { font-size: 12px; font-weight: 900; line-height: 1; }
+.cat-dex-traits { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-radius: 14px; background: #FFFBF2; border: 1.5px solid #F1D9B5; }
+.cat-dex-trait-row { display: flex; align-items: flex-start; gap: 6px; }
+.cat-dex-trait-label { flex: 0 0 auto; min-width: 62px; padding-top: 3px; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 12px; color: #6B4220; white-space: nowrap; }
+.cat-dex-trait-label b { color: #9A7A55; font-weight: 800; }
+.cat-dex-chips { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.cat-dex-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; border: 1.5px solid #E9C896; background: #FFFFFF; font-size: 11px; font-weight: 800; color: #5B3A1A; line-height: 1.35; white-space: nowrap; }
+.cat-dex-chip.locked { background: #F4EDE0; border: 1.5px dashed #D8C8AE; color: #B3A085; }
+.cat-dex-chip.rare { border-color: #D3B9F5; background: #FBF7FF; color: #6B3E9C; }
+.cat-dex-eye-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.18); }
 
 /* ----- 구매 확인 ----- */
 .cat-confirm-overlay { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 160; background: rgba(42, 26, 10, 0.55); display: flex; align-items: center; justify-content: center; padding: 20px; }
@@ -2123,10 +2141,7 @@ button.bonus-chip { cursor: pointer; min-height: 32px; }
   .cat-diary-body { padding: 2px 16px 16px; }
   .cat-diary-furs { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .cat-diary-pats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .cat-dex-furs { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .cat-dex-pats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .cat-dex-small { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .cat-dex-small.cat-dex-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cat-dex-pat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 </style>
@@ -14892,6 +14907,34 @@ function catDexSummary() {
   return { f: f, p: p, e: e, t: t, y: y, found: Object.keys(f).length + Object.keys(p).length + Object.keys(e).length + Object.keys(t).length + Object.keys(y).length, total: 37, rare: rare, rareTotal: 8 };
 }
 
+/* 무늬 도감 v2 — 기존 cat_pr1~8(키운 털색+무늬 180쌍)만 읽어 무늬별 발견 털색 12칸 계산 (새 저장 키 없음) */
+function catDexPairMap() {
+  const used = catUsedPairs();
+  const byPat = [];
+  for (let p = 0; p < CAT_PATTERNS.length; p++) byPat.push([]);
+  let pairs = 0;
+  Object.keys(used).forEach(function (k) {
+    const id = parseInt(k, 10);
+    if (!(id >= 0) || id >= CAT_FURS.length * CAT_PATTERNS.length) return;
+    const f = Math.floor(id / CAT_PATTERNS.length), p = id % CAT_PATTERNS.length;
+    if (byPat[p].indexOf(f) < 0) { byPat[p].push(f); pairs++; }
+  });
+  byPat.forEach(function (arr) { arr.sort(function (a, b) { return a - b; }); });
+  const pats = byPat.filter(function (arr) { return arr.length > 0; }).length;
+  const done = byPat.filter(function (arr) { return arr.length >= CAT_FURS.length; }).length;
+  return { byPat: byPat, pairs: pairs, pairsTotal: CAT_FURS.length * CAT_PATTERNS.length, pats: pats, done: done };
+}
+function catDexFurInk(hex) {
+  const h = String(hex || "#FFFFFF").replace("#", "");
+  const r = parseInt(h.slice(0, 2), 16) || 0, g = parseInt(h.slice(2, 4), 16) || 0, b = parseInt(h.slice(4, 6), 16) || 0;
+  return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? "#4A2E12" : "#FFFFFF";
+}
+function catDexFurDot(f, on) {
+  const label = f.name + (f.rare ? " (희귀)" : "") + (on ? " · 발견!" : " · 아직 만나지 못했어요");
+  if (!on) return `<span class="cat-dex-dot off" title="${label}" aria-label="${label}"></span>`;
+  return `<span class="cat-dex-dot on${f.rare ? " rare" : ""}" style="background:${f.hex};border-color:${f.dark}" title="${label}" aria-label="${label}"><span class="cat-dex-dot-ck" style="color:${catDexFurInk(f.hex)}">✓</span></span>`;
+}
+
 /* ---------- 일기장 기록 (cat_d_<seq> · 각 200자 이하) ---------- */
 function catDiarySeq() { return Math.max(0, _intVal(storeGet("cat_dseq")) || 0); }
 function catDiaryAdd(type, emoji, text, pts, snap, snap2) {
@@ -16238,36 +16281,46 @@ function catDiaryTimelineHtml() {
 }
 function catDexHtml() {
   const d = catDexSummary();
-  const pct = Math.round((d.found / d.total) * 100);
-  let h = `<div class="cat-dex-summary"><div class="cat-dex-top"><div class="cat-dex-title">🌟 ${d.found} / ${d.total} 발견!</div><div class="cat-dex-rare">✨ 희귀 ${d.rare} / ${d.rareTotal}</div></div><div class="cat-dex-bar"><div class="cat-dex-bar-fill" style="width:${pct}%"></div></div></div>`;
-  // 털색 12
-  h += `<div class="cat-dex-sec-title">🎨 털색 <span>${Object.keys(d.f).length} / 12</span></div><div class="cat-dex-grid cat-dex-furs">`;
-  CAT_FURS.forEach(function (f, i) {
-    const got = !!d.f[i];
-    h += got ? `<div class="cat-dex-card got${f.rare ? " rare" : ""}"><div class="cat-fur-swatch" style="background:${f.hex};border-color:${f.dark}"></div><div class="cat-dex-name">${f.name}${f.rare ? " ✨" : ""}</div></div>`
-      : `<div class="cat-dex-card locked"><div class="cat-fur-swatch locked"></div><div class="cat-dex-name">? ? ?</div></div>`;
-  });
-  h += `</div>`;
-  // 무늬 15 (v2 스킨 일러스트로 미리보기!)
-  h += `<div class="cat-dex-sec-title">🐾 무늬 <span>${Object.keys(d.p).length} / 15</span></div><div class="cat-dex-grid cat-dex-pats">`;
+  const pm = catDexPairMap();
+  const patGot = CAT_PATTERNS.map(function (pt, i) { return pm.byPat[i].length > 0 || !!d.p[i]; });
+  const patFound = patGot.filter(function (v) { return v; }).length;
+  const pairPct = Math.round((pm.pairs / pm.pairsTotal) * 100);
+  // 1) 상단 요약 카드 — 무늬 N/15 발견! + 털색 조합 M/180 진행 바 + 희귀 K/8
+  let h = `<div class="cat-dex-summary">
+    <div class="cat-dex-top"><div class="cat-dex-title">🌟 무늬 ${patFound} / ${CAT_PATTERNS.length} 발견!</div><div class="cat-dex-rare">✨ 희귀 ${d.rare} / ${d.rareTotal}</div></div>
+    <div class="cat-dex-combo"><div class="cat-dex-combo-row"><span>🎨 털색 조합</span><b>${pm.pairs} / ${pm.pairsTotal}</b></div><div class="cat-dex-bar"><div class="cat-dex-bar-fill" style="width:${pairPct}%"></div></div></div>
+  </div>`;
+  // 2) 메인 — 무늬 15종 카드 그리드 (카드 안에 털색 12칸 원형 스탬프)
+  h += `<div class="cat-dex-sec-title">🐾 무늬 <span>${patFound} / ${CAT_PATTERNS.length}${pm.done ? ` · 👑 완성 ${pm.done}` : ""}</span></div><div class="cat-dex-pat-grid">`;
   CAT_PATTERNS.forEach(function (pt, i) {
-    const got = !!d.p[i];
-    if (got) {
-      const c = catMake(i === 5 || i === 9 || i === 10 ? 0 : (i === 11 || i === 4 ? 3 : 1), i, 0, 0, i === 14 ? 3 : 1, 2, "F");
-      h += `<div class="cat-dex-card cat-dex-card-pat got${pt.rare ? " rare" : ""}"><div class="cat-dex-pic">${catSoloHtml(c, { stage: "adult", cls: "cat-dex-svg" })}</div><div class="cat-dex-name">${pt.name}${pt.rare ? " ✨" : ""}</div></div>`;
-    } else {
-      h += `<div class="cat-dex-card cat-dex-card-pat locked"><div class="cat-dex-pic"><div class="cat-dex-q">?</div></div><div class="cat-dex-name">? ? ?</div></div>`;
+    if (!patGot[i]) {
+      h += `<div class="cat-dex-pat locked"><div class="cat-dex-pat-head"><div class="cat-dex-pic"><div class="cat-dex-q">?</div></div><div class="cat-dex-pat-meta"><div class="cat-dex-name">???</div><div class="cat-dex-count zero">0/12</div></div></div><div class="cat-dex-dots">${CAT_FURS.map(function (f) { return catDexFurDot(f, false); }).join("")}</div></div>`;
+      return;
     }
+    const furs = pm.byPat[i], k = furs.length, done = k >= CAT_FURS.length;
+    const repFur = k > 0 ? furs[0] : 1;   // 최초/대표 발견 털색 (없으면 크림)
+    const c = catMake(repFur, i, 0, 1, 1, 2, "F");
+    const countHtml = done
+      ? `<div class="cat-dex-count done" title="12 / 12" aria-label="12 / 12 완성!">👑 완성!</div>`
+      : `<div class="cat-dex-count" title="${k} / 12">${k}/12</div>`;
+    h += `<div class="cat-dex-pat got${pt.rare ? " rare" : ""}${done ? " done" : ""}"><div class="cat-dex-pat-head"><div class="cat-dex-pic">${catSoloHtml(c, { stage: "adult", cls: "cat-dex-svg" })}</div><div class="cat-dex-pat-meta"><div class="cat-dex-name">${pt.name}${pt.rare ? " ✨" : ""}</div>${countHtml}</div></div><div class="cat-dex-dots">${CAT_FURS.map(function (f, fi) { return catDexFurDot(f, furs.indexOf(fi) >= 0); }).join("")}</div></div>`;
   });
   h += `</div>`;
-  // 귀 3 · 꼬리 3 · 눈 4
-  const earAsset = ["cat_adult_slim", "cat_adult_chubby", "cat_baby"];
-  h += `<div class="cat-dex-sec-title">👂 귀 <span>${Object.keys(d.e).length} / 3</span></div><div class="cat-dex-grid cat-dex-small">`;
-  CAT_EARS.forEach(function (e, i) { const got = !!d.e[i]; h += got ? `<div class="cat-dex-card got"><div class="cat-dex-pic">${catSoloHtml(catMake(1, 0, i, 0, 1, 2, "F"), { asset: earAsset[i], cls: "cat-dex-svg" })}</div><div class="cat-dex-name">${e.name}</div></div>` : `<div class="cat-dex-card locked"><div class="cat-dex-pic"><div class="cat-dex-q">?</div></div><div class="cat-dex-name">? ? ?</div></div>`; });
-  h += `</div><div class="cat-dex-sec-title">🐈 꼬리 <span>${Object.keys(d.t).length} / 3</span></div><div class="cat-dex-grid cat-dex-small">`;
-  CAT_TAILS.forEach(function (t, i) { const got = !!d.t[i]; h += got ? `<div class="cat-dex-card got"><div class="cat-dex-pic">${catSoloHtml(catMake(1, 0, 0, i, 1, 2, "F"), { asset: earAsset[i], cls: "cat-dex-svg" })}</div><div class="cat-dex-name">${t.name}</div></div>` : `<div class="cat-dex-card locked"><div class="cat-dex-pic"><div class="cat-dex-q">?</div></div><div class="cat-dex-name">? ? ?</div></div>`; });
-  h += `</div><div class="cat-dex-sec-title">👁️ 눈 <span>${Object.keys(d.y).length} / 4</span></div><div class="cat-dex-grid cat-dex-small cat-dex-4">`;
-  CAT_EYES.forEach(function (e, i) { const got = !!d.y[i]; h += got ? `<div class="cat-dex-card got${i === 3 ? " rare" : ""}"><div class="cat-dex-pic">${catSoloHtml(catMake(1, 0, 0, 0, i, 2, "F"), { asset: "cat_adult_normal", cls: "cat-dex-svg" })}</div><div class="cat-dex-name">${e.name}${i === 3 ? " ✨" : ""}</div></div>` : `<div class="cat-dex-card locked"><div class="cat-dex-pic"><div class="cat-dex-q">?</div></div><div class="cat-dex-name">? ? ?</div></div>`; });
+  // 3) 하단 보조 — 특별 특징 (귀 3 · 꼬리 3 · 눈색 4) 미니 칩
+  h += `<div class="cat-dex-sec-title">✨ 특별 특징 <span>귀 3 · 꼬리 3 · 눈색 4</span></div><div class="cat-dex-traits">`;
+  const traitRow = function (label, items, map, isEye) {
+    let r = `<div class="cat-dex-trait-row"><span class="cat-dex-trait-label">${label} <b>${Object.keys(map).length}/${items.length}</b></span><div class="cat-dex-chips">`;
+    items.forEach(function (it, i) {
+      if (map[i]) {
+        const dot = isEye ? `<span class="cat-dex-eye-dot" style="background:${it.hex};box-shadow:inset -4px 0 0 ${it.hex2}"></span>` : "";
+        r += `<span class="cat-dex-chip${isEye && i === 3 ? " rare" : ""}" title="${it.name}" aria-label="${it.name}">${dot}${it.name}${isEye && i === 3 ? " ✨" : ""}</span>`;
+      } else {
+        r += `<span class="cat-dex-chip locked" title="미발견" aria-label="미발견">???</span>`;
+      }
+    });
+    return r + `</div></div>`;
+  };
+  h += traitRow("👂 귀", CAT_EARS, d.e, false) + traitRow("🐈 꼬리", CAT_TAILS, d.t, false) + traitRow("👁️ 눈색", CAT_EYES, d.y, true);
   h += `</div>`;
   return h;
 }
@@ -16279,7 +16332,7 @@ function catDiaryModalHtml() {
     <div class="cat-diary-head"><div class="cat-diary-title">📖 고양이 일기장</div><button type="button" class="cat-diary-close" id="catDiaryCloseBtn" aria-label="일기장 닫기" onclick="catAct('diaryClose')">✕</button></div>
     <div class="cat-diary-tabs">
       <button type="button" class="cat-diary-tab${tab === "timeline" ? " active" : ""}" id="catTabTimeline" onclick="catAct('diaryTab','timeline')">일기·가족</button>
-      <button type="button" class="cat-diary-tab${tab === "dex" ? " active" : ""}" id="catTabDex" onclick="catAct('diaryTab','dex')">무늬 도감 <span class="cat-diary-tab-count">${d.found}/${d.total}</span></button>
+      <button type="button" class="cat-diary-tab${tab === "dex" ? " active" : ""}" id="catTabDex" onclick="catAct('diaryTab','dex')">무늬 도감 <span class="cat-diary-tab-count">${catDexPairMap().pats}/${CAT_PATTERNS.length}</span></button>
     </div>
     <div class="cat-diary-body" id="catDiaryBody">${body}</div>
   </div>`;
@@ -16419,10 +16472,20 @@ function catSeedDemo(scene) {
     catDemoSetState({ cur: cur, day: 5, food: 1, toy: 0, churu: 1, gen: 2, care: "f" });
     setVal("cat_fam_1", catPack(mom) + "@adult|first");
     setVal("cat_fam_2", catPack(cur) + "@child|baby");
-    const dexExtra = [mom, cur, mk(2, 0, 0, 0, 1, 1, "F"), mk(3, 4, 1, 0, 2, 2, "F"), mk(7, 13, 2, 2, 1, 0, "F")];
-    addDex(dexExtra);
-    // 도감에 조금 더 발견 흔적 (털색 회색·흰색·살구빛, 무늬 호랑이·턱시도·별하트, 귀 접힌귀, 꼬리 방울, 눈 초록)
-    catDexRecord(mk(2, 0, 0, 0, 2, 2, "F")); catDexRecord(mk(3, 4, 1, 2, 2, 2, "F")); catDexRecord(mk(7, 2, 2, 1, 1, 0, "F"));
+    // 무늬 도감 데모 시드(cat_pr1~8) — 완성 1(👑 12/12) · 일부 5(1~3/12) · 미발견 9(0/12)
+    const dexCats = [mom, cur];
+    // ① 단색 12/12 완성 — 희귀 털색 6종 포함
+    for (let f = 0; f < CAT_FURS.length; f++) dexCats.push(mk(f, 0, f % 3, (f + 1) % 3, f % 4, 2, "F"));
+    // ② 고등어 줄무늬 3/12 — 치즈·회색·살구빛(희귀)
+    dexCats.push(mk(2, 1, 0, 0, 1, 2, "F"), mk(7, 1, 1, 2, 2, 2, "F"));
+    // ③ 호랑이무늬 2/12 — 크림·라일락(희귀)
+    dexCats.push(mk(1, 2, 0, 0, 1, 2, "F"), mk(6, 2, 1, 1, 1, 2, "F"));
+    // ④ 턱시도 2/12 — 흰색·까망
+    dexCats.push(mk(3, 4, 0, 1, 0, 2, "F"), mk(4, 4, 0, 0, 0, 2, "F"));
+    // ⑤ 별·하트 반점(희귀 무늬) 1/12 — 살구빛(희귀)
+    dexCats.push(mk(7, 13, 2, 2, 2, 2, "F"));
+    // (삼색 1/12 = 현재 고양이 크림 · 고등어 1번째 = 엄마 치즈)
+    addDex(dexCats);
     catDemoDiary(seq, "2026-12-14", "birth", "🐾", "우리 집에 쪼꼬미 아기 고양이가 왔어요!", 0, catPack(mom) + "@baby");
     catDemoDiary(seq, "2026-12-17", "growth", "🌱", "아기가 어린이가 되었어요! 씩씩하게 자라요", 0, catPack(mom) + "@child");
     catDemoDiary(seq, "2026-12-20", "growth", "✨", "어린이가 어른 고양이가 되었어요! 늠름해졌어요", 0, catPack(mom) + "@adult");
@@ -16463,7 +16526,7 @@ function catDemoBoot() {
 window.CatGame = {
   state: catState, weather: catWeather, stageOfDay: catStageOfDay,
   randomCat: catRandomCat, inherit: catInherit, rollSex: catRollSex, usedPairs: catUsedPairs,
-  dex: catDexSummary, diary: catDiaryAll, family: catFamilyAll,
+  dex: catDexSummary, dexPairs: catDexPairMap, diary: catDiaryAll, family: catFamilyAll,
   tick: catGameTick, startWalk: catStartWalk, reveal: catWalkReveal, choose: catWalkChoose, walkDone: catWalkDone,
   feed: catActFeed, toy: catActToy, pet: catActPet, churu: catActChuru,
   grant: catGrantPts, spend: catSpendPts, open: catOpenGame, close: catCloseGame,
