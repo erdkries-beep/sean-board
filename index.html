@@ -7127,7 +7127,8 @@ function readLocalFlags() {
     const k = keys[i];
     if (!isFlagKey(k)) continue;
     const v = storeGet(k);
-    if (v === null || v === "" || v === "0") continue;
+    // cfg_* 설정은 "0"도 유효한 값이라 포함하고, 불리언 플래그의 "0"만 건너뛰어요.
+    if (v === null || v === "" || (v === "0" && k.indexOf("cfg_") !== 0)) continue;
     out[k] = String(v);
   }
   return out;
@@ -13701,7 +13702,8 @@ async function syncNow(manual) {
       const busyKey = (k in afterPush) && (!(k in pending) || afterPush[k] !== pending[k]);
       if (busyKey) return;
       const want = String(merged[k]);
-      const stored = (want === "0" || want === "") ? null : want;
+      // cfg_* 설정은 "0"도 유효한 값(예: cfg_oly_max=0 → 경시 0개 옵셔널)이라 보존하고, 불리언 플래그의 "0"만 지워요.
+      const stored = (want === "" || (want === "0" && k.indexOf("cfg_") !== 0)) ? null : want;
       if (lsGet(k) !== stored) { lsSet(k, stored); changed = true; }
     });
 
