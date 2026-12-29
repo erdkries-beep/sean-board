@@ -15442,8 +15442,270 @@ function catArtMaskCanvas(asset) {
   return c;
 }
 
+/* ===== v2.1 곡선 탭비 줄무늬 (고등어 줄무늬 · 호랑이무늬) — per-asset 기하 =====
+   좌표는 에셋 정규화 [0..1] (x=W 기준, y=H 기준). 굵기 wpx 는 픽셀 (W 기준 비율).
+   geo: head [cx,cy,rx,ry] (앞모습 얼굴 타원 — 이마 M·볼 줄무늬 기준) · brow (이마 M 끝 y)
+        cheeks: [[x0,y0,mx,my,x1,y1]..] 좌측 볼 줄무늬 → head cx 기준 자동 미러
+        chest [cx,cy,rx,ry] (크림 가슴/앞배 포인트) · socks [[cx,cy,rx,ry]..] (양말 끝)
+        body [[x0,y0,cx,cy,x1,y1]..] (2차 베지어 블레이드: 뿌리(바깥) → 뾰족 끝(안쪽)) 또는 8숫자 3차 · "M" = 그때까지 줄무늬를 mx 기준 좌우 미러
+        headStripes (뒷모습 뒤통수 곡선, "M" 미러) · mx (몸통 미러 축 x, 기본 0.5)
+        tail { pts: [[x,y]..] 꼬리 중심선(밑동→끝), hw (반폭), rings: [t..] } */
+const CAT_TABBY_GEO = {
+  cat_adult_normal: {
+    head: [0.455, 0.258, 0.400, 0.215], brow: 0.198, mx: 0.455, chin: [0.455, 0.405, 0.085, 0.032],
+    cheeks: [[0.058, 0.235, 0.10, 0.232, 0.155, 0.268], [0.075, 0.335, 0.115, 0.322, 0.158, 0.306]],
+    chest: [0.455, 0.625, 0.118, 0.135],
+    socks: [[0.205, 0.905, 0.070, 0.040], [0.385, 0.93, 0.075, 0.038], [0.56, 0.93, 0.070, 0.038], [0.69, 0.90, 0.065, 0.038]],
+    body: [
+      [0.115, 0.565, 0.24, 0.575, 0.335, 0.625],
+      [0.10, 0.635, 0.21, 0.625, 0.30, 0.66],
+      [0.095, 0.70, 0.215, 0.675, 0.31, 0.715],
+      [0.11, 0.795, 0.215, 0.75, 0.30, 0.78],
+      [0.20, 0.845, 0.235, 0.855, 0.265, 0.89],
+      "M"
+    ],
+    tail: { pts: [[0.83, 0.84], [0.885, 0.745], [0.875, 0.63], [0.86, 0.53], [0.895, 0.465]], hw: 0.070, rings: [0.13, 0.33, 0.53, 0.73, 0.90] }
+  },
+  cat_adult_petite: "cat_adult_normal",
+  cat_adult_big: {
+    head: [0.445, 0.250, 0.405, 0.215], brow: 0.188, mx: 0.44, chin: [0.445, 0.40, 0.09, 0.034],
+    cheeks: [[0.05, 0.225, 0.10, 0.222, 0.15, 0.258], [0.065, 0.325, 0.108, 0.312, 0.15, 0.296]],
+    chest: [0.435, 0.635, 0.16, 0.185],
+    socks: [[0.19, 0.905, 0.075, 0.043], [0.375, 0.925, 0.08, 0.040], [0.56, 0.925, 0.075, 0.040], [0.70, 0.90, 0.07, 0.040]],
+    body: [
+      [0.085, 0.555, 0.22, 0.565, 0.32, 0.615],
+      [0.07, 0.63, 0.19, 0.62, 0.28, 0.655],
+      [0.065, 0.70, 0.19, 0.675, 0.29, 0.72],
+      [0.085, 0.80, 0.19, 0.755, 0.28, 0.785],
+      [0.18, 0.85, 0.215, 0.86, 0.245, 0.895],
+      "M"
+    ],
+    tail: { pts: [[0.79, 0.84], [0.86, 0.75], [0.865, 0.62], [0.85, 0.51], [0.875, 0.45]], hw: 0.072, rings: [0.13, 0.33, 0.53, 0.73, 0.90] }
+  },
+  cat_adult_chubby: {
+    head: [0.43, 0.26, 0.405, 0.225], brow: 0.192, mx: 0.39, chin: [0.43, 0.43, 0.095, 0.032],
+    cheeks: [[0.035, 0.24, 0.085, 0.238, 0.14, 0.272], [0.05, 0.345, 0.095, 0.332, 0.14, 0.318]],
+    chest: [0.395, 0.66, 0.172, 0.185],
+    socks: [[0.265, 0.905, 0.08, 0.043], [0.60, 0.905, 0.08, 0.043]],
+    body: [
+      [0.06, 0.545, 0.075, 0.615, 0.20, 0.63],
+      [0.04, 0.665, 0.10, 0.665, 0.185, 0.72],
+      [0.045, 0.765, 0.13, 0.745, 0.205, 0.785],
+      [0.17, 0.815, 0.15, 0.85, 0.21, 0.875],
+      "M"
+    ],
+    tail: { pts: [[0.72, 0.805], [0.80, 0.79], [0.875, 0.71], [0.885, 0.60], [0.855, 0.53], [0.90, 0.49]], hw: 0.062, rings: [0.12, 0.30, 0.48, 0.66, 0.83] }
+  },
+  cat_adult_slim: {
+    head: [0.30, 0.215, 0.30, 0.175], brow: 0.175, chin: [0.30, 0.34, 0.075, 0.028],
+    cheeks: [[0.045, 0.225, 0.08, 0.228, 0.115, 0.258], [0.05, 0.315, 0.085, 0.304, 0.12, 0.294]],
+    chest: [0.27, 0.47, 0.098, 0.085],
+    socks: [[0.245, 0.965, 0.06, 0.028], [0.425, 0.975, 0.06, 0.028], [0.605, 0.925, 0.055, 0.026], [0.86, 0.945, 0.055, 0.028]],
+    body: [
+      [0.41, 0.445, 0.45, 0.50, 0.47, 0.555],
+      [0.52, 0.435, 0.54, 0.50, 0.55, 0.56],
+      [0.63, 0.43, 0.64, 0.50, 0.65, 0.565],
+      [0.74, 0.44, 0.75, 0.51, 0.75, 0.575],
+      [0.865, 0.45, 0.84, 0.52, 0.82, 0.585],
+      [0.34, 0.53, 0.30, 0.60, 0.30, 0.665],
+      [0.43, 0.585, 0.44, 0.64, 0.44, 0.70],
+      [0.20, 0.555, 0.185, 0.61, 0.20, 0.665]
+    ],
+    tail: { pts: [[0.855, 0.545], [0.82, 0.42], [0.82, 0.27], [0.875, 0.125], [0.95, 0.12]], hw: 0.058, rings: [0.14, 0.34, 0.54, 0.74, 0.90] }
+  },
+  cat_kid: {
+    head: [0.68, 0.325, 0.325, 0.225], brow: 0.258, chin: [0.68, 0.465, 0.075, 0.028],
+    cheeks: [[0.40, 0.345, 0.44, 0.355, 0.48, 0.385], [0.42, 0.43, 0.45, 0.42, 0.48, 0.405]],
+    chest: [0.64, 0.562, 0.09, 0.07],
+    socks: [[0.02, 0.905, 0.045, 0.045], [0.40, 0.91, 0.05, 0.028], [0.67, 0.79, 0.055, 0.036], [0.90, 0.72, 0.05, 0.036]],
+    body: [
+      [0.17, 0.47, 0.20, 0.55, 0.21, 0.615],
+      [0.27, 0.44, 0.30, 0.52, 0.31, 0.585],
+      [0.37, 0.435, 0.40, 0.52, 0.41, 0.59],
+      [0.47, 0.45, 0.50, 0.53, 0.50, 0.60],
+      [0.565, 0.50, 0.58, 0.57, 0.575, 0.64],
+      [0.13, 0.72, 0.10, 0.76, 0.09, 0.80],
+      [0.30, 0.72, 0.26, 0.77, 0.24, 0.82],
+      [0.53, 0.73, 0.56, 0.77, 0.57, 0.82]
+    ],
+    tail: { pts: [[0.155, 0.52], [0.15, 0.42], [0.145, 0.30], [0.105, 0.19], [0.03, 0.145]], hw: 0.048, rings: [0.14, 0.34, 0.54, 0.74, 0.90] }
+  },
+  cat_baby: {
+    head: [0.57, 0.315, 0.395, 0.265], brow: 0.268, mx: 0.53, cheekMirror: false, chin: [0.57, 0.475, 0.085, 0.034],
+    cheeks: [[0.155, 0.33, 0.20, 0.345, 0.245, 0.385], [0.185, 0.44, 0.225, 0.425, 0.265, 0.41],
+             [0.885, 0.33, 0.84, 0.345, 0.80, 0.375], [0.86, 0.44, 0.82, 0.43, 0.785, 0.415]],
+    chest: [0.53, 0.728, 0.138, 0.105],
+    socks: [[0.35, 0.925, 0.07, 0.038], [0.545, 0.935, 0.07, 0.038], [0.72, 0.915, 0.065, 0.038]],
+    body: [
+      [0.125, 0.675, 0.17, 0.72, 0.19, 0.775],
+      [0.30, 0.635, 0.265, 0.69, 0.26, 0.74],
+      [0.20, 0.80, 0.19, 0.845, 0.225, 0.88],
+      "M"
+    ],
+    tail: { pts: [[0.185, 0.80], [0.115, 0.835], [0.045, 0.80], [0.04, 0.71]], hw: 0.042, rings: [0.18, 0.50, 0.82] }
+  },
+  cat_walk_back: {
+    back: true, mx: 0.425,
+    head: [0.37, 0.245, 0.36, 0.235],
+    socks: [[0.47, 0.90, 0.065, 0.055], [0.82, 0.84, 0.07, 0.055]],
+    headStripes: [
+      [0.37, 0.06, 0.345, 0.17, 0.36, 0.32],
+      [0.31, 0.065, 0.26, 0.17, 0.25, 0.30],
+      [0.25, 0.08, 0.19, 0.16, 0.16, 0.26],
+      "M"
+    ],
+    body: [
+      [0.40, 0.55, 0.30, 0.555, 0.21, 0.60],
+      [0.39, 0.63, 0.29, 0.635, 0.19, 0.685],
+      [0.40, 0.71, 0.30, 0.72, 0.215, 0.775],
+      [0.42, 0.79, 0.34, 0.80, 0.275, 0.845],
+      "M"
+    ],
+    tail: { pts: [[0.70, 0.565], [0.80, 0.53], [0.87, 0.44], [0.88, 0.33], [0.90, 0.275]], hw: 0.058, rings: [0.14, 0.34, 0.54, 0.74, 0.90] }
+  }
+};
+
+/* 정규화 좌표 세그먼트 → 픽셀 */
+function catTabbySeg(seg, W, H) {
+  const o = [];
+  for (let i = 0; i < seg.length; i += 2) { o.push(seg[i] * W, seg[i + 1] * H); }
+  return o;
+}
+/* 좌우 미러 (x → 2*ax - x) */
+function catTabbyMirror(seg, ax) {
+  const o = [];
+  for (let i = 0; i < seg.length; i += 2) o.push(2 * ax - seg[i], seg[i + 1]);
+  return o;
+}
+/* 부드러운 곡선 리본(테이퍼드): seg 픽셀좌표(4/6/8개=1/2/3차 베지어), wpx 최대굵기, shape 'leaf'(양끝 뾰족) | 'blade'(뿌리 굵음→끝 뾰족) */
+function catTabbyRibbon(ctx, seg, wpx, shape) {
+  const N = 18;
+  const deg = seg.length / 2 - 1;
+  const pt = function (s) {
+    const u = 1 - s;
+    if (deg === 3) {
+      const a = u * u * u, b = 3 * u * u * s, c = 3 * u * s * s, d = s * s * s;
+      return [a * seg[0] + b * seg[2] + c * seg[4] + d * seg[6], a * seg[1] + b * seg[3] + c * seg[5] + d * seg[7]];
+    }
+    if (deg === 2) return [u * u * seg[0] + 2 * u * s * seg[2] + s * s * seg[4], u * u * seg[1] + 2 * u * s * seg[3] + s * s * seg[5]];
+    return [seg[0] + (seg[2] - seg[0]) * s, seg[1] + (seg[3] - seg[1]) * s];
+  };
+  const prof = shape === "leaf" ? function (s) { return Math.pow(Math.sin(Math.PI * s), 0.62); }
+    : function (s) { return Math.pow(1 - s, 0.72) * (0.82 + 0.18 * Math.sin(Math.min(1, s * 4) * Math.PI / 2)); };
+  const L = [], R = [];
+  for (let i = 0; i <= N; i++) {
+    const s = i / N, p = pt(s), p0 = pt(Math.max(0, s - 0.02)), p1 = pt(Math.min(1, s + 0.02));
+    let tx = p1[0] - p0[0], ty = p1[1] - p0[1];
+    const tl = Math.sqrt(tx * tx + ty * ty) || 1; tx /= tl; ty /= tl;
+    const nx = -ty, ny = tx, hw = wpx * 0.5 * prof(s);
+    L.push([p[0] + nx * hw, p[1] + ny * hw]); R.push([p[0] - nx * hw, p[1] - ny * hw]);
+  }
+  ctx.beginPath(); ctx.moveTo(L[0][0], L[0][1]);
+  for (let i = 1; i <= N; i++) ctx.lineTo(L[i][0], L[i][1]);
+  for (let i = N; i >= 0; i--) ctx.lineTo(R[i][0], R[i][1]);
+  ctx.closePath(); ctx.fill();
+}
+/* 꼬리 중심선 폴리라인을 호길이 t(0..1)로 샘플 */
+function catTabbyPolyAt(pts, t) {
+  let tot = 0; const L = [];
+  for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); L.push(d); tot += d; }
+  let d = Math.max(0, Math.min(1, t)) * tot;
+  for (let i = 0; i < L.length; i++) {
+    if (d <= L[i] || i === L.length - 1) {
+      const u = L[i] > 0 ? d / L[i] : 0;
+      const a = pts[i], b = pts[i + 1];
+      return { x: a[0] + (b[0] - a[0]) * u, y: a[1] + (b[1] - a[1]) * u, tx: (b[0] - a[0]) / (L[i] || 1), ty: (b[1] - a[1]) / (L[i] || 1) };
+    }
+    d -= L[i];
+  }
+  const a = pts[pts.length - 1];
+  return { x: a[0], y: a[1], tx: 0, ty: -1 };
+}
+/* 부드러운 크림 하이라이트 (라디얼 그라디언트 타원) */
+function catTabbyGlow(ctx, W, H, cx, cy, rx, ry, col, alpha) {
+  ctx.save();
+  ctx.translate(cx * W, cy * H); ctx.scale(rx * W, ry * H);
+  const g = ctx.createRadialGradient(0, 0, 0.15, 0, 0, 1);
+  g.addColorStop(0, col); g.addColorStop(0.68, col); g.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.globalAlpha = alpha; ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(0, 0, 1, 0, Math.PI * 2); ctx.fill();
+  ctx.restore(); ctx.globalAlpha = 1;
+}
+/* 메인: 고등어(mackerel) / 호랑이(tiger) 곡선 탭비 */
+function catDrawTabby(ctx, W, H, kind, f, asset) {
+  let geo = CAT_TABBY_GEO[asset] || CAT_TABBY_GEO.cat_adult_normal;
+  if (typeof geo === "string") geo = CAT_TABBY_GEO[geo] || CAT_TABBY_GEO.cat_adult_normal;
+  const tiger = kind === "tiger";
+  const fur = f.hex;
+  const dark = catLumaHex(fur) < 70;
+  const col = dark ? catMixHex(fur, "#E8D2AE", tiger ? 0.40 : 0.28) : catMixHex(fur, "#4A3525", tiger ? 0.46 : 0.33);
+  const cream = "#FFF8EC";
+  const sw = W * (tiger ? 0.043 : 0.023);         // 줄무늬 최대 굵기
+  const cw = W * (tiger ? 0.015 : 0.0105);        // 얼굴 얇은 선
+  const chestA = tiger ? 0.92 : 0.42;
+  ctx.save();
+  ctx.fillStyle = col;
+  // 1) 크림 앞배/가슴 + 양말 끝
+  if (geo.chest && (!dark || tiger)) catTabbyGlow(ctx, W, H, geo.chest[0], geo.chest[1], geo.chest[2] * (tiger ? 1.08 : 0.94), geo.chest[3] * (tiger ? 1.06 : 0.92), cream, chestA);
+  if (geo.chin && (!dark || tiger)) catTabbyGlow(ctx, W, H, geo.chin[0], geo.chin[1], geo.chin[2], geo.chin[3], cream, tiger ? 0.85 : 0.42);
+  (geo.socks || []).forEach(function (s) { catTabbyGlow(ctx, W, H, s[0], s[1], s[2] * 1.12, s[3] * 1.5, cream, dark ? 0.85 : (tiger ? 0.9 : 0.76)); });
+  // 2) 이마 M + 볼 2줄 (앞모습)
+  if (!geo.back) {
+    const hd = geo.head, cx = hd[0], cy = hd[1], rx = hd[2], ry = hd[3];
+    const topY = cy - ry * 0.90, browY = geo.brow, D = browY - topY;
+    // 중앙 세로선
+    catTabbyRibbon(ctx, catTabbySeg([cx, topY + D * 0.06, cx, browY, cx - rx * 0.01, browY], W, H), cw * 1.45, "leaf");
+    // M 좌우 팔 (안쪽 → 바깥쪽 2쌍, 곡선)
+    [[0.10, 0.36], [0.27, 0.60]].forEach(function (a, ai) {
+      const d0 = a[0], d1 = a[1];
+      const s0x = d0 * rx, s1x = d1 * rx;
+      const c1x = s0x + (s1x - s0x) * 0.12, c1y = topY + D * 0.40;
+      const c2x = s0x + (s1x - s0x) * 0.62, c2y = topY + D * 0.70;
+      const ex = s1x, ey = browY - (ai === 1 ? D * 0.08 : 0);
+      [-1, 1].forEach(function (sg) {
+        catTabbyRibbon(ctx, catTabbySeg([cx + sg * s0x, topY, cx + sg * c1x, c1y, cx + sg * c2x, c2y, cx + sg * ex, ey], W, H), cw * (ai === 0 ? 1.42 : 1.05), "leaf");
+      });
+    });
+    // 볼 2줄 (좌측 정의 → head cx 기준 자동 미러)
+    (geo.cheeks || []).forEach(function (s) {
+      catTabbyRibbon(ctx, catTabbySeg(s, W, H), cw * (tiger ? 1.2 : 1.05), "leaf");
+      if (geo.cheekMirror !== false) catTabbyRibbon(ctx, catTabbySeg(catTabbyMirror(s, cx), W, H), cw * (tiger ? 1.2 : 1.05), "leaf");
+    });
+  }
+  // 3) 뒤통수 곡선 (뒷모습, "M" 미러 about head cx)
+  const hcx = geo.head ? geo.head[0] : 0.5;
+  let hLeft = [];
+  (geo.headStripes || []).forEach(function (s) {
+    if (s === "M") { hLeft.forEach(function (ls) { catTabbyRibbon(ctx, catTabbySeg(catTabbyMirror(ls, hcx), W, H), sw * 0.70, "leaf"); }); return; }
+    hLeft.push(s);
+    catTabbyRibbon(ctx, catTabbySeg(s, W, H), sw * 0.70, "leaf");
+  });
+  // 4) 몸통 줄무늬 ("M" = 그때까지의 줄무늬를 mx 기준 좌우 미러)
+  const ax = (geo.mx !== undefined) ? geo.mx : 0.5;
+  let bLeft = [];
+  (geo.body || []).forEach(function (s) {
+    if (s === "M") { bLeft.forEach(function (ls) { catTabbyRibbon(ctx, catTabbySeg(catTabbyMirror(ls, ax), W, H), sw, "leaf"); }); return; }
+    bLeft.push(s);
+    catTabbyRibbon(ctx, catTabbySeg(s, W, H), sw, "leaf");
+  });
+  // 5) 꼬리 링
+  if (geo.tail) {
+    const tp = geo.tail.pts.map(function (p) { return [p[0] * W, p[1] * H]; });
+    const hw = geo.tail.hw * W;
+    geo.tail.rings.forEach(function (t) {
+      const q = catTabbyPolyAt(tp, t);
+      const nx = -q.ty, ny = q.tx, sc = hw * 1.25;
+      const bend = hw * (tiger ? 0.45 : 0.38);
+      const A = [q.x - nx * sc, q.y - ny * sc], B = [q.x + nx * sc, q.y + ny * sc];
+      const C = [q.x + q.tx * bend, q.y + q.ty * bend];
+      catTabbyRibbon(ctx, [A[0], A[1], C[0], C[1], B[0], B[1]], sw * (tiger ? 1.0 : 1.02), "blade");
+    });
+  }
+  ctx.restore();
+}
+
 /* ---------- 무늬 그리기 (마스크로 털 영역에만 클립됨) ---------- */
-function catDrawPattern(ctx, W, H, patId, f, maskCanvas) {
+function catDrawPattern(ctx, W, H, patId, f, maskCanvas, asset) {
   const fur = f.hex, light = f.light;
   const mid = catMixHex(fur, "#4A3525", 0.36);
   const deep = catMixHex(fur, "#3A281C", 0.58);
@@ -15462,13 +15724,9 @@ function catDrawPattern(ctx, W, H, patId, f, maskCanvas) {
     ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
   };
   let i, r, c, x, y;
-  if (patId === "mackerel") {
-    ctx.strokeStyle = mid; ctx.lineCap = "round"; ctx.lineWidth = Math.max(2, W * 0.028);
-    for (i = 0; i < 9; i++) { x = W * (0.06 + i * 0.11); ctx.beginPath(); ctx.moveTo(x, H * 0.015); ctx.quadraticCurveTo(x + (i % 2 ? W * 0.035 : -W * 0.035), H * 0.5, x, H * 0.985); ctx.stroke(); }
-  } else if (patId === "tiger") {
-    ctx.strokeStyle = mid; ctx.lineCap = "round"; ctx.lineWidth = Math.max(4, W * 0.062);
-    for (i = 0; i < 6; i++) { x = W * (0.1 + i * 0.16); ctx.beginPath(); ctx.moveTo(x, H * 0.01); ctx.quadraticCurveTo(x + (i % 2 ? W * 0.05 : -W * 0.05), H * 0.5, x, H * 0.99); ctx.stroke(); }
-    ctx.fillStyle = white; ctx.globalAlpha = 0.9; ell(0.5, 0.72, 0.20, 0.15, 0); ell(0.5, 0.40, 0.14, 0.075, 0); ctx.globalAlpha = 1;
+  if (patId === "mackerel" || patId === "tiger") {
+    // v2.1: 곡선 탭비(고등어·호랑이) — per-asset 기하(CAT_TABBY_GEO) · 이마 M · 볼 2줄 · 곡선 테이퍼드 옆구리 · 꼬리 링 · 크림 하이라이트
+    catDrawTabby(ctx, W, H, patId, f, asset);
   } else if (patId === "spots") {
     ctx.fillStyle = mid;
     for (r = 0; r < 6; r++) for (c = 0; c < 4; c++) {
@@ -15578,7 +15836,7 @@ function catSkinDataUrl(asset, furIdx, patIdx, eyeIdx) {
     if (patId !== "solid") {
       lx.clearRect(0, 0, W, H);
       lx.globalCompositeOperation = "source-over";
-      catDrawPattern(lx, W, H, patId, f, maskCanvas);
+      catDrawPattern(lx, W, H, patId, f, maskCanvas, asset);
       lx.globalCompositeOperation = "destination-in";
       lx.drawImage(maskCanvas, 0, 0);
       lx.globalCompositeOperation = "source-over";
@@ -16109,7 +16367,7 @@ function catSeedDemo(scene) {
   const addDex = function (list) { list.forEach(function (c) { catDexRecord(c); }); };
 
   if (scene === "baby") {
-    const cur = mk(0, 1, 0, 0, 0, 2, "F");
+    const cur = mk(0, 2, 0, 0, 0, 2, "F");
     catDemoSetState({ cur: cur, day: 2, food: 1, toy: 1, churu: 2, gen: 1 });
     setVal("cat_fam_1", catPack(cur) + "@baby|first");
     addDex([cur]);
