@@ -4716,6 +4716,7 @@ function loadDrawData(cb) {
    - cfg_epic_count: "1"|"2"|"3" (기본 2) → epic1..epicN 슬롯 동적 생성
    - cfg_t_<id>: "on|제목|요일7자리" — 내장 과제 epic1~3 · hanja · guk · math · eng (요일은 월~일 순 1/0)
    - cfg_ct_<id>: "on|제목|포인트|요일7자리|순서" — 커스텀 과제
+   - v3.28 cfg_td_<id>: "설명" — 과제별 작은 회색 설명 (엄마 페이지에서 수정 · 빈 값/없음 = index 기본 문구 dailySub 자동)
    - 값 구분자는 '|' (Google Sheets 날짜·시간 자동변환 방지: ':' 없이, 숫자로 시작하지 않음)
    ===================================================================== */
 const TASK_WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];   // 월~일 (getUTCDay: 일=0)
@@ -4804,6 +4805,15 @@ function taskCfgOf(stateMap, id) {
 function taskTitleOverride(stateMap, id) {
   const parsed = parseTaskCfgValue((stateMap || {})["cfg_t_" + id]);
   return (parsed && parsed.title) ? parsed.title : "";
+}
+/* v3.28: 과제별 작은 회색 설명 — cfg_td_<id> = "설명" (엄마 페이지에서 수정 · 없거나 비면 index 기본 문구 dailySub 자동) */
+const TASK_DESC_MAX = 80;
+function taskDescKey(id) { return "cfg_td_" + String(id || ""); }
+function taskDescSanitize(v) { return _taskSanitizeText(v, TASK_DESC_MAX); }
+function taskDescOf(stateMap, id) {
+  const s = stateMap || {};
+  const k = taskDescKey(id);
+  return s[k] ? taskDescSanitize(s[k]) : "";
 }
 function parseCustomTaskValue(v) {
   const raw = String(v === null || v === undefined ? "" : v).trim();
@@ -11123,7 +11133,7 @@ function renderDailyList(today) {
       return;
     }
     const label = eInfo ? epicSequentialLabel(st, eInfo.idx, eInfo.total) : (t.title || ROUTINE_LABEL[id] || id);
-    let sub = dailySub(t, st, today);
+    let sub = taskDescOf(st, id) || dailySub(t, st, today);   // v3.28: 엄마 페이지에서 쓴 설명이 있으면 그 줄을, 비어 있으면 기본 문구
     if (skipped) {
       if (allSkipSt === "used") sub += " · 🌴 오늘 전체 면제";
       else if (subj === "epic") sub += " · 오늘 에픽 1권 면제 사용!";
@@ -11132,9 +11142,9 @@ function renderDailyList(today) {
       sub += " · 내일로 미룸 → 내일 " + (subj === "epic" ? "오늘 분 + 미룬 권수!" : "2개!");
     }
     const textKids = [
-      el("span", { class: "chk-title", html: highlightTaskSubjectHtml(label) }),
-      el("span", { class: "chk-sub", text: sub })
+      el("span", { class: "chk-title", html: highlightTaskSubjectHtml(label) })
     ];
+    if (sub) textKids.push(el("span", { class: "chk-sub", text: sub }));   // v3.28: 설명이 비면 빈 줄도 차지하지 않음
     if (id === "math" && showMathBar) {
       const pct = Math.max(0, Math.min(100, Math.round((gtToday.done / gtToday.total) * 100)));
       // v3.13: −/+ 대신 「한 장 더!」 (+ 누른 만큼만 「한 장 빼기」가 옆에 나타남)

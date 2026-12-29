@@ -197,6 +197,7 @@ input:focus { border-color: var(--blue-btn); background: var(--card); }
 .te-toggle.on { background: var(--mint); color: #fff; }
 .te-toggle.off { background: var(--tile-used); color: var(--tile-used-ink); }
 .te-title { width: 100%; }
+.te-desc { width: 100%; font-size: 12px; }
 .te-days { display: flex; gap: 4px; flex-wrap: wrap; }
 .te-day { flex: 1 1 0; min-width: 30px; min-height: 32px; border: 1.5px solid var(--line); border-radius: 9px; background: #FFFFFF; color: var(--ink-muted); font-size: 12px; font-weight: 800; cursor: pointer; }
 .te-day.active { background: #FFF3BF; border-color: #E0A800; color: #7A5200; }
@@ -2724,6 +2725,7 @@ function loadDrawData(cb) {
    - cfg_epic_count: "1"|"2"|"3" (기본 2) → epic1..epicN 슬롯 동적 생성
    - cfg_t_<id>: "on|제목|요일7자리" — 내장 과제 epic1~3 · hanja · guk · math · eng (요일은 월~일 순 1/0)
    - cfg_ct_<id>: "on|제목|포인트|요일7자리|순서" — 커스텀 과제
+   - v3.28 cfg_td_<id>: "설명" — 과제별 작은 회색 설명 (엄마 페이지에서 수정 · 빈 값/없음 = index 기본 문구 dailySub 자동)
    - 값 구분자는 '|' (Google Sheets 날짜·시간 자동변환 방지: ':' 없이, 숫자로 시작하지 않음)
    ===================================================================== */
 const TASK_WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];   // 월~일 (getUTCDay: 일=0)
@@ -2812,6 +2814,15 @@ function taskCfgOf(stateMap, id) {
 function taskTitleOverride(stateMap, id) {
   const parsed = parseTaskCfgValue((stateMap || {})["cfg_t_" + id]);
   return (parsed && parsed.title) ? parsed.title : "";
+}
+/* v3.28: 과제별 작은 회색 설명 — cfg_td_<id> = "설명" (엄마 페이지에서 수정 · 없거나 비면 index 기본 문구 dailySub 자동) */
+const TASK_DESC_MAX = 80;
+function taskDescKey(id) { return "cfg_td_" + String(id || ""); }
+function taskDescSanitize(v) { return _taskSanitizeText(v, TASK_DESC_MAX); }
+function taskDescOf(stateMap, id) {
+  const s = stateMap || {};
+  const k = taskDescKey(id);
+  return s[k] ? taskDescSanitize(s[k]) : "";
 }
 function parseCustomTaskValue(v) {
   const raw = String(v === null || v === undefined ? "" : v).trim();
@@ -6010,7 +6021,8 @@ function saveTaskSettings() {
   for (let i = 1; i <= ec; i++) builtinIds.push("epic" + i);
   builtinIds.push("hanja", "guk", "math", "eng");
   builtinIds.forEach(function (id) {
-    const rs = teReadRow(teRowEl(id));
+    const row = teRowEl(id);
+    const rs = teReadRow(row);
     if (!rs) return;
     // v3.19: 일일 활동(루틴) 포인트 — v3.19부터 일일학습관리 탭 과제 편집 카드에 있음 (입력 id cfg_cfg_r_<id> 그대로 유지 · 저장 시트 키 cfg_r_<id>)
     const pInp = document.getElementById("cfg_cfg_r_" + id);
@@ -6022,6 +6034,15 @@ function saveTaskSettings() {
         const pcur = lsGet(pkey);
         if (!(pcur === null && pv === routineDefPts(id)) && pcur !== String(pv)) { setVal(pkey, String(pv)); n++; }
       }
+    }
+    // v3.28: 과제별 작은 회색 설명 — cfg_td_<id> (비우면 null → index 기본 문구 fallback)
+    const descInp = row.querySelector(".te-desc");
+    if (descInp) {
+      const dv = taskDescSanitize(descInp.value);
+      const dkey = taskDescKey(id);
+      const dcur = lsGet(dkey);
+      if (!dv) { if (dcur !== null) { setVal(dkey, null); n++; } }
+      else if (dcur !== dv) { setVal(dkey, dv); n++; }
     }
     // v3.19: 과제별 미룸(cfg_dprice_<skipId>) · 면제(cfg_cprice_<skipId>) 포인트도 여기서 함께 저장 (기존 savePrices 규칙과 동일)
     const sd = skipDefForTask(id);
@@ -6055,8 +6076,17 @@ function saveTaskSettings() {
     if (cur !== val) { setVal("cfg_t_" + id, val); n++; }
   });
   getCustomTaskList(st).forEach(function (c) {
-    const rs = teReadRow(teRowEl(c.id));
+    const crow = teRowEl(c.id);
+    const rs = teReadRow(crow);
     if (!rs) return;
+    const cdescInp = crow ? crow.querySelector(".te-desc") : null;
+    if (cdescInp) {
+      const dv = taskDescSanitize(cdescInp.value);
+      const dkey = taskDescKey(c.id);
+      const dcur = lsGet(dkey);
+      if (!dv) { if (dcur !== null) { setVal(dkey, null); n++; } }
+      else if (dcur !== dv) { setVal(dkey, dv); n++; }
+    }
     const val = encodeCustomTaskValue(rs.on, rs.title, rs.pts, rs.days, c.order);
     if (lsGet("cfg_ct_" + c.id) !== val) { setVal("cfg_ct_" + c.id, val); n++; }
   });
@@ -6791,6 +6821,7 @@ function buildManage() {
         el("span", { class: "te-pts-lb", text: "완료" }),
         el("input", { class: "te-pts te-rpts", id: "cfg_cfg_r_" + id, type: "number", inputmode: "numeric", min: "0", max: "99999", value: String(ptsVal), title: "완료 포인트(P) — 완료하면 받는 포인트" })
       ]),
+      el("input", { class: "te-desc", type: "text", maxlength: "80", "data-te-desc": id, value: taskDescOf(st, id), placeholder: "작은 회색 설명 — 비우면 기본 문구 자동", title: "아이 화면 과제 제목 아래 작은 회색 글씨 (비우면 기본 문구)" }),
       (function () {
         const sd = skipDefForTask(id);
         if (sd) {
@@ -6825,6 +6856,7 @@ function buildManage() {
         el("span", { class: "te-pts-lb", text: "포인트" }),
         el("input", { class: "te-pts", type: "number", inputmode: "numeric", min: "0", max: "999", value: String(c.pts), title: "완료 포인트" })
       ]),
+      el("input", { class: "te-desc", type: "text", maxlength: "80", "data-te-desc": c.id, value: taskDescOf(st, c.id), placeholder: "작은 회색 설명 — 비우면 기본 문구 자동", title: "아이 화면 과제 제목 아래 작은 회색 글씨 (비우면 기본 문구)" }),
       el("div", { class: "te-days" }, TASK_DAY_LABELS.map(function (lb, i) {
         return el("button", { class: "te-day" + (c.days[i] ? " active" : ""), "data-te-day": c.id, "data-day-i": i, text: lb, onclick: function () { toggleTaskDay(c.id, i); } });
       }))
@@ -6836,7 +6868,7 @@ function buildManage() {
     el("div", { class: "epic-count-row" }, [1, 2, 3].map(function (n) {
       return el("button", { class: "epic-count-btn" + (epicCountNow === n ? " active" : ""), "data-epic-count": n, text: n + "권" + (n === 2 ? " (기본)" : ""), onclick: function () { setEpicCount(n); } });
     })),
-    el("p", { class: "muted", text: "일일 활동(루틴) 과제의 포인트를 각 카드에서 바로 바꿔요 — 「완료」는 완료하면 받는 P, 「미룸」은 미루기 쿠폰 P(기본 완료×3), 「면제」는 면제 쿠폰 P(기본 완료×7)예요. 커스텀 과제는 「포인트」 칸에서 정해요. 고친 뒤 「과제 설정 저장」을 누르면 제목·요일·완료·미룸·면제 P가 함께 저장돼요! 기본 일정: Epic·한자·국어·영어는 월~금만, 수학 숙제는 매일!" }),
+    el("p", { class: "muted", text: "일일 활동(루틴) 과제의 포인트를 각 카드에서 바로 바꿔요 — 「완료」는 완료하면 받는 P, 「미룸」은 미루기 쿠폰 P(기본 완료×3), 「면제」는 면제 쿠폰 P(기본 완료×7)예요. 커스텀 과제는 「포인트」 칸에서 정해요. 고친 뒤 「과제 설정 저장」을 누르면 제목·요일·완료·미룸·면제 P가 함께 저장돼요! 기본 일정: Epic·한자·국어·영어는 월~금만, 수학 숙제는 매일! 「설명」 칸은 아이 화면 「오늘 할 일」 과제 제목 아래 작은 회색 글씨로 보여요 — 비우면 기본 문구가 자동으로 나오고, 적어 두면 그 문구로 바뀌어요." }),
     el("div", { class: "task-edit-list" }, builtinRows),
     el("h3", { class: "dia-subtitle", text: "커스텀 과제 (＋ 과제 추가)" }),
     customRows.length ? el("div", { class: "task-edit-list" }, customRows) : el("p", { class: "empty", text: "추가한 커스텀 과제가 없어요." }),
