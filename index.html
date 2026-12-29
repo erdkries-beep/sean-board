@@ -1877,9 +1877,19 @@ button.bonus-chip { cursor: pointer; min-height: 32px; }
 .cat-head { flex-shrink: 0; display: flex; align-items: center; gap: 6px; min-height: 38px; }
 .cat-diary-btn { flex-shrink: 0; min-height: 38px; padding: 5px 10px; border-radius: 14px; border: 2px solid #E9B872; background: #FFFDF7; color: #6B4220; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 13px; font-weight: 800; cursor: pointer; box-shadow: 0 2px 0 #E0B274; white-space: nowrap; }
 .cat-diary-btn:active { transform: translateY(2px); box-shadow: none; }
-.cat-day-badge { flex: 1 1 auto; min-width: 0; text-align: center; padding: 7px 10px; border-radius: 999px; background: linear-gradient(135deg, #FFE3EC 0%, #FFF4D6 100%); border: 2px solid #FFC2D4; color: #7A3B4E; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(12px, 3.4vw, 15px); font-weight: 800; line-height: 1.22; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cat-day-badge { flex: 1 1 auto; min-width: 0; text-align: center; padding: 5px 8px; border-radius: 18px; background: linear-gradient(135deg, #FFE3EC 0%, #FFF4D6 100%); border: 2px solid #FFC2D4; color: #7A3B4E; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(11px, 3.1vw, 15px); font-weight: 800; line-height: 1.14; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
 .cat-close-btn { flex-shrink: 0; width: 38px; height: 38px; border-radius: 50%; border: 2px solid #E9B872; background: #FFFDF7; color: #8A5A2B; font-size: 16px; font-weight: 900; cursor: pointer; box-shadow: 0 2px 0 #E0B274; display: inline-flex; align-items: center; justify-content: center; padding: 0; font-family: inherit; }
 .cat-close-btn:active { transform: translateY(2px); box-shadow: none; }
+.cat-name-tag { position: absolute; left: 10px; top: 10px; z-index: 2; display: inline-flex; align-items: center; gap: 4px; max-width: 58%; padding: 4px 10px 4px 8px; border-radius: 999px; border: 2px solid #FFC078; background: rgba(255, 253, 247, 0.94); color: #5B3512; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 13px; font-weight: 800; line-height: 1.15; cursor: pointer; box-shadow: 0 2px 0 #E9B872; white-space: nowrap; }
+.cat-name-tag:active { transform: translateY(2px); box-shadow: none; }
+.cat-name-ico { flex: 0 0 auto; font-size: 12px; }
+.cat-name-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cat-name-pen { flex: 0 0 auto; font-size: 11px; opacity: 0.75; }
+.cat-name-card { gap: 7px; }
+.cat-name-input { width: 100%; min-height: 46px; padding: 8px 12px; border-radius: 13px; border: 2px solid #E9B872; background: #FFFDF7; color: #3B2B1C; font-family: inherit; font-size: 17px; font-weight: 800; text-align: center; outline: none; }
+.cat-name-input:focus { border-color: #F08C2E; box-shadow: 0 0 0 3px rgba(240, 140, 46, 0.22); }
+.cat-name-random-btn { width: 100%; min-height: 40px; border-radius: 13px; border: 2px dashed #E0A800; background: #FFF9DB; color: #6B4A00; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.cat-name-random-btn:active { transform: translateY(1px); }
 .cat-room-wrap { position: relative; flex: 1 1 auto; min-height: 0; border-radius: 24px; overflow: hidden; background: #CDE9FF; box-shadow: 0 8px 20px rgba(120, 74, 30, 0.22), 0 0 0 3px rgba(255, 255, 255, 0.65); }
 .cat-room-scene { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
 .cat-room-svg { width: 100%; height: 100%; display: block; }
@@ -1905,6 +1915,8 @@ button.bonus-chip { cursor: pointer; min-height: 32px; }
 .cat-dock-btn.walk { background: linear-gradient(180deg, #EAF8FF, #D6EEFF); border-color: #9CCBF0; box-shadow: 0 3px 0 #84B7E2; }
 .cat-dock-btn.walk .cat-dock-sub { color: #1B6FA8; }
 .cat-dock-btn.walk.done { background: linear-gradient(180deg, #EFFBF3, #DDF5E4); border-color: #9FDDB4; box-shadow: 0 3px 0 #86C79C; }
+.cat-dock-btn.walk.ticketed { background: linear-gradient(180deg, #FFF9DB, #FFEFC2); border-color: #F0D060; box-shadow: 0 3px 0 #D9B840; }
+.cat-dock-btn.walk.ticketed .cat-dock-sub { color: #8A6100; }
 .cat-dock-btn.need-buy .cat-dock-sub { color: #C2452D; }
 .cat-diary-preview { display: none; }
 .cat-panel-tip { display: none; }
@@ -2044,7 +2056,8 @@ button.bonus-chip { cursor: pointer; min-height: 32px; }
 .cat-album-card.is-current { border-color: #FFB27D; background: #FFF6EC; }
 .cat-album-pic { width: 68px; height: 62px; display: flex; align-items: flex-end; justify-content: center; }
 .cat-album-svg { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
-.cat-album-name { font-size: 10.5px; font-weight: 800; color: #6B4220; text-align: center; line-height: 1.15; word-break: keep-all; }
+.cat-album-name { font-size: 11px; font-weight: 800; color: #6B4220; text-align: center; line-height: 1.15; word-break: keep-all; }
+.cat-album-role { font-size: 9.5px; font-weight: 700; color: #A47A4E; text-align: center; line-height: 1.15; white-space: nowrap; }
 .cat-album-now { position: absolute; top: -6px; right: -4px; font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 999px; background: #FF922B; color: #FFFFFF; border: 1.5px solid #FFFFFF; }
 .cat-timeline { display: flex; flex-direction: column; gap: 6px; }
 .cat-date-head { margin-top: 6px; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 13px; color: #9A6B35; display: flex; align-items: center; gap: 6px; }
@@ -2053,6 +2066,7 @@ button.bonus-chip { cursor: pointer; min-height: 32px; }
 .cat-dcard-head { display: flex; align-items: flex-start; gap: 7px; }
 .cat-dcard-emoji { flex-shrink: 0; font-size: 19px; line-height: 1.1; }
 .cat-dcard-text { flex: 1 1 auto; min-width: 0; font-size: 13px; font-weight: 800; color: #4B321A; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
+.cat-dcard-who { padding: 1px 7px; border-radius: 999px; background: #FFF3DC; border: 1px solid #F1D3A8; color: #7A5528; font-size: 10.5px; font-weight: 800; white-space: nowrap; }
 .cat-dcard-foot { display: flex; align-items: center; gap: 6px; padding-left: 26px; }
 .cat-dcard-type { font-size: 10px; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: #FFF1D6; color: #9A6B35; }
 .cat-dcard-pts { font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: #FFF3BF; border: 1.5px solid #E0A800; color: #7A5200; }
@@ -2159,7 +2173,8 @@ button.bonus-chip { cursor: pointer; min-height: 32px; }
 .cat-tree-gen { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 10.5px; font-weight: 800; color: #8A5A2B; padding: 0 7px; border-radius: 999px; background: #FFF1D6; border: 1.2px solid #E9C896; white-space: nowrap; }
 .cat-tree-card.is-current .cat-tree-gen { background: linear-gradient(180deg, #FFB055, #FF922B); border-color: #F08C2E; color: #FFFFFF; }
 .cat-tree-pic { width: 74px; height: 76px; display: flex; align-items: flex-end; justify-content: center; }
-.cat-tree-name { font-size: 10px; font-weight: 800; color: #5B3A1A; line-height: 1.2; word-break: keep-all; overflow-wrap: anywhere; }
+.cat-tree-name { font-size: 11px; font-weight: 800; color: #5B3A1A; line-height: 1.2; word-break: keep-all; overflow-wrap: anywhere; }
+.cat-tree-genes { font-size: 9px; font-weight: 700; color: #8A6A48; line-height: 1.15; word-break: keep-all; }
 .cat-tree-role { font-size: 9.5px; font-weight: 700; color: #9A7A55; line-height: 1.2; }
 .cat-tree-turn { display: flex; padding: 2px 0; }
 .cat-tree-turn.right { justify-content: flex-end; padding-right: 13%; }
@@ -2356,13 +2371,14 @@ const ROUTINE_LABEL = { epic1: "Epic 1권", epic2: "Epic 2권", epic3: "Epic 3�
    - 시트 동기화 키 (둘 다 시트 키 접두사 rd_):
        · rd_<bookId>        = "YYYY-MM-DD|별점|느낌칩"  — 「다 봤다」(1권 완독 + 별점 + 느낌 칩 5종)
            (별점 1~5 · 느낌칩은 READING_CHIPS의 label · 날짜는 normalizeDateStr 로 정리 · 파서/생성기 readingParseValue/FormatValue)
-       · rd_seen_<YYYY-MM-DD> = "1"                     — 「오늘 봤다」(하루 1회 1탭 · 조금이라도 읽었을 때) → 🚶 산책권 +1
+       · rd_seen_<YYYY-MM-DD> = "1"                     — 「오늘 책 봤어요!」(하루 1회 1탭 · 조금이라도 읽었을 때) → +5P · 🚶 산책권 +1
        · rd_other_<YYYYMMDD>_<n> = "YYYY-MM-DD|책이름(선택)" — 「📖 다른 책 봤어요!」(18권 밖 집·학교·도서관 책) → 바로 +5P
-   - 포인트(「다 봤다」·「다른 책」): 그림책 cfg_rd_pts_pic(5) · 만화 cfg_rd_pts_comic(5) · 동화 cfg_rd_pts_story(10) · 다른 책 cfg_rd_pts_other(5)
+   - 포인트(「오늘 책 봤어요!」·「다 봤다」·「다른 책」): 오늘 책 봤어요 cfg_rd_pts_seen(5) · 그림책 cfg_rd_pts_pic(5) · 만화 cfg_rd_pts_comic(5) · 동화 cfg_rd_pts_story(10) · 다른 책 cfg_rd_pts_other(5)
        · 하루 상한 cfg_rd_cap(기본 0 = 무제한) — 날짜별 독서 포인트 합이 상한을 넘지 않음
        · 어떤 느낌칩(🔥 😂 🥹 🥱 😱)이든 포인트·독서일 똑같이 인정 (솔직 평가 동일!)
        · 4탭 올클리어(필수 과제) 조건에는 포함되지 않음 (자율 활동)
-   - 책고양이 연동 훅: getReadingDaysCount() · hasReadToday() · getWalkTicketFromReading(date) · 📚 독서 N일째 배지
+   - 🐱 고양이 키우기(고양이집 · feat/cat-game 통합 고양이 1마리) 연동 훅: getReadingDaysCount() · hasReadToday() · getWalkTicketFromReading(date) · 📚 독서 N일째 배지
+       · 「오늘 책 봤어요!」 = +cfg_rd_pts_seen(5)P + 🚶 산책권 +1 (고양이집에서 오늘 산책을 마친 뒤 산책권으로 한 번 더 산책!)
    ===================================================================== */
 const READING_CHIPS = [
   { key: "best", emoji: "🔥", label: "🔥 최고에요!", honest: false },
@@ -2376,7 +2392,7 @@ const READING_TYPES = {
   comic: { key: "comic", name: "만화", emoji: "💬", cfgKey: "cfg_rd_pts_comic", defPts: 5 },
   story: { key: "story", name: "동화", emoji: "📖", cfgKey: "cfg_rd_pts_story", defPts: 10 }
 };
-const READING_DEFAULT_CFG = { cfg_rd_pts_pic: "5", cfg_rd_pts_comic: "5", cfg_rd_pts_story: "10", cfg_rd_pts_other: "5", cfg_rd_cap: "0" };
+const READING_DEFAULT_CFG = { cfg_rd_pts_seen: "5", cfg_rd_pts_pic: "5", cfg_rd_pts_comic: "5", cfg_rd_pts_story: "10", cfg_rd_pts_other: "5", cfg_rd_cap: "0" };
 const DATA_READING_URL = "./data/reading_books.json";
 const DATA_READING_CACHE = "sean_cache_reading_books_v1";
 let READING_DATA = { rounds: [], books: [] };
@@ -2451,7 +2467,7 @@ function readingParseValue(v) {
   return { date: date, stars: stars, chip: parts.slice(2).join("|") };
 }
 function readingRecordOf(stateMap, bookId) { return readingParseValue((stateMap || {})["rd_" + bookId]); }
-// ---- 「오늘 봤다」 (하루 1회 · 조금이라도 읽으면 1탭 → 🚶 산책권 +1) : rd_seen_<YYYY-MM-DD> = "1" ----
+// ---- 「오늘 책 봤어요!」 (하루 1회 · 조금이라도 읽으면 1탭 → +5P · 🚶 산책권 +1) : rd_seen_<YYYY-MM-DD> = "1" ----
 const READING_SEEN_PREFIX = "rd_seen_";
 function readingSeenKey(date) {
   const d = normalizeDateStr(date);
@@ -2492,6 +2508,7 @@ function readingNextOtherSeq(stateMap, date) {
   return max + 1;
 }
 function readingOtherPts(stateMap) { return cfgNum(stateMap || {}, "cfg_rd_pts_other", 5); }
+function readingSeenPts(stateMap) { return cfgNum(stateMap || {}, "cfg_rd_pts_seen", 5); }   // 「오늘 책 봤어요!」 포인트 (기본 5P) + 🚶 산책권 +1
 function readingOtherList(stateMap) {
   const s = stateMap || {};
   const out = [];
@@ -2532,6 +2549,14 @@ function readingPointsByDate(stateMap) {
   const s = stateMap || {};
   const map = {};
   Object.keys(s).forEach(function (k) {
+    if (k.indexOf(READING_SEEN_PREFIX) === 0) {   // 「오늘 책 봤어요!」 → +cfg_rd_pts_seen(5)P (하루 1회 · 🚶 산책권 +1 은 고양이집에서)
+      if (String(s[k]) !== "1") return;
+      const d = normalizeDateStr(k.slice(READING_SEEN_PREFIX.length));
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+      const spts = readingSeenPts(s);
+      if (spts > 0) map[d] = (map[d] || 0) + spts;
+      return;
+    }
     if (k.indexOf("rd_other_") === 0) {
       const orec = readingParseOtherValue(s[k]);
       if (!orec) return;
@@ -2568,7 +2593,7 @@ function readingDatesList(stateMap) {
   const s = stateMap || {};
   const seen = {};
   Object.keys(s).forEach(function (k) {
-    if (k.indexOf(READING_SEEN_PREFIX) === 0) {   // 「오늘 봤다」 체크한 날도 독서한 날!
+    if (k.indexOf(READING_SEEN_PREFIX) === 0) {   // 「오늘 책 봤어요!」 체크한 날도 독서한 날!
       const d = normalizeDateStr(k.slice(READING_SEEN_PREFIX.length));
       if (/^\d{4}-\d{2}-\d{2}$/.test(d) && String(s[k]) === "1") seen[d] = 1;
       return;
@@ -2589,7 +2614,7 @@ function readingStateArg(stateMap) {
   if (stateMap) return stateMap;
   return (typeof readLocalFlags === "function") ? readLocalFlags() : {};
 }
-// 📚 책고양이 연동 훅 — 독서한 서로 다른 날짜 수 · 오늘 읽었는지 (인자 없으면 이 기기 저장소 기준)
+// 🐱 고양이 키우기(고양이집) 연동 훅 — 독서한 서로 다른 날짜 수 · 오늘 읽었는지 (인자 없으면 이 기기 저장소 기준)
 function getReadingDaysCount(stateMap) { return readingDaysCount(readingStateArg(stateMap)); }
 function hasReadOn(stateMap, date) {
   const d = normalizeDateStr(date);
@@ -2601,7 +2626,7 @@ function hasReadToday(stateMap) {
   const today = (typeof todayKey === "function") ? todayKey() : "";
   return readingSeenOn(s, today) || hasReadOn(s, today);
 }
-// 🚶 산책권 +1 — 「오늘 봤다」(rd_seen_<날짜>)를 누른 날이면 1, 아니면 0 (고양이 키우기 연동용 · date 생략 시 오늘)
+// 🚶 산책권 +1 — 「오늘 책 봤어요!」(rd_seen_<날짜>)를 누른 날이면 1, 아니면 0 (고양이집 산책권 연동용 · date 생략 시 오늘)
 function getWalkTicketFromReading(date, stateMap) {
   const d = normalizeDateStr(date) || ((typeof todayKey === "function") ? todayKey() : "");
   if (!d) return 0;
@@ -2871,7 +2896,7 @@ function isPointTimestampKey(key) {
   if (/^bonus_\d{4}-\d{2}-\d{2}_(?:book|comic|love|dad)$/.test(k)) return true;   // 독서 · 만화 · 사랑 보너스
   if (/^(?:box|mgp|egp|wgp|ogp|hjp|bp)_\d{4}-\d{2}-\d{2}$/.test(k)) return true;      // 행운 상자 · 연산 · 영어 퀴즈 · 문장제 · 경시 · 한자 · 열공
   if (/^hwp_/.test(k)) return true;                                                 // v3.19 숨은 단어 찾기 완주 보너스
-  if (/^rd_/.test(k) && !/^rd_seen_/.test(k)) return true;                          // v3.27 독서통장 기록 (rd_<bookId> · rd_other_* · rd_seen_ 은 0P)
+  if (/^rd_/.test(k)) return true;                                                   // v3.27 독서통장 기록 (rd_<bookId> · rd_other_* · rd_seen_ 「오늘 책 봤어요!」 +5P 포함)
   if (/^padj_att_\d{4}-\d{2}-\d{2}$/.test(k)) return true;                        // 오늘 출석
   if (/^draw_ft_earn_\d{4}-\d{2}-\d{2}$/.test(k)) return true;                    // 무료 뽑기권 +1장
   if (/^draw_ft_use_\d{4}-\d{2}-\d{2}_\d+$/.test(k)) return true;                 // 무료 뽑기권 사용 (0P)
@@ -2888,6 +2913,8 @@ function pointEventDateOfKey(key) {
   m = k.match(/^(?:box|mgp|egp|wgp|ogp|hjp|bp)_(\d{4}-\d{2}-\d{2})$/);
   if (m) return m[1];
   m = k.match(/^padj_att_(\d{4}-\d{2}-\d{2})$/);
+  if (m) return m[1];
+  m = k.match(/^rd_seen_(\d{4}-\d{2}-\d{2})$/);
   if (m) return m[1];
   m = k.match(/^draw_ft_earn_(\d{4}-\d{2}-\d{2})$/);
   if (m) return m[1];
@@ -3371,7 +3398,7 @@ function calcPoints(stateMap) {
   const cp = bonusPts(s, "comic");
   const lp = bonusPts(s, "love");
   const dp = bonusPts(s, "dad");
-  const rdPts = readingPointsTotal(s);   // v3.27 📚 독서통장 (그림책·만화·동화·다른 책 · 느낌 칩과 상관없이 똑같이)
+  const rdPts = readingPointsTotal(s);   // v3.27 📚 독서통장 (오늘 책 봤어요!·그림책·만화·동화·다른 책 · 느낌 칩과 상관없이 똑같이)
   let daily = 0, bookN = 0, comicN = 0, loveN = 0, dadN = 0, box = 0, mgp = 0, egp = 0, wgp = 0, ogp = 0, bpall = 0, hjp = 0, hwpN = 0, engChkN = 0, padj = 0;
   Object.keys(s).forEach(function (k) {
     const v = String(s[k]);
@@ -3682,7 +3709,15 @@ function pointsLedger(stateMap) {
         out.push({ ts: pointLedgerTs(s, k, dateKeyTs(orec.date) + 3), date: orec.date, label: "독서통장 · 다른 책" + (orec.title ? (" · " + orec.title) : ""), amount: opts, kind: "reading" });
         return;
       }
-      if (k.indexOf("rd_seen_") === 0) return;   // 「오늘 봤다」 = 0P (🚶 산책권 +1)
+      if (k.indexOf("rd_seen_") === 0) {   // 「오늘 책 봤어요!」 = +cfg_rd_pts_seen(5)P (하루 1회 · 🚶 산책권 +1)
+        if (v !== "1") return;
+        const spts = readingSeenPts(s);
+        if (spts <= 0) return;
+        const sdate = normalizeDateStr(k.slice(READING_SEEN_PREFIX.length));
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(sdate)) return;
+        out.push({ ts: pointLedgerTs(s, k, dateKeyTs(sdate) + 2), date: sdate, label: "독서통장 · 오늘 책 봤어요!", amount: spts, kind: "reading" });
+        return;
+      }
       const rrec = readingParseValue(v);
       if (!rrec) return;
       const rbook = readingBookById(k.slice(3));
@@ -8305,11 +8340,13 @@ function flushPendingBillModal() {
   return true;
 }
 /* ----- v3.26 🐱 고양이 키우기 COMING SOON — 하루 1번 뜨는 첫 화면 공지 팝업 -----
+   · v3.27: 고양이 키우기 정식 오픈 → COMING SOON 예고 팝업 비활성화 (CAT_TEASER_ENABLED = false · 함수·키는 기록용으로 남겨 둠 · 팝업 다시 켜려면 true)
    · 시트 동기화 플래그 notice_cat_teaser_v1 = 오늘 날짜 "YYYY-MM-DD" (todayKey(), FLAG_PREFIXES "notice_" 등록) — 한 기기에서 확인하면 시트에 저장돼 같은 날 다른 기기에서도 다시 안 떠요
    · 이 기기 폴백 localStorage["seanboard_cat_teaser_v1"] = 오늘 날짜 "YYYY-MM-DD" — 오프라인·시트 연결 전에도 같은 날 다시 안 뜨게
    · 값이 오늘 날짜(todayKey())와 다르면 다시 떠요 — 날짜가 바뀌면 자동으로 다음 날 한 번 더! 예전 "1" 값은 오늘 날짜가 아니라서 그대로 오늘부터 하루 1회로 동작 (마이그레이션 불필요)
    · 시트 동기화(cfgApi) 중이면 sync.loaded(시트 load 성공) 뒤에만 판정 — 출석·지폐 용돈과 같은 규칙 (빈 기기가 서버 값을 덮어쓰지 않게)
    · ?preview=1 에서는 자동으로 안 떠요 — 미리보기 캡처는 showCatTeaserModal() 을 직접 호출 */
+const CAT_TEASER_ENABLED = false;   // v3.27 고양이 키우기 정식 오픈 — COMING SOON 예고 팝업 더 이상 뜨지 않음
 const CAT_TEASER_FLAG_KEY = "notice_cat_teaser_v1";
 const CAT_TEASER_LOCAL_KEY = "seanboard_cat_teaser_v1";
 const CAT_TEASER_BODY = "시현이가 기다리던 고양이 키우기가 준비 중이에요! 엄마·아빠 고양이부터 귀여운 아기 고양이까지 만날 수 있게, 조금만 더 열심히 하고 있으면 곧 찾아올게요! 🐾";
@@ -8334,6 +8371,7 @@ function catTeaserModalBlocked() {
   return false;
 }
 function showCatTeaserModal() {
+  if (!CAT_TEASER_ENABLED) return false;
   if (document.getElementById("catTeaserModal")) return true;
   const card = el("div", { class: "att-greet-card cat-teaser-card", role: "dialog", "aria-modal": "true", "aria-label": "고양이 키우기 COMING SOON", onclick: function (ev) { if (ev && ev.stopPropagation) ev.stopPropagation(); } }, [
     el("span", { class: "cat-teaser-kicker", id: "catTeaserKicker", text: "곧 찾아와요! (COMING SOON)" }),
@@ -8360,6 +8398,7 @@ function closeCatTeaserModal() {
   if (typeof levelAfterRender === "function") setTimeout(function () { try { levelAfterRender(); } catch (e) {} }, 40);
 }
 function tryShowCatTeaserModal() {
+  if (!CAT_TEASER_ENABLED) return false;
   if (PREVIEW) return false;
   if (catTeaserSeen(readLocalFlags())) { catTeaserArmed = false; return false; }
   if (catTeaserDeferred()) return false;   // 시트 load 가 끝나면 syncNow 가 다시 호출해요
@@ -8378,6 +8417,7 @@ function tryShowCatTeaserModal() {
   return showCatTeaserModal();
 }
 function runCatTeaserFlow() {
+  if (!CAT_TEASER_ENABLED) return false;
   if (PREVIEW) return false;
   const today = todayKey();
   if (catTeaserFlowDay === today) return false;   // 오늘은 이미 처리 (확인했거나 흐름 시작)
@@ -11333,11 +11373,11 @@ function mathStepButtons(today, opts) {
   return out;
 }
 /* =====================================================================
-   v3.27 📚 독서통장 — 오늘 탭 서랍 · 「오늘 봤다」/「다 봤다」/「다른 책 봤어요!」 (index.html 전용 UI)
-   - 시트 키: rd_<bookId> = "YYYY-MM-DD|별점|느낌칩" (다 봤다) · rd_seen_<날짜> = "1" (오늘 봤다 → 🚶 산책권 +1)
+   v3.27 📚 독서통장 — 오늘 탭 서랍 · 「오늘 책 봤어요!」/「다 봤다」/「다른 책 봤어요!」 (index.html 전용 UI)
+   - 시트 키: rd_<bookId> = "YYYY-MM-DD|별점|느낌칩" (다 봤다) · rd_seen_<날짜> = "1" (오늘 책 봤어요! → +5P · 🚶 산책권 +1)
               rd_other_<YYYYMMDD>_<n> = "YYYY-MM-DD|책이름" (다른 책 봤어요! → +5P)
    - 어떤 느낌칩(🔥 😂 🥹 🥱 😱)이든 같은 포인트 · 같은 독서일 인정
-   - 책고양이 연동 훅: getReadingDaysCount() · hasReadToday() · getWalkTicketFromReading(date) · 📚 독서 N일째 배지
+   - 🐱 고양이 키우기(고양이집) 연동 훅: getReadingDaysCount() · hasReadToday() · getWalkTicketFromReading(date) · 📚 독서 N일째 배지
    ===================================================================== */
 function rdDrawerBookNode(book, st) {
   const ti = readingTypeInfo(book.type);
@@ -11370,18 +11410,19 @@ function rdDrawerBookNode(book, st) {
 function rdTodayBoxNode(st, today) {
   const seen = readingSeenOn(st, today);
   const otherPts = readingOtherPts(st);
+  const seenPts = readingSeenPts(st);
   return el("div", { class: "rd-today", id: "rdTodayBox" }, [
     el("div", { class: "rd-today-main" }, [
       el("div", { class: "rd-today-title", text: "📖 오늘의 독서" }),
-      el("div", { class: "rd-today-sub", id: "rdTodaySub", text: seen ? "오늘 봤다고 체크했어요!" : "조금이라도 읽었으면 눌러요 (하루 1번)" })
+      el("div", { class: "rd-today-sub", id: "rdTodaySub", text: seen ? ("오늘 책 봤어요! +" + seenPts + "P · 🚶 산책권 +1 받았어요") : ("조금이라도 읽었으면 눌러요 (하루 1번 · +" + seenPts + "P · 🚶 산책권 +1)") })
     ]),
     el("button", {
       type: "button", class: "rd-today-btn" + (seen ? " on" : ""), id: "rdTodaySeenBtn",
       "data-rd-seen": seen ? "1" : "0", "aria-pressed": seen ? "true" : "false",
       onclick: toggleReadingTodaySeen
     }, [
-      el("b", { text: seen ? "✓ 오늘 봤다" : "오늘 봤다" }),
-      el("small", { text: seen ? "🚶 산책권 +1 받음" : "🚶 산책권 +1" })
+      el("b", { text: seen ? "✓ 오늘 책 봤어요!" : "오늘 책 봤어요!" }),
+      el("small", { text: seen ? ("+" + seenPts + "P · 🚶 산책권 받음") : ("+" + seenPts + "P · 🚶 산책권 +1") })
     ]),
     el("button", {
       type: "button", class: "rd-other-btn", id: "rdOtherBtn", "data-rd-other-btn": "1",
@@ -11408,7 +11449,7 @@ function renderReadingDrawer(st, today) {
     body.push(rdTodayBoxNode(st, today));
     body.push(el("div", { class: "rd-cat-hint", id: "rdCatHint" }, [
       el("span", { class: "rd-cat-badge", id: "rdDaysBadge", text: "📚 독서 " + days + "일째" }),
-      el("span", { class: "rd-cat-text", text: readToday ? "오늘도 읽었어요! 🐱 책고양이가 자라는 날" : (days > 0 ? "🐱 읽은 날마다 책고양이가 자라요" : "🐱 첫 책을 읽고 기록해 보세요!") })
+      el("span", { class: "rd-cat-text", text: readToday ? "오늘도 읽었어요! 🐱 산책권으로 고양이와 한 번 더 산책!" : (days > 0 ? "🐱 읽은 날마다 🚶 산책권 +1 · 고양이와 더 산책해요" : "🐱 첫 책을 읽고 🚶 산책권을 받아 보세요!") })
     ]));
     roundStats.forEach(function (rs) {
       const r = rs.round || { id: rs.id, name: rs.id };
@@ -11439,17 +11480,24 @@ function renderReadingDrawer(st, today) {
     el("div", { class: "rd-drawer-body", id: "rdDrawerBody" }, body)
   ]);
 }
-/* ----- 「오늘 봤다」 체크 (하루 1회 · 🚶 산책권 +1) ----- */
+/* ----- 「오늘 책 봤어요!」 체크 (하루 1회 · +5P · 🚶 산책권 +1) ----- */
 function toggleReadingTodaySeen() {
   const today = todayKey();
   const st = readLocalFlags();
   const key = readingSeenKey(today);
   if (!key) return;
   const was = readingSeenOn(st, today);
+  const beforePts = readingPointsTotal(st);
   setVal(key, was ? null : "1");
+  const st1 = readLocalFlags();
+  const delta = readingPointsTotal(st1) - beforePts;
   playTone(was ? "tap" : "ok");
-  if (!was) showToast("📖 오늘 봤다! 🚶 산책권 +1 받았어요", "ok");
-  else showToast("오늘 봤다를 취소했어요 (🚶 산책권 −1)", "warn");
+  if (!was) {
+    if (delta > 0) showPointPop(delta, "독서통장 · 오늘 책 봤어요!");
+    showToast("📖 오늘 책 봤어요!" + (delta > 0 ? (" +" + delta + "P") : "") + " · 🚶 산책권 +1 받았어요", "ok");
+  } else {
+    showToast("오늘 책 봤어요!를 취소했어요 (+" + readingSeenPts(st1) + "P · 🚶 산책권 −1)", "warn");
+  }
   render();
 }
 /* ----- 「다 봤다」 별점 + 느낌 칩 리뷰 팝업 ----- */
@@ -11855,7 +11903,7 @@ function renderChecklist() {
     el("button", { class: "btn btn-eng-red", id: "goEngBtn", text: "영어 풀러 가기 →", onclick: () => { state.tab = "eng"; startMixed(false); } }),
     el("button", { class: "btn btn-primary", id: "goMathBtn", text: "연산도전! 풀러 가기 →", onclick: () => { clearEngAutoTimer(); clearMathAutoTimer(); state.tab = "math"; render(); } })
   ]));
-  // v3.27 📚 독서통장 서랍 — 오늘 탭 (상단 4탭 유지 · 책고양이 연동 훅 getReadingDaysCount/hasReadToday)
+  // v3.27 📚 독서통장 서랍 — 오늘 탭 (상단 4탭 유지 · 🐱 고양이집 연동 훅 getReadingDaysCount/hasReadToday/getWalkTicketFromReading)
   nodes.push(el("div", { class: "today-divider" }));
   nodes.push(renderReadingDrawer(st, today));
   // v3.2.1: ✅ 완료한 과제 보기 (N) — 전체 완료된 카테고리를 접이식으로 자동 이동 (기본 접힘 · state.doneCatsOpen 유지)
@@ -15750,6 +15798,50 @@ function catFamilyAll() {
   return out;
 }
 
+/* ---------- 🏷️ 고양이 이름 (세대별 cat_name_<gen> · 기본 이름 자동 생성 · 직접 입력 / 🎲 랜덤 추천 · 언제든 수정) ---------- */
+const CAT_NAME_POOL = ["보리", "모찌", "호두", "구름", "별이", "솜이", "콩이", "두부", "단추", "루루", "포포", "라떼", "푸딩", "몽글", "달이", "호야", "비비", "양갱", "만두", "치즈"];
+const CAT_NAME_MAX = 10;
+function catNameKey(gen) { return "cat_name_" + Math.max(1, _intVal(gen) || 1); }
+function catNameClean(raw) {
+  return String(raw === null || raw === undefined ? "" : raw).replace(/[<>"&|\\/\r\n\t]/g, " ").replace(/\s+/g, " ").trim().slice(0, CAT_NAME_MAX);
+}
+function catNameOf(gen) { const v = storeGet(catNameKey(gen)); return v ? catNameClean(v) : ""; }
+function catNameDefault(gen) { return CAT_NAME_POOL[(Math.max(1, _intVal(gen) || 1) - 1) % CAT_NAME_POOL.length]; }
+function catDisplayName(gen) { return catNameOf(gen) || catNameDefault(gen); }
+function catNameTaken(exceptGen) {
+  const used = {}; const eg = _intVal(exceptGen);
+  catFamilyAll().forEach(function (a) { if (_intVal(a.gen) !== eg) { const n = catNameOf(a.gen); if (n) used[n] = true; } });
+  return used;
+}
+function catRandomName(exceptGen, rnd) {
+  const used = catNameTaken(exceptGen);
+  const cur = catNameOf(exceptGen);
+  const pool = CAT_NAME_POOL.filter(function (n) { return !used[n] && n !== cur; });
+  const arr = pool.length ? pool : CAT_NAME_POOL.filter(function (n) { return n !== cur; });
+  return catPick(arr.length ? arr : CAT_NAME_POOL, rnd || Math.random);
+}
+function catSetName(gen, name) { const n = catNameClean(name); if (!n) return ""; setVal(catNameKey(gen), n); return n; }
+function catEnsureName(gen) {
+  const g = Math.max(1, _intVal(gen) || 1);
+  const cur = catNameOf(g);
+  if (cur) return cur;
+  const n = catRandomName(g);
+  setVal(catNameKey(g), n);
+  return n;
+}
+function catGenOfSnap(snap) {
+  const base = catSnapBase(snap);
+  if (!base) return 0;
+  const fam = catFamilyAll();
+  for (let i = fam.length - 1; i >= 0; i--) if (catSnapBase(fam[i].snap) === base) return fam[i].gen;
+  return 0;
+}
+function catDiaryEntryName(e) {
+  if (!e) return "";
+  const g = catGenOfSnap(e.type === "leave" ? e.snap : (e.snap || e.snap2));
+  return g ? catDisplayName(g) : "";
+}
+
 /* 최근 본 이벤트 셔플 큐 (cat_seen = 마지막 24개 id) */
 function catSeenList() { return String(storeGet("cat_seen") || "").split(",").filter(function (x) { return !!x; }); }
 function catSeenMark(id) { let a = catSeenList().filter(function (x) { return x !== id; }); a.push(id); if (a.length > 24) a = a.slice(a.length - 24); setVal("cat_seen", a.join(",")); }
@@ -15863,6 +15955,7 @@ function catGameTick(day) {
     setVal("cat_cur", catPack(c));
     setVal("cat_day", "1"); setVal("cat_last", d);
     setVal("cat_gen", "1"); setVal("cat_sexhist", c.sex);
+    catEnsureName(1);                    // 🏷️ 기본 이름 자동 생성 (나중에 언제든 수정)
     setVal("cat_inv", "0|0|1");          // 출석 +1 츄르
     setVal("cat_wn", "0");
     setVal("cat_today", d + "|");
@@ -15892,6 +15985,7 @@ function catGameTick(day) {
       // 새 세대 시작 — 이사 간 날부터 새 아기 1일째
       const newGen = st.gen + 1;
       setVal("cat_gen", String(newGen));
+      catEnsureName(newGen);   // 🏷️ 새 가족 기본 이름 자동 생성
       setVal("cat_day", "1");
       setVal("cat_cohab", null);
       setVal("cat_wn", "0");
@@ -15923,6 +16017,7 @@ function catGameTick(day) {
       setVal("cat_cur", catPack(baby));
       setVal("cat_cohab", catPack(mom) + "|1");
       catFamilyAdd(st.gen + 1, catPack(baby) + "@baby", "baby");
+      catEnsureName(st.gen + 1);   // 🏷️ 새 아기 기본 이름 자동 생성
       catDexRecord(baby);
       catDiaryAdd("birth", "💛", "엄마 고양이가 아기 고양이를 낳았어요! 💛", 0, catPack(baby) + "@baby", catPack(mom) + "@adult");
       result.birth = true;
@@ -16025,6 +16120,23 @@ function catActBuyConfirm(yes) {
   catUIRefresh();
 }
 
+/* ---------- 🚶 독서 산책권 — 「오늘 책 봤어요!」(rd_seen_<날짜>) 하루 1장 · 오늘 산책을 마친 뒤 산책권으로 한 번 더 산책! ---------- */
+function catWalkTicketDay(d) {
+  const raw0 = d || todayKey();
+  if (typeof normalizeDateStr === "function") { const n = normalizeDateStr(raw0); if (/^\d{4}-\d{2}-\d{2}$/.test(n)) return n; }
+  const raw = String(raw0);
+  return /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : "";
+}
+function catWalkTicketKey(day) { const d = catWalkTicketDay(day); return d ? ("cat_wt_" + d) : ""; }
+function catWalkTicketCount(day) {
+  const d = catWalkTicketDay(day);
+  if (!d) return 0;
+  if (typeof getWalkTicketFromReading === "function") { try { return Math.max(0, _intVal(getWalkTicketFromReading(d))); } catch (e) {} }
+  return 0;
+}
+function catWalkTicketUsed(day) { const k = catWalkTicketKey(day); return k ? Math.max(0, _intVal(storeGet(k))) : 0; }
+function catWalkTicketLeft(day) { const d = catWalkTicketDay(day); return d ? Math.max(0, catWalkTicketCount(d) - catWalkTicketUsed(d)) : 0; }
+
 /* ---------- 산책 ---------- */
 function catPickWalkBg(weather, season, rnd) {
   const all = CAT_WALK_BGS.filter(function (b) { return b.w.indexOf(weather) >= 0 && b.s.indexOf(season) >= 0; });
@@ -16034,11 +16146,23 @@ function catPickWalkBg(weather, season, rnd) {
 }
 function catStartWalk() {
   const st = catState(); if (!st) return;
-  if (catCareHas("w")) { showToast("오늘 산책은 이미 다녀왔어요 🌿", "warn"); return; }
-  catCareAdd("w");
+  const wDone = catCareHas("w");
+  let ticketWalk = false;
+  if (wDone) {
+    // 🚶 독서 산책권 — 「오늘 책 봤어요!」로 받은 산책권이 있으면 오늘 한 번 더 산책!
+    if (catWalkTicketLeft() > 0) {
+      ticketWalk = true;
+      setVal(catWalkTicketKey(todayKey()), String(catWalkTicketUsed(todayKey()) + 1));
+    } else {
+      showToast("오늘 산책은 이미 다녀왔어요 🌿 책을 보면 산책권이 생겨요!", "warn");
+      return;
+    }
+  } else {
+    catCareAdd("w");
+  }
   const w = catWeather();
   const bg = catPickWalkBg(w.kind, w.season, Math.random);
-  const walk = { bg: bg.id, weather: w.kind, season: w.season, phase: "run", event: null, kind: "walk", encounter: null, pts: 0, resultText: "", resultEmoji: "", choiceIdx: -1, cat: catPack(st.cur), stage: st.stage.id };
+  const walk = { bg: bg.id, weather: w.kind, season: w.season, phase: "run", event: null, kind: "walk", encounter: null, pts: 0, resultText: "", resultEmoji: "", choiceIdx: -1, cat: catPack(st.cur), stage: st.stage.id, ticket: ticketWalk };
   // 새 가족 이벤트 판정 — 10일째~ 어른, 1번째 25% → 2번째 40% → 3번째 65% → 4번째 100%
   if (catCanUnlockWalk(st)) {
     const n = st.walkN + 1;
@@ -16058,6 +16182,7 @@ function catStartWalk() {
         setVal("cat_cur", catPack(baby));
         setVal("cat_cohab", catPack(st.cur) + "|1");
         catFamilyAdd(st.gen + 1, catPack(baby) + "@baby", "dad");
+        catEnsureName(st.gen + 1);   // 🏷️ 데려온 아기 기본 이름 자동 생성
         catDexRecord(baby);
         catDiaryAdd("birth", "💛", "아빠 고양이가 밖에서 작은 아기 고양이를 데려왔어요! 💛", 0, catPack(baby) + "@baby", catPack(st.cur) + "@adult");
         walk.phase = "encounter"; walk.encounter = { type: "adopt", emoji: "💛", title: "아빠 고양이가 작은 아기 고양이를 데려왔어요!", text: "이제 이틀 동안 아빠와 아기가 함께 지내요. 곧 새 가족의 1일째가 시작돼요!" };
@@ -16153,6 +16278,7 @@ function catOpenGame() {
     // 미리보기 등에서 상태가 없으면 메모리에만 첫 고양이 생성
     const c = catRandomCat(catUsedPairs(), Math.random, catRollSex("", Math.random));
     setVal("cat_cur", catPack(c)); setVal("cat_day", "1"); setVal("cat_last", todayKey()); setVal("cat_gen", "1"); setVal("cat_sexhist", c.sex);
+    catEnsureName(1);   // 🏷️ 기본 이름 자동 생성
     setVal("cat_inv", "0|0|1"); setVal("cat_wn", "0"); setVal("cat_today", todayKey() + "|");
     catFamilyAdd(1, catPack(c) + "@baby", "first"); catDexRecord(c);
     catDiaryAdd("birth", "🐾", "우리 집에 쪼꼬미 아기 고양이가 왔어요!", 0, catPack(c) + "@baby");
@@ -16161,7 +16287,7 @@ function catOpenGame() {
 }
 function catCloseGame() {
   state.catOpen = false; state.catDiaryOpen = false; state.catWalk = null; state.catConfirm = null;
-  state.catDexPopup = null; state.catTreeOpen = false;
+  state.catDexPopup = null; state.catTreeOpen = false; state.catNameOpen = false; state.catNameDraft = null;
   const l = document.getElementById("catGameLayer");
   if (l && l.parentNode) l.parentNode.removeChild(l);
   const dm = document.getElementById("catDiaryModal");
@@ -16170,6 +16296,8 @@ function catCloseGame() {
   if (tm && tm.parentNode) tm.parentNode.removeChild(tm);
   const cm = document.getElementById("catConfirmModal");
   if (cm && cm.parentNode) cm.parentNode.removeChild(cm);
+  const nm = document.getElementById("catNameModal");
+  if (nm && nm.parentNode) nm.parentNode.removeChild(nm);
 }
 
 
@@ -16957,12 +17085,13 @@ function catSnapBase(s) { const i = String(s || "").indexOf("@"); return i >= 0 
 function catSnapStage(s) { const i = String(s || "").indexOf("@"); return i >= 0 ? String(s).slice(i + 1) : ""; }
 
 function catBadgeText(st) {
+  const nm = catDisplayName(st.gen) + " · ";
   if (st.cohab) {
     const role = st.cohab.parent.sex === "F" ? "엄마" : "아빠";
-    return st.day + "일째 함께해요! 💕 · " + role + "와 아기";
+    return nm + st.day + "일째 함께해요! 💕 · " + role + "와 아기";
   }
-  if (st.preg >= 0) return st.day + "일째 함께해요! 💕 · 어른 고양이 (아기를 기다려요 🤍)";
-  return st.day + "일째 함께해요! 💕 · " + st.stage.label;
+  if (st.preg >= 0) return nm + st.day + "일째 함께해요! 💕 · 어른 고양이 (아기를 기다려요 🤍)";
+  return nm + st.day + "일째 함께해요! 💕 · " + st.stage.label;
 }
 
 function catDockHtml(st) {
@@ -16976,8 +17105,9 @@ function catDockHtml(st) {
   const petSub = pDone ? "오늘 했어요" : "무료";
   const churuSub = st.inv.churu > 0 ? (st.inv.churu + "개") : "없음";
   const buff = catBuffActive();
-  const walkCls = "walk" + (wDone ? " done" : "") + (buff && !wDone ? " buffed" : "");
-  const walkSub = wDone ? "오늘 완료" : (buff ? "행운 버프 ✨" : "하루 1회");
+  const ticketLeft = catWalkTicketLeft();
+  const walkCls = "walk" + ((wDone && ticketLeft <= 0) ? " done" : "") + (buff && !wDone ? " buffed" : "") + (ticketLeft > 0 ? " ticketed" : "");
+  const walkSub = (wDone && ticketLeft > 0) ? ("산책권 " + ticketLeft + "장") : (wDone ? "오늘 완료" : (buff ? "행운 버프 ✨" : (ticketLeft > 0 ? ("산책권 +" + ticketLeft) : "하루 1회")));
   return [
     { act: "feed", emoji: "🍚", label: "사료", sub: foodSub, cls: foodCls },
     { act: "toy", emoji: "🧶", label: "장난감", sub: toySub, cls: toyCls },
@@ -17013,6 +17143,7 @@ function catLayerInner() {
       </div>
       <div class="cat-room-wrap" id="catRoomWrap">
         <div id="catRoomScene" class="cat-room-scene"></div>
+        <button type="button" class="cat-name-tag" id="catNameBtn" onclick="catAct('name')" aria-label="고양이 이름 짓기 · 지금 이름 ${catDisplayName(st.gen)}"><span class="cat-name-ico" aria-hidden="true">🏷️</span><span class="cat-name-txt" id="catNameTagTxt">${catDisplayName(st.gen)}</span><span class="cat-name-pen" aria-hidden="true">✏️</span></button>
         <div class="cat-weather-chip" id="catWeatherChip">${w.emoji} ${w.label} · ${w.seasonLabel}</div>
         ${bubble}
       </div>
@@ -17172,7 +17303,7 @@ function catAlbumCardHtml(a, curGen) {
   const stg = catSnapStage(a.snap) || "adult";
   const mine = a.gen === curGen;
   const male = c.sex === "M";
-  return `<div class="cat-album-card${mine ? " is-current" : ""}"><span class="cat-album-sex ${male ? "male" : "female"}" title="${male ? "남아" : "여아"}" aria-label="${male ? "남아" : "여아"}">${male ? "♂" : "♀"}</span><div class="cat-album-pic">${catSoloHtml(c, { stage: stg, cls: "cat-album-svg" })}</div><div class="cat-album-name">${a.gen}대 · ${catRoleLabel(a.role)}</div>${mine ? `<span class="cat-album-now">지금</span>` : ""}</div>`;
+  return `<div class="cat-album-card${mine ? " is-current" : ""}" data-gen="${a.gen}"><span class="cat-album-sex ${male ? "male" : "female"}" title="${male ? "남아" : "여아"}" aria-label="${male ? "남아" : "여아"}">${male ? "♂" : "♀"}</span><div class="cat-album-pic">${catSoloHtml(c, { stage: stg, cls: "cat-album-svg" })}</div><div class="cat-album-name">${catDisplayName(a.gen)}</div><div class="cat-album-role">${a.gen}대 · ${catRoleLabel(a.role)}</div>${mine ? `<span class="cat-album-now">지금</span>` : ""}</div>`;
 }
 /* 가족 앨범 — 최근 8대만 가로 스와이프로 보여 주고, 전체는 🌳 우리 가족 가계도 버튼으로 */
 function catAlbumBlockHtml(fam, st) {
@@ -17196,9 +17327,10 @@ function catDiaryTimelineHtml() {
     if (e.date !== lastDate) { main += `<div class="cat-date-head">${catDateHeading(e.date)}</div>`; lastDate = e.date; }
     const pic = catDiaryEntryPic(e);
     const isPic = e.type === "birth" || e.type === "growth" || e.type === "leave";
+    const who = catDiaryEntryName(e);
     main += `<div class="cat-dcard cat-dtype-${e.type}${isPic ? " has-pic" : ""}">
       <div class="cat-dcard-head"><span class="cat-dcard-emoji">${e.emoji}</span><span class="cat-dcard-text">${e.text}</span></div>
-      <div class="cat-dcard-foot"><span class="cat-dcard-type">${CAT_DTYPE_LABEL[e.type] || "고양이"}</span>${e.pts > 0 ? `<span class="cat-dcard-pts">+${e.pts}P</span>` : ""}</div>
+      <div class="cat-dcard-foot"><span class="cat-dcard-type">${CAT_DTYPE_LABEL[e.type] || "고양이"}</span>${who ? `<span class="cat-dcard-who">🏷️ ${who}</span>` : ""}${e.pts > 0 ? `<span class="cat-dcard-pts">+${e.pts}P</span>` : ""}</div>
       ${pic}
     </div>`;
   });
@@ -17303,7 +17435,7 @@ function catFamilyTreeHtml() {
         const stg = catSnapStage(a.snap) || "adult";
         const furName = CAT_FURS[c.fur] ? CAT_FURS[c.fur].name : "";
         const patName = CAT_PATTERNS[c.pat] ? CAT_PATTERNS[c.pat].name : "";
-        h += `<div class="cat-tree-card${mine ? " is-current" : ""}" data-gen="${a.gen}"><div class="cat-tree-gen">${a.gen}대${mine ? " · 지금 💕" : ""}</div><div class="cat-tree-pic">${catSoloHtml(c, { stage: stg, cls: "cat-dex-svg" })}</div><div class="cat-tree-name">${furName} ${patName}</div><div class="cat-tree-role">${catRoleLabel(a.role)}</div><span class="cat-sex-badge ${male ? "male" : "female"}">${male ? "♂ 남아" : "♀ 여아"}</span></div>`;
+        h += `<div class="cat-tree-card${mine ? " is-current" : ""}" data-gen="${a.gen}"><div class="cat-tree-gen">${a.gen}대${mine ? " · 지금 💕" : ""}</div><div class="cat-tree-pic">${catSoloHtml(c, { stage: stg, cls: "cat-dex-svg" })}</div><div class="cat-tree-name">${catDisplayName(a.gen)}</div><div class="cat-tree-genes">${furName} ${patName}</div><div class="cat-tree-role">${catRoleLabel(a.role)}</div><span class="cat-sex-badge ${male ? "male" : "female"}">${male ? "♂ 남아" : "♀ 여아"}</span></div>`;
       });
       h += `</div>`;
       if (r0 + 3 < fam.length && ri < 20) h += `<div class="cat-tree-turn ${rev ? "left" : "right"}" aria-hidden="true"><span class="cat-tree-turn-arrow">▼</span></div>`;
@@ -17341,6 +17473,44 @@ function catConfirmHtml() {
   </div>`;
 }
 
+/* 🏷️ 고양이 이름 짓기 팝업 — 직접 입력 + 🎲 랜덤 추천 (기본 이름 자동 · 나중에 언제든 수정) */
+function catNameModalHtml() {
+  const st = catState(); if (!st) return "";
+  const nm = catDisplayName(st.gen);
+  const draft = (state.catNameDraft === null || state.catNameDraft === undefined) ? nm : state.catNameDraft;
+  const esc = String(draft).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  return `<div class="cat-confirm-card cat-name-card" id="catNameCard" role="dialog" aria-modal="true" aria-label="고양이 이름 짓기">
+    <div class="cat-confirm-emoji">🏷️</div>
+    <div class="cat-confirm-title" id="catNameModalTitle">고양이 이름 짓기</div>
+    <div class="cat-confirm-desc">우리 고양이 이름을 지어 주세요!<br>나중에 언제든 바꿀 수 있어요.</div>
+    <input type="text" class="cat-name-input" id="catNameInput" value="${esc}" maxlength="${CAT_NAME_MAX}" placeholder="예: 보리, 모찌" autocomplete="off" oninput="catNameDraftChange(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();catAct('nameSave');}">
+    <div class="cat-confirm-btns">
+      <button type="button" class="cat-confirm-no" id="catNameCancelBtn" onclick="catAct('nameCancel')">취소</button>
+      <button type="button" class="cat-confirm-yes" id="catNameSaveBtn" onclick="catAct('nameSave')">이 이름으로 짓기</button>
+    </div>
+    <button type="button" class="cat-name-random-btn" id="catNameRandomBtn" onclick="catAct('nameRandom')">🎲 랜덤 이름 추천</button>
+  </div>`;
+}
+function catNameDraftChange(v) { state.catNameDraft = String(v === null || v === undefined ? "" : v); }
+function catOpenNameModal() {
+  const st = catState(); if (!st) return;
+  state.catNameOpen = true;
+  state.catNameDraft = catDisplayName(st.gen);
+  catUIRefresh();
+  setTimeout(function () { try { const inp = document.getElementById("catNameInput"); if (inp && inp.focus) { inp.focus(); if (inp.select) inp.select(); } } catch (e) {} }, 60);
+}
+function catNameSave() {
+  const st = catState(); if (!st) return;
+  const inp = document.getElementById("catNameInput");
+  const raw = inp ? inp.value : state.catNameDraft;
+  let nm = catNameClean(raw);
+  if (!nm) nm = catRandomName(st.gen);   // 비워 두면 자동으로 귀여운 이름
+  catSetName(st.gen, nm);
+  state.catNameOpen = false; state.catNameDraft = null;
+  showToast("🏷️ 우리 고양이 이름은 " + nm + "!", "ok");
+  catUIRefresh();
+}
+
 function catUIRefresh() {
   if (!state.catOpen) return;
   let layer = document.getElementById("catGameLayer");
@@ -17363,6 +17533,11 @@ function catUIRefresh() {
     if (!cm) { cm = el("div", { id: "catConfirmModal", class: "cat-confirm-overlay" }); document.body.appendChild(cm); }
     cm.innerHTML = catConfirmHtml();
   } else if (cm && cm.parentNode) cm.parentNode.removeChild(cm);
+  let nm = document.getElementById("catNameModal");
+  if (state.catNameOpen) {
+    if (!nm) { nm = el("div", { id: "catNameModal", class: "cat-confirm-overlay cat-name-overlay" }); document.body.appendChild(nm); }
+    nm.innerHTML = catNameModalHtml();
+  } else if (nm && nm.parentNode) nm.parentNode.removeChild(nm);
 }
 
 function catAct(action, arg) {
@@ -17388,6 +17563,10 @@ function catAct(action, arg) {
   if (action === "walkChoice") { catWalkChoose(parseInt(arg, 10) || 0); return; }
   if (action === "walkDone") { catWalkDone(); return; }
   if (action === "buyConfirm") { catActBuyConfirm(!!(parseInt(arg, 10))); return; }
+  if (action === "name") { catOpenNameModal(); return; }
+  if (action === "nameCancel") { state.catNameOpen = false; state.catNameDraft = null; catUIRefresh(); return; }
+  if (action === "nameRandom") { const s2 = catState(); state.catNameDraft = s2 ? catRandomName(s2.gen) : ""; catUIRefresh(); return; }
+  if (action === "nameSave") { catNameSave(); return; }
 }
 
 /* ---------- 시연/데모 시드 (?preview=1&catdemo=<scene>) — PREVIEW 메모리 저장소만 사용 ---------- */
@@ -17419,6 +17598,7 @@ function catSeedDemo(scene) {
   const seq = { n: 0 };
   state.catDemo = scene;
   state.catDiaryOpen = false; state.catDiaryTab = "timeline"; state.catDexPopup = null; state.catTreeOpen = false;
+  state.catNameOpen = false; state.catNameDraft = null;
   const mk = catMake;
   const addDex = function (list) { list.forEach(function (c) { catDexRecord(c); }); };
 
@@ -17426,6 +17606,7 @@ function catSeedDemo(scene) {
     const cur = mk(0, 2, 0, 0, 0, 2, "F");
     catDemoSetState({ cur: cur, day: 2, food: 1, toy: 1, churu: 2, gen: 1 });
     setVal("cat_fam_1", catPack(cur) + "@baby|first");
+    catSetName(1, "보리");
     addDex([cur]);
     catDemoDiary(seq, "2026-12-28", "birth", "🐾", "우리 집에 쪼꼬미 아기 고양이가 왔어요!", 0, catPack(cur) + "@baby");
     catDemoDiary(seq, "2026-12-28", "care", "😻", "쓰다듬자 눈을 감고 그르릉그르릉", 0, catPack(cur) + "@baby");
@@ -17437,6 +17618,7 @@ function catSeedDemo(scene) {
     setVal("cat_fam_1", catPack(mk(2, 0, 0, 0, 1, 1, "F")) + "@adult|first");
     setVal("cat_fam_2", catPack(mk(1, 5, 1, 2, 1, 0, "F")) + "@adult|mom");
     setVal("cat_fam_3", catPack(cur) + "@adult|baby");
+    catSetName(1, "보리"); catSetName(2, "모찌"); catSetName(3, "호두");
     addDex(CAT_DEMO_ADULTS.map(function (x) { return x.cat; }));
     catDemoDiary(seq, "2026-12-28", "growth", "✨", "어린이가 어른 고양이가 되었어요! 늠름해졌어요", 0, catPack(cur) + "@adult");
     catDemoDiary(seq, "2026-12-29", "walk", "🦋", "나비를 만났어요! 살랑살랑 따라갔어요 ✨", 0, catPack(cur) + "@adult");
@@ -17448,6 +17630,7 @@ function catSeedDemo(scene) {
     catDemoSetState({ cur: baby, day: 12, food: 1, toy: 1, churu: 2, gen: 2, cohab: { parent: mom, days: 1 } });
     setVal("cat_fam_1", catPack(mom) + "@adult|first");
     setVal("cat_fam_2", catPack(baby) + "@baby|baby");
+    catSetName(1, "보리"); catSetName(2, "모찌");
     addDex([mom, baby]);
     catDemoDiary(seq, "2026-12-28", "birth", "💛", "엄마 고양이가 아기 고양이를 낳았어요! 💛", 0, catPack(baby) + "@baby", catPack(mom) + "@adult");
     catDemoDiary(seq, "2026-12-29", "family", "💕", "아기와 함께한 1일째! 엄마 고양이 품에 쏙 안겼어요", 0, catPack(baby) + "@baby", catPack(mom) + "@adult");
@@ -17460,6 +17643,7 @@ function catSeedDemo(scene) {
     storeSet("sean_cat_weather_v1", JSON.stringify({ day: today, kind: weather }));
     catDemoSetState({ cur: cur, day: 12, food: 1, toy: 1, churu: 2, gen: 1, care: "w" });
     setVal("cat_fam_1", catPack(cur) + "@adult|first");
+    catSetName(1, "보리");
     addDex([cur]);
     catDemoDiary(seq, "2026-12-28", "growth", "✨", "어린이가 어른 고양이가 되었어요! 늠름해졌어요", 0, catPack(cur) + "@adult");
     if (scene === "walk_choice") {
@@ -17475,6 +17659,7 @@ function catSeedDemo(scene) {
     catDemoSetState({ cur: cur, day: 5, food: 1, toy: 0, churu: 1, gen: 2, care: "f" });
     setVal("cat_fam_1", catPack(mom) + "@adult|first");
     setVal("cat_fam_2", catPack(cur) + "@child|baby");
+    catSetName(1, "보리"); catSetName(2, "모찌");
     // 무늬 도감 데모 시드(cat_pr1~8) — 완성 1(👑 12/12) · 일부 5(1~3/12) · 미발견 9(0/12)
     const dexCats = [mom, cur];
     // ① 단색 12/12 완성 — 희귀 털색 6종 포함
@@ -17533,6 +17718,8 @@ window.CatGame = {
   tick: catGameTick, startWalk: catStartWalk, reveal: catWalkReveal, choose: catWalkChoose, walkDone: catWalkDone,
   feed: catActFeed, toy: catActToy, pet: catActPet, churu: catActChuru,
   grant: catGrantPts, spend: catSpendPts, open: catOpenGame, close: catCloseGame,
+  nameOf: catNameOf, displayName: catDisplayName, setName: catSetName, ensureName: catEnsureName, randomName: catRandomName,
+  walkTicketLeft: catWalkTicketLeft, walkTicketCount: catWalkTicketCount, walkTicketUsed: catWalkTicketUsed,
   seedDemo: function (scene) { catSeedDemo(scene); if (!state.catOpen) state.catOpen = true; catUIRefresh(); },
   events: { walk: CAT_WALK_EVENTS, choice: CAT_CHOICE_EVENTS, care: CAT_CARE_EVENTS, family: CAT_FAMILY_EVENTS, special: CAT_SPECIAL_EVENTS, bgs: CAT_WALK_BGS },
   tables: { furs: CAT_FURS, patterns: CAT_PATTERNS, ears: CAT_EARS, tails: CAT_TAILS, eyes: CAT_EYES, bodies: CAT_BODIES }
