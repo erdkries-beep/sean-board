@@ -321,7 +321,7 @@ const CFG = {
   last: "seanboard_last_sync",
   hanjaStart: "seanboard_hanja_start"
 };
-const FLAG_PREFIXES = ["daily_", "chk_eng_", "star_", "box_", "mgp_", "mgc_", "wgp_", "wgc_", "ogp_", "ogc_", "egp_", "bp_", "hjp_", "hwp_", "cpn_", "cpnp_", "padj_", "def_", "ad_", "cd_", "carry_", "bonus_", "cfg_", "wk_", "dia_", "dia_sp_", "bill_", "gt_", "gt_auto_", "em_", "eng_book", "eng_off_", "math_off_", "note_", "ytgate_", "ccgate_", "lv_", "draw_", "ptts_", "rd_", "rstart"];
+const FLAG_PREFIXES = ["daily_", "chk_eng_", "star_", "box_", "mgp_", "mgc_", "wgp_", "wgc_", "ogp_", "ogc_", "egp_", "bp_", "hjp_", "hwp_", "cpn_", "cpnp_", "padj_", "def_", "ad_", "cd_", "carry_", "bonus_", "cfg_", "wk_", "dia_", "dia_sp_", "bill_", "gt_", "gt_auto_", "em_", "eng_book", "eng_off_", "math_off_", "note_", "ytgate_", "ccgate_", "lv_", "draw_", "ptts_", "rd_", "rstart", "cat_"];
 const ROUTINES = [
   { id: "epic1", label: "Epic1" },
   { id: "epic2", label: "Epic2" },
@@ -2327,7 +2327,8 @@ const BADGE_METRICS = {
   draw_total: function (c) { return c.drawTotal; },
   draw_gain: function (c) { return c.drawGain; },
   draw_loss: function (c) { return c.drawLoss; },
-  pts_spent: function (c) { return c.ptsSpent; }
+  pts_spent: function (c) { return c.ptsSpent; },
+  cat_unique_combos: function (c) { return c.catUniqueCombos; }
 };
 // 내장 fallback = data/badges.json 과 같은 내용 (JSON·캐시 둘 다 없을 때도 도감이 그대로 동작)
 const BADGE_FALLBACK = {
@@ -2349,7 +2350,8 @@ const BADGE_FALLBACK = {
     { id: "draw_gain", kind: "tier", metric: "draw_gain", icon: "🍀", name: "뽑기 이득", hint: "뽑기에서 이득을 보면 열려요", desc: "뽑기 이득!" },
     { id: "draw_loss", kind: "tier", metric: "draw_loss", icon: "😅", name: "뽑기 손해", hint: "뽑기에서 손해를 보면 열려요", desc: "아쉬운 손해… 다음엔 이득!" },
     { id: "pts_spent", kind: "tier", metric: "pts_spent", icon: "🛍️", name: "총 사용 포인트", hint: "포인트를 100P 이상 쓰면 열려요", desc: "알차게 포인트 사용!", tiers: [100, 300, 600, 1000, 1500, 2000, 3000, 5000, 7500, 10000], stepAfter: 2500 },
-    { id: "draw_item", kind: "tier", metric: "draw_item_wins", icon: "🎰", name: "뽑기 행운", hint: "뽑기에서 상품 쿠폰을 1번 뽑으면 열려요", desc: "뽑기에서 상품 쿠폰 {n}번 뽑았어요", tiers: [1, 3, 5, 10, 20, 30, 50, 75, 100], stepAfter: 25 }
+    { id: "draw_item", kind: "tier", metric: "draw_item_wins", icon: "🎰", name: "뽑기 행운", hint: "뽑기에서 상품 쿠폰을 1번 뽑으면 열려요", desc: "뽑기에서 상품 쿠폰 {n}번 뽑았어요", tiers: [1, 3, 5, 10, 20, 30, 50, 75, 100], stepAfter: 25 },
+    { id: "cat_unique", kind: "tier", metric: "cat_unique_combos", icon: "🐱", name: "고양이 조합 수집가", hint: "고양이 고유 조합(털색·무늬·귀·꼬리·눈·체형)을 1가지 발견하면 열려요 · 전체 32,400가지", desc: "고양이 고유 조합 {n}가지 발견!", tiers: [1, 3, 5, 10, 15, 20, 30, 40, 50, 75, 100, 150, 200, 300, 500, 750, 1000, 1500, 2000, 3000, 5000, 7500, 10000, 15000, 20000, 25000, 30000, 32400], stepAfter: 32400 }
   ]
 };
 let BADGE_DEFS = [];
@@ -2495,6 +2497,48 @@ function drawDayOutcomes(stateMap, day) {
   }
   return { gain: gain, loss: loss, tie: tie };
 }
+/* ----- v3.31 🐱 고양이 고유 조합 발견 수 — 전체 털색 12 × 무늬 15 × 귀 3 × 꼬리 3 × 눈색 4 × 체형 5 = 32,400가지
+   · 동기화 키 cat_uc_<fur>_<pat>_<ear>_<tail>_<eye>_<body> = "1" (cat_ 접두사 · index.html 고양이 기록이 씀)
+   · 기존 기록(cat_cur · cat_cohab · cat_fam_* · cat_d_* · cat_log)의 고양이 pack 에서도 빠짐없이 합집합 집계
+   · 무늬 도감 UI(체형 제외 180쌍)는 그대로 — 이 함수는 배지 숫자 계산 전용 */
+function catUniqueComboSet(s) {
+  const src = s || {};
+  const out = {};
+  const addNums = function (nums) {
+    const ok = nums.length >= 6 && nums.every(function (n) { return isFinite(n) && n >= 0; });
+    if (!ok) return;
+    if (nums[0] >= 12 || nums[1] >= 15 || nums[2] >= 3 || nums[3] >= 3 || nums[4] >= 4 || nums[5] >= 5) return;
+    out["u:" + nums[0] + "_" + nums[1] + "_" + nums[2] + "_" + nums[3] + "_" + nums[4] + "_" + nums[5]] = true;
+  };
+  const addPack = function (raw) {
+    if (raw === null || raw === undefined) return;
+    const base = String(raw).split("@")[0].split("|")[0].trim();
+    if (!base) return;
+    const p = base.split(".");
+    if (p.length < 6) return;
+    addNums(p.slice(0, 6).map(function (x) { return parseInt(x, 10); }));
+  };
+  Object.keys(src).forEach(function (k) {
+    const v = src[k];
+    if (k.indexOf("cat_uc_") === 0) {
+      if (v === null || v === undefined || String(v) === "" || String(v) === "0") return;
+      const seg = k.slice(7).split("_");
+      if (seg.length === 6) addNums(seg.map(function (x) { return parseInt(x, 10); }));
+      return;
+    }
+    if (k === "cat_cur" || k === "cat_cohab") { addPack(v); return; }
+    if (k.indexOf("cat_fam_") === 0) { addPack(String(v || "").split("|")[0]); return; }
+    if (k.indexOf("cat_d_") === 0) {
+      const f = String(v || "").split("|");
+      if (f.length >= 6) { addPack(f[5]); addPack(f[6]); }
+      return;
+    }
+    if (k === "cat_log") {
+      String(v || "").split(/[,;\s|]+/).forEach(function (tok) { addPack(tok); });
+    }
+  });
+  return out;
+}
 function badgeContext(stateMap) {
   const s = stateMap || {};
   const goal = getMasteryGoal(s);
@@ -2575,13 +2619,14 @@ function badgeContext(stateMap) {
   });
   const tk = freeDrawTicketStats(s);
   const ptsSpent = calcPoints(s).spent;   // v3.8.1: 🛍️ 총 사용 포인트 — calcPoints().spent (쿠폰 req/used 합계)
+  const catUniqueCombos = Object.keys(catUniqueComboSet(s)).length;   // v3.31: 🐱 고양이 고유 조합 발견 수 (최대 32,400)
   return {
     goal: goal, engMastered: engMastered, hanjaMastered: hanjaMastered, hanjaTotal: hanjaTotal, masteredTotal: engMastered + hanjaMastered,
     booksCleared: clearedBooks.length, clearedBooks: clearedBooks, nearestBook: nearestBook,
     mathSolved: mathSolved, loginTotal: attDates.length, loginStreakMax: loginStreakMax,
     ticketsEarned: tk.earned, ticketsUsed: tk.used, ticketsHeld: tk.held,
     drawTotal: drawTotal, drawItemWins: drawItemWins, drawGain: drawGain, drawLoss: drawLoss,
-    ptsSpent: ptsSpent
+    ptsSpent: ptsSpent, catUniqueCombos: catUniqueCombos
   };
 }
 /* ----- v3.7.9 🎯 배지 기준점 cfg_badge_base — 실제 공부 기록은 그대로 두고 "지금부터" 배지 도감만 새로 세기 -----
