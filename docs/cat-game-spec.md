@@ -262,3 +262,49 @@
 ### 회귀·검증
 - v3.35 이하 회귀: 출석 하루 1회 `cat_att_` 가드 · 출석 츄르 +1 · 산책 3회 상한 · 무한 돌봄 · 사료·장난감 OR 병합.
 - QuickJS 661/661 · Playwright 85/85 (`390×844` · `1024×768` · `1280×720` · 콘솔 에러 0) · v3.35 Playwright 42/42 · 검수 캡처 `downloads/seanboard_v336_*.png` 5종.
+
+## v3.37 (2026-12-30) — 음식 8종·츄르·장난감 6종 일러스트 · 도감 첫 만남 날짜 근본 수정 · 인앱 키보드 공용화
+
+### 먹이 일러스트 8종 (코드 SVG 제거)
+| 파일 | 내용 | 표시 폭 |
+|---|---|---|
+| `bowl_kibble.webp` | 파란 밥그릇 사료 | 86px |
+| `bowl_tuna.webp` | 참치 캔(뚜껑 열림) | 66px |
+| `bowl_salmon.webp` | 연어 캔(뚜껑 열림) | 66px |
+| `bowl_milk.webp` | 우유 볼 | 88px |
+| `bowl_biscuit.webp` | 생선 모양 비스킷 접시 | 86px |
+| `bowl_chicken.webp` | 촉촉 닭가슴살 볼 | 88px |
+| `bowl_treats.webp` | 고양이 얼굴 그릇 + 동결건조 새우 트릿 | 78px |
+| `bowl_grass.webp` | 캣그라스 화분(발바닥 각인) | 62px |
+
+- `CAT_FOOD_META`(밥 종류별 `img`·`w`·`label`·`lines` 대사 2줄) · `CAT_BOWL_KINDS` 8종. `catBowlSvg(kind)` 는 이름만 유지하고 `<img class="cat-bowl-img" src="assets/cat/bowl_<k>.webp">` 만 돌려준다(알 수 없는 종류는 사료로 폴백) — **코드 SVG 0**.
+- `catActFeed`: 어른·어린이는 8종 중 하나가 뿅(아기 20% 섞기·아기 80% 젖병 그대로), 말풍선은 그 아이템의 대사(예: "캣그라스 새싹을 조심조심 뜯어 먹어요"). 일기·돌봄 기록은 기존 하루 1건 규칙 유지, `state.catForceBowl` 로 검수용 강제 지정.
+
+### 츄르 일러스트 (`churu_stick.webp` 268×360)
+- 옛 `churu_icon.svg` 파일 삭제 — 방 안 츄르 먹이기 소품 · 도크 `츄르` 버튼 · 보유 칩 아이콘이 모두 같은 일러스트.
+- 뜯은 팁(92.6% 16.7%)을 0×0 기준점(`--cp-x`/`--cp-y` = `fp.mouth` 기반 입 옆)에 맞추고 `scaleX(-1)` 로 좌우 반전 → 봉지 몸통이 입 오른쪽 아래로. `cpChuruIn`/`cpChuruWiggle` 은 기존대로 팁을 축으로 살랑.
+
+### 장난감 6종 일러스트 (`assets/cat/`)
+| 파일 | 내용 | 애니메이션 |
+|---|---|---|
+| `toy_bell.webp` 359×360 | 노랑·민트 격자 방울공(구멍으로 러그가 비침 · 내부 방울) | `cpBellRoll` 좌우 굴러가기 + `cpBellSpin` 회전 |
+| `toy_fish.webp` 360×176 | 캣닙 물고기 인형(민트블루) | `cpFishSway` 좌우 + `cpFishHop` 톡톡 튕기기 |
+| `toy_box.webp` 360×272 | 택배 상자(발바닥 각인) | `cpBoxBounce` 들썩 + `cpBoxTilt` 기웃 |
+| `toy_yarn.webp` · `toy_wand.webp` · `toy_mouse.webp` | v3.35 그대로 | 털실공·깃털 낚싯대·생쥐 |
+
+- `catActToy` 놀아주기 8종: `yarn` · `feather` · `mouse` · `bell` · `fish` · `box`(일러스트 6) + `laser` · `hide`. 아이템별 대사 1줄, `state.catForcePlay` 로 검수용 강제 지정.
+- 이미지 처리: 순백 배경만 외곽 flood-fill 투명화(내부 흰 우유·흰 물고기·크림 츄르·금속 하이라이트 보존), 방울공만 테두리와 닿지 않은 밝은 순백(격자 구멍)을 추가로 투명화하고 옅은 색 번짐을 어두운 외곽선까지 확장. 최대 360px · premultiplied 리샘플(흰 테두리 번짐 0) · 모서리 알파 0.
+
+### 도감 「첫 만남 날짜」 근본 수정 (`cat_pdt_<i>`)
+- `catPatFirstDate(i)` 가 `catNormDayKey()` 를 거치게 수정 — Google Sheets 가 날짜 셀을 `"Wed Dec 30 2026 00:00:00 GMT+0900 (...)"` 로 돌려줘도 `"2026-12-30"` 으로 복구(ISO 문자열도 한국 날짜).
+- `catDexRecord`: v3.30 이전에 이미 발견된 무늬(`cat_dex_p` 에는 있는데 `cat_pdt_<i>` 없음)도 **자동 백필** — `catPatBackfillDate(i)` 우선순위 `cat_gstart`(세대 시작일) → `cat_d_1`(첫 일기 날짜) → 오늘. 이미 정상 날짜가 있으면 절대 덮어쓰지 않고, 잘못된 값만 교정.
+- 라이브 시트 보정: `cat_pdt_7`(콩이) = 2026-12-30 1건만 기록(백업 후, 2회 재조회 동일 · 다른 키 변경 0). 시트가 날짜 셀을 Date 로 저장해 다시 Date 문자열로 돌려주지만 앱이 정규화해 `첫 만남 2026-12-30` 으로 표시.
+
+### 인앱 한글 두벌식 키보드 공용화 (독서통장 「다른 책 봤어요!」)
+- v3.36 키보드를 `imeCtxFor(kind)` 컨텍스트(`name` | `rd`)로 일반화: `imeObj` · `imeFlush` · `imeSyncInput` · `imeTypeJamo` · `imeTypeLetter` · `imeBackspace` · `imeKbSync` · `imeKbRows` · `imeKbHtml` · `imeKbPress`. 기존 `catName*` 함수는 그대로 이름만 유지한 래퍼(기존 id `#catNameKb*` 보존).
+- 다른 책 모달: `#rdOtherTitleInput` `<input readonly inputmode="none">` + `#rdKb`(4줄 10/9/9/3 · 키 44px) · 최대 40자(`RD_OTHER_TITLE_MAX`, 기존 maxlength 유지) · 완료 버튼 = 저장 · Esc/취소 · Enter = 저장. PC 물리 키보드 두벌식도 같은 캡처 핸들러가 활성 모달(`catNameOpen` → `rdOtherOpen`)에 연결.
+- 별점·느낌 칩을 눌러 모달을 다시 그려도 입력이 유지(조합 중 글자는 확정 후 재구성), 열림 상태 `state.rdOtherOpen` · `rdOtherIme` · `rdOtherShift` · `rdOtherMode`.
+
+### 회귀·검증 (v3.37)
+- QuickJS 735/735 · Playwright 128/128(`390×844` · `1024×768` · `1280×720` · 콘솔 에러 0) + v3.36 Playwright 회귀 85/85(제목 입력 readonly 1건만 키보드 입력으로 적응).
+- 캡처: `downloads/seanboard_v337_kibble_390.png` · `_tuna_` · `_salmon_` · `_milk_` · `_churu_` · `_dex_date_` · `_treats_` · `_toy_bell_` · `_toy_box_` · `_book_kb_390.png`.
