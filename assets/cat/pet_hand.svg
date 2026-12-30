@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 140" width="170" height="140">
+<style>
+  .wv { fill: none; stroke: #7A4E2E; stroke-width: 4.2; stroke-linecap: round; }
+  .wv-l1 { animation: wvL 0.72s ease-in-out infinite; }
+  .wv-l2 { animation: wvL 0.72s ease-in-out 0.14s infinite; }
+  .wv-r1 { animation: wvR 0.72s ease-in-out infinite; }
+  .wv-r2 { animation: wvR 0.72s ease-in-out 0.14s infinite; }
+  @keyframes wvL { 0%,100% { opacity: 0.85; transform: translateX(2px) scale(0.94); } 50% { opacity: 0.35; transform: translateX(-5px) scale(1.06); } }
+  @keyframes wvR { 0%,100% { opacity: 0.85; transform: translateX(-2px) scale(0.94); } 50% { opacity: 0.35; transform: translateX(5px) scale(1.06); } }
+  .wv-l1, .wv-l2 { transform-box: fill-box; transform-origin: 100% 50%; }
+  .wv-r1, .wv-r2 { transform-box: fill-box; transform-origin: 0% 50%; }
+  .ln { fill: none; stroke: #5B3B1A; stroke-linecap: round; }
+</style>
+<g aria-hidden="true">
+<path class="wv wv-l1" d="M26 76 Q18 92 26 108"/>
+<path class="wv wv-l2" d="M40 70 Q29 92 40 114"/>
+<path class="wv wv-r1" d="M142 72 Q151 88 142 104"/>
+<path class="wv wv-r2" d="M128 66 Q139 88 128 110"/>
+</g>
+<g aria-hidden="true">
+<ellipse cx="102.0" cy="68.0" rx="35" ry="27" transform="rotate(-39 102.0 68.0)" fill="#5B3B1A"/>
+<line x1="95.2" y1="46.7" x2="70.3" y2="66.5" stroke="#5B3B1A" stroke-width="19" stroke-linecap="round"/>
+<line x1="103.9" y1="57.6" x2="73.5" y2="81.8" stroke="#5B3B1A" stroke-width="19" stroke-linecap="round"/>
+<line x1="112.6" y1="68.5" x2="83.7" y2="91.4" stroke="#5B3B1A" stroke-width="19" stroke-linecap="round"/>
+<line x1="121.3" y1="79.4" x2="98.6" y2="97.4" stroke="#5B3B1A" stroke-width="19" stroke-linecap="round"/>
+<line x1="83.1" y1="53.8" x2="64.5" y2="46.6" stroke="#5B3B1A" stroke-width="18" stroke-linecap="round"/>
+<ellipse cx="102.0" cy="68.0" rx="31.5" ry="23.5" transform="rotate(-39 102.0 68.0)" fill="#FFDDC0"/>
+<line x1="95.2" y1="46.7" x2="70.3" y2="66.5" stroke="#FFDDC0" stroke-width="14" stroke-linecap="round"/>
+<line x1="103.9" y1="57.6" x2="73.5" y2="81.8" stroke="#FFDDC0" stroke-width="14" stroke-linecap="round"/>
+<line x1="112.6" y1="68.5" x2="83.7" y2="91.4" stroke="#FFDDC0" stroke-width="14" stroke-linecap="round"/>
+<line x1="121.3" y1="79.4" x2="98.6" y2="97.4" stroke="#FFDDC0" stroke-width="14" stroke-linecap="round"/>
+<line x1="83.1" y1="53.8" x2="64.5" y2="46.6" stroke="#FFDDC0" stroke-width="13" stroke-linecap="round"/>
+<line class="ln" x1="96.4" y1="54.6" x2="87.1" y2="62.0" stroke="#5B3B1A" stroke-opacity="0.28" stroke-width="2.4"/>
+<line class="ln" x1="105.1" y1="65.5" x2="95.8" y2="73.0" stroke="#5B3B1A" stroke-opacity="0.28" stroke-width="2.4"/>
+<line class="ln" x1="113.8" y1="76.4" x2="104.4" y2="83.9" stroke="#5B3B1A" stroke-opacity="0.28" stroke-width="2.4"/>
+<path class="ln" d="M81.5 72.5 q9 -7 19 -5" stroke="#F8C9A4" stroke-width="4"/>
+<g transform="rotate(-39 134 31)">
+<rect x="108" y="12" width="52" height="38" rx="13" fill="#FFF3D6" stroke="#5B3B1A" stroke-width="4.4"/>
+<rect x="116" y="18" width="36" height="8" rx="4" fill="#E9C58E" opacity="0.85"/>
+<rect x="116" y="30" width="36" height="8" rx="4" fill="#E9C58E" opacity="0.85"/>
+</g>
+</g>
+</svg>

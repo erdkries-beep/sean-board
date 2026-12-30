@@ -2501,8 +2501,54 @@ html.fs-hint-guard .cat-room-wrap { min-height: 96px; }
 .cp-churu-hearts { left: 50%; bottom: 46%; display: flex; gap: 9px; font-size: 24px; animation: cpHideHearts 1.5s ease-in-out infinite; }
 .cat-pet-fx { position: absolute; z-index: 6; font-size: 20px; line-height: 1; pointer-events: none; transform: translate(-50%, -50%); animation: catPetFx 0.9s ease-out forwards; will-change: transform, opacity; }
 @keyframes catPetFx { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); } 25% { opacity: 1; transform: translate(-50%, -70%) scale(1.12); } 100% { opacity: 0; transform: translate(-50%, -180%) scale(0.96); } }
+/* ===== v3.32 🐱 생동감 포즈 · 방 안 자유 이동 · 일러스트 젖병 · 손+웨이브 쓰다듬기 ===== */
+.cat-actor { transform: translateX(-50%) scaleX(var(--flip, 1)) rotate(var(--tilt, 0deg)); }
+.cat-actor-img { animation: catBreathe 3.4s ease-in-out infinite; }
+@keyframes catBreathe { 0%, 100% { transform: scaleY(1) scaleX(1); } 50% { transform: scaleY(1.022) scaleX(0.993); } }
+.cat-actor.roam-walk { transition: left var(--walk-ms, 1600ms) ease-in-out, bottom var(--walk-ms, 1600ms) ease-in-out, width var(--walk-ms, 1600ms) ease-in-out; }
+.cat-actor.roam-walk .cat-actor-img { animation: catRoamStep 0.44s ease-in-out infinite; }
+@keyframes catRoamStep { 0%, 100% { transform: translateY(0) rotate(-1.8deg) scaleY(0.985); } 50% { transform: translateY(-5.5%) rotate(1.8deg) scaleY(1.02); } }
+/* 가구 포즈 — 방석 낮잠 · 창가 구경 · 캣타워 스크래칭 */
+.cat-actor.pose-cushion .cat-actor-img { animation: catCushionBreathe 4.6s ease-in-out infinite; }
+@keyframes catCushionBreathe { 0%, 100% { transform: scaleY(1) translateY(0); } 50% { transform: scaleY(1.035) translateY(-1.2%); } }
+.cat-actor.pose-cushion .cat-idle-mark { opacity: 1; animation: catMarkFloat 3.4s ease-in-out infinite; }
+.cat-actor.pose-cushion .cat-idle-mark::before { content: "zZ"; }
+.cat-actor.pose-window .cat-actor-img { animation: catWindowSway 5.4s ease-in-out infinite; }
+@keyframes catWindowSway { 0%, 100% { transform: rotate(-1.5deg) translateX(0); } 35% { transform: rotate(-0.4deg) translateX(0.8%) translateY(-0.6%); } 70% { transform: rotate(1.4deg) translateX(1.4%); } }
+.cat-actor.pose-tower .cat-actor-img { animation: catScratchPaw 0.26s ease-in-out infinite; }
+@keyframes catScratchPaw { 0%, 100% { transform: translateX(0) rotate(0) translateY(0); } 50% { transform: translateX(3.4%) rotate(2.4deg) translateY(-1.4%); } }
+.cat-scratch-fx { position: absolute; pointer-events: none; z-index: 5; }
+.cat-scratch-fx i { position: absolute; width: 2.6px; height: 26%; border-radius: 3px; background: #9A6B3F; opacity: 0; transform-origin: 50% 100%; animation: catScratchLine 0.78s ease-out infinite; }
+.cat-scratch-fx i:nth-child(1) { left: 8%; top: 26%; --r: -24deg; animation-delay: 0s; }
+.cat-scratch-fx i:nth-child(2) { left: 46%; top: 14%; --r: -8deg; animation-delay: 0.14s; }
+.cat-scratch-fx i:nth-child(3) { left: 82%; top: 24%; --r: 8deg; animation-delay: 0.28s; }
+@keyframes catScratchLine { 0% { opacity: 0; transform: translateY(7px) scaleY(0.35) rotate(var(--r, 0deg)); } 22% { opacity: 0.9; transform: translateY(0) scaleY(1) rotate(var(--r, 0deg)); } 100% { opacity: 0; transform: translateY(-9px) scaleY(0.55) rotate(var(--r, 0deg)); } }
+/* 쓰다듬기 손 + 양옆 웨이브 (이모지 0) */
+.cat-pet-hand { position: absolute; z-index: 8; width: 27%; max-width: 108px; min-width: 80px; pointer-events: none; transform: translate(-44%, -78%); filter: drop-shadow(0 3px 3px rgba(90, 50, 20, 0.2)); will-change: left, top; }
+.cat-pet-hand img { width: 100%; height: auto; display: block; user-select: none; }
+.cat-pet-hand.is-stroke { animation: catPetStroke 0.6s ease-in-out infinite alternate; }
+@keyframes catPetStroke { from { transform: translate(-44%, -78%) rotate(-7deg) translateX(-5%); } to { transform: translate(-44%, -78%) rotate(5deg) translateX(6%) translateY(2%); } }
+.cat-room-wrap.cat-petting .cat-actor-img { animation: catFxPet 0.5s ease-in-out infinite alternate; }
+@keyframes catFxPet { from { transform: rotate(calc(-2.4deg + var(--pet-lean, 0deg))) scale(1.01); } to { transform: rotate(calc(2.4deg + var(--pet-lean, 0deg))) scale(1.028); } }
+/* 젖병 일러스트 (assets/cat/bottle_baby.webp) — 입 옆에 비스듬히, 눈·볼 안 가림 */
+.cp-bottle { left: var(--cp-x, 50%); bottom: var(--cp-y, 36%); width: clamp(42px, 12vw, 54px); height: 0; transform: none; animation: cpBottleIn 0.42s cubic-bezier(0.34, 1.4, 0.64, 1) both; }
+.cp-bottle .cat-bottle-img { position: absolute; left: 0; top: 0; width: 100%; height: auto; display: block; transform-origin: 0% 52%; transform: translate(0, -52%) rotate(30deg); filter: drop-shadow(0 3px 2px rgba(70, 40, 10, 0.25)); animation: cpBottleSuck 0.46s ease-in-out infinite alternate; }
+@keyframes cpBottleIn { from { opacity: 0; margin-left: 26px; margin-bottom: 10px; } to { opacity: 1; margin-left: 0; margin-bottom: 0; } }
+@keyframes cpBottleSuck { from { transform: translate(0, -52%) rotate(29deg); } to { transform: translate(1px, calc(-52% + 1px)) rotate(33.5deg); } }
+/* 놀아주기 장난감 — 더 생동감 있게 */
+.cp-yarn { bottom: 13%; left: 50%; animation: cpYarnMove 1.0s ease-in-out infinite alternate; }
+@keyframes cpYarnMove { from { left: 26%; } to { left: 70%; } }
+.cp-yarn .cp-ball { display: block; font-size: 40px; line-height: 1; filter: drop-shadow(0 4px 3px rgba(70, 40, 10, 0.3)); animation: cpBallBounce 0.34s ease-in-out infinite alternate; }
+@keyframes cpBallBounce { from { transform: translateY(0) rotate(-40deg); } to { transform: translateY(-30px) rotate(55deg); } }
+.cp-feather .cp-feather-e { animation: cpFeatherSwing 0.62s ease-in-out infinite alternate; }
+@keyframes cpFeatherSwing { from { transform: rotate(-30deg) translateY(2px); } to { transform: rotate(30deg) translateY(-12px); } }
+.cat-scratch-fx i { width: 3.4px; height: 40%; background: #7A4E2E; box-shadow: 0 0 0 1px rgba(255, 250, 238, 0.6); }
+.cat-scratch-fx i:nth-child(1) { left: 12%; top: 20%; --r: -16deg; animation-delay: 0s; }
+.cat-scratch-fx i:nth-child(2) { left: 46%; top: 2%; --r: -2deg; animation-delay: 0.12s; }
+.cat-scratch-fx i:nth-child(3) { left: 80%; top: 18%; --r: 12deg; animation-delay: 0.24s; }
 @media (prefers-reduced-motion: reduce) {
-  .cat-actor-img, .cat-idle-mark, .cp, .cp .cp-ball, .cp .cp-feather-e, .cp-bowl svg, .cat-pet-fx { animation: none !important; }
+  .cat-actor-img, .cat-idle-mark, .cp, .cp .cp-ball, .cp .cp-feather-e, .cp-bowl svg, .cat-pet-fx, .cat-pet-hand, .cat-scratch-fx i { animation: none !important; }
+  .cat-actor { transition: none !important; }
 }
 </style>
 </head>
@@ -16607,6 +16653,7 @@ function catActFeed() {
   if (st.preg >= 0 && st.preg > 0) { /* 임신 중에도 밥은 줘요 */ }
   if (!st.inv.food) { catOpenBuyConfirm("food"); return; }
   if (catCareHas("f")) { showToast("오늘 사료는 이미 줬어요 🍚", "warn"); return; }
+  catGoRugNow();   // v3.32: 가구에 있거나 이동 중이면 러그 중앙에서 먹이를 받는다
   catCareAdd("f");
   const ev = catPickUnseen(CAT_CARE_EVENTS.feed, Math.random);
   catDiaryAdd("care", ev.e, ev.t, 0, catPack(st.cur));
@@ -16628,6 +16675,7 @@ function catActToy() {
   if (catIsCohabit(st)) { showToast("아직 아기 고양이와 함께하는 시간이에요 🐾", "warn"); return; }
   if (!st.inv.toy) { catOpenBuyConfirm("toy"); return; }
   if (catCareHas("t")) { showToast("오늘은 이미 놀아줬어요 🧶", "warn"); return; }
+  catGoRugNow();   // v3.32: 러그 중앙으로 복귀 후 놀이
   catCareAdd("t");
   const ev = catPickUnseen(CAT_CARE_EVENTS.toy, Math.random);
   catDiaryAdd("care", ev.e, ev.t, 0, catPack(st.cur));
@@ -16648,10 +16696,11 @@ function catActPet() {
   if (!catNeedSyncToast()) return;
   const st = catState(); if (!st) return;
   if (catCareHas("p")) { showToast("오늘은 이미 쓰다듬어 줬어요 ✋", "warn"); return; }
+  catGoRugNow();   // v3.32: 러그 중앙으로 복귀 후 쓰다듬기
   catCareAdd("p");
   const ev = catPickUnseen(CAT_CARE_EVENTS.pet, Math.random);
   catDiaryAdd("care", ev.e, ev.t, 0, catPack(st.cur));
-  catReaction(ev.e, ev.t, true);
+  catReaction("", ev.t, true);   // v3.32: 쓰다듬기 반응은 이모지 없이(손+웨이브·웃는 눈만) — 일기장에는 ev.e 저장
   catSound("pet");
   catFxPlay({ kind: "pet" }, 1600);
 }
@@ -16664,6 +16713,7 @@ function catActChuru() {
   const st = catState(); if (!st) return;
   if (catCareHas("c")) { showToast("오늘은 이미 츄르를 줬어요 🐟 (하루 1개)", "warn"); return; }   // v3.30: 츄르도 하루 1번
   if (st.inv.churu <= 0) { showToast("츄르가 없어요! 출석하면 하나씩 생겨요 🐟", "warn"); return; }
+  catGoRugNow();   // v3.32: 러그 중앙으로 복귀 후 츄르
   st.inv.churu -= 1; catSetInv(st.inv);
   catCareAdd("c");   // 🐟 츄르 효과 — 특별 애교 포즈 + 하트 반응 + 그날 산책 행운 버프(반짝이 +2P · 희귀 자연친구 UP)
   const ev = catPickUnseen(CAT_CARE_EVENTS.churu, Math.random);
@@ -16732,6 +16782,7 @@ function catStartWalk() {
       return;
     }
   } else {
+    catGoRugNow();   // v3.32: 산책 전에 러그로 깔끔 복귀
     catCareAdd("w");
     setVal(freeKey, "1");
   }
@@ -16841,6 +16892,7 @@ function catWalkChoose(idx) {
 }
 function catWalkDone() {
   state.catWalk = null;
+  state.catSpot = "rug"; state.catForceSpot = null; state.catLook = ""; state.catExpr = ""; state.catFlip = 1;
   catUIRefresh();
 }
 
@@ -16848,6 +16900,10 @@ function catWalkDone() {
 function catOpenGame() {
   state.catOpen = true;
   state.catBubble = null;
+  if (!CAT_SPOT_DEF[state.catSpot]) state.catSpot = "rug";
+  if (state.catForceSpot && !CAT_SPOT_DEF[state.catForceSpot]) state.catForceSpot = null;
+  state.catLook = ""; state.catExpr = ""; state.catFlip = 1;
+  try { ["cat_look", "cat_cushion", "cat_window", "cat_scratch"].forEach(function (A) { catArtEnsure(A); }); } catch (e) {}
   catWeatherFetchOnce();
   if (!catState()) {
     if (!PREVIEW) {
@@ -16871,9 +16927,11 @@ function catOpenGame() {
   catSound(stNow && stNow.stage.id === "baby" ? "meowBaby" : "meow");   // v3.31: 문 열면 인사 야옹~
 }
 function catCloseGame() {
+  catDirectorStop();
   catFxClear();
   catIdleClear();
   state.catOpen = false; state.catDiaryOpen = false; state.catWalk = null; state.catConfirm = null;
+  state.catSpot = "rug"; state.catLook = ""; state.catExpr = ""; state.catFlip = 1;
   state.catDexPopup = null; state.catTreeOpen = false; state.catNameOpen = false; state.catNameDraft = null;
   state.catBookOpen = false; state.rdBsPop = "";
   const l = document.getElementById("catGameLayer");
@@ -16900,7 +16958,7 @@ function catCloseGame() {
    ===================================================================== */
 const CAT_ASSET_DIR = "assets/cat/";
 const CAT_BODY_ASSET = { pocket: "cat_adult_petite", slim: "cat_adult_slim", chubby: "cat_adult_normal", round: "cat_adult_chubby", big: "cat_adult_big" };
-const CAT_ART_SCALE = { cat_baby: 0.52, cat_kid: 0.76, cat_adult_petite: 1.0, cat_adult_slim: 0.95, cat_adult_normal: 1.0, cat_adult_chubby: 1.02, cat_adult_big: 1.1, cat_walk_back: 1.0 };
+const CAT_ART_SCALE = { cat_baby: 0.52, cat_kid: 0.76, cat_adult_petite: 1.0, cat_adult_slim: 0.95, cat_adult_normal: 1.0, cat_adult_chubby: 1.02, cat_adult_big: 1.1, cat_walk_back: 1.0, cat_cushion: 1.0, cat_window: 1.0, cat_look: 1.0, cat_scratch: 1.0 };
 const CAT_ART = { img: {}, mask: {}, maskCanvas: {}, loading: {}, ready: {}, cache: {}, cacheN: 0 };
 let catUidSeq = 0;
 function catNextUid(p) { catUidSeq++; return (p || "c") + catUidSeq; }
@@ -17097,6 +17155,62 @@ const CAT_TABBY_GEO = {
       "M"
     ],
     tail: { pts: [[0.70, 0.565], [0.80, 0.53], [0.87, 0.44], [0.88, 0.33], [0.90, 0.275]], hw: 0.058, rings: [0.14, 0.34, 0.54, 0.74, 0.90] }
+  },
+  /* ===== v3.32 새 포즈 에셋 (흰 털 베이스 + 마스크) — 고개 돌림 · 방석 낮잠 · 창가 뒷모습 · 캣타워 긁기 ===== */
+  cat_look: {
+    head: [0.390, 0.245, 0.350, 0.220], brow: 0.196, mx: 0.390, chin: [0.305, 0.432, 0.080, 0.030],
+    cheeks: [[0.045, 0.305, 0.090, 0.300, 0.140, 0.290], [0.052, 0.360, 0.098, 0.366, 0.142, 0.368]],
+    chest: [0.360, 0.618, 0.112, 0.130],
+    socks: [[0.210, 0.925, 0.072, 0.040], [0.395, 0.935, 0.070, 0.038], [0.495, 0.935, 0.066, 0.038], [0.700, 0.915, 0.064, 0.038]],
+    body: [
+      [0.070, 0.560, 0.190, 0.572, 0.290, 0.620],
+      [0.060, 0.635, 0.180, 0.624, 0.270, 0.660],
+      [0.056, 0.702, 0.176, 0.678, 0.266, 0.716],
+      [0.072, 0.795, 0.178, 0.752, 0.262, 0.782],
+      "M"
+    ],
+    tail: { pts: [[0.795, 0.795], [0.855, 0.715], [0.880, 0.595], [0.858, 0.500], [0.898, 0.438]], hw: 0.064, rings: [0.13, 0.33, 0.53, 0.73, 0.90] }
+  },
+  cat_cushion: {
+    back: false, cheekMirror: false, head: [0.300, 0.340, 0.270, 0.270], brow: 0.262, mx: 0.300, chin: [0.335, 0.602, 0.058, 0.026],
+    cheeks: [[0.048, 0.372, 0.078, 0.384, 0.118, 0.405], [0.060, 0.455, 0.090, 0.455, 0.124, 0.452]],
+    chest: [0.410, 0.700, 0.110, 0.088],
+    socks: [[0.225, 0.775, 0.060, 0.032], [0.355, 0.825, 0.056, 0.032]],
+    body: [
+      [0.600, 0.280, 0.740, 0.238, 0.880, 0.320],
+      [0.640, 0.420, 0.790, 0.370, 0.930, 0.460],
+      [0.660, 0.580, 0.800, 0.540, 0.952, 0.630]
+    ],
+    tail: { pts: [[0.918, 0.620], [0.878, 0.780], [0.680, 0.860], [0.500, 0.830], [0.420, 0.770]], hw: 0.050, rings: [0.16, 0.36, 0.56, 0.76, 0.90] }
+  },
+  cat_window: {
+    back: true, mx: 0.440, head: [0.420, 0.190, 0.210, 0.150],
+    socks: [[0.430, 0.930, 0.075, 0.050], [0.780, 0.925, 0.070, 0.050], [0.060, 0.270, 0.050, 0.040]],
+    headStripes: [
+      [0.420, 0.060, 0.400, 0.150, 0.410, 0.300],
+      [0.350, 0.065, 0.300, 0.150, 0.290, 0.270],
+      "M"
+    ],
+    body: [
+      [0.320, 0.430, 0.270, 0.500, 0.260, 0.580],
+      [0.340, 0.520, 0.290, 0.600, 0.290, 0.680],
+      [0.370, 0.620, 0.330, 0.700, 0.340, 0.780],
+      "M"
+    ],
+    tail: { pts: [[0.620, 0.580], [0.760, 0.550], [0.860, 0.460], [0.900, 0.360], [0.960, 0.400]], hw: 0.055, rings: [0.14, 0.34, 0.54, 0.74, 0.90] }
+  },
+  cat_scratch: {
+    head: [0.560, 0.185, 0.250, 0.175], brow: 0.145, mx: 0.420, chin: [0.630, 0.372, 0.062, 0.026],
+    cheeks: [[0.355, 0.228, 0.395, 0.244, 0.435, 0.270], [0.365, 0.302, 0.405, 0.298, 0.445, 0.288]],
+    chest: [0.470, 0.590, 0.130, 0.150],
+    socks: [[0.230, 0.950, 0.070, 0.040], [0.460, 0.945, 0.055, 0.035], [0.600, 0.900, 0.065, 0.040], [0.700, 0.470, 0.050, 0.042], [0.870, 0.420, 0.050, 0.042]],
+    body: [
+      [0.270, 0.420, 0.310, 0.490, 0.340, 0.560],
+      [0.230, 0.520, 0.270, 0.590, 0.300, 0.660],
+      [0.200, 0.640, 0.240, 0.690, 0.280, 0.740],
+      "M"
+    ],
+    tail: { pts: [[0.220, 0.600], [0.120, 0.540], [0.060, 0.440], [0.100, 0.370], [0.190, 0.370]], hw: 0.055, rings: [0.14, 0.34, 0.54, 0.74, 0.90] }
   }
 };
 
@@ -17139,6 +17253,26 @@ const CAT_TUXEDO_GEO = {
   cat_walk_back: {
     muzzle: null, bib: null,
     socks: [[0.560, 0.915, 0.058, 0.065], [0.890, 0.860, 0.062, 0.065], [0.090, 0.765, 0.055, 0.040]]
+  },
+  /* ===== v3.32 새 포즈 에셋 ===== */
+  cat_look: {
+    muzzle: [0.305, 0.335, 0.375, 0.435, 0.100],
+    bib: [0.360, 0.445, 0.600, 0.760, 0.115],
+    socks: [[0.215, 0.930, 0.072, 0.042], [0.490, 0.935, 0.074, 0.042], [0.700, 0.915, 0.064, 0.042]]
+  },
+  cat_cushion: {
+    muzzle: [0.335, 0.500, 0.565, 0.635, 0.080],
+    bib: [0.360, 0.640, 0.700, 0.800, 0.080],
+    socks: [[0.225, 0.775, 0.060, 0.032], [0.355, 0.825, 0.056, 0.032]]
+  },
+  cat_window: {
+    muzzle: null, bib: null,
+    socks: [[0.430, 0.930, 0.075, 0.050], [0.780, 0.925, 0.070, 0.050], [0.060, 0.270, 0.050, 0.040]]
+  },
+  cat_scratch: {
+    muzzle: [0.630, 0.278, 0.315, 0.375, 0.075],
+    bib: [0.470, 0.380, 0.560, 0.760, 0.105],
+    socks: [[0.230, 0.950, 0.070, 0.040], [0.460, 0.945, 0.055, 0.035], [0.600, 0.900, 0.065, 0.040], [0.700, 0.470, 0.050, 0.042], [0.870, 0.420, 0.050, 0.042]]
   }
 };
 
@@ -17374,6 +17508,42 @@ const CAT_STARHEART_SPOTS = {
     ["h", 0.475, 0.660, 0.044, -0.18],
     ["s", 0.822, 0.470, 0.036, 0.10],
     ["h", 0.875, 0.335, 0.030, -0.15]
+  ],
+  /* ===== v3.32 새 포즈 에셋 ===== */
+  cat_look: [
+    ["s", 0.385, 0.152, 0.060, -0.14],
+    ["h", 0.640, 0.300, 0.036, 0.25],
+    ["h", 0.330, 0.560, 0.048, -0.18],
+    ["s", 0.500, 0.660, 0.060, 0.16],
+    ["s", 0.270, 0.720, 0.044, -0.30],
+    ["s", 0.870, 0.660, 0.038, 0.12],
+    ["h", 0.845, 0.520, 0.034, -0.18]
+  ],
+  cat_cushion: [
+    ["s", 0.300, 0.290, 0.034, -0.14],
+    ["h", 0.175, 0.395, 0.024, 0.2],
+    ["h", 0.500, 0.610, 0.034, -0.18],
+    ["s", 0.660, 0.500, 0.042, 0.16],
+    ["s", 0.760, 0.720, 0.036, -0.30],
+    ["s", 0.860, 0.560, 0.030, 0.12],
+    ["h", 0.560, 0.790, 0.028, -0.15]
+  ],
+  cat_window: [
+    ["s", 0.420, 0.180, 0.046, -0.14],
+    ["h", 0.520, 0.320, 0.028, 0.22],
+    ["s", 0.430, 0.520, 0.046, 0.15],
+    ["h", 0.540, 0.660, 0.036, -0.18],
+    ["s", 0.860, 0.470, 0.028, 0.10],
+    ["h", 0.800, 0.560, 0.026, -0.15]
+  ],
+  cat_scratch: [
+    ["s", 0.560, 0.130, 0.044, -0.14],
+    ["h", 0.760, 0.280, 0.028, 0.25],
+    ["h", 0.480, 0.560, 0.038, -0.18],
+    ["s", 0.360, 0.680, 0.044, 0.16],
+    ["s", 0.560, 0.740, 0.034, -0.28],
+    ["s", 0.150, 0.470, 0.024, 0.12],
+    ["h", 0.170, 0.390, 0.022, -0.20]
   ]
 };
 function catStarHeartSpots(asset) {
@@ -17456,7 +17626,12 @@ const CAT_FACE_GEO = {
   cat_adult_slim:   { eyes: [[0.199, 0.269, 0.021, 0.034], [0.498, 0.267, 0.021, 0.034]], muzzle: [0.350, 0.306, 0.346, 0.436, 0.084], head: [0.300, 0.215, 0.300, 0.175] },
   cat_kid:          { eyes: [[0.594, 0.347, 0.048, 0.041], [0.816, 0.335, 0.038, 0.038]], muzzle: [0.715, 0.405, 0.455, 0.565, 0.092], head: [0.680, 0.325, 0.325, 0.225] },
   cat_baby:         { eyes: [[0.460, 0.345, 0.058, 0.062], [0.745, 0.315, 0.055, 0.060]], muzzle: [0.660, 0.405, 0.455, 0.550, 0.075], head: [0.570, 0.315, 0.395, 0.265] },
-  cat_walk_back:    { eyes: [], muzzle: null, head: [0.370, 0.245, 0.360, 0.235] }
+  cat_walk_back:    { eyes: [], muzzle: null, head: [0.370, 0.245, 0.360, 0.235] },
+  /* ===== v3.32 새 포즈 에셋 (마스크 홍채 G 없음 — 눈 위치는 무늬 배치·표정 오버레이 기준) ===== */
+  cat_look:    { eyes: [[0.218, 0.270, 0.048, 0.055], [0.440, 0.272, 0.052, 0.058]], muzzle: [0.305, 0.335, 0.375, 0.435, 0.100], head: [0.390, 0.245, 0.350, 0.220] },
+  cat_cushion: { eyes: [[0.205, 0.498, 0.040, 0.030], [0.415, 0.440, 0.045, 0.032]], muzzle: [0.335, 0.500, 0.565, 0.635, 0.080], head: [0.300, 0.340, 0.270, 0.270] },
+  cat_window:  { eyes: [], muzzle: null, head: [0.420, 0.190, 0.210, 0.150] },
+  cat_scratch: { eyes: [[0.480, 0.260, 0.045, 0.035], [0.700, 0.235, 0.040, 0.032]], muzzle: [0.630, 0.278, 0.315, 0.375, 0.075], head: [0.560, 0.185, 0.250, 0.175] }
 };
 function catFaceGeo(asset) {
   let g = CAT_FACE_GEO[asset] || CAT_FACE_GEO.cat_adult_normal;
@@ -17731,10 +17906,76 @@ function catDrawPattern(ctx, W, H, patId, f, maskCanvas, asset) {
   }
 }
 
+/* ---------- v3.32 표정 오버레이 (감은 눈 깜빡 · 행복한 웃는 눈 ^ ^) — 완성된 스킨 위에 눈 주변 털색을 샘플링해 눈 전체를 덮고 눈꺼풀 선을 그린다 ---------- */
+/* 에셋별 실제 눈(흰자·외곽선 포함) 타원 [cx, cy, rx, ry] (정규화 · CAT_FACE_GEO 홍채보다 큼) */
+const CAT_EYE_BOX = {
+  cat_baby: [[0.482, 0.392, 0.084, 0.077], [0.768, 0.347, 0.070, 0.070]],
+  cat_kid: [[0.600, 0.358, 0.065, 0.067], [0.816, 0.351, 0.047, 0.063]],
+  cat_adult_normal: [[0.286, 0.277, 0.071, 0.049], [0.568, 0.277, 0.071, 0.049]],
+  cat_adult_petite: "cat_adult_normal",
+  cat_adult_slim: [[0.227, 0.268, 0.069, 0.044], [0.471, 0.268, 0.069, 0.044]],
+  cat_adult_chubby: [[0.295, 0.260, 0.068, 0.052], [0.580, 0.259, 0.067, 0.051]],
+  cat_adult_big: [[0.295, 0.246, 0.067, 0.043], [0.563, 0.246, 0.067, 0.043]],
+  cat_look: [[0.219, 0.268, 0.050, 0.046], [0.468, 0.281, 0.077, 0.050]]
+};
+function catEyeBoxes(asset) {
+  let b = CAT_EYE_BOX[asset] || null;
+  if (typeof b === "string") b = CAT_EYE_BOX[b] || null;
+  if (b && b.length) return b;
+  const g = catFaceGeo(asset);
+  return (g.eyes || []).map(function (e) { return [e[0] + e[2] * 0.45, e[1] + e[3] * 0.22, e[2] * 1.6, e[3] * 1.35]; });
+}
+function catDrawExprOverlay(ctx, W, H, asset, expr) {
+  const eyes = catEyeBoxes(asset);
+  if (!eyes.length) return;
+  let img;
+  try { img = ctx.getImageData(0, 0, W, H); } catch (e) { return; }
+  const d = img.data;
+  const sampleRing = function (cx, cy, rx, ry) {
+    let r = 0, gg = 0, b = 0, n = 0;
+    const steps = 34;
+    for (let i = 0; i < steps; i++) {
+      const a = (Math.PI * 2 * i) / steps;
+      const px = Math.round(cx + Math.cos(a) * rx * 1.34), py = Math.round(cy + Math.sin(a) * ry * 1.34);
+      if (px < 0 || py < 0 || px >= W || py >= H) continue;
+      const o = (py * W + px) * 4;
+      if (d[o + 3] < 200) continue;
+      const lum = 0.299 * d[o] + 0.587 * d[o + 1] + 0.114 * d[o + 2];
+      if (lum < 120) continue;   // 갈색 외곽선 제외
+      r += d[o]; gg += d[o + 1]; b += d[o + 2]; n++;
+    }
+    if (!n) return null;
+    return [r / n, gg / n, b / n];
+  };
+  eyes.forEach(function (e) {
+    const cx = e[0] * W, cy = e[1] * H, rx = e[2] * W, ry = e[3] * H;
+    const col = sampleRing(cx, cy, rx, ry) || [250, 247, 238];
+    ctx.save();
+    ctx.fillStyle = "rgb(" + Math.round(col[0]) + "," + Math.round(col[1]) + "," + Math.round(col[2]) + ")";
+    ctx.beginPath(); ctx.ellipse(cx, cy, rx * 1.14, ry * 1.12, 0, 0, Math.PI * 2); ctx.fill();
+    const lw = Math.max(2.6, ry * (expr === "happy" ? 0.36 : 0.28));
+    ctx.strokeStyle = "#4A3222";
+    ctx.lineWidth = lw; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.beginPath();
+    if (expr === "happy") {
+      // 행복한 웃는 눈 ^ ^
+      ctx.moveTo(cx - rx * 0.86, cy + ry * 0.40);
+      ctx.quadraticCurveTo(cx, cy - ry * 1.00, cx + rx * 0.86, cy + ry * 0.40);
+    } else {
+      // 눈 감은 깜빡임 — 나긋한 곡선
+      ctx.moveTo(cx - rx * 0.86, cy + ry * 0.28);
+      ctx.quadraticCurveTo(cx, cy - ry * 0.42, cx + rx * 0.86, cy + ry * 0.28);
+    }
+    ctx.stroke();
+    ctx.restore();
+  });
+}
+
 /* ---------- 스킨 렌더 (dataURL 캐시) ---------- */
-function catSkinDataUrl(asset, furIdx, patIdx, eyeIdx) {
+function catSkinDataUrl(asset, furIdx, patIdx, eyeIdx, expr) {
   const fi = catClampIdx(furIdx, CAT_FURS.length), pi = catClampIdx(patIdx, CAT_PATTERNS.length), ei = catClampIdx(eyeIdx, CAT_EYES.length);
-  const key = asset + "|" + fi + "|" + pi + "|" + ei;
+  const ex = (expr === "blink" || expr === "happy") ? expr : "";
+  const key = asset + "|" + fi + "|" + pi + "|" + ei + (ex ? "|" + ex : "");
   if (CAT_ART.cache[key]) return CAT_ART.cache[key];
   const base = CAT_ART.img[asset];
   if (!base || !CAT_ART.ready[asset]) return "";
@@ -17791,8 +18032,9 @@ function catSkinDataUrl(asset, furIdx, patIdx, eyeIdx) {
       }
       cx.putImageData(imgData, 0, 0);
     }
+    if (ex) catDrawExprOverlay(cx, W, H, asset, ex);   // v3.32: 감은 눈 / 웃는 눈 오버레이
     const url = cv.toDataURL("image/webp", 0.92);
-    if (CAT_ART.cacheN > 400) { CAT_ART.cache = {}; CAT_ART.cacheN = 0; }
+    if (CAT_ART.cacheN > 600) { CAT_ART.cache = {}; CAT_ART.cacheN = 0; }
     CAT_ART.cache[key] = url; CAT_ART.cacheN++;
     return url;
   } catch (e) { return ""; }
@@ -17801,7 +18043,7 @@ function catSkinUrl(cat, stageId, opts) {
   const o = opts || {};
   const asset = o.asset || catArtAsset(cat, stageId, o.back);
   if (!catArtEnsure(asset)) return "";
-  return catSkinDataUrl(asset, o.fur !== undefined ? o.fur : cat.fur, o.pat !== undefined ? o.pat : cat.pat, o.eye !== undefined ? o.eye : cat.eye);
+  return catSkinDataUrl(asset, o.fur !== undefined ? o.fur : cat.fur, o.pat !== undefined ? o.pat : cat.pat, o.eye !== undefined ? o.eye : cat.eye, o.expr || "");
 }
 function catFallbackSrc(asset) { return CAT_ASSET_DIR + asset + ".webp"; }
 
@@ -17837,7 +18079,7 @@ function catFamilyPicHtml(snapBaby, snapMom, opts) {
    v3.30: 가로(넓고 낮은) 방에서도 고양이가 러그 한가운데에 온전히 안착하도록,
    고양이 폭·높이·바닥 위치를 실제 방 카드 비율과 배경(756×1344) 커버 스케일에 비례해 계산한다. */
 const CAT_ROOM_BG_W = 756, CAT_ROOM_BG_H = 1200;   // v3.31: 러그 아래 빈 나무 바닥을 잘라낸 room_bg(756×1200) 기준
-const CAT_ASSET_ASPECT = { cat_baby: 460 / 440, cat_kid: 480 / 540, cat_adult_petite: 440 / 405, cat_adult_slim: 540 / 405, cat_adult_normal: 540 / 405, cat_adult_chubby: 520 / 402, cat_adult_big: 560 / 395, cat_walk_back: 480 / 387 };
+const CAT_ASSET_ASPECT = { cat_baby: 460 / 440, cat_kid: 480 / 540, cat_adult_petite: 440 / 405, cat_adult_slim: 540 / 405, cat_adult_normal: 540 / 405, cat_adult_chubby: 520 / 402, cat_adult_big: 560 / 395, cat_walk_back: 480 / 387, cat_cushion: 450 / 320, cat_window: 435 / 540, cat_look: 405 / 540, cat_scratch: 415 / 540 };
 function catAssetAspect(asset) { return CAT_ASSET_ASPECT[asset] || 1; }
 function catRoomStage(cw, ch) {
   const ratio = cw / Math.max(1, ch);
@@ -17852,7 +18094,7 @@ function catRoomStage(cw, ch) {
 const CAT_MUTE_KEY = "seanboard_cat_mute";   // 이 기기 전용 (시트 동기화 X)
 let catAudioCtx = null;
 let catFxTimer = null, catIdleTimer = null, catIdleEndTimer = null, catIdleLast = "";
-const CAT_IDLE_KINDS = ["walk", "stretch", "doze", "tilt", "hop", "tail"];
+const CAT_IDLE_KINDS = ["lookL", "lookR", "tilt", "stretch", "doze", "hop", "tail"];   // v3.32: 고개 살짝 좌/우 돌리기 · 갸웃 추가
 
 function catSoundMuted() { return String(storeGet(CAT_MUTE_KEY) || "") === "1"; }
 function catToggleMute() {
@@ -17936,28 +18178,295 @@ function catSound(kind) {
     else if (kind === "play") { blip("triangle", 660, 990, 0, 0.11, 0.08); blip("triangle", 880, 1320, 0.14, 0.13, 0.09); meow(740, 1060, 760, 0.3, 0.22, 0.1); }
     else if (kind === "churu") { meow(900, 1300, 980, 0, 0.26, 0.1); meow(1080, 1460, 1120, 0.28, 0.32, 0.11); blip("sine", 1320, 1760, 0.62, 0.12, 0.05); blip("sine", 1560, 2080, 0.74, 0.14, 0.05); }
     else if (kind === "hop") { blip("triangle", 880, 1320, 0, 0.12, 0.045); }
+    else if (kind === "scratch") { blip("square", 190, 120, 0, 0.055, 0.03); blip("square", 210, 130, 0.11, 0.055, 0.03); blip("square", 200, 125, 0.22, 0.055, 0.03); }
     else if (kind === "tap") { blip("triangle", 620, 760, 0, 0.08, 0.07); }
     else { meow(600, 820, 640, 0, 0.26, 0.09); }
     return true;
   } catch (e) { return false; }
 }
 
-/* 놀아주기/먹이/츄르/쓰다듬기 순간 모션 — state.catFx 가 있는 동안 장면에 소품 + 고양이 움직임 */
+/* 놀아주기/먹이/츄르/쓰다듬기 순간 모션 — state.catFx 가 있는 동안 장면에 소품 + 고양이 움직임
+   v3.32: 가구 자유 이동(점선 동선 없음) · 정면 대기 생동감(숨쉬기·깜빡임·고개 돌리기) · 손+웨이브 쓰다듬기(이모지 0) · 놀아주기 고개 추적 */
+const CAT_SPOT_DEF = {
+  rug:     { x: 0.500, y: 0.856, k: 1.00 },                    // 러그 중앙 — 대기 · 놀이 · 쓰다듬기 · 젖병 · 밥그릇 · 츄르
+  books:   { x: 0.660, y: 0.842, k: 0.96 },                    // 책탑 근처
+  cushion: { x: 0.625, y: 0.422, k: 0.61, pose: "cushion" },   // 베이지 방석 위 — 동그랗게 말려 낮잠
+  window:  { x: 0.170, y: 0.452, k: 0.66, pose: "window" },    // 왼쪽 창가 — 창틀 짚고 밖 구경(뒷모습)
+  tower:   { x: 0.748, y: 0.443, k: 0.66, pose: "tower" }      // 오른쪽 캣타워 기둥 — 앞발로 박박 스크래칭
+};
+const CAT_SPOT_IDS = ["rug", "cushion", "window", "tower", "books"];
+const CAT_ROAM_NEXT = {
+  rug:     [["cushion", 30], ["window", 26], ["tower", 22], ["books", 22]],
+  cushion: [["rug", 45], ["window", 25], ["tower", 15], ["books", 15]],
+  window:  [["rug", 40], ["cushion", 30], ["tower", 20], ["books", 10]],
+  tower:   [["rug", 40], ["cushion", 25], ["window", 20], ["books", 15]],
+  books:   [["rug", 45], ["cushion", 25], ["window", 20], ["tower", 10]]
+};
+const CAT_POSE_ASSET = { cushion: "cat_cushion", window: "cat_window", tower: "cat_scratch" };
+let catRoamTimer = null, catRoamWalkT = null, catBlinkTimer = null, catBlinkEndT = null, catLookEndT = null, catPlayLookTimer = null, catScratchSoundT = null;
+
+function catCurrentSpot() {
+  if (state.catForceSpot && CAT_SPOT_DEF[state.catForceSpot]) return state.catForceSpot;
+  if (state.catSpot && CAT_SPOT_DEF[state.catSpot]) return state.catSpot;
+  return "rug";
+}
+function catLookAssetFor(asset) { return (asset === "cat_adult_normal" || asset === "cat_adult_petite") ? "cat_look" : ""; }
+function catCanRoam() {
+  const st = catState();
+  if (!st) return false;
+  if (state.catDemo === "adults") return false;
+  if (st.cohab) return false;
+  return true;
+}
+function catActorEl() { return document.querySelector("#catRoomScene .cat-actor"); }
+function catActorAssetNow(st) {
+  const base = catArtAsset(st.cur, st.stage.id);
+  const sp = CAT_SPOT_DEF[catCurrentSpot()] || {};
+  if (sp.pose && CAT_POSE_ASSET[sp.pose]) return CAT_POSE_ASSET[sp.pose];
+  if (state.catLook) { const la = catLookAssetFor(base); if (la) return la; }
+  return base;
+}
+function catActorExprNow(asset) {
+  if (asset === "cat_cushion" || asset === "cat_window" || asset === "cat_scratch") return "";
+  if (state.catFx && state.catFx.kind === "pet") return "happy";
+  return (state.catExpr === "blink" || state.catExpr === "happy") ? state.catExpr : "";
+}
+function catRefreshActorSkin() {
+  const st = catState(); if (!st) return;
+  const a = catActorEl(); if (!a) return;
+  const img = a.querySelector(".cat-actor-img"); if (!img) return;
+  const asset = catActorAssetNow(st);
+  const expr = catActorExprNow(asset);
+  const url = catSkinUrl(st.cur, st.stage.id, { asset: asset, expr: expr });
+  if (url && img.getAttribute("src") !== url) img.src = url;
+  if (a.classList.contains("roam-walk")) return;
+  const base = catArtAsset(st.cur, st.stage.id);
+  const la = catLookAssetFor(base);
+  if (state.catLook && la) { a.style.setProperty("--flip", state.catLook === "r" ? "-1" : "1"); a.style.setProperty("--tilt", "0deg"); }
+  else if (state.catLook && !la) { a.style.setProperty("--tilt", state.catLook === "l" ? "-6deg" : "6deg"); }
+  else { a.style.setProperty("--tilt", "0deg"); a.style.setProperty("--flip", String(state.catFlip || 1)); }
+}
+function catSetExpr(expr) {
+  state.catExpr = (expr === "blink" || expr === "happy") ? expr : "";
+  const a = catActorEl();
+  if (a && !a.classList.contains("roam-walk")) catRefreshActorSkin();
+}
+function catApplyLook(look) {
+  state.catLook = (look === "l" || look === "r") ? look : "";
+  const a = catActorEl();
+  if (a && !a.classList.contains("roam-walk")) catRefreshActorSkin();
+}
+
+/* ---------- v3.32 방 안 자유 이동 디렉터 (이동 · 가구 포즈 · 깜빡임 · 고개 돌리기) ---------- */
+function catStopScratchSound() { if (catScratchSoundT) { clearInterval(catScratchSoundT); catScratchSoundT = null; } }
+function catStartScratchSound() {
+  catStopScratchSound();
+  catSound("scratch");
+  catScratchSoundT = setInterval(function () {
+    if (!state.catOpen || state.catWalk || state.catFx || catCurrentSpot() !== "tower") { catStopScratchSound(); return; }
+    catSound("scratch");
+  }, 1250);
+}
+function catDirectorStop() {
+  if (catRoamTimer) { clearTimeout(catRoamTimer); catRoamTimer = null; }
+  if (catRoamWalkT) { clearTimeout(catRoamWalkT); catRoamWalkT = null; }
+  if (catBlinkTimer) { clearTimeout(catBlinkTimer); catBlinkTimer = null; }
+  if (catBlinkEndT) { clearTimeout(catBlinkEndT); catBlinkEndT = null; }
+  if (catLookEndT) { clearTimeout(catLookEndT); catLookEndT = null; }
+  catPlayLookStop();
+  catStopScratchSound();
+  if (catIdleTimer) { clearTimeout(catIdleTimer); catIdleTimer = null; }
+  if (catIdleEndTimer) { clearTimeout(catIdleEndTimer); catIdleEndTimer = null; }
+}
+function catSpotStayMs(spot) {
+  if (spot === "cushion") return 8000 + Math.floor(Math.random() * 5000);
+  if (spot === "window") return 5200 + Math.floor(Math.random() * 3000);
+  if (spot === "tower") return 4200 + Math.floor(Math.random() * 2400);
+  if (spot === "books") return 4000 + Math.floor(Math.random() * 2400);
+  return 5000 + Math.floor(Math.random() * 3400);
+}
+function catDirectorStart() {
+  catDirectorStop();
+  if (!state.catOpen || state.catWalk || !document.getElementById("catRoomScene")) return;
+  if (!catCanRoam()) { if (!state.catFx) catIdleSchedule(); return; }
+  if (state.catFx) { catPlayLookStartIf(); return; }
+  catBlinkSchedule();
+  if (state.catForceSpot) { catIdleSchedule(); return; }
+  const spot = catCurrentSpot();
+  const sp = CAT_SPOT_DEF[spot] || {};
+  if (sp.pose === "tower") catStartScratchSound();
+  catRoamTimer = setTimeout(catRoamNext, catSpotStayMs(spot));
+  if (!sp.pose) catIdleSchedule();
+}
+function catBlinkSchedule() {
+  if (catBlinkTimer) { clearTimeout(catBlinkTimer); catBlinkTimer = null; }
+  if (!state.catOpen || state.catWalk) return;
+  catBlinkTimer = setTimeout(function () {
+    catBlinkTimer = null;
+    if (!state.catOpen || state.catWalk || state.catFx) return;
+    const a = catActorEl();
+    const sp = CAT_SPOT_DEF[catCurrentSpot()] || {};
+    if (a && !a.classList.contains("roam-walk") && !sp.pose && state.catExpr === "" && !state.catLook) {
+      catSetExpr("blink");
+      catBlinkEndT = setTimeout(function () {
+        catBlinkEndT = null;
+        if (state.catExpr === "blink") catSetExpr("");
+        catBlinkSchedule();
+      }, 120 + Math.floor(Math.random() * 70));
+    } else catBlinkSchedule();
+  }, 2500 + Math.floor(Math.random() * 3000));
+}
+function catRoamPickNext(cur) {
+  const arr = CAT_ROAM_NEXT[cur] || CAT_ROAM_NEXT.rug;
+  let tot = 0; arr.forEach(function (x) { tot += x[1]; });
+  let r = Math.random() * tot;
+  for (let i = 0; i < arr.length; i++) { r -= arr[i][1]; if (r <= 0) return arr[i][0]; }
+  return arr[arr.length - 1][0];
+}
+function catActorPct(st, spotId, dim) {
+  const acts = catRoomActors(st, dim, spotId);
+  const a = acts[acts.length - 1];
+  return { left: (a.xf * 100).toFixed(2) + "%", bottom: ((1 - a.bottom) * 100).toFixed(2) + "%", width: (a.width * 100).toFixed(2) + "%", actor: a };
+}
+function catScratchFxStyle(dim) {
+  const geo = catRoomStage(dim.W, dim.H);
+  const l = geo.px(0.806) / dim.W * 100, t = geo.py(0.160) / dim.H * 100;
+  const w = (geo.px(0.846) - geo.px(0.806)) / dim.W * 100, hh = (geo.py(0.248) - geo.py(0.160)) / dim.H * 100;
+  return `left:${l.toFixed(2)}%;top:${t.toFixed(2)}%;width:${w.toFixed(2)}%;height:${hh.toFixed(2)}%`;
+}
+function catRemoveScratchFx() {
+  const host = document.getElementById("catRoomScene");
+  const s = host && host.querySelector(".cat-scratch-fx");
+  if (s && s.parentNode) s.parentNode.removeChild(s);
+}
+function catInsertScratchFx() {
+  const host = document.getElementById("catRoomScene"); if (!host) return;
+  if (host.querySelector(".cat-scratch-fx")) return;
+  const wrap = document.getElementById("catRoomWrap");
+  const dim = { W: (wrap && wrap.clientWidth) || 370, H: (wrap && wrap.clientHeight) || 560 };
+  const s = document.createElement("div");
+  s.className = "cat-scratch-fx"; s.setAttribute("aria-hidden", "true");
+  s.setAttribute("style", catScratchFxStyle(dim));
+  s.innerHTML = "<i></i><i></i><i></i>";
+  host.appendChild(s);
+}
+function catRoamNext() {
+  catRoamTimer = null;
+  if (!state.catOpen || state.catWalk || state.catFx || state.catForceSpot) return;
+  if (!catCanRoam()) return;
+  const cur = catCurrentSpot();
+  catRoamWalkTo(catRoamPickNext(cur));
+}
+function catRoamWalkTo(target) {
+  if (!CAT_SPOT_DEF[target]) return;
+  if (!state.catOpen || state.catWalk || state.catFx) return;
+  const st = catState(); if (!st) return;
+  const wrap = document.getElementById("catRoomWrap");
+  const a = catActorEl(); const img = a ? a.querySelector(".cat-actor-img") : null;
+  if (!wrap || !a || !img) return;
+  const cur = catCurrentSpot();
+  if (target === cur) { state.catSpot = target; return; }
+  const dim = { W: wrap.clientWidth || 370, H: wrap.clientHeight || 560 };
+  const tg = catActorPct(st, target, dim);
+  const curX = CAT_SPOT_DEF[cur].x, curY = CAT_SPOT_DEF[cur].y;
+  const dir = (CAT_SPOT_DEF[target].x >= curX + 0.02) ? 1 : ((CAT_SPOT_DEF[target].x <= curX - 0.02) ? -1 : 1);
+  const dx = (CAT_SPOT_DEF[target].x - curX) * dim.W, dy = (CAT_SPOT_DEF[target].y - curY) * dim.H * 0.56;
+  const ms = Math.max(1100, Math.min(2400, Math.round(1050 + Math.hypot(dx, dy) * 2.1)));
+  if (catRoamWalkT) { clearTimeout(catRoamWalkT); catRoamWalkT = null; }
+  if (catLookEndT) { clearTimeout(catLookEndT); catLookEndT = null; }
+  if (catBlinkEndT) { clearTimeout(catBlinkEndT); catBlinkEndT = null; }
+  catIdleClear(); catStopScratchSound();
+  state.catSpot = target; state.catLook = ""; state.catExpr = ""; state.catFlip = dir;
+  a.classList.remove("pose-cushion", "pose-window", "pose-tower", "idle-walk", "idle-stretch", "idle-doze", "idle-tilt", "idle-hop", "idle-tail");
+  catRemoveScratchFx();
+  a.dataset.spot = target; a.dataset.pose = "";
+  a.style.setProperty("--tilt", "0deg");
+  a.style.setProperty("--flip", dir < 0 ? "-1" : "1");
+  const baseAsset = catArtAsset(st.cur, st.stage.id);
+  const walkUrl = catSkinUrl(st.cur, st.stage.id, { asset: baseAsset });
+  if (walkUrl) img.src = walkUrl;
+  a.style.setProperty("--walk-ms", ms + "ms");
+  a.classList.add("roam-walk");
+  void a.offsetWidth;   // transition 시작점 고정
+  a.style.left = tg.left; a.style.bottom = tg.bottom; a.style.width = tg.width;
+  catRoamWalkT = setTimeout(catRoamArrive, ms + 80);
+}
+function catRoamArrive() {
+  catRoamWalkT = null;
+  if (!state.catOpen || state.catWalk || !catCanRoam()) return;
+  const st = catState(); if (!st) return;
+  const a = catActorEl(); if (!a) return;
+  const spot = catCurrentSpot();
+  const sp = CAT_SPOT_DEF[spot] || {};
+  a.classList.remove("roam-walk");
+  a.style.setProperty("--walk-ms", "");
+  state.catFlip = 1; state.catLook = ""; state.catExpr = "";
+  a.style.setProperty("--flip", "1");
+  a.style.setProperty("--tilt", "0deg");
+  a.dataset.spot = spot; a.dataset.pose = sp.pose || "";
+  if (sp.pose) a.classList.add("pose-" + sp.pose);
+  if (sp.pose === "tower") catInsertScratchFx(); else catRemoveScratchFx();
+  catRefreshActorSkin();
+  if (sp.pose === "tower") catStartScratchSound();
+  if (!state.catForceSpot) catRoamTimer = setTimeout(catRoamNext, catSpotStayMs(spot));
+  if (!sp.pose) catIdleSchedule();
+}
+function catGoRugNow() {
+  catDirectorStop();
+  state.catSpot = "rug"; state.catForceSpot = null; state.catLook = ""; state.catExpr = ""; state.catFlip = 1;
+  const wrap = document.getElementById("catRoomWrap");
+  const st = catState();
+  const a = catActorEl();
+  if (!wrap || !a || !st || !catCanRoam()) return;
+  const dim = { W: wrap.clientWidth || 370, H: wrap.clientHeight || 560 };
+  const tg = catActorPct(st, "rug", dim);
+  a.classList.remove("roam-walk", "pose-cushion", "pose-window", "pose-tower", "idle-walk", "idle-stretch", "idle-doze", "idle-tilt", "idle-hop", "idle-tail");
+  a.style.setProperty("--walk-ms", "");
+  a.style.setProperty("--flip", "1");
+  a.style.setProperty("--tilt", "0deg");
+  a.dataset.spot = "rug"; a.dataset.pose = "";
+  catRemoveScratchFx();
+  a.style.left = tg.left; a.style.bottom = tg.bottom; a.style.width = tg.width;
+  catRefreshActorSkin();
+}
+function catPlayLookStop() { if (catPlayLookTimer) { clearInterval(catPlayLookTimer); catPlayLookTimer = null; } }
+function catIsPlayKind(kind) { return kind === "yarn" || kind === "feather" || kind === "laser" || kind === "hide"; }
+function catPlayLookStartIf() {
+  const kind = state.catFx && state.catFx.kind;
+  if (!kind || !catIsPlayKind(kind) || !state.catOpen) return;
+  catPlayLookStop();
+  const seqs = { yarn: ["l", "r", "r", "l"], feather: ["l", "r", "l", "r"], laser: ["l", "r", "l", "r"], hide: ["l", "", "r", ""] };
+  const seq = seqs[kind] || ["l", "r"];
+  let n = 0;
+  const tick = function () {
+    if (!state.catOpen || !state.catFx || state.catFx.kind !== kind) { catPlayLookStop(); return; }
+    catApplyLook(seq[n % seq.length]); n++;
+  };
+  tick();
+  catPlayLookTimer = setInterval(tick, 430);
+}
+
 function catFxClear() {
   if (catFxTimer) { clearTimeout(catFxTimer); catFxTimer = null; }
+  catPlayLookStop();
   state.catFx = null;
+  state.catLook = "";
 }
 function catFxPlay(fx, ms) {
   catFxClear();
   state.catFx = { kind: (fx && fx.kind) || "pet", bowl: (fx && fx.bowl) || "", at: Date.now() };
+  state.catLook = ""; state.catExpr = "";
   catIdleClear();
+  if (catRoamTimer) { clearTimeout(catRoamTimer); catRoamTimer = null; }
   catUIRefresh();
   const kind = state.catFx.kind;
   const dur = ms || 2800;
+  if (catIsPlayKind(kind)) catPlayLookStartIf();
   catFxTimer = setTimeout(function () {
     catFxTimer = null;
     if (state.catFx && state.catFx.kind === kind) {
-      state.catFx = null;
+      catPlayLookStop();
+      state.catFx = null; state.catLook = ""; state.catExpr = "";
       if (state.catOpen && !state.catWalk) catUIRefresh();
     }
   }, dur);
@@ -17965,49 +18474,113 @@ function catFxPlay(fx, ms) {
 function catIdleClear() {
   if (catIdleTimer) { clearTimeout(catIdleTimer); catIdleTimer = null; }
   if (catIdleEndTimer) { clearTimeout(catIdleEndTimer); catIdleEndTimer = null; }
+  if (catLookEndT) { clearTimeout(catLookEndT); catLookEndT = null; }
   const a = document.querySelector("#catRoomScene .cat-actor");
   if (a) a.classList.remove("idle-walk", "idle-stretch", "idle-doze", "idle-tilt", "idle-hop", "idle-tail");
+  if (state.catLook) catApplyLook("");
 }
 function catIdleSchedule() {
-  catIdleClear();
+  if (catIdleTimer) { clearTimeout(catIdleTimer); catIdleTimer = null; }
   if (!state.catOpen || state.catWalk || state.catFx || !document.getElementById("catRoomScene")) return;
-  const delay = 5000 + Math.floor(Math.random() * 3000);   // 5~8초마다 랜덤 루틴
+  const curSp = CAT_SPOT_DEF[catCurrentSpot()] || {};
+  if (catCanRoam() && curSp.pose) return;   // 가구 포즈 중엔 포즈 모션이 우선
+  const delay = 3600 + Math.floor(Math.random() * 2800);
   catIdleTimer = setTimeout(function () {
     catIdleTimer = null;
     if (!state.catOpen || state.catWalk || state.catFx) return;
-    const actor = document.querySelector("#catRoomScene .cat-actor");
-    if (!actor) return catIdleSchedule();
+    const actor = catActorEl();
+    if (!actor || actor.classList.contains("roam-walk")) return catIdleSchedule();
     let kind = CAT_IDLE_KINDS[Math.floor(Math.random() * CAT_IDLE_KINDS.length) % CAT_IDLE_KINDS.length];
     if (kind === catIdleLast) kind = CAT_IDLE_KINDS[(CAT_IDLE_KINDS.indexOf(kind) + 1) % CAT_IDLE_KINDS.length];
     catIdleLast = kind;
+    if (kind === "lookL" || kind === "lookR") {
+      catApplyLook(kind === "lookL" ? "l" : "r");
+      catLookEndT = setTimeout(function () {
+        catLookEndT = null;
+        if (state.catLook === "l" || state.catLook === "r") catApplyLook("");
+        catIdleSchedule();
+      }, 1500 + Math.floor(Math.random() * 500));
+      return;
+    }
     actor.classList.add("idle-" + kind);
     if (kind === "hop") catSound("hop");
-    const dur = kind === "doze" ? 3200 : 2400;
+    const dur = kind === "doze" ? 3000 : (kind === "tilt" ? 1900 : 2200);
     catIdleEndTimer = setTimeout(function () {
       catIdleEndTimer = null;
-      const a = document.querySelector("#catRoomScene .cat-actor");
+      const a = catActorEl();
       if (a) a.classList.remove("idle-" + kind);
       catIdleSchedule();
     }, dur);
   }, delay);
 }
-function catSpawnHeartAt(wrap, cx, cy) {
-  if (!wrap || typeof document === "undefined") return;
+/* ---------- v3.32 쓰다듬기 손 + 양옆 웨이브 (assets/cat/pet_hand.svg · 이모지 0) ---------- */
+function catPetHandEl(wrap) { return wrap ? wrap.querySelector(".cat-pet-hand") : null; }
+function catPetShowHand(wrap, cx, cy) {
+  if (!wrap) return;
+  let h = catPetHandEl(wrap);
+  if (!h) {
+    const d = document.createElement("div");
+    d.innerHTML = `<div class="cat-pet-hand"><img src="${CAT_ASSET_DIR}pet_hand.svg" alt="" draggable="false"></div>`;
+    h = d.firstChild;
+    wrap.appendChild(h);
+  }
+  catPetMoveHand(wrap, cx, cy);
+}
+function catPetMoveHand(wrap, cx, cy) {
+  const h = catPetHandEl(wrap); if (!h) return;
   const r = wrap.getBoundingClientRect();
-  const s = document.createElement("span");
-  s.className = "cat-pet-fx";
-  const rnd = Math.random();
-  s.textContent = rnd < 0.45 ? "💗" : (rnd < 0.8 ? "✨" : "💕");
-  s.style.left = Math.round(cx - r.left) + "px";
-  s.style.top = Math.round(cy - r.top) + "px";
-  wrap.appendChild(s);
-  setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 950);
+  let x = cx - r.left, y = cy - r.top;
+  x = Math.max(46, Math.min(r.width - 34, x));
+  y = Math.max(46, Math.min(r.height - 26, y));
+  h.style.left = Math.round(x) + "px";
+  h.style.top = Math.round(y) + "px";
+  const a = wrap.querySelector(".cat-actor");
+  if (a) {
+    const ar = a.getBoundingClientRect();
+    const cxc = ar.left + ar.width / 2, half = Math.max(1, ar.width / 2);
+    const dx = Math.max(-1, Math.min(1, (cx - cxc) / half));
+    wrap.style.setProperty("--pet-lean", (dx * 4).toFixed(1) + "deg");
+  }
+}
+function catPetHideHand(wrap) {
+  if (!wrap) return;
+  const h = catPetHandEl(wrap);
+  if (h && h.parentNode) h.parentNode.removeChild(h);
+  wrap.style.removeProperty("--pet-lean");
+  wrap.classList.remove("cat-petting-btn");
+}
+/* 하단 쓰다듬기 버튼(fx pet) — 고양이 머리 위에 같은 손+웨이브를 띄운다 (이미지 로드 전에도 정확하도록 기하 계산) */
+let catLastMain = null;
+function catPetBtnFxBind() {
+  const wrap = document.getElementById("catRoomWrap");
+  if (!wrap) return;
+  if (!(state.catFx && state.catFx.kind === "pet")) { wrap.classList.remove("cat-petting-btn"); return; }
+  const a = catLastMain; if (!a) return;
+  const cw = wrap.clientWidth || 370, ch = wrap.clientHeight || 560;
+  const asset = a.asset || catArtAsset(a.cat, a.stage);
+  const g = catFaceGeo(asset);
+  const hd = g.head || [0.5, 0.25, 0.3, 0.2];
+  const hFrac = (a.width * cw * catAssetAspect(asset)) / Math.max(1, ch);
+  const fy = Math.max(0.02, hd[1] - hd[3] * 0.86);
+  const px = (a.xf - a.width / 2 + a.width * hd[0]) * cw;
+  const py = (a.bottom - hFrac * (1 - fy)) * ch;
+  wrap.classList.add("cat-petting-btn");
+  let h = wrap.querySelector(".cat-pet-hand");
+  if (!h) {
+    const d = document.createElement("div");
+    d.innerHTML = `<div class="cat-pet-hand is-stroke"><img src="${CAT_ASSET_DIR}pet_hand.svg" alt="" draggable="false"></div>`;
+    h = d.firstChild;
+    wrap.appendChild(h);
+  }
+  h.classList.add("is-stroke");
+  h.style.left = Math.round(px) + "px";
+  h.style.top = Math.round(py) + "px";
 }
 function catPetBind() {
   const wrap = document.getElementById("catRoomWrap");
   if (!wrap || wrap.dataset.catPtr === "1") return;
   wrap.dataset.catPtr = "1";
-  let down = false, moved = 0, heartN = 0, downAt = 0, purrAt = 0, lastX = 0, lastY = 0;
+  let down = false, moved = 0, downAt = 0, purrAt = 0, lastX = 0, lastY = 0;
   const onCat = function (ev) {
     const actor = wrap.querySelector(".cat-actor");
     if (!actor) return false;
@@ -18016,46 +18589,53 @@ function catPetBind() {
     return ev.clientX >= r.left - pad && ev.clientX <= r.right + pad && ev.clientY >= r.top - pad && ev.clientY <= r.bottom + pad;
   };
   wrap.addEventListener("pointerdown", function (ev) {
-    if (state.catWalk || !wrap.querySelector(".cat-actor")) return;
+    if (state.catWalk) return;
+    const actor = wrap.querySelector(".cat-actor");
+    if (!actor) return;
     if (ev.target && ev.target.closest && ev.target.closest("button")) return;
-    if (!onCat(ev)) return;
-    down = true; moved = 0; heartN = 0; downAt = Date.now(); lastX = ev.clientX; lastY = ev.clientY;
+    const hitCat = onCat(ev);
+    const atRug = catCurrentSpot() === "rug" && !actor.classList.contains("roam-walk");
+    if (!hitCat && atRug) return;                 // 빈 방(러그) 터치 — 아무 일 없음
+    if (state.catFx) return;
+    if (!atRug) {
+      catGoRugNow();                              // 가구 포즈·이동 중 → 즉시 깔끔하게 러그로 복귀
+      if (!hitCat) return;                        // 고양이가 아닌 곳 탭이면 복귀만
+    }
+    down = true; moved = 0; downAt = Date.now(); lastX = ev.clientX; lastY = ev.clientY;
     catIdleClear();
+    if (catRoamTimer) { clearTimeout(catRoamTimer); catRoamTimer = null; }
+    catApplyLook("");
     wrap.classList.add("cat-petting");
-    catSpawnHeartAt(wrap, ev.clientX, ev.clientY);
+    catSetExpr("happy");
+    catPetShowHand(wrap, ev.clientX, ev.clientY);
     if (Date.now() - purrAt > 900) { purrAt = Date.now(); catSound("purr"); }
   });
   wrap.addEventListener("pointermove", function (ev) {
     if (!down) return;
     moved += Math.abs(ev.clientX - lastX) + Math.abs(ev.clientY - lastY) + 1;
     lastX = ev.clientX; lastY = ev.clientY;
-    heartN++;
-    if (heartN % 4 === 0) catSpawnHeartAt(wrap, ev.clientX, ev.clientY);
-    if (moved > 60 && Date.now() - purrAt > 1100) { purrAt = Date.now(); catSound("purr"); }
+    catPetMoveHand(wrap, ev.clientX, ev.clientY);
+    if (moved > 50 && Date.now() - purrAt > 1100) { purrAt = Date.now(); catSound("purr"); }
   });
-  wrap.addEventListener("pointerup", function () {
+  const endPet = function (cancelled) {
     if (!down) return;
     const held = Date.now() - downAt;
-    const did = moved >= 40 || held >= 380;
+    const did = !cancelled && (moved >= 40 || held >= 380);
     down = false;
     wrap.classList.remove("cat-petting");
-    if (!did) { catIdleSchedule(); return; }
+    catPetHideHand(wrap);
+    if (!did) { catSetExpr(""); catIdleSchedule(); return; }
     if (!catCareHas("p")) catActPet();
-    else { catReaction("😻", "그르릉~ 더 쓰다듬어 줘!", true); catUIRefresh(); }
-  });
-  wrap.addEventListener("pointercancel", function () { if (down) { down = false; wrap.classList.remove("cat-petting"); catIdleSchedule(); } });
+    else {
+      catSetExpr("");
+      catReaction("", "그르릉~ 더 쓰다듬어 줘!", true);
+      catFxPlay({ kind: "pet" }, 1500);
+    }
+  };
+  wrap.addEventListener("pointerup", function () { endPet(false); });
+  wrap.addEventListener("pointercancel", function () { endPet(true); });
 }
-/* 먹이 소품 SVG — 젖병 · 밥그릇 4종(사료 그릇 · 참치 캔 · 연어 캔 · 우유 볼) */
-function catBottleSvg() {
-  return `<svg viewBox="0 0 64 44" aria-hidden="true">` +
-    `<path d="M6 14 h10 v16 h-10 a4 4 0 0 1 -4 -4 v-8 a4 4 0 0 1 4 -4 z" fill="#FFE3A8" stroke="#5B3B1A" stroke-width="2.4"/>` +
-    `<rect x="16" y="17.5" width="5" height="9" rx="2" fill="#FFC078" stroke="#5B3B1A" stroke-width="2"/>` +
-    `<path d="M21 12 h14 a9 9 0 0 1 9 9 v2 a9 9 0 0 1 -9 9 h-14 z" fill="#FFFFFF" stroke="#5B3B1A" stroke-width="2.4"/>` +
-    `<path d="M30 14 q4 8 0 16 q6 -2 6 -8 q0 -6 -6 -8 z" fill="#BFE3FF" opacity="0.9"/>` +
-    `<path d="M44 16 l7 -5 v22 l-7 -5 z" fill="#FFB3C1" stroke="#5B3B1A" stroke-width="2.2" stroke-linejoin="round"/>` +
-    `<ellipse cx="54" cy="22" rx="5.5" ry="5" fill="#FF9DB5" stroke="#5B3B1A" stroke-width="2.2"/>` +
-    `</svg>`;
-}
+/* 먹이 소품 SVG — 밥그릇 4종(사료 그릇 · 참치 캔 · 연어 캔 · 우유 볼). v3.32: 아기 젖병은 일러스트 에셋(bottle_baby.webp) */
 function catBowlSvg(kind) {
   const k = kind || "kibble";
   if (k === "tuna" || k === "salmon") {
@@ -18093,26 +18673,24 @@ function catBowlSvg(kind) {
     `<rect x="19" y="33" width="7" height="11" rx="3" fill="rgba(255,255,255,0.5)"/>` +
     `</svg>`;
 }
-function catFxPropHtml(fx, mouth) {
+function catFxPropHtml(fx, fp, dim) {
   if (!fx || !fx.kind) return "";
   const k = fx.kind;
-  const m = mouth || { x: 0.5, y: 0.35, feet: 0.15 };
-  const mx = (m.x * 100).toFixed(1), my = (m.y * 100).toFixed(1);
-  const mxR = (m.x * 100 + 4).toFixed(1), myD = (m.y * 100 - 2.5).toFixed(1);   // 입 쪽으로 살짝 오른쪽·아래
-  const bowlY = Math.max(6, (m.feet * 100) - 7).toFixed(1);
+  const mx = (fp.actorCx * 100).toFixed(2), bowlY = Math.max(6, (fp.feet * 100) - 7).toFixed(2);   // 밥그릇 — 기존(3.31) 자리 그대로
+  const mxCh = (fp.actorCx * 100 + 4).toFixed(2), myCh = (fp.oldMouthY * 100 - 2.5).toFixed(2);     // 츄르 — 기존(3.31) 자리 그대로
+  const mxR = (fp.mouthRx * 100).toFixed(2), myB = (fp.mouth.y * 100 - 0.5).toFixed(2);             // 젖병 — 입 옆(오른쪽)에 꽂혀 꼴깍꼴깍
   if (k === "yarn") return `<div class="cat-prop-layer" aria-hidden="true"><div class="cp cp-yarn"><span class="cp-ball">🧶</span></div></div>`;
   if (k === "feather") return `<div class="cat-prop-layer" aria-hidden="true"><div class="cp cp-feather"><span class="cp-wand"></span><span class="cp-feather-e">🪶</span></div></div>`;
   if (k === "laser") return `<div class="cat-prop-layer" aria-hidden="true"><div class="cp cp-laser"><span class="cp-laser-dot"></span></div></div>`;
   if (k === "hide") return `<div class="cat-prop-layer" aria-hidden="true"><div class="cp cp-hide-hearts"><i>💗</i><i>✨</i><i>💕</i></div></div>`;
-  if (k === "pet") return `<div class="cat-prop-layer" aria-hidden="true"><div class="cp cp-pet-hearts"><i>💗</i><i>✨</i></div></div>`;
-  if (k === "bottle") return `<div class="cat-prop-layer" aria-hidden="true"><div class="cp cp-bottle" style="--cp-x:${mxR}%;--cp-y:${myD}%">${catBottleSvg()}</div></div>`;
+  if (k === "bottle") return `<div class="cat-prop-layer" aria-hidden="true"><div class="cp cp-bottle" style="--cp-x:${mxR}%;--cp-y:${myB}%"><img class="cat-bottle-img" src="${CAT_ASSET_DIR}bottle_baby.webp" alt="" draggable="false"></div></div>`;
   if (k === "bowl") return `<div class="cat-prop-layer" aria-hidden="true"><div class="cp cp-bowl" style="--cp-x:${mx}%;--cp-y:${bowlY}%">${catBowlSvg(fx.bowl)}</div></div>`;
-  if (k === "churu") return `<div class="cat-prop-layer" aria-hidden="true"><div class="cp cp-churu" style="--cp-x:${mxR}%;--cp-y:${myD}%"><img src="assets/cat/churu_icon.svg" alt="" draggable="false"></div><div class="cp cp-churu-hearts"><i>💗</i><i>✨</i></div></div>`;
-  return "";
+  if (k === "churu") return `<div class="cat-prop-layer" aria-hidden="true"><div class="cp cp-churu" style="--cp-x:${mxCh}%;--cp-y:${myCh}%"><img src="assets/cat/churu_icon.svg" alt="" draggable="false"></div><div class="cp cp-churu-hearts"><i>💗</i><i>✨</i></div></div>`;
+  return "";   // pet — 손+웨이브는 .cat-pet-hand 레이어가 따로 그린다 (이모지 0)
 }
 
-/* ---------- 방 화면 (v2): 일러스트 배경 + 스킨 고양이 HTML ---------- */
-function catRoomActors(st, dim) {
+/* ---------- 방 화면 (v2): 일러스트 배경 + 스킨 고양이 HTML (v3.32: 포즈·자유 이동) ---------- */
+function catRoomActors(st, dim, spotOverride) {
   const geo = catRoomStage(dim.W, dim.H);
   const cw = dim.W, ch = dim.H;
   const mkActor = function (cat, stage, xf, feetY, extra, z, opt) {
@@ -18126,7 +18704,7 @@ function catRoomActors(st, dim) {
     bottomPx = Math.max(ch * 0.03, Math.min(ch * 0.30, bottomPx));   // 몸통·다리가 절대 잘리지 않게 안전 여백
     if (leftPx - wpx / 2 < cw * 0.02) leftPx = cw * 0.02 + wpx / 2;
     if (leftPx + wpx / 2 > cw * 0.98) leftPx = cw * 0.98 - wpx / 2;
-    return Object.assign({ cat: cat, stage: stage, xf: leftPx / cw, bottom: 1 - bottomPx / ch, width: wpx / cw, z: z, uid: catNextUid("a") }, opt || {});
+    return Object.assign({ cat: cat, stage: stage, asset: asset, pose: "", look: "", spot: "", expr: "", flip: 1, xf: leftPx / cw, bottom: 1 - bottomPx / ch, width: wpx / cw, z: z, uid: catNextUid("a") }, opt || {});
   };
   if (state.catDemo === "adults") {
     const xs = [0.142, 0.322, 0.50, 0.675, 0.845];
@@ -18142,8 +18720,39 @@ function catRoomActors(st, dim) {
       mkActor(st.cur, "baby", 0.665, geo.feet + 0.030, 1.45, 3, {})
     ];
   }
+  const spotId = spotOverride || catCurrentSpot();
+  const sp = CAT_SPOT_DEF[spotId] || CAT_SPOT_DEF.rug;
+  const stageId = st.stage.id;
+  const baseAsset = catArtAsset(st.cur, stageId);
+  const stageK = stageId === "baby" ? 0.74 : (stageId === "child" ? 0.87 : 1.0);
+  let asset = baseAsset, pose = sp.pose || "", look = "", extra;
+  if (pose && CAT_POSE_ASSET[pose]) {
+    asset = CAT_POSE_ASSET[pose];
+    extra = sp.k * stageK;
+  } else {
+    extra = (stageId === "baby" ? 1.38 : 1.16) * (sp.k || 1);
+    if (state.catLook) {
+      look = state.catLook;
+      const la = catLookAssetFor(baseAsset);
+      if (la) asset = la;
+    }
+  }
+  let wpx = 0.43 * geo.rw * extra * catArtScale(asset);
+  const hpx = wpx * catAssetAspect(asset);
+  const maxH = ch * 0.62;
+  if (hpx > maxH) wpx = wpx * (maxH / hpx);
+  let leftPx = geo.px(sp.x);
+  const feetBg = (pose === "window" && stageId !== "adult") ? 0.300 : sp.y;   // 아기·어린이는 창틀 위에 올라가 밖 구경
+  const bottomPx = ch - geo.py(feetBg);
+  if (leftPx - wpx / 2 < cw * 0.02) leftPx = cw * 0.02 + wpx / 2;
+  if (leftPx + wpx / 2 > cw * 0.98) leftPx = cw * 0.98 - wpx / 2;
   const cuteNow = !!(state.catBubble && state.catBubble.cute);
-  return [mkActor(st.cur, st.stage.id, 0.50, geo.feet + 0.010, st.stage.id === "baby" ? 1.38 : 1.16, 3, { pregnant: st.preg >= 0, cute: cuteNow })];
+  const expr = catActorExprNow(asset);
+  return [Object.assign({
+    cat: st.cur, stage: stageId, asset: asset, pose: pose, look: look, spot: spotId, expr: expr, flip: (state.catFlip || 1),
+    xf: leftPx / cw, bottom: 1 - bottomPx / ch, width: wpx / cw, z: 3, uid: catNextUid("a"),
+    pregnant: st.preg >= 0, cute: cuteNow
+  })];
 }
 
 function catRoomFxHtml(weather) {
@@ -18161,25 +18770,41 @@ function catRoomSceneHtml(dim, o) {
   h += `<div class="cat-room-wx">${catRoomFxHtml(weather)}</div>`;
   h += `<div class="cat-actors">`;
   (o.cats || []).forEach(function (a) {
-    const asset = catArtAsset(a.cat, a.stage);
-    const url = catSkinUrl(a.cat, a.stage, { asset: asset });
+    const asset = a.asset || catArtAsset(a.cat, a.stage);
+    const expr = a.expr || "";
+    const url = catSkinUrl(a.cat, a.stage, { asset: asset, expr: expr });
     const fxCls = fx ? (" fx-" + fx.kind) : "";
-    h += `<div class="cat-actor" style="left:${(a.xf * 100).toFixed(2)}%;bottom:${((1 - a.bottom) * 100).toFixed(2)}%;width:${(a.width * 100).toFixed(2)}%;z-index:${a.z}">`;
+    const poseCls = a.pose ? (" pose-" + a.pose) : "";
+    h += `<div class="cat-actor${poseCls}" data-spot="${a.spot || ""}" data-pose="${a.pose || ""}" style="left:${(a.xf * 100).toFixed(2)}%;bottom:${((1 - a.bottom) * 100).toFixed(2)}%;width:${(a.width * 100).toFixed(2)}%;z-index:${a.z};--flip:${a.flip || 1}">`;
     h += `<img class="cat-actor-img${fxCls}" src="${url || catFallbackSrc(asset)}" alt="" draggable="false">`;
-    if (a.cute) h += `<span class="cat-fx-hearts"><i>💗</i><i>✨</i></span>`;
+    if (a.cute && !(fx && fx.kind === "pet")) h += `<span class="cat-fx-hearts"><i>💗</i><i>✨</i></span>`;   // v3.32: 쓰다듬기(fx pet)는 이모지 0 — 손+웨이브·웃는 눈만
     if (a.pregnant) h += `<span class="cat-fx-preg">💗</span>`;
     if (a.hearts) h += `<span class="cat-fx-love">💗</span>`;
     h += `<span class="cat-idle-mark" aria-hidden="true"></span>`;
     h += `</div>`;
   });
   h += `</div>`;
+  {
+    const m0 = (o.cats && o.cats.length) ? o.cats[o.cats.length - 1] : null;
+    if (m0 && m0.pose === "tower") h += `<div class="cat-scratch-fx" style="${catScratchFxStyle(dim)}" aria-hidden="true"><i></i><i></i><i></i></div>`;
+  }
   if (fx && o.cats && o.cats.length) {
     const main = o.cats[o.cats.length - 1];
-    const mAsset = catArtAsset(main.cat, main.stage);
+    const mAsset = main.asset || catArtAsset(main.cat, main.stage);
+    const fgeo = catFaceGeo(mAsset);
+    const mz = fgeo.muzzle || [0.5, 0.42, 0.5, 0.5, 0.08];
     const hFrac = (main.width * dim.W * catAssetAspect(mAsset)) / Math.max(1, dim.H);
-    const botFrac = 1 - main.bottom;   // a.bottom = 1 - (발 높이/방 높이) → 화면 아래에서부터의 높이 비율
-    const mouth = { x: main.xf, y: botFrac + hFrac * 0.60, feet: botFrac + hFrac * 0.03 };
-    h += catFxPropHtml(fx, mouth);
+    const botFrac = 1 - main.bottom;   // 발 높이 (아래에서부터의 비율)
+    const pt = function (fxN, fyN) { return { x: main.xf - main.width / 2 + main.width * fxN, y: botFrac + hFrac * (1 - fyN) }; };
+    const mouthMidY = mz[1] + (mz[3] - mz[1]) * 0.55;
+    const mouthP = pt(mz[0], mouthMidY);
+    const mouthR = pt(mz[0] + mz[4] * 0.56, mouthMidY);
+    const fp = {
+      mouth: mouthP, mouthRx: mouthR.x, botFrac: botFrac, hFrac: hFrac,
+      actorCx: main.xf, oldMouthY: botFrac + hFrac * 0.60, feet: botFrac + hFrac * 0.03,
+      widthPx: main.width * dim.W
+    };
+    h += catFxPropHtml(fx, fp, dim);
   }
   return h;
 }
@@ -18193,11 +18818,13 @@ function catFitRoomScene() {
   const w = catWeather();
   const dim = { W: cw, H: ch };
   const cats = catRoomActors(st, dim);
+  catLastMain = cats[cats.length - 1] || null;
   host.innerHTML = catRoomSceneHtml(dim, { weather: w.kind, season: w.season, cats: cats, fx: state.catFx });
   const fill = document.getElementById("catRoomFill");
   if (fill) fill.setAttribute("data-dims", cw + "x" + ch);
   catPetBind();
-  catIdleSchedule();
+  catPetBtnFxBind();
+  catDirectorStart();
 }
 
 const CAT_DEMO_ADULTS = [
@@ -18251,7 +18878,7 @@ function catLayerInner() {
   const st = catState(); if (!st) return "";
   if (state.catWalk) return catWalkViewHtml(state.catWalk, st);
   const w = catWeather();
-  const bubble = state.catBubble ? `<div class="cat-bubble" id="catBubble">${state.catBubble.emoji} ${state.catBubble.text}</div>` : "";
+  const bubble = state.catBubble ? `<div class="cat-bubble" id="catBubble">${(state.catBubble.emoji ? (state.catBubble.emoji + " ") : "")}${state.catBubble.text}</div>` : "";
   const latest = catDiaryAll();
   const latestOne = latest.length ? latest[0] : null;
   const album = catFamilyAll();
@@ -18772,6 +19399,8 @@ function catSeedDemo(scene) {
   state.catDemo = scene;
   state.catDiaryOpen = false; state.catDiaryTab = "timeline"; state.catDexPopup = null; state.catTreeOpen = false;
   state.catNameOpen = false; state.catNameDraft = null;
+  state.catSpot = "rug"; state.catForceSpot = null; state.catLook = ""; state.catExpr = ""; state.catFlip = 1;
+  try { ["cat_look", "cat_cushion", "cat_window", "cat_scratch"].forEach(function (A) { catArtEnsure(A); }); } catch (e) {}
   const mk = catMake;
   const addDex = function (list) { list.forEach(function (c) { catDexRecord(c); }); };
 
@@ -18868,6 +19497,10 @@ function catDemoBoot() {
   if (!PREVIEW || !scene) return;
   state.catOpen = true;
   catSeedDemo(scene);
+  const spq = catUrlParam("catspot");   // v3.32 검수 훅: ?catspot=cushion|window|tower|rug|books
+  if (spq && CAT_SPOT_DEF[spq]) { state.catForceSpot = spq; state.catSpot = spq; }
+  const exq = catUrlParam("catexpr");
+  if (exq === "blink" || exq === "happy") state.catExpr = exq;
   catUIRefresh();
 }
 
@@ -18889,6 +19522,15 @@ window.CatGame = {
   randomCat: catRandomCat, inherit: catInherit, rollSex: catRollSex, usedPairs: catUsedPairs,
   dex: catDexSummary, dexPairs: catDexPairMap, diary: catDiaryAll, family: catFamilyAll,
   tick: catGameTick, startWalk: catStartWalk, reveal: catWalkReveal, choose: catWalkChoose, walkDone: catWalkDone,
+  forceSpot: function (spot) {   // v3.32 검수 훅 — UI 영향 없음. null/"" 이면 자유 이동으로 복귀
+    if (spot === null || spot === undefined || spot === "") { state.catForceSpot = null; state.catSpot = "rug"; }
+    else if (CAT_SPOT_DEF[spot]) { state.catForceSpot = spot; state.catSpot = spot; }
+    state.catLook = ""; state.catExpr = "";
+    if (state.catOpen) catUIRefresh();
+    return catCurrentSpot();
+  },
+  spot: catCurrentSpot, spots: CAT_SPOT_DEF, roamTo: catRoamWalkTo,
+  setExpr: catSetExpr, setLook: catApplyLook,
   feed: catActFeed, toy: catActToy, pet: catActPet, churu: catActChuru,
   grant: catGrantPts, spend: catSpendPts, open: catOpenGame, close: catCloseGame,
   nameOf: catNameOf, displayName: catDisplayName, setName: catSetName, ensureName: catEnsureName, randomName: catRandomName,

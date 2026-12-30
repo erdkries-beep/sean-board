@@ -130,3 +130,40 @@
 | `cat_walk_<YYYY-MM-DD>` | `"1"` | 그 날짜 무료 산책 사용 잠금 |
 | `cat_pdt_<무늬번호>` | `YYYY-MM-DD` | 무늬 첫 해금 날짜 |
 | `rd_today_<YYYY-MM-DD>` | `"1"` | 「오늘 책 봤어요!」로 받은 🚶 산책권 지급 기록 |
+
+
+## v3.32 (2026-12-30) — 생동감 포즈 · 방 안 자유 이동 · 일러스트 젖병 · 손+웨이브 쓰다듬기
+
+### 새 에셋 (`assets/cat/`)
+| 파일 | 내용 | 크기 |
+|---|---|---|
+| `bottle_baby.webp` | 파스텔 크림·하늘색 아기 젖병 일러스트(짙은 갈색 외곽선, 투명 · nipple 왼쪽) | 333×150 · 8KB |
+| `pet_hand.svg` | 따뜻한 일러스트 손 + 양옆 웨이브 4줄(내장 CSS 애니메이션 · 이모지 0) | 3.2KB |
+| `cat_cushion.webp` + `_m` | 방석 위 동그랗게 말려 자는 모습(감은 눈 · 흰 털 베이스+마스크) | 450×320 · 22KB/7KB |
+| `cat_window.webp` + `_m` | 창틀 짚고 일어서 밖 구경하는 뒷모습(뒷모습 기하 `back:true`) | 435×540 · 22KB/5KB |
+| `cat_look.webp` + `_m` | 고개를 살짝 왼쪽으로 돌린 앉은 모습(성인 normal·petite 전용, 오른쪽은 `--flip:-1` 반전) | 405×540 · 29KB/9KB |
+| `cat_scratch.webp` + `_m` | 뒷다리로 서서 앞발을 뻗어 기둥을 긁는 모습 | 415×540 · 32KB/7KB |
+
+### 방 안 자유 이동 (`CAT_SPOT_DEF`)
+- 러그 중앙(rug · x .50, y .856) · 책탑 근처(books · .66, .842) · 방석(cushion · .625, .422 · `cat_cushion` · k 0.61) · 창가(window · .17, .452 · `cat_window` · k 0.66 · 아기/어린이는 창틀 위 y .300) · 캣타워 기둥(tower · .748, .443 · `cat_scratch` · k 0.66).
+- 4~13초 머문 뒤 `CAT_ROAM_NEXT` 가중치로 다음 스팟 선택 → `roam-walk`(통통 걸음) + left/bottom/width transition(1.1~2.4초) + 좌우 반전(`--flip`) → 도착 시 포즈 클래스(`pose-cushion`·`pose-window`·`pose-tower`)·에셋·스킨 교체.
+- 하단 액션(사료·장난감·쓰다듬기·츄르·산책) 또는 방 터치 시 `catGoRugNow()` 로 즉시 러그 복귀. 점선 동선 없음.
+- 캣타워: `.cat-scratch-fx`(배경 기둥 좌표 기준 · 작은 선 3줄 · 이모지 0) + `catSound("scratch")`(1.25초 간격).
+- 검수 훅: `state.catForceSpot`('rug'|'cushion'|'window'|'tower'|'books') · `CatGame.forceSpot(id)` · `?catspot=` · `?catexpr=blink|happy`. 강제 스팟 중에는 자유 이동을 멈춘다.
+
+### 정면 대기 생동감 · 표정 오버레이
+- 숨쉬기 `catBreathe`(기본 img 애니메이션) · 2.5~5.5초마다 `catSetExpr("blink")` 130ms · 3.6~6.4초마다 `CAT_IDLE_KINDS = [lookL, lookR, tilt, stretch, doze, hop, tail]`.
+- 표정 오버레이(`catDrawExprOverlay`): 완성된 스킨 위에 `CAT_EYE_BOX`(에셋별 실제 눈 타원) 주변 털색을 샘플링해 눈을 덮고, `blink`=나긋한 감은 눈 곡선 / `happy`=웃는 눈 `^ ^`. 스킨 캐시 키에 expr 포함. 포즈 에셋(`cushion`·`window`·`scratch`)은 자체 표정 사용(오버레이 0).
+- 놀아주기 중 `catPlayLookStartIf`: 0.43초마다 `catApplyLook(l/r)` — `cat_look` 스킨 교체 + `--flip` 으로 장난감 방향을 따라 고개 회전. 다른 체형·단계는 `--tilt` ±6deg 로 대체.
+
+### 쓰다듬기 (이모지 0)
+- 떠다니던 하트·반짝이(`catSpawnHeartAt`, `.cat-pet-fx`, `.cp-pet-hearts`, 쓰다듬기 `cat-fx-hearts`) 제거. 츄르 등 다른 반응의 하트는 유지.
+- 드래그: `.cat-pet-hand`(pet_hand.svg)가 포인터를 따라 이동, `--pet-lean`(±4deg)으로 고양이가 손길 쪽으로 기움, `happy` 스킨, 골골 사운드.
+- 하단 `쓰다듬기` 버튼(fx pet): 같은 손+웨이브를 머리 위에 띄우고 `is-stroke` 스트로크 모션. 말풍선은 이모지 없이 텍스트만(일기장 기록은 기존대로).
+
+### 젖병 · 놀아주기
+- `catFxPropHtml` 젖병 = `img.cat-bottle-img`(bottle_baby.webp) · 앵커는 입 오른쪽 옆(머즐 오른쪽 56%) · `transform-origin: 0% 52%` 회전(30deg)으로 nipple 이 입가에, `cpBottleSuck` 꼴깍꼴깍. 기존 `catBottleSvg` 제거.
+- 놀아주기: 털실공 굴러가기(1.0초)·깃털 낚싯대(0.62초)·레이저·숨바꼭질 CSS 강화 + 고개 추적.
+
+### 회귀
+- 기존 에셋 8종의 스킨 렌더 경로·캐시 키(표정 없음) 불변 · 공유 블록·`parent.html`·`Code.gs`·`data/*.json` 변경 0 · `sync.loaded` 게이트·하루 1회 잠금 유지.
