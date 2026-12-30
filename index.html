@@ -1890,6 +1890,30 @@ html.fs-hint-guard .cat-room-wrap { min-height: 96px; }
 .cat-name-input:focus { border-color: #F08C2E; box-shadow: 0 0 0 3px rgba(240, 140, 46, 0.22); }
 .cat-name-random-btn { width: 100%; min-height: 40px; border-radius: 13px; border: 2px dashed #E0A800; background: #FFF9DB; color: #6B4A00; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
 .cat-name-random-btn:active { transform: translateY(1px); }
+/* v3.36 🏷️ 쌍둥이 이름 탭 + 인앱 한글 두벌식 키보드 */
+.cat-name-overlay { padding: 8px; }
+.cat-name-card { width: min(420px, 100%); padding: 12px 10px 10px; gap: 6px; }
+.cat-name-card .cat-confirm-title { font-size: 18px; line-height: 1.2; }
+.cat-name-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: 100%; }
+.cat-name-tab { min-width: 0; min-height: 42px; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 4px 6px; border-radius: 12px; border: 2px solid #E9D2B0; background: #FFFDF7; color: #8A5A2B; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.cat-name-tab.on { background: linear-gradient(180deg, #FFE9C4, #FFD79A); border-color: #E9A85B; color: #6B3A0E; box-shadow: 0 2px 0 #DFA45A; }
+.cat-name-tab-no { flex: 0 0 auto; padding: 1px 6px; border-radius: 999px; background: #FFFFFF; border: 1.5px solid #E9B872; font-size: 10.5px; color: #8A4B12; }
+.cat-name-tab-nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cat-kb { width: 100%; display: flex; flex-direction: column; gap: 5px; margin-top: 1px; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.cat-kb-row { display: flex; gap: 4px; width: 100%; min-width: 0; }
+.cat-kb-row2 { padding: 0 3.5%; }
+.cat-kb-key { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0; border-radius: 9px; border: 1.5px solid #E9D2B0; background: #FFFFFF; color: #3B2B1C; font-family: inherit; font-size: 17px; font-weight: 800; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 0 #E3CBA8; }
+.cat-kb-key:active { transform: translateY(1px); box-shadow: none; background: #FFF1D6; }
+.cat-kb-key.mod { flex: 1.45 1 0; background: #FFEBCF; border-color: #E9B872; color: #8A4B12; font-size: 13.5px; }
+.cat-kb-key.cat-kb-shift { font-size: 18px; }
+.cat-kb-key.shifted-view { background: #FFE3C2; border-color: #F08C2E; color: #7A3B0E; }
+.cat-kb-key.shift.on { background: linear-gradient(180deg, #FFD8A8, #FFBE7A); border-color: #F08C2E; color: #7A3B0E; box-shadow: 0 2px 0 #D9822B; }
+.cat-kb-key.cat-kb-lang { flex: 1.35 1 0; }
+.cat-kb-key.cat-kb-lang.en { background: linear-gradient(180deg, #DDEFFF, #B9DCFF); border-color: #6FB0EC; color: #174E82; }
+.cat-kb-key.cat-kb-space { flex: 2.3 1 0; font-size: 12px; }
+.cat-kb-key.cat-kb-done { flex: 1.35 1 0; background: linear-gradient(135deg, #FF922B, #F76707); border-color: #F08C2E; color: #FFFFFF; box-shadow: 0 2px 0 #C2410C; font-size: 13.5px; }
+.cat-name-card .cat-name-input { min-height: 44px; font-size: 18px; letter-spacing: 0.5px; }
+.cat-name-card .cat-name-random-btn { min-height: 42px; }
 .cat-room-wrap { position: relative; flex: 1 1 auto; min-height: 0; border-radius: 24px; overflow: hidden; background: #CDE9FF; box-shadow: 0 8px 20px rgba(120, 74, 30, 0.22), 0 0 0 3px rgba(255, 255, 255, 0.65); }
 .cat-room-scene { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
 .cat-room-svg { width: 100%; height: 100%; display: block; }
@@ -2075,6 +2099,7 @@ html.fs-hint-guard .cat-room-wrap { min-height: 96px; }
 .cat-dtype-birth { border-color: #FFC2A8; background: #FFF8F1; }
 .cat-dtype-growth { border-color: #B8E0BE; background: #F6FDF7; }
 .cat-dtype-leave { border-color: #C9C2EA; background: #F9F7FF; }
+.cat-dtype-graduate { border-color: #E7C36B; background: #FFFBF0; }
 .cat-dtype-choice { border-color: #B9D8F4; background: #F6FBFF; }
 .cat-diary-empty { text-align: center; font-size: 13px; font-weight: 700; color: #9A7A55; padding: 20px 8px; }
 
@@ -2359,6 +2384,18 @@ html.fs-hint-guard .cat-room-wrap { min-height: 96px; }
 .rd-sum-cta { width: 100%; flex-direction: row; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 6px 10px; border-radius: 12px; }
 .rd-sum-cta b { font-size: 14px; }
 .rd-sum-cta small { font-size: 11px; }
+/* v3.36 접힌 독서통장 3버튼 — 오늘 책 봤어요! · 독서통장 · 다 본 책 (44px+ 터치 타깃) */
+.rd-quick-row { display: grid; grid-template-columns: 1.45fr 1fr 1fr; gap: 6px; width: 100%; align-items: stretch; }
+.rd-quick-row > button { min-height: 52px; }
+.rd-quick-cta { width: 100%; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 5px 6px; border-radius: 12px; }
+.rd-quick-cta b { font-size: 13px; }
+.rd-quick-cta small { font-size: 10px; }
+.rd-quick-btn { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 5px 4px; border-radius: 12px; border: 2px solid #9CCBF0; background: linear-gradient(180deg, #FFFFFF 0%, #EAF6FF 100%); color: #174E82; font-family: inherit; cursor: pointer; box-shadow: 0 2px 0 #C5DCF7; }
+.rd-quick-btn b { font-size: 13px; font-weight: 800; white-space: nowrap; }
+.rd-quick-btn small { font-size: 10px; font-weight: 800; opacity: 0.9; white-space: nowrap; }
+.rd-quick-btn.rd-quick-shelf { border-color: #E9B872; background: linear-gradient(180deg, #FFFDF7 0%, #FFF1D6 100%); color: #8A4B12; box-shadow: 0 2px 0 #E3C49A; }
+.rd-quick-btn:active, .rd-quick-cta:active { transform: translateY(1px); }
+@media (max-width: 359px) { .rd-quick-row { grid-template-columns: 1.35fr 1fr 1fr; gap: 4px; } .rd-quick-cta b, .rd-quick-btn b { font-size: 12px; } }
 .rd-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .rd-tab { min-width: 0; min-height: 40px; padding: 5px 6px; border: 2px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rd-tab.on { background: #E7F4FF; border-color: #4DABF7; color: #0B5796; box-shadow: 0 2px 0 #9CCBF0; }
@@ -2458,6 +2495,9 @@ html.fs-hint-guard .cat-room-wrap { min-height: 96px; }
 .cat-actor.idle-hop .cat-actor-img { animation: catIdleHop 1.8s ease-in-out 1 both; }
 @keyframes catIdleHop { 0% { transform: none; } 16% { transform: translateY(3%) scale(1.05, 0.93); } 34% { transform: translateY(-13%) scale(0.96, 1.06) rotate(-3deg); } 50% { transform: translateY(1%) scale(1.04, 0.95); } 66% { transform: translateY(-10%) scale(0.97, 1.04) rotate(3deg); } 84% { transform: translateY(0) scale(1, 1); } 100% { transform: none; } }
 .cat-actor.idle-tail .cat-actor-img { animation: catIdleTail 2.2s ease-in-out 1 both; }
+/* v3.36 쌍둥이 2마리 — 서로 다른 타이밍의 숨쉬기·깜빡임·움직임 */
+.cat-actor.cat-twin.tw1 .cat-actor-img { animation-delay: -0.65s; }
+.cat-actor.cat-twin.tw2 .cat-actor-img { animation-delay: -2.05s; }
 @keyframes catIdleTail { 0%, 100% { transform: rotate(0); } 18% { transform: rotate(2.4deg); } 38% { transform: rotate(-2.4deg); } 58% { transform: rotate(2.4deg); } 78% { transform: rotate(-1.6deg); } }
 /* 놀아주기 4종 · 먹이 · 츄르 · 쓰다듬기 — 고양이 그림 자체가 움직임 */
 .cat-actor-img.fx-yarn { animation: catFxYarn 1.3s ease-in-out infinite alternate; }
@@ -2904,11 +2944,25 @@ function hasReadToday(stateMap) {
   const today = (typeof todayKey === "function") ? todayKey() : "";
   return readingSeenOn(s, today) || hasReadOn(s, today);
 }
-// 🚶 산책권 +1 — 「오늘 책 봤어요!」(rd_seen_<날짜>)를 누른 날이면 1, 아니면 0 (고양이집 산책권 연동용 · date 생략 시 오늘)
+// 🚶 산책권 — v3.36: 「오늘 책 봤어요!」(하루 1회) +1장 · 「다 봤다」·「📖 다른 책 봤어요!」 완독 1권마다 +1장 (기록은 rd_ 키에서 그대로 계산 · 새 저장 키 없음)
+//   · 그날 산책권 수 = 「오늘 책 봤어요!」 1장(rd_today_/rd_seen_) + 그날 완독한 책(rd_<bookId> date) + 그날 다른 책(rd_other_* date)
+//   · 하루 총 산책 3회 상한은 고양이집(catStartWalk · cat_wt_<날짜>)에서 지킨다 · date 생략 시 오늘
+function readingWalkTicketsOn(stateMap, date) {
+  const s = stateMap || {};
+  const d = normalizeDateStr(date);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return 0;
+  let n = readingTicketOn(s, d) ? 1 : 0;
+  readingBooks().forEach(function (b) {
+    const rec = readingRecordOf(s, b.id);
+    if (rec && rec.date === d) n += 1;
+  });
+  readingOtherList(s).forEach(function (o) { if (o.date === d) n += 1; });
+  return n;
+}
 function getWalkTicketFromReading(date, stateMap) {
   const d = normalizeDateStr(date) || ((typeof todayKey === "function") ? todayKey() : "");
   if (!d) return 0;
-  return readingTicketOn(readingStateArg(stateMap), d) ? 1 : 0;   // 하루 1장 (rd_today_<날짜> · 이전 rd_seen_<날짜> 호환)
+  return readingWalkTicketsOn(readingStateArg(stateMap), d);   // 오늘 책 봤어요! 1장 + 오늘 완독 1권마다 +1장
 }
 function readingRecordedList(stateMap) {
   const s = stateMap || {};
@@ -4749,11 +4803,13 @@ function catUniqueComboSet(s) {
   };
   const addPack = function (raw) {
     if (raw === null || raw === undefined) return;
-    const base = String(raw).split("@")[0].split("|")[0].trim();
-    if (!base) return;
-    const p = base.split(".");
-    if (p.length < 6) return;
-    addNums(p.slice(0, 6).map(function (x) { return parseInt(x, 10); }));
+    const base0 = String(raw).split("@")[0].split("|")[0].trim();
+    if (!base0) return;
+    base0.split("+").forEach(function (base) {   // v3.36: 쌍둥이 cat_cur "pack1+pack2" 두 마리 다 집계
+      const p = base.split(".");
+      if (p.length < 6) return;
+      addNums(p.slice(0, 6).map(function (x) { return parseInt(x, 10); }));
+    });
   };
   Object.keys(src).forEach(function (k) {
     const v = src[k];
@@ -7847,8 +7903,19 @@ function mergeSyncState(remote, pending, localFlags) {
     merged["cat_today"] = (a.date > b.date) ? String(_rm["cat_today"]) : String(_pd["cat_today"]);
   };
   if (_rmAtt && !_pdAtt && !(_pdGen > _rmGen)) {
-    ["cat_day", "cat_last", "cat_gen", "cat_wn", "cat_cohab", "cat_preg", "cat_cur", "cat_sexhist"].forEach(function (k) {
+    ["cat_day", "cat_last", "cat_gen", "cat_wn", "cat_cohab", "cat_preg", "cat_cur", "cat_sexhist", "cat_gstart"].forEach(function (k) {
       if (k in _pd) merged[k] = (k in _rm) ? String(_rm[k]) : "";
+    });
+  }
+  /* v3.36: 세대가 다르면 새 세대(cat_gen 큰 쪽)의 출석 파생 상태를 통째로 따른다 — 새 세대는 day 1 로 리셋되므로
+     옛 세대의 큰 cat_day(예: 6)가 남으면 안 된다 (7일 일생 · 세대 교체 병합) */
+  if (_pdGen > _rmGen) {
+    ["cat_day", "cat_last", "cat_wn", "cat_cohab", "cat_preg", "cat_cur", "cat_sexhist", "cat_gstart"].forEach(function (k) {
+      if (k in _pd) merged[k] = String(_pd[k]);
+    });
+  } else if (_rmGen > _pdGen) {
+    ["cat_day", "cat_last", "cat_wn", "cat_cohab", "cat_preg", "cat_cur", "cat_sexhist", "cat_gstart"].forEach(function (k) {
+      if (k in _rm) merged[k] = String(_rm[k]);
     });
   }
   _mergeCatInv();
@@ -11820,7 +11887,7 @@ function rdDrawerBookNode(book, st) {
   const rec = readingRecordOf(st, book.id);
   const pts = readingBookPts(st, book);
   const chip = rec ? readingChipByLabel(rec.chip) : null;
-  const sub = rec ? (readingMmdd(rec.date) + " · " + readingStarsText(rec.stars) + " · +" + pts + "P") : (ti.name + " · 1권 완독 +" + pts + "P");
+  const sub = rec ? (readingMmdd(rec.date) + " · " + readingStarsText(rec.stars) + " · +" + pts + "P") : (ti.name + " · 완독 +" + pts + "P · 🚶 +1");
   const right = rec
     ? el("button", {
         type: "button", class: "rd-book-pill on" + (chip && chip.honest ? " honest" : ""), "data-rd-edit": book.id,
@@ -11829,7 +11896,7 @@ function rdDrawerBookNode(book, st) {
       })
     : el("button", {
         type: "button", class: "rd-done-btn", "data-rd-done": book.id,
-        "aria-label": book.title + " 다 봤다 · +" + pts + "P", onclick: function () { openReadingReviewModal(book.id); }
+        "aria-label": book.title + " 다 봤다 · +" + pts + "P · 🚶 산책권 +1", onclick: function () { openReadingReviewModal(book.id); }
       }, [el("b", { text: "다 봤다" }), el("small", { text: "+" + pts + "P" })]);
   return el("div", {
     class: "rd-book" + (rec ? " read" : "") + (chip && chip.honest ? " honest" : ""),
@@ -11970,7 +12037,7 @@ function renderReadingDrawer(st, today) {
     ]));
     body.push(el("div", { class: "rd-cat-hint", id: "rdCatHint" }, [
       el("span", { class: "rd-cat-badge", id: "rdDaysBadge", text: "📚 독서 " + days + "일째" }),
-      el("span", { class: "rd-cat-text", text: readToday ? "오늘도 읽었어요! 🐱 산책권으로 고양이와 한 번 더 산책!" : (days > 0 ? "🐱 읽은 날마다 🚶 산책권 +1 · 고양이와 더 산책해요" : "🐱 첫 책을 읽고 🚶 산책권을 받아 보세요!") })
+      el("span", { class: "rd-cat-text", text: readToday ? "오늘도 읽었어요! 🐱 완독하면 🚶 산책권도 +1 · 고양이와 더 산책해요" : (days > 0 ? "🐱 읽은 날마다 🚶 산책권 +1 · 완독하면 한 장 더!" : "🐱 첫 책을 읽고 🚶 산책권을 받아 보세요!") })
     ]));
     body.push(el("div", { class: "rd-other-wrap" }, [
       el("button", { type: "button", class: "rd-other-btn", id: "rdOtherBtn", "data-rd-other-btn": "1", text: "📖 다른 책 봤어요! · +" + otherPts + "P", onclick: openReadingOtherModal })
@@ -11992,35 +12059,48 @@ function renderReadingDrawer(st, today) {
   // v3.30: <details> 대신 div + 헤더 버튼 — 펼친 카드가 고정 높이(max-height) 안에서 본문만 스크롤되고,
   //        헤더(독서통장 제목 · 오늘 책 봤어요! · 탭)는 항상 위에 고정된다. (아래 섹션과 겹침 0)
   const isOpen = !!state.readingOpen;
-  const head = el("div", {
-    class: "rd-drawer-head", id: "readingDrawerSum", role: "button", tabindex: "0",
+  // v3.36: 「오늘 책 봤어요!」 버튼 — 접힌 상태에선 3버튼 줄의 첫 번째, 펼친 상태에선 전체 폭
+  const todaySeenBtn = el("button", {
+    type: "button", class: "rd-today-btn " + (isOpen ? "rd-sum-cta" : "rd-quick-cta") + (seen ? " on" : ""), id: "rdTodaySeenBtn",
+    "data-rd-seen": seen ? "1" : "0", "aria-pressed": seen ? "true" : "false",
+    title: seen ? "오늘 책 봤어요! (한 번 더 누르면 취소)" : "조금이라도 읽었으면 눌러요 (하루 1번 · 산책권 +1)",
+    onclick: function (ev) { if (ev) { ev.preventDefault(); ev.stopPropagation(); } toggleReadingTodaySeen(); }
+  }, [
+    el("b", { text: seen ? "✓ 오늘 책 봤어요!" : "오늘 책 봤어요!" }),
+    el("small", { text: seen ? ("+" + seenPts + "P · 🚶 산책권 받음") : ("+" + seenPts + "P · 🚶 산책권 +1") })
+  ]);
+  const sumRow = el("div", {
+    class: "rd-sum-row", id: "rdSumRow", role: "button", tabindex: "0",
     "aria-expanded": isOpen ? "true" : "false", "aria-label": "독서통장 " + (isOpen ? "접기" : "펼치기"), title: isOpen ? "접기" : "펼치기",
     onclick: toggleReadingOpen,
     onkeydown: function (ev) { if (ev && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); toggleReadingOpen(); } }
   }, [
-    // v3.34: 접힌 상태에서도 한눈에 보이는 「📚 독서통장 펼치기 ▾」 버튼(최소 44px) — 헤더 전체가 넓은 터치 영역
-    el("div", { class: "rd-sum-row", id: "rdSumRow" }, [
-      el("span", { class: "rd-drawer-title", text: "📚 독서통장" }),
-      el("span", { class: "rd-days-mini", id: "rdDaysMini", text: "📚 독서 " + days + "일째" }),
-      el("span", { class: "rd-drawer-count" }, [
-        el("span", { id: "rdDrawerCountTxt", text: overall.done + "/" + overall.total + "권" })
-      ]),
-      el("span", { class: "rd-toggle-chip", id: "rdToggleChip" }, [
-        el("span", { id: "rdToggleTxt", text: isOpen ? "접기" : "펼치기" }),
-        el("span", { class: "rd-sum-arrow" })
-      ])
+    el("span", { class: "rd-drawer-title", text: "📚 독서통장" }),
+    el("span", { class: "rd-days-mini", id: "rdDaysMini", text: "📚 독서 " + days + "일째" }),
+    el("span", { class: "rd-drawer-count" }, [
+      el("span", { id: "rdDrawerCountTxt", text: overall.done + "/" + overall.total + "권" })
     ]),
-    // 접힌 상태에서도 「오늘 책 봤어요!」 버튼이 바로 보이고 눌린다
-    el("button", {
-      type: "button", class: "rd-today-btn rd-sum-cta" + (seen ? " on" : ""), id: "rdTodaySeenBtn",
-      "data-rd-seen": seen ? "1" : "0", "aria-pressed": seen ? "true" : "false",
-      title: seen ? "오늘 책 봤어요! (한 번 더 누르면 취소)" : "조금이라도 읽었으면 눌러요 (하루 1번 · 산책권 +1)",
-      onclick: function (ev) { if (ev) { ev.preventDefault(); ev.stopPropagation(); } toggleReadingTodaySeen(); }
-    }, [
-      el("b", { text: seen ? "✓ 오늘 책 봤어요!" : "오늘 책 봤어요!" }),
-      el("small", { text: seen ? ("+" + seenPts + "P · 🚶 산책권 받음") : ("+" + seenPts + "P · 🚶 산책권 +1") })
+    el("span", { class: "rd-toggle-chip", id: "rdToggleChip" }, [
+      el("span", { id: "rdToggleTxt", text: isOpen ? "접기" : "펼치기" }),
+      el("span", { class: "rd-sum-arrow" })
     ])
   ]);
+  // v3.36: 접힌 상태에서도 항상 보이는 3버튼(최소 44px+): ① 오늘 책 봤어요! ② 독서통장(책 목록 탭으로 펼침) ③ 다 본 책(책탑 탭으로 펼침)
+  let headBar;
+  if (isOpen) {
+    headBar = el("div", { class: "rd-open-bar", id: "rdOpenBar" }, [todaySeenBtn]);
+  } else {
+    headBar = el("div", { class: "rd-quick-row", id: "rdQuickRow" }, [
+      todaySeenBtn,
+      el("button", { type: "button", class: "rd-quick-btn rd-quick-list", id: "rdOpenListBtn", "aria-label": "독서통장 책 목록으로 펼치기", onclick: function (ev) { if (ev) ev.stopPropagation(); openReadingDrawerAt("list"); } }, [
+        el("b", { text: "📖 독서통장" }), el("small", { text: "책 목록" })
+      ]),
+      el("button", { type: "button", class: "rd-quick-btn rd-quick-shelf", id: "rdOpenShelfBtn", "aria-label": "다 본 책 책탑으로 펼치기", onclick: function (ev) { if (ev) ev.stopPropagation(); openReadingDrawerAt("shelf"); } }, [
+        el("b", { text: "📚 다 본 책" }), el("small", { text: finished.length + "권" })
+      ])
+    ]);
+  }
+  const head = el("div", { class: "rd-drawer-head", id: "readingDrawerSum" }, [sumRow, headBar]);
   // v3.34: 펼치면 카드 전체가 하나의 스크롤 영역(.rd-drawer.open) — 상단(제목·오늘 책 봤어요!·탭)은 sticky 로 고정.
   //        「오늘 책 봤어요!」·탭·책 카드·여백 어디를 잡고 밀어도 같은 스크롤이 움직이고, 끝에 닿으면 #todayBoard 로 이어 스크롤된다.
   const drawerKids = [];
@@ -12038,6 +12118,14 @@ function toggleReadingOpen(ev) {
   if (t && t.closest && t.closest("#rdTodaySeenBtn")) return;
   state.readingOpen = !state.readingOpen;
   if (!state.readingOpen) state.rdBsPop = "";
+  playTone("tap");
+  render();
+}
+/* v3.36: 접힌 독서통장의 「독서통장」·「다 본 책」 버튼 → 해당 탭으로 바로 펼침 */
+function openReadingDrawerAt(tab) {
+  state.rdTab = (tab === "shelf") ? "shelf" : "list";
+  state.readingOpen = true;
+  state.rdBsPop = "";
   playTone("tap");
   render();
 }
@@ -12103,7 +12191,7 @@ function buildReadingReviewModal(book) {
     el("span", { class: "rd-type rd-type-" + book.type, text: ti.emoji }),
     el("div", { class: "rd-modal-bookmain" }, [
       el("div", { class: "rd-modal-booktitle", id: "rdModalBookTitle", text: book.title }),
-      el("div", { class: "rd-modal-booksub", id: "rdModalBookSub", text: (round ? (round.name + " · ") : "") + ti.name + " · 다 봤다 +" + pts + "P · " + dateTxt })
+      el("div", { class: "rd-modal-booksub", id: "rdModalBookSub", text: (round ? (round.name + " · ") : "") + ti.name + " · 다 봤다 +" + pts + "P · 🚶 산책권 +1 · " + dateTxt })
     ])
   ]));
   kids.push(el("div", { class: "rd-modal-label", text: "별점 — 얼마나 좋았어요?" }));
@@ -12122,7 +12210,7 @@ function buildReadingReviewModal(book) {
       onclick: function () { if (!state.rdModal) return; state.rdModal.chip = c.label; playTone("tap"); updateReadingModal(); }
     });
   })));
-  kids.push(el("div", { class: "rd-modal-note", id: "rdModalNote", text: "🥱 지루해요 · 😱 무서워요 같은 솔직한 느낌도 포인트(+" + pts + "P)와 독서일을 똑같이 인정해요!" }));
+  kids.push(el("div", { class: "rd-modal-note", id: "rdModalNote", text: "🥱 지루해요 · 😱 무서워요 같은 솔직한 느낌도 포인트(+" + pts + "P)와 독서일을 똑같이 인정해요! 완독하면 🚶 산책권도 +1장!" }));
   kids.push(el("div", { class: "modal-actions" }, [
     el("button", { type: "button", class: "btn btn-secondary", id: "rdModalCancel", text: "취소", onclick: closeReadingReviewModal }),
     el("button", {
@@ -12147,17 +12235,21 @@ function saveReadingRecord() {
   const st0 = readLocalFlags();
   const beforePts = readingPointsTotal(st0);
   const beforeDays = readingDaysCount(st0);
+  const today = todayKey();
+  const beforeTickets = (typeof getWalkTicketFromReading === "function") ? getWalkTicketFromReading(today, st0) : 0;
   const hadRec = !!readingRecordOf(st0, book.id);
-  setVal("rd_" + book.id, readingFormatValue(todayKey(), m.stars, chip.label));
+  setVal("rd_" + book.id, readingFormatValue(today, m.stars, chip.label));
   const st1 = readLocalFlags();
   const delta = readingPointsTotal(st1) - beforePts;
   const afterDays = readingDaysCount(st1);
+  const afterTickets = (typeof getWalkTicketFromReading === "function") ? getWalkTicketFromReading(today, st1) : 0;
+  const ticketGain = Math.max(0, afterTickets - beforeTickets);
   const ti = readingTypeInfo(book.type);
   state.rdModal = null;
   closeModal();
   playTone("ok");
   if (delta > 0) showPointPop(delta, "독서통장 · " + ti.name);
-  let msg = "📚 「" + book.title + "」 다 봤다!" + (delta > 0 ? (" +" + delta + "P") : "");
+  let msg = "📚 「" + book.title + "」 다 봤다!" + (delta > 0 ? (" +" + delta + "P") : "") + (ticketGain > 0 ? (" · 🚶 산책권 +" + ticketGain) : "");
   if (!hadRec && afterDays > beforeDays) msg += " · 📚 독서 " + afterDays + "일째";
   showToast(msg, "ok");
   render();
@@ -12222,7 +12314,7 @@ function buildReadingOtherModal() {
         onclick: function () { const inp = document.getElementById("rdOtherTitleInput"); if (inp) state.rdOtherText = inp.value; state.rdOtherChip = (state.rdOtherChip === c.label) ? "" : c.label; playTone("tap"); updateReadingOtherModal(); }
       });
     })),
-    el("div", { class: "rd-modal-note", id: "rdOtherNote", text: "저장하면 오늘 날짜(" + todayKey() + ")로 기록되고 바로 +" + pts + "P! 어떤 느낌이든 포인트는 똑같이 인정해요." }),
+    el("div", { class: "rd-modal-note", id: "rdOtherNote", text: "저장하면 오늘 날짜(" + todayKey() + ")로 기록되고 바로 +" + pts + "P · 🚶 산책권 +1! 어떤 느낌이든 포인트는 똑같이 인정해요." }),
     el("div", { class: "modal-actions" }, [
       el("button", { type: "button", class: "btn btn-secondary", id: "rdOtherCancel", text: "취소", onclick: closeReadingOtherModal }),
       el("button", { type: "button", class: "btn btn-primary", id: "rdOtherSave", text: "저장하고 +" + pts + "P 받기", onclick: saveReadingOther })
@@ -12249,15 +12341,18 @@ function saveReadingOther() {
   const key = readingOtherKey(today, readingNextOtherSeq(st0, today));
   const beforePts = readingPointsTotal(st0);
   const beforeDays = readingDaysCount(st0);
+  const beforeTickets = (typeof getWalkTicketFromReading === "function") ? getWalkTicketFromReading(today, st0) : 0;
   setVal(key, readingFormatOtherValue(today, title, state.rdOtherStars || 0, chipInfo ? chipInfo.label : ""));
   const st1 = readLocalFlags();
   const delta = readingPointsTotal(st1) - beforePts;
   const afterDays = readingDaysCount(st1);
+  const afterTickets = (typeof getWalkTicketFromReading === "function") ? getWalkTicketFromReading(today, st1) : 0;
+  const ticketGain = Math.max(0, afterTickets - beforeTickets);
   state.rdOtherText = ""; state.rdOtherStars = 0; state.rdOtherChip = "";
   closeModal();
   playTone("ok");
   if (delta > 0) showPointPop(delta, "독서통장 · 다른 책");
-  showToast("📖 「" + title + "」 다른 책 봤어요!" + (delta > 0 ? (" +" + delta + "P") : "") + (afterDays > beforeDays ? (" · 📚 독서 " + afterDays + "일째") : ""), "ok");
+  showToast("📖 「" + title + "」 다른 책 봤어요!" + (delta > 0 ? (" +" + delta + "P") : "") + (ticketGain > 0 ? (" · 🚶 산책권 +" + ticketGain) : "") + (afterDays > beforeDays ? (" · 📚 독서 " + afterDays + "일째") : ""), "ok");
   render();
 }
 
@@ -15915,14 +16010,18 @@ const CAT_BODIES = [
 ];
 
 const CAT_STAGES = {
-  baby:  { id: "baby",  label: "아기 고양이",   scale: 0.38, min: 1, max: 3 },
-  child: { id: "child", label: "어린이 고양이", scale: 0.68, min: 4, max: 6 },
-  adult: { id: "adult", label: "어른 고양이",   scale: 1.00, min: 7, max: 1e9 }
+  baby:  { id: "baby",  label: "아기 고양이",   scale: 0.38, min: 1, max: 2 },
+  child: { id: "child", label: "어린이 고양이", scale: 0.68, min: 3, max: 4 },
+  adult: { id: "adult", label: "어른 고양이",   scale: 1.00, min: 5, max: 6 }
 };
 
 const CAT_COST_FOOD = 10;
 const CAT_COST_TOY = 10;
-const CAT_UNLOCK_DAY = 10;                       // 산책 랜덤 이벤트(임신/아기 발견) 해금
+const CAT_LIFE_DAYS = 7;                         // v3.36: 고양이 일생 = 일주일 (1~2 아기 → 3~4 어린이 → 5~6 어른 → 7일째 졸업·새 세대)
+const CAT_GRADUATE_DAY = 7;                      // v3.36: 7일째 출석 = 졸업 + 새 세대 1일째 시작
+const CAT_PREG_DAYS = 2;                         // v3.36: 임신 — 2번째 출석(또는 7일째 도래)에 출산
+const CAT_TWIN_P = 0.10;                         // v3.36: 비공개! 쌍둥이 확률 — 화면·문구·일기에 숫자를 절대 쓰지 않는다
+const CAT_UNLOCK_DAY = 5;                        // v3.36: 어른(5일째)부터 산책에서 짝 만나기
 const CAT_ENCOUNTER_CHANCES = [0.25, 0.40, 0.65, 1.00];
 const CAT_DIARY_MAX = 60;
 
@@ -16155,12 +16254,20 @@ function catMake(fur, pat, ear, tail, eye, body, sex) {
   };
 }
 function catPack(c) { return [c.fur, c.pat, c.ear, c.tail, c.eye, c.body, c.sex === "M" ? "M" : "F"].join("."); }
-function catUnpack(s) {
-  const p = String(s || "").split("@")[0].split(".");
-  if (p.length < 7) return null;
-  const sex = p[6] === "M" ? "M" : "F";
-  return catMake(parseInt(p[0], 10), parseInt(p[1], 10), parseInt(p[2], 10), parseInt(p[3], 10), parseInt(p[4], 10), parseInt(p[5], 10), sex);
+/* v3.36: 쌍둥이는 cat_cur = "pack1+pack2" 로 저장 · catUnpack 은 첫 번째, catUnpackList 는 전부 */
+function catPackCurList(list) { return (list || []).map(catPack).join("+"); }
+function catUnpackList(raw) {
+  const base = String(raw || "").split("@")[0];
+  if (!base) return [];
+  const out = [];
+  base.split("+").forEach(function (one) {
+    const p = one.split(".");
+    if (p.length < 7) return;
+    out.push(catMake(parseInt(p[0], 10), parseInt(p[1], 10), parseInt(p[2], 10), parseInt(p[3], 10), parseInt(p[4], 10), parseInt(p[5], 10), p[6] === "M" ? "M" : "F"));
+  });
+  return out;
 }
+function catUnpack(s) { const list = catUnpackList(s); return list[0] || null; }
 function catPairId(c) { return c.fur * CAT_PATTERNS.length + c.pat; }
 function catRareCount(c) { return (CAT_FURS[c.fur].rare ? 1 : 0) + (CAT_PATTERNS[c.pat].rare ? 1 : 0); }
 
@@ -16290,6 +16397,43 @@ function catInherit(mom, rnd, used) {
   }
   return catMake(fur, pat, ear, tail, eye, body, "F");
 }
+/* v3.36: 🐣 쌍둥이 — 비공개 10% 확률. 이란성인데 반 이상 동일: 6개 형질(털색·무늬·귀·꼬리·눈색·체형) 중 4~5개 동일 + 1~2개만 다르게 */
+function catWithPossibleTwin(first, rnd) {
+  const r = rnd || Math.random;
+  if (r() < CAT_TWIN_P) return [first, catTwinOf(first, r)];
+  return [first];
+}
+function catTwinOf(base, rnd) {
+  const r = rnd || Math.random;
+  const diffN = (r() < 0.5) ? 1 : 2;                       // 다르게 할 형질 수 1 또는 2 → 5개 동일 또는 4개 동일
+  const pickIdx = catShuffle([0, 1, 2, 3, 4, 5], r).slice(0, diffN);
+  const t = catMake(base.fur, base.pat, base.ear, base.tail, base.eye, base.body, base.sex);
+  const diffPick = function (cur, n) {
+    let v = Math.floor(r() * n) % n;
+    if (v === cur) v = (cur + 1 + (Math.floor(r() * (n - 1)) % Math.max(1, n - 1))) % n;   // 균등하게 다른 값 하나 (cur 제외)
+    return v;
+  };
+  pickIdx.forEach(function (i) {
+    if (i === 0) t.fur = diffPick(base.fur, CAT_FURS.length);
+    else if (i === 1) t.pat = diffPick(base.pat, CAT_PATTERNS.length);
+    else if (i === 2) t.ear = diffPick(base.ear, CAT_EARS.length);
+    else if (i === 3) t.tail = diffPick(base.tail, CAT_TAILS.length);
+    else if (i === 4) t.eye = diffPick(base.eye, CAT_EYES.length);
+    else t.body = diffPick(base.body, CAT_BODIES.length);
+  });
+  return t;
+}
+function catTraitSameCount(a, b) {
+  let n = 0;
+  if (!a || !b) return 0;
+  if (a.fur === b.fur) n++;
+  if (a.pat === b.pat) n++;
+  if (a.ear === b.ear) n++;
+  if (a.tail === b.tail) n++;
+  if (a.eye === b.eye) n++;
+  if (a.body === b.body) n++;
+  return n;
+}
 
 /* ---------- 상태 읽기/쓰기 ---------- */
 function catStageOfDay(day) {
@@ -16319,10 +16463,30 @@ function catNormDayKey(raw) {
   }
   return s;
 }
-/* v3.33: 현재 세대가 우리 집에 온 날(가장 최근 birth 일기 날짜)부터 오늘까지의 달력 일수 —
-   하루 출석은 1일을 넘을 수 없으므로 cat_day 상한으로 쓴다. 같은 날 중복 +1 로 3일이 된 값을 1일로 되돌린다. */
+/* v3.36: 날짜 계산 도우미 (YYYY-MM-DD · UTC 기준 · +1일/−1일) */
+function catDateAdd(dateKey, delta) {
+  const p = String(dateKey || "").split("-").map(function (x) { return parseInt(x, 10); });
+  if (p.length !== 3 || !isFinite(p[0]) || !isFinite(p[1]) || !isFinite(p[2])) return "";
+  const t = new Date(Date.UTC(p[0], p[1] - 1, p[2]) + delta * 86400000);
+  return t.getUTCFullYear() + "-" + String(t.getUTCMonth() + 1).padStart(2, "0") + "-" + String(t.getUTCDate()).padStart(2, "0");
+}
+function catDateDiff(a, b) {
+  const pa = String(a || "").split("-").map(function (x) { return parseInt(x, 10); });
+  const pb = String(b || "").split("-").map(function (x) { return parseInt(x, 10); });
+  if (pa.length !== 3 || pb.length !== 3 || !isFinite(pa[0]) || !isFinite(pb[0])) return NaN;
+  return Math.round((Date.UTC(pb[0], pb[1] - 1, pb[2]) - Date.UTC(pa[0], pa[1] - 1, pa[2])) / 86400000);
+}
+/* v3.33: 현재 세대가 우리 집에 온 날부터 오늘까지의 달력 일수 — cat_day 상한.
+   v3.36: 새 세대는 cat_gstart(세대 시작 날짜)로 정확히 상한을 잡는다 — 7일 일생 · 동거 중 부모 일수가 아기 출생일에 
+   깎이지 않게. cat_gstart 가 없는 기존(v3.35 이전) 데이터는 가장 최근 birth 일기 날짜로 호환. */
 function catDayCapToday(today) {
   const tk = today || todayKey();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(tk)) return 0;
+  const gs = String(storeGet("cat_gstart") || "");
+  if (/^\d{4}-\d{2}-\d{2}$/.test(gs)) {
+    const gd = catDateDiff(gs, tk);
+    if (isFinite(gd)) return Math.max(1, gd + 1);
+  }
   let keys = [];
   try { keys = storeKeys(); } catch (e) { return 0; }
   let bestSeq = -1, bestDate = "";
@@ -16335,15 +16499,15 @@ function catDayCapToday(today) {
     if (seq > bestSeq) { bestSeq = seq; bestDate = catNormDayKey(p[0]); }
   }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(bestDate) || !/^\d{4}-\d{2}-\d{2}$/.test(tk)) return 0;
-  const a = bestDate.split("-").map(function (x) { return parseInt(x, 10); });
-  const b = tk.split("-").map(function (x) { return parseInt(x, 10); });
-  const diff = Math.round((Date.UTC(b[0], b[1] - 1, b[2]) - Date.UTC(a[0], a[1] - 1, a[2])) / 86400000);
+  const diff = catDateDiff(bestDate, tk);
   if (!isFinite(diff)) return 0;
   return Math.max(1, diff + 1);
 }
 function catState() {
-  const cur = catUnpack(storeGet("cat_cur"));
+  const curList = catUnpackList(storeGet("cat_cur"));
+  const cur = curList[0] || null;
   if (!cur) return null;
+  const twin = curList[1] || null;   // v3.36: 쌍둥이 둘째 (없으면 null)
   const cohabRaw = String(storeGet("cat_cohab") || "");
   let cohab = null;
   if (cohabRaw) {
@@ -16365,6 +16529,7 @@ function catState() {
   const dayNow = (capDay > 0 && rawDay > capDay) ? capDay : rawDay;   // v3.33: 같은 날 중복 +1 방지 상한
   return {
     cur: cur,
+    twin: twin,
     day: dayNow,
     last: catNormDayKey(storeGet("cat_last")),
     stage: catStageOfDay(dayNow),
@@ -16496,62 +16661,80 @@ function catDiaryAll() {
   out.sort(function (a, b) { return b.seq - a.seq; });
   return out;
 }
-/* 가족 앨범 (cat_fam_<gen> = snap|role) — 세대별 고양이 기록 */
-function catFamilyAdd(gen, snap, role) { setVal("cat_fam_" + gen, String(snap) + "|" + String(role || "cat")); }
+/* 가족 앨범 (cat_fam_<gen> = snap|role · v3.36 쌍둥이 둘째는 cat_fam_<gen>b) — 세대별 고양이 기록 */
+function catFamilyAdd(gen, snap, role, slot) { const g = Math.max(1, _intVal(gen) || 1); setVal("cat_fam_" + g + (_intVal(slot) === 2 ? "b" : ""), String(snap) + "|" + String(role || "cat")); }
 function catFamilyAll() {
   const keys = storeKeys(); const out = [];
   keys.forEach(function (k) {
-    const m = String(k).match(/^cat_fam_(\d+)$/);
+    const m = String(k).match(/^cat_fam_(\d+)(b?)$/);
     if (!m) return;
     const v = String(storeGet(k) || ""); const p = v.split("|");
-    out.push({ gen: parseInt(m[1], 10), snap: p[0] || "", role: p[1] || "cat" });
+    out.push({ gen: parseInt(m[1], 10), slot: m[2] === "b" ? 2 : 1, snap: p[0] || "", role: p[1] || "cat" });
   });
-  out.sort(function (a, b) { return a.gen - b.gen; });
+  out.sort(function (a, b) { return (a.gen - b.gen) || ((a.slot || 1) - (b.slot || 1)); });
   return out;
 }
+function catFamilyHasTwin(gen) {
+  const g = _intVal(gen);
+  const fam = catFamilyAll();
+  return fam.some(function (a) { return a.gen === g && a.slot === 2; });
+}
 
-/* ---------- 🏷️ 고양이 이름 (세대별 cat_name_<gen> · 기본 이름 자동 생성 · 직접 입력 / 🎲 랜덤 추천 · 언제든 수정) ---------- */
+/* ---------- 🏷️ 고양이 이름 (세대별 cat_name_<gen> · v3.36 쌍둥이 둘째는 cat_name_<gen>b · 기본 이름 자동 생성 · 직접 입력 / 🎲 랜덤 추천 · 언제든 수정) ---------- */
 const CAT_NAME_POOL = ["보리", "모찌", "호두", "구름", "별이", "솜이", "콩이", "두부", "단추", "루루", "포포", "라떼", "푸딩", "몽글", "달이", "호야", "비비", "양갱", "만두", "치즈"];
 const CAT_NAME_MAX = 10;
-function catNameKey(gen) { return "cat_name_" + Math.max(1, _intVal(gen) || 1); }
+function catNameKey(gen, slot) { return "cat_name_" + Math.max(1, _intVal(gen) || 1) + (_intVal(slot) === 2 ? "b" : ""); }
 function catNameClean(raw) {
   return String(raw === null || raw === undefined ? "" : raw).replace(/[<>"&|\\/\r\n\t]/g, " ").replace(/\s+/g, " ").trim().slice(0, CAT_NAME_MAX);
 }
-function catNameOf(gen) { const v = storeGet(catNameKey(gen)); return v ? catNameClean(v) : ""; }
-function catNameDefault(gen) { return CAT_NAME_POOL[(Math.max(1, _intVal(gen) || 1) - 1) % CAT_NAME_POOL.length]; }
-function catDisplayName(gen) { return catNameOf(gen) || catNameDefault(gen); }
-function catNameTaken(exceptGen) {
-  const used = {}; const eg = _intVal(exceptGen);
-  catFamilyAll().forEach(function (a) { if (_intVal(a.gen) !== eg) { const n = catNameOf(a.gen); if (n) used[n] = true; } });
+function catNameOf(gen, slot) { const v = storeGet(catNameKey(gen, slot)); return v ? catNameClean(v) : ""; }
+function catNameDefault(gen, slot) { const g = Math.max(1, _intVal(gen) || 1); return CAT_NAME_POOL[((g - 1) * 2 + (_intVal(slot) === 2 ? 1 : 0)) % CAT_NAME_POOL.length]; }
+function catDisplayName(gen, slot) { return catNameOf(gen, slot) || catNameDefault(gen, slot); }
+function catNameTaken(exceptGen, exceptSlot) {
+  const used = {}; const eg = _intVal(exceptGen) || 0; const es = _intVal(exceptSlot) === 2 ? 2 : 1;
+  let keys = [];
+  try { keys = storeKeys(); } catch (e) { return used; }
+  keys.forEach(function (k) {
+    const m = String(k).match(/^cat_name_(\d+)(b?)$/);
+    if (!m) return;
+    const g = parseInt(m[1], 10); const sl = m[2] === "b" ? 2 : 1;
+    if (g === eg && sl === es) return;   // 자기 자신 제외
+    const n = catNameOf(g, sl);
+    if (n) used[n] = true;
+  });
   return used;
 }
-function catRandomName(exceptGen, rnd) {
-  const used = catNameTaken(exceptGen);
-  const cur = catNameOf(exceptGen);
+function catRandomName(exceptGen, rnd, exceptSlot) {
+  const used = catNameTaken(exceptGen, exceptSlot);
+  const cur = catNameOf(exceptGen, exceptSlot);
   const pool = CAT_NAME_POOL.filter(function (n) { return !used[n] && n !== cur; });
   const arr = pool.length ? pool : CAT_NAME_POOL.filter(function (n) { return n !== cur; });
   return catPick(arr.length ? arr : CAT_NAME_POOL, rnd || Math.random);
 }
-function catSetName(gen, name) { const n = catNameClean(name); if (!n) return ""; setVal(catNameKey(gen), n); return n; }
-function catEnsureName(gen) {
+function catSetName(gen, name, slot) { const n = catNameClean(name); if (!n) return ""; setVal(catNameKey(gen, slot), n); return n; }
+function catEnsureName(gen, slot) {
   const g = Math.max(1, _intVal(gen) || 1);
-  const cur = catNameOf(g);
+  const cur = catNameOf(g, slot);
   if (cur) return cur;
-  const n = catRandomName(g);
-  setVal(catNameKey(g), n);
+  const n = catRandomName(g, null, slot);
+  setVal(catNameKey(g, slot), n);
   return n;
 }
-function catGenOfSnap(snap) {
+function catWhoOfSnap(snap) {
   const base = catSnapBase(snap);
-  if (!base) return 0;
+  if (!base) return null;
   const fam = catFamilyAll();
-  for (let i = fam.length - 1; i >= 0; i--) if (catSnapBase(fam[i].snap) === base) return fam[i].gen;
-  return 0;
+  for (let i = fam.length - 1; i >= 0; i--) if (catSnapBase(fam[i].snap) === base) return { gen: fam[i].gen, slot: fam[i].slot || 1 };
+  return null;
+}
+function catGenOfSnap(snap) {
+  const w = catWhoOfSnap(snap);
+  return w ? w.gen : 0;
 }
 function catDiaryEntryName(e) {
   if (!e) return "";
-  const g = catGenOfSnap(e.type === "leave" ? e.snap : (e.snap || e.snap2));
-  return g ? catDisplayName(g) : "";
+  const w = catWhoOfSnap(e.type === "leave" || e.type === "graduate" ? e.snap : (e.snap || e.snap2));
+  return w ? catDisplayName(w.gen, w.slot) : "";
 }
 
 /* 최근 본 이벤트 셔플 큐 (cat_seen = 마지막 24개 id) */
@@ -16668,6 +16851,24 @@ function catSyncReady() {
   if (!api) return true;
   return !!(typeof sync !== "undefined" && sync && sync.loaded);
 }
+/* v3.36: 첫 고양이 맞이 — 1대 아기 고양이 (10% 쌍둥이 · cat_cur "pack1+pack2") */
+function catCreateFirstGeneration(d) {
+  const sex = catRollSex("", Math.random);
+  const first = catRandomCat(catUsedPairs(), Math.random, sex);
+  const babies = catWithPossibleTwin(first, Math.random);
+  setVal("cat_cur", catPackCurList(babies));
+  setVal("cat_day", "1"); setVal("cat_last", d);
+  setVal("cat_gen", "1"); setVal("cat_sexhist", sex);
+  setVal("cat_gstart", d);
+  catEnsureName(1, 1); if (babies[1]) catEnsureName(1, 2);   // 🏷️ 기본 이름 자동 생성 (나중에 언제든 수정)
+  setVal("cat_inv", "0|0|1");          // 출석 +1 츄르
+  setVal("cat_wn", "0");
+  setVal("cat_today", d + "|");
+  babies.forEach(function (b, i) { catFamilyAdd(1, catPack(b) + "@baby", "first", i + 1); catDexRecord(b); });
+  catDiaryAdd("birth", "🐾", babies.length > 1 ? "우리 집에 쪼꼬미 쌍둥이 아기 고양이 두 마리가 왔어요!" : "우리 집에 쪼꼬미 아기 고양이가 왔어요!", 0, catPack(babies[0]) + "@baby");
+  if (babies[1]) catDiaryAdd("birth", "🐾", "쌍둥이 둘째도 쏙 닮은 얼굴로 함께 왔어요!", 0, catPack(babies[1]) + "@baby");
+  return babies;
+}
 function catGameTick(day) {
   if (PREVIEW) return { advanced: false, preview: true };
   const d = (day && /^\d{4}-\d{2}-\d{2}$/.test(String(day))) ? String(day) : todayKey();
@@ -16676,21 +16877,10 @@ function catGameTick(day) {
   if (String(storeGet(claimKey) || "") === "1") return { advanced: false, already: true };   // 이 날짜는 이미 출석함 (모든 기기 공통)
   let st = catState();
   if (!st) {
-    // 첫 고양이 맞이 — 1대 아기 고양이
-    const c = catRandomCat(catUsedPairs(), Math.random, catRollSex("", Math.random));
-    setVal("cat_cur", catPack(c));
-    setVal("cat_day", "1"); setVal("cat_last", d);
-    setVal("cat_gen", "1"); setVal("cat_sexhist", c.sex);
-    catEnsureName(1);                    // 🏷️ 기본 이름 자동 생성 (나중에 언제든 수정)
-    setVal("cat_inv", "0|0|1");          // 출석 +1 츄르
-    setVal("cat_wn", "0");
-    setVal("cat_today", d + "|");
-    catFamilyAdd(1, catPack(c) + "@baby", "first");
-    catDexRecord(c);
-    catDiaryAdd("birth", "🐾", "우리 집에 쪼꼬미 아기 고양이가 왔어요!", 0, catPack(c) + "@baby");
+    const babies = catCreateFirstGeneration(d);
     setVal(claimKey, "1");   // v3.30: 날짜 잠금 — 다른 기기에서도 같은 날 또 +1 되지 않게
     if (state.catOpen) catUIRefresh();
-    return { advanced: false, first: true };
+    return { advanced: false, first: true, twin: babies.length > 1 };
   }
   if (st.last === d) {
     if (String(storeGet(claimKey) || "") !== "1") setVal(claimKey, "1");
@@ -16708,29 +16898,35 @@ function catGameTick(day) {
   setVal("cat_today", d + "|");
 
   let result = { advanced: true };
+  const twinsOfCur = function () { return st.twin ? [st.cur, st.twin] : [st.cur]; };
 
   if (st.cohab) {
-    // 2일 동거 중 — 다음 출석이면 함께한 날 2일, 그다음 출석이면 부모 이사 + 새 아기 1일째 시작
-    if (st.cohab.days >= 2) {
+    /* v3.36: 동거 중 — 함께한 N일째. 7일째 도래(또는 동거 2일째 다음 출석)에 부모 이사 + 새 아기 1일째 시작 */
+    const nextDay = st.day + 1;
+    if (nextDay >= CAT_GRADUATE_DAY || st.cohab.days >= 2) {
       const parent = st.cohab.parent;
       const role = parent.sex === "F" ? "엄마" : "아빠";
       catDiaryAdd("leave", "💌", "이사 간 " + role + " 고양이: 옆 동네 햇살 좋은 집으로 이사 갔어요! 가끔 엽서 보내 줄게요", 0, catPack(parent) + "@adult");
       // 새 세대 시작 — 이사 간 날부터 새 아기 1일째
       const newGen = st.gen + 1;
       setVal("cat_gen", String(newGen));
-      catEnsureName(newGen);   // 🏷️ 새 가족 기본 이름 자동 생성
       setVal("cat_day", "1");
+      setVal("cat_gstart", d);
       setVal("cat_cohab", null);
       setVal("cat_wn", "0");
       // 새 아이용 사료·장난감은 다시 구매 (보유 리셋)
       inv.food = 0; inv.toy = 0;
-      catFamilyAdd(newGen, catPack(st.cur) + "@baby", "baby");
-      catDexRecord(st.cur);
-      catDiaryAdd("birth", "🐾", "새 가족 1일째 함께해요! 쪼꼬미 아기가 우리 집에 왔어요", 0, catPack(st.cur) + "@baby");
+      const babies = twinsOfCur();
+      catEnsureName(newGen, 1); if (babies[1]) catEnsureName(newGen, 2);   // 🏷️ 새 가족 기본 이름 자동 생성
+      babies.forEach(function (b, i) { catFamilyAdd(newGen, catPack(b) + "@baby", "baby", i + 1); catDexRecord(b); });
+      catDiaryAdd("birth", "🐾", babies.length > 1 ? "새 가족 1일째! 쪼꼬미 쌍둥이 아기 고양이 두 마리와 함께해요" : "새 가족 1일째 함께해요! 쪼꼬미 아기가 우리 집에 왔어요", 0, catPack(babies[0]) + "@baby");
+      if (babies[1]) catDiaryAdd("birth", "🐾", "쌍둥이 둘째도 함께 새 가족이 되었어요!", 0, catPack(babies[1]) + "@baby");
       result.finalized = true;
+      result.twin = babies.length > 1;
     } else {
+      setVal("cat_day", String(nextDay));
       setVal("cat_cohab", catPack(st.cohab.parent) + "|" + (st.cohab.days + 1));
-      catDiaryAdd("family", "💕", "아기와 함께한 " + (st.cohab.days + 1) + "일째! 엄마·아빠 고양이 품에 쏙 안겼어요", 0, catPack(st.cur) + "@baby", catPack(st.cohab.parent) + "@adult");
+      catDiaryAdd("family", "💕", (st.twin ? "쌍둥이 아기" : "아기") + "와 함께한 " + (st.cohab.days + 1) + "일째! 엄마·아빠 고양이 품에 쏙 안겼어요", 0, catPack(st.cur) + "@baby", catPack(st.cohab.parent) + "@adult");
     }
     catSetInv(inv);
     if (state.catOpen) catUIRefresh();
@@ -16738,23 +16934,44 @@ function catGameTick(day) {
   }
 
   if (st.preg >= 0) {
-    // 임신 중 출석 — 3일째 출석에 출산!
+    /* v3.36: 임신 중 출석 — 2번째 출석(또는 7일째 도래)에 출산! 7일째면 바로 엄마 졸업·이사 + 새 세대 1일째 */
     const pregNext = st.preg + 1;
     const mom = st.cur;
     const momDay = st.day + 1;
-    setVal("cat_day", String(momDay));
-    if (pregNext >= 3) {
-      // 출산! 엄마 유전 70~75% + 돌연변이 25~30%
-      const baby = catInherit(mom, Math.random, catUsedPairs());
+    const gradDay = momDay >= CAT_GRADUATE_DAY;
+    if (gradDay || pregNext >= CAT_PREG_DAYS) {
+      const firstBaby = catInherit(mom, Math.random, catUsedPairs());
+      const babies = catWithPossibleTwin(firstBaby, Math.random);
       setVal("cat_preg", null);
-      setVal("cat_cur", catPack(baby));
-      setVal("cat_cohab", catPack(mom) + "|1");
-      catFamilyAdd(st.gen + 1, catPack(baby) + "@baby", "baby");
-      catEnsureName(st.gen + 1);   // 🏷️ 새 아기 기본 이름 자동 생성
-      catDexRecord(baby);
-      catDiaryAdd("birth", "💛", "엄마 고양이가 아기 고양이를 낳았어요! 💛", 0, catPack(baby) + "@baby", catPack(mom) + "@adult");
-      result.birth = true;
+      setVal("cat_sexhist", catSexHistNext(st.sexHist, babies[0].sex));
+      if (gradDay) {
+        const newGen = st.gen + 1;
+        setVal("cat_gen", String(newGen));
+        setVal("cat_day", "1");
+        setVal("cat_gstart", d);
+        setVal("cat_cur", catPackCurList(babies));
+        setVal("cat_cohab", null);
+        setVal("cat_wn", "0");
+        inv.food = 0; inv.toy = 0;
+        catEnsureName(newGen, 1); if (babies[1]) catEnsureName(newGen, 2);
+        babies.forEach(function (b, i) { catFamilyAdd(newGen, catPack(b) + "@baby", "baby", i + 1); catDexRecord(b); });
+        catDiaryAdd("birth", "💛", babies.length > 1 ? "엄마 고양이가 쌍둥이 아기 고양이 두 마리를 낳았어요! 💛" : "엄마 고양이가 아기 고양이를 낳았어요! 💛", 0, catPack(babies[0]) + "@baby", catPack(mom) + "@adult");
+        if (babies[1]) catDiaryAdd("birth", "💛", "쌍둥이 둘째도 엄마 품에 쏙 안겼어요! 💛", 0, catPack(babies[1]) + "@baby", catPack(mom) + "@adult");
+        catDiaryAdd("leave", "💌", "7일째! 엄마 고양이가 옆 동네 햇살 좋은 집으로 이사 갔어요! 가끔 엽서 보내 줄게요", 0, catPack(mom) + "@adult");
+        catDiaryAdd("graduate", "🎓", "7일째! " + catDisplayName(st.gen, 1) + "가 졸업했어요! 새 가족 1일째 함께해요!", 0, catPack(mom) + "@adult");
+        result.birth = true; result.finalized = true; result.graduated = true; result.twin = babies.length > 1;
+      } else {
+        setVal("cat_day", String(momDay));
+        setVal("cat_cur", catPackCurList(babies));
+        setVal("cat_cohab", catPack(mom) + "|1");
+        catEnsureName(st.gen + 1, 1); if (babies[1]) catEnsureName(st.gen + 1, 2);
+        babies.forEach(function (b, i) { catFamilyAdd(st.gen + 1, catPack(b) + "@baby", "baby", i + 1); catDexRecord(b); });
+        catDiaryAdd("birth", "💛", babies.length > 1 ? "엄마 고양이가 쌍둥이 아기 고양이 두 마리를 낳았어요! 💛" : "엄마 고양이가 아기 고양이를 낳았어요! 💛", 0, catPack(babies[0]) + "@baby", catPack(mom) + "@adult");
+        if (babies[1]) catDiaryAdd("birth", "💛", "쌍둥이 둘째도 엄마 품에 쏙 안겼어요! 💛", 0, catPack(babies[1]) + "@baby", catPack(mom) + "@adult");
+        result.birth = true; result.twin = babies.length > 1;
+      }
     } else {
+      setVal("cat_day", String(momDay));
       setVal("cat_preg", String(pregNext));
       catDiaryAdd("family", "🤍", "둥글어진 배를 조심조심 쓰다듬었어요. 아기야, 건강하게 만나자!", 0, catPack(mom) + "@adult");
     }
@@ -16763,21 +16980,43 @@ function catGameTick(day) {
     return result;
   }
 
-  // 일반 성장 — 출석한 날만 +1일
+  // 일반 성장 — 출석한 날만 +1일. v3.36: 7일째 출석 = 졸업 + 새 세대 1일째
   const prevStage = st.stage;
   const nextDay = st.day + 1;
-  setVal("cat_day", String(nextDay));
-  const nextStage = catStageOfDay(nextDay);
-  if (nextStage.id !== prevStage.id) {
-    catNoteStage(nextStage, st.cur);
-    result.stageUp = nextStage.id;
-  }
-  catDexRecord(st.cur);
-  // 이사 간 부모가 있으면 가끔 엽서 (2대 이상)
-  if (st.gen > 1 && Math.random() < 0.35) {
-    const postPool = CAT_FAMILY_EVENTS.filter(function (e) { return e.kind === "post"; });
-    const pe = catPickUnseen(postPool, Math.random);
-    if (pe) catDiaryAdd("family", pe.e, pe.t, 0, catPack(st.cur) + "@" + nextStage.id);
+  if (nextDay >= CAT_GRADUATE_DAY) {
+    const oldName = catDisplayName(st.gen, 1) + (st.twin ? " · " + catDisplayName(st.gen, 2) : "");
+    catDiaryAdd("graduate", "🎓", "7일째! " + oldName + "가 졸업했어요! 그동안 함께해 줘서 고마워요 💕", 0, catPack(st.cur) + "@adult");
+    const sex = catRollSex(st.sexHist, Math.random);
+    const first = catRandomCat(catUsedPairs(), Math.random, sex);
+    const babies = catWithPossibleTwin(first, Math.random);
+    const newGen = st.gen + 1;
+    setVal("cat_gen", String(newGen));
+    setVal("cat_day", "1");
+    setVal("cat_gstart", d);
+    setVal("cat_cur", catPackCurList(babies));
+    setVal("cat_sexhist", catSexHistNext(st.sexHist, sex));
+    setVal("cat_wn", "0");
+    inv.food = 0; inv.toy = 0;
+    catEnsureName(newGen, 1); if (babies[1]) catEnsureName(newGen, 2);
+    babies.forEach(function (b, i) { catFamilyAdd(newGen, catPack(b) + "@baby", "baby", i + 1); catDexRecord(b); });
+    catDiaryAdd("birth", "🐾", babies.length > 1 ? "새 가족 1일째! 쪼꼬미 쌍둥이 아기 고양이 두 마리가 왔어요" : "새 가족 1일째 함께해요! 쪼꼬미 아기가 우리 집에 왔어요", 0, catPack(babies[0]) + "@baby");
+    if (babies[1]) catDiaryAdd("birth", "🐾", "쌍둥이 둘째도 함께 왔어요! 닮은 듯 다른 얼굴이에요", 0, catPack(babies[1]) + "@baby");
+    result.graduated = true; result.finalized = true; result.stageUp = "graduate"; result.twin = babies.length > 1;
+  } else {
+    setVal("cat_day", String(nextDay));
+    if (!storeGet("cat_gstart")) setVal("cat_gstart", catDateAdd(d, -st.day));   // 기존(v3.35) 고양이 호환 — 세대 시작 날짜 보정
+    const nextStage = catStageOfDay(nextDay);
+    if (nextStage.id !== prevStage.id) {
+      catNoteStage(nextStage, st.cur);
+      result.stageUp = nextStage.id;
+    }
+    catDexRecord(st.cur); if (st.twin) catDexRecord(st.twin);
+    // 이사 간 부모가 있으면 가끔 엽서 (2대 이상)
+    if (st.gen > 1 && Math.random() < 0.35) {
+      const postPool = CAT_FAMILY_EVENTS.filter(function (e) { return e.kind === "post"; });
+      const pe = catPickUnseen(postPool, Math.random);
+      if (pe) catDiaryAdd("family", pe.e, pe.t, 0, catPack(st.cur) + "@" + nextStage.id);
+    }
   }
   catSetInv(inv);
   if (state.catOpen) catUIRefresh();
@@ -16913,7 +17152,7 @@ const CAT_WALK_MAX_DAY = 3;   // v3.35: 하루 총 산책 횟수 상한 (무료 
 function catWalkTicketCount(day) {
   const d = catWalkTicketDay(day);
   if (!d) return 0;
-  // v3.30: 산책권은 「오늘 책 봤어요!」 버튼(rd_today_<날짜> · 이전 rd_seen_<날짜> 호환)으로만 하루 딱 1장
+  // v3.36: 산책권 = 「오늘 책 봤어요!」 1장(rd_today_/rd_seen_) + 오늘 완독한 책(「다 봤다」·「다른 책 봤어요!」) 1권마다 +1장
   if (typeof getWalkTicketFromReading === "function") { try { return Math.max(0, _intVal(getWalkTicketFromReading(d))); } catch (e) {} }
   return 0;
 }
@@ -16958,7 +17197,7 @@ function catStartWalk() {
   if (totalToday >= CAT_WALK_MAX_DAY) { showToast("오늘은 산책 3번을 다 다녀왔어요! 내일 또 나가자 🐾", "warn"); return; }
   let ticketWalk = false;
   if (wDone) {
-    // 🚶 독서 산책권 — 「오늘 책 봤어요!」로 받은 산책권이 있으면 오늘 한 번 더 산책! (하루 1장 · 총 3회 상한 안에서)
+    // 🚶 독서 산책권 — 「오늘 책 봤어요!」·완독(「다 봤다」/「다른 책 봤어요!」)으로 받은 산책권이 있으면 오늘 한 번 더 산책! (총 3회 상한 안에서)
     if (catWalkTicketLeft() > 0) {
       ticketWalk = true;
       setVal(catWalkTicketKey(today), String(Math.min(CAT_WALK_MAX_DAY, totalToday + 1)));
@@ -16975,7 +17214,7 @@ function catStartWalk() {
   const w = catWeather();
   const bg = catPickWalkBg(w.kind, w.season, Math.random);
   const walk = { bg: bg.id, weather: w.kind, season: w.season, phase: "run", event: null, kind: "walk", encounter: null, pts: 0, resultText: "", resultEmoji: "", choiceIdx: -1, cat: catPack(st.cur), stage: st.stage.id, ticket: ticketWalk };
-  // 새 가족 이벤트 판정 — 10일째~ 어른, 1번째 25% → 2번째 40% → 3번째 65% → 4번째 100%
+  // 새 가족 이벤트 판정 — v3.36: 어른(5일째~) 산책에서 짝 만나기, 1번째 25% → 2번째 40% → 3번째 65% → 4번째 100%
   if (catCanUnlockWalk(st)) {
     const n = st.walkN + 1;
     let chance = CAT_ENCOUNTER_CHANCES[Math.min(4, n) - 1];
@@ -16985,19 +17224,22 @@ function catStartWalk() {
       if (st.cur.sex === "F") {
         setVal("cat_preg", "0");
         catDiaryAdd("family", "💛", "산책길에서 좋은 소식이! 엄마 고양이가 아기 고양이를 임신했어요! 💛", 0, catPack(st.cur) + "@adult");
-        walk.phase = "encounter"; walk.encounter = { type: "preg", emoji: "💛", title: "엄마 고양이가 아기 고양이를 임신했어요!", text: "이제 매일 출석하며 아기를 기다려요. 3일째 출석하는 날 아기가 태어나요!" };
+        walk.phase = "encounter"; walk.encounter = { type: "preg", emoji: "💛", title: "엄마 고양이가 아기 고양이를 임신했어요!", text: "이제 매일 출석하며 아기를 기다려요. 7일째 출석하는 날 아기가 태어나요!" };
       } else {
-        // 남아 — 완전 새로운 랜덤 혈통 아기
+        // 남아 — 밖에서 작은 아기(10% 쌍둥이)를 데려와 7일째까지 함께 지내요
         const used = catUsedPairs();
-        const baby = catRandomCat(used, Math.random, catRollSex(st.sexHist, Math.random));
-        setVal("cat_sexhist", catSexHistNext(st.sexHist, baby.sex));
-        setVal("cat_cur", catPack(baby));
+        const sex = catRollSex(st.sexHist, Math.random);
+        const firstBaby = catRandomCat(used, Math.random, sex);
+        const babies = catWithPossibleTwin(firstBaby, Math.random);
+        setVal("cat_sexhist", catSexHistNext(st.sexHist, sex));
+        setVal("cat_cur", catPackCurList(babies));
         setVal("cat_cohab", catPack(st.cur) + "|1");
-        catFamilyAdd(st.gen + 1, catPack(baby) + "@baby", "dad");
-        catEnsureName(st.gen + 1);   // 🏷️ 데려온 아기 기본 이름 자동 생성
-        catDexRecord(baby);
-        catDiaryAdd("birth", "💛", "아빠 고양이가 밖에서 작은 아기 고양이를 데려왔어요! 💛", 0, catPack(baby) + "@baby", catPack(st.cur) + "@adult");
-        walk.phase = "encounter"; walk.encounter = { type: "adopt", emoji: "💛", title: "아빠 고양이가 작은 아기 고양이를 데려왔어요!", text: "이제 이틀 동안 아빠와 아기가 함께 지내요. 곧 새 가족의 1일째가 시작돼요!" };
+        catEnsureName(st.gen + 1, 1); if (babies[1]) catEnsureName(st.gen + 1, 2);   // 🏷️ 데려온 아기 기본 이름 자동 생성
+        babies.forEach(function (b, i) { catFamilyAdd(st.gen + 1, catPack(b) + "@baby", "dad", i + 1); catDexRecord(b); });
+        catDiaryAdd("birth", "💛", babies.length > 1 ? "아빠 고양이가 밖에서 작은 쌍둥이 아기 고양이 두 마리를 데려왔어요! 💛" : "아빠 고양이가 밖에서 작은 아기 고양이를 데려왔어요! 💛", 0, catPack(babies[0]) + "@baby", catPack(st.cur) + "@adult");
+        if (babies[1]) catDiaryAdd("birth", "💛", "데려온 쌍둥이 둘째도 아빠 품에 쏙! 💛", 0, catPack(babies[1]) + "@baby", catPack(st.cur) + "@adult");
+        walk.phase = "encounter"; walk.encounter = { type: "adopt", emoji: "💛", title: babies.length > 1 ? "아빠 고양이가 작은 쌍둥이 아기 고양이를 데려왔어요!" : "아빠 고양이가 작은 아기 고양이를 데려왔어요!", text: "7일째까지 아빠와 아기가 함께 지내요. 7일째부터 새 가족의 1일째가 시작돼요!" };
+        walk.twin = babies.length > 1;
       }
       walk.kind = "encounter";
     } else {
@@ -17100,17 +17342,12 @@ function catOpenGame() {
     }
   }
   if (!catState()) {
-    // 미리보기 등에서 상태가 없으면 메모리에만 첫 고양이 생성
-    const c = catRandomCat(catUsedPairs(), Math.random, catRollSex("", Math.random));
-    setVal("cat_cur", catPack(c)); setVal("cat_day", "1"); setVal("cat_last", todayKey()); setVal("cat_gen", "1"); setVal("cat_sexhist", c.sex);
-    catEnsureName(1);   // 🏷️ 기본 이름 자동 생성
-    setVal("cat_inv", "0|0|1"); setVal("cat_wn", "0"); setVal("cat_today", todayKey() + "|");
-    catFamilyAdd(1, catPack(c) + "@baby", "first"); catDexRecord(c);
-    catDiaryAdd("birth", "🐾", "우리 집에 쪼꼬미 아기 고양이가 왔어요!", 0, catPack(c) + "@baby");
+    // 미리보기 등에서 상태가 없으면 메모리에만 첫 고양이 생성 (v3.36: catCreateFirstGeneration 공용 · 10% 쌍둥이)
+    catCreateFirstGeneration(todayKey());
   }
   catUIRefresh();
   const stNow = catState();
-  if (stNow) catRecordCombo(stNow.cur);   // v3.31: 지금 고양이 조합도 미리 기록
+  if (stNow) { catRecordCombo(stNow.cur); if (stNow.twin) catRecordCombo(stNow.twin); }   // v3.31: 지금 고양이 조합도 미리 기록
   catSound(stNow && stNow.stage.id === "baby" ? "meowBaby" : "meow");   // v3.31: 문 열면 인사 야옹~
 }
 function catCloseGame() {
@@ -17120,6 +17357,8 @@ function catCloseGame() {
   state.catOpen = false; state.catDiaryOpen = false; state.catWalk = null; state.catConfirm = null;
   state.catSpot = "rug"; state.catLook = ""; state.catExpr = ""; state.catFlip = 1;
   state.catDexPopup = null; state.catTreeOpen = false; state.catNameOpen = false; state.catNameDraft = null;
+  state.catNameDrafts = null; state.catNameIme = null; state.catNameSlot = 1; state.catNameMode = "ko"; state.catNameShift = false;
+  state.catTwinExpr = "";
   state.catBookOpen = false; state.rdBsPop = "";
   const l = document.getElementById("catGameLayer");
   if (l && l.parentNode) l.parentNode.removeChild(l);
@@ -18387,9 +18626,12 @@ function catCanRoam() {
   if (!st) return false;
   if (state.catDemo === "adults") return false;
   if (st.cohab) return false;
+  if (st.twin) return false;   // v3.36: 쌍둥이는 러그 위 나란히 — 깜빡임·움직임을 각자 다른 타이밍으로
   return true;
 }
 function catActorEl() { return document.querySelector("#catRoomScene .cat-actor"); }
+function catTwinEl() { return document.querySelector('#catRoomScene .cat-actor[data-twin="2"]'); }
+function catRoomActorEls() { return (typeof document !== "undefined" && document.querySelectorAll) ? document.querySelectorAll("#catRoomScene .cat-actor") : []; }
 function catActorAssetNow(st) {
   const base = catArtAsset(st.cur, st.stage.id);
   const sp = CAT_SPOT_DEF[catCurrentSpot()] || {};
@@ -18404,18 +18646,34 @@ function catActorExprNow(asset) {
 }
 function catRefreshActorSkin() {
   const st = catState(); if (!st) return;
-  const a = catActorEl(); if (!a) return;
+  const els = catRoomActorEls();
+  for (let i = 0; i < els.length; i++) {
+    const a = els[i];
+    const key = a.getAttribute("data-catkey") || "";
+    if (key !== "cur" && key !== "twin") continue;   // 동거 부모·데모 다섯 마리 등은 건드리지 않는다
+    const img = a.querySelector(".cat-actor-img"); if (!img) continue;
+    const isTwin2 = (key === "twin");
+    const cat = (isTwin2 && st.twin) ? st.twin : st.cur;
+    const asset = isTwin2 ? catArtAsset(cat, st.stage.id) : catActorAssetNow(st);
+    const expr = isTwin2 ? (state.catTwinExpr || ((state.catFx && state.catFx.kind === "pet") ? "happy" : "")) : catActorExprNow(asset);
+    const url = catSkinUrl(cat, st.stage.id, { asset: asset, expr: expr });
+    if (url && img.getAttribute("src") !== url) img.src = url;
+    if (isTwin2 || a.classList.contains("roam-walk")) continue;
+    const base = catArtAsset(cat, st.stage.id);
+    const la = catLookAssetFor(base);
+    if (state.catLook && la) { a.style.setProperty("--flip", state.catLook === "r" ? "-1" : "1"); a.style.setProperty("--tilt", "0deg"); }
+    else if (state.catLook && !la) { a.style.setProperty("--tilt", state.catLook === "l" ? "-6deg" : "6deg"); }
+    else { a.style.setProperty("--tilt", "0deg"); a.style.setProperty("--flip", String(state.catFlip || 1)); }
+  }
+}
+function catTwinRefreshSkin() {
+  const st = catState(); if (!st || !st.twin) return;
+  const a = catTwinEl(); if (!a) return;
   const img = a.querySelector(".cat-actor-img"); if (!img) return;
-  const asset = catActorAssetNow(st);
-  const expr = catActorExprNow(asset);
-  const url = catSkinUrl(st.cur, st.stage.id, { asset: asset, expr: expr });
+  const asset = catArtAsset(st.twin, st.stage.id);
+  const expr = state.catTwinExpr || ((state.catFx && state.catFx.kind === "pet") ? "happy" : "");
+  const url = catSkinUrl(st.twin, st.stage.id, { asset: asset, expr: expr });
   if (url && img.getAttribute("src") !== url) img.src = url;
-  if (a.classList.contains("roam-walk")) return;
-  const base = catArtAsset(st.cur, st.stage.id);
-  const la = catLookAssetFor(base);
-  if (state.catLook && la) { a.style.setProperty("--flip", state.catLook === "r" ? "-1" : "1"); a.style.setProperty("--tilt", "0deg"); }
-  else if (state.catLook && !la) { a.style.setProperty("--tilt", state.catLook === "l" ? "-6deg" : "6deg"); }
-  else { a.style.setProperty("--tilt", "0deg"); a.style.setProperty("--flip", String(state.catFlip || 1)); }
 }
 function catSetExpr(expr) {
   state.catExpr = (expr === "blink" || expr === "happy") ? expr : "";
@@ -18448,6 +18706,46 @@ function catDirectorStop() {
   catStopScratchSound();
   if (catIdleTimer) { clearTimeout(catIdleTimer); catIdleTimer = null; }
   if (catIdleEndTimer) { clearTimeout(catIdleEndTimer); catIdleEndTimer = null; }
+  if (catTwinBlinkTimer) { clearTimeout(catTwinBlinkTimer); catTwinBlinkTimer = null; }
+  if (catTwinBlinkEndT) { clearTimeout(catTwinBlinkEndT); catTwinBlinkEndT = null; }
+  if (catTwinIdleTimer) { clearTimeout(catTwinIdleTimer); catTwinIdleTimer = null; }
+  if (catTwinIdleEndT) { clearTimeout(catTwinIdleEndT); catTwinIdleEndT = null; }
+}
+/* v3.36: 쌍둥이 둘째의 깜빡임·미세 움직임 — 첫째와 다른 타이밍 */
+let catTwinBlinkTimer = null, catTwinBlinkEndT = null, catTwinIdleTimer = null, catTwinIdleEndT = null;
+function catTwinBlinkSchedule() {
+  if (catTwinBlinkTimer) { clearTimeout(catTwinBlinkTimer); catTwinBlinkTimer = null; }
+  const st = catState(); if (!st || !st.twin || !state.catOpen || state.catWalk) return;
+  catTwinBlinkTimer = setTimeout(function () {
+    catTwinBlinkTimer = null;
+    if (!state.catOpen || state.catWalk || state.catFx) { catTwinBlinkSchedule(); return; }
+    const a = catTwinEl();
+    if (!a || state.catTwinExpr || a.classList.contains("roam-walk")) { catTwinBlinkSchedule(); return; }
+    state.catTwinExpr = "blink"; catTwinRefreshSkin();
+    catTwinBlinkEndT = setTimeout(function () {
+      catTwinBlinkEndT = null;
+      if (state.catTwinExpr === "blink") state.catTwinExpr = "";
+      catTwinRefreshSkin();
+      catTwinBlinkSchedule();
+    }, 110 + Math.floor(Math.random() * 90));
+  }, 2100 + Math.floor(Math.random() * 2700));
+}
+function catTwinIdleSchedule() {
+  if (catTwinIdleTimer) { clearTimeout(catTwinIdleTimer); catTwinIdleTimer = null; }
+  const st = catState(); if (!st || !st.twin || !state.catOpen || state.catWalk) return;
+  catTwinIdleTimer = setTimeout(function () {
+    catTwinIdleTimer = null;
+    if (!state.catOpen || state.catWalk || state.catFx) { catTwinIdleSchedule(); return; }
+    const a = catTwinEl(); if (!a) { catTwinIdleSchedule(); return; }
+    const kinds = ["idle-tilt", "idle-tail", "idle-hop", "idle-stretch"];
+    const kind = kinds[Math.floor(Math.random() * kinds.length) % kinds.length];
+    a.classList.add(kind);
+    catTwinIdleEndT = setTimeout(function () {
+      catTwinIdleEndT = null;
+      a.classList.remove(kind);
+      catTwinIdleSchedule();
+    }, 1700 + Math.floor(Math.random() * 600));
+  }, 3300 + Math.floor(Math.random() * 3200));
 }
 function catSpotStayMs(spot) {
   // v3.33: 체류 4~9초로 살짝 더 자주 움직이게
@@ -18460,7 +18758,12 @@ function catSpotStayMs(spot) {
 function catDirectorStart() {
   catDirectorStop();
   if (!state.catOpen || state.catWalk || !document.getElementById("catRoomScene")) return;
-  if (!catCanRoam()) { if (!state.catFx) catIdleSchedule(); return; }
+  const _stD = catState();
+  if (!catCanRoam()) {
+    if (!state.catFx) catIdleSchedule();
+    if (_stD && _stD.twin) { catBlinkSchedule(); catTwinBlinkSchedule(); if (!state.catFx) catTwinIdleSchedule(); }
+    return;
+  }
   if (state.catFx) { catPlayLookStartIf(); return; }
   catBlinkSchedule();
   if (state.catForceSpot) { catIdleSchedule(); return; }
@@ -18647,8 +18950,13 @@ function catIdleClear() {
   if (catIdleTimer) { clearTimeout(catIdleTimer); catIdleTimer = null; }
   if (catIdleEndTimer) { clearTimeout(catIdleEndTimer); catIdleEndTimer = null; }
   if (catLookEndT) { clearTimeout(catLookEndT); catLookEndT = null; }
-  const a = document.querySelector("#catRoomScene .cat-actor");
-  if (a) a.classList.remove("idle-walk", "idle-stretch", "idle-doze", "idle-tilt", "idle-hop", "idle-tail");
+  if (catTwinIdleTimer) { clearTimeout(catTwinIdleTimer); catTwinIdleTimer = null; }
+  if (catTwinIdleEndT) { clearTimeout(catTwinIdleEndT); catTwinIdleEndT = null; }
+  if (catTwinBlinkTimer) { clearTimeout(catTwinBlinkTimer); catTwinBlinkTimer = null; }
+  if (catTwinBlinkEndT) { clearTimeout(catTwinBlinkEndT); catTwinBlinkEndT = null; }
+  const acts = catRoomActorEls();
+  for (let i = 0; i < acts.length; i++) acts[i].classList.remove("idle-walk", "idle-stretch", "idle-doze", "idle-tilt", "idle-hop", "idle-tail");
+  if (state.catTwinExpr) { state.catTwinExpr = ""; catTwinRefreshSkin(); }
   if (state.catLook) catApplyLook("");
 }
 function catIdleSchedule() {
@@ -18754,11 +19062,13 @@ function catPetBind() {
   wrap.dataset.catPtr = "1";
   let down = false, moved = 0, downAt = 0, purrAt = 0, lastX = 0, lastY = 0;
   const onCat = function (ev) {
-    const actor = wrap.querySelector(".cat-actor");
-    if (!actor) return false;
-    const r = actor.getBoundingClientRect();
+    const actors = wrap.querySelectorAll(".cat-actor");
     const pad = 14;
-    return ev.clientX >= r.left - pad && ev.clientX <= r.right + pad && ev.clientY >= r.top - pad && ev.clientY <= r.bottom + pad;
+    for (let i = 0; i < actors.length; i++) {
+      const r = actors[i].getBoundingClientRect();
+      if (ev.clientX >= r.left - pad && ev.clientX <= r.right + pad && ev.clientY >= r.top - pad && ev.clientY <= r.bottom + pad) return true;
+    }
+    return false;
   };
   wrap.addEventListener("pointerdown", function (ev) {
     if (state.catWalk) return;
@@ -18901,14 +19211,73 @@ function catRoomActors(st, dim, spotOverride) {
   }
   if (st.cohab) {
     const parent = st.cohab.parent;
+    if (st.twin) {
+      /* v3.36: 쌍둥이와 동거 — 부모 + 아기 2마리가 나란히 (가로 폭에 맞춰 자동 축소 · 겹침·잘림 0) */
+      const pAsset = catArtAsset(parent, "adult");
+      let pW = 0.43 * geo.rw * 0.95 * catArtScale(pAsset);
+      const pH = pW * catAssetAspect(pAsset);
+      if (pH > ch * 0.52) pW *= (ch * 0.52) / pH;
+      const bAsset = catArtAsset(st.cur, "baby");
+      let bW = 0.43 * geo.rw * 1.06 * catArtScale(bAsset);
+      const bH = bW * catAssetAspect(bAsset);
+      if (bH > ch * 0.52) bW *= (ch * 0.52) / bH;
+      const gap = cw * 0.03;
+      const total0 = pW + bW * 2 + gap * 2;
+      const maxTotal = cw * 0.94;
+      const f = total0 > maxTotal ? maxTotal / total0 : 1;
+      pW *= f; bW *= f;
+      const total = pW + bW * 2 + gap * 2;
+      let leftEdge = (cw - total) / 2;
+      if (leftEdge < cw * 0.02) leftEdge = cw * 0.02;
+      let bottomPx = ch - geo.py(geo.feet - 0.020);
+      bottomPx = Math.max(ch * 0.03, Math.min(ch * 0.30, bottomPx));
+      const mkAt = function (cat, stage, centerPx, wpx, z, extra) {
+        return Object.assign({ cat: cat, stage: stage, asset: catArtAsset(cat, stage), pose: "", look: "", spot: "", expr: "", flip: 1,
+          xf: centerPx / cw, bottom: 1 - bottomPx / ch, width: wpx / cw, z: z, uid: catNextUid("a") }, extra || {});
+      };
+      const p = mkAt(parent, "adult", leftEdge + pW / 2, pW, 2, { hearts: true, catKey: "parent" });
+      const b1 = mkAt(st.cur, "baby", leftEdge + pW + gap + bW / 2, bW, 3, { catKey: "cur", twin: 1 });
+      const b2 = mkAt(st.twin, "baby", leftEdge + pW + gap + bW + gap + bW / 2, bW, 3, { catKey: "twin", twin: 2 });
+      return [p, b1, b2];
+    }
     return [
-      mkActor(parent, "adult", 0.35, geo.feet - 0.020, 1.08, 2, { hearts: true }),
-      mkActor(st.cur, "baby", 0.665, geo.feet + 0.030, 1.45, 3, {})
+      mkActor(parent, "adult", 0.35, geo.feet - 0.020, 1.08, 2, { hearts: true, catKey: "parent" }),
+      mkActor(st.cur, "baby", 0.665, geo.feet + 0.030, 1.45, 3, { catKey: "cur" })
     ];
   }
   const spotId = spotOverride || catCurrentSpot();
   const sp = CAT_SPOT_DEF[spotId] || CAT_SPOT_DEF.rug;
   const stageId = st.stage.id;
+  const cuteNow = !!(state.catBubble && state.catBubble.cute);
+  if (st.twin) {
+    /* v3.36: 쌍둥이 2마리 나란히 — 방 안(러그)에 나란히 서서 각자 다른 타이밍으로 깜빡임·움직임 (화면 밖 잘림 0) */
+    const twinExtra = (stageId === "baby" ? 1.38 : 1.16) * (sp.k || 1) * 0.80;
+    const mkTwin = function (cat, twinNo) {
+      const asset = catArtAsset(cat, stageId);
+      let wpx = 0.43 * geo.rw * twinExtra * catArtScale(asset);
+      let hpx = wpx * catAssetAspect(asset);
+      const maxH = ch * 0.58;
+      if (hpx > maxH) { wpx = wpx * (maxH / hpx); hpx = maxH; }
+      return { cat: cat, stage: stageId, asset: asset, pose: "", look: "", spot: spotId,
+        expr: (twinNo === 2 ? (state.catTwinExpr || "") : (state.catExpr || "")), flip: (state.catFlip || 1),
+        bottom: 1 - (ch - geo.py(sp.y)) / ch, wpx: wpx, z: 3, uid: catNextUid("a"), twin: twinNo,
+        catKey: twinNo === 2 ? "twin" : "cur", pregnant: (st.preg >= 0 && twinNo === 1), cute: cuteNow };
+    };
+    const a1 = mkTwin(st.cur, 1), a2 = mkTwin(st.twin, 2);
+    const gap = cw * 0.035;
+    const maxTotal = cw * 0.94;
+    if (a1.wpx + a2.wpx + gap > maxTotal) {
+      const f = maxTotal / (a1.wpx + a2.wpx + gap);
+      a1.wpx *= f; a2.wpx *= f;
+    }
+    const total = a1.wpx + a2.wpx + gap;
+    let leftEdge = sp.x * cw - total / 2;
+    if (leftEdge < cw * 0.02) leftEdge = cw * 0.02;
+    if (leftEdge + total > cw * 0.98) leftEdge = cw * 0.98 - total;
+    a1.xf = (leftEdge + a1.wpx / 2) / cw; a1.width = a1.wpx / cw;
+    a2.xf = (leftEdge + a1.wpx + gap + a2.wpx / 2) / cw; a2.width = a2.wpx / cw;
+    return [a1, a2];
+  }
   const baseAsset = catArtAsset(st.cur, stageId);
   const stageK = stageId === "baby" ? 0.74 : (stageId === "child" ? 0.87 : 1.0);
   let asset = baseAsset, pose = sp.pose || "", look = "", extra;
@@ -18932,11 +19301,10 @@ function catRoomActors(st, dim, spotOverride) {
   const bottomPx = ch - geo.py(feetBg);
   if (leftPx - wpx / 2 < cw * 0.02) leftPx = cw * 0.02 + wpx / 2;
   if (leftPx + wpx / 2 > cw * 0.98) leftPx = cw * 0.98 - wpx / 2;
-  const cuteNow = !!(state.catBubble && state.catBubble.cute);
   const expr = catActorExprNow(asset);
   return [Object.assign({
     cat: st.cur, stage: stageId, asset: asset, pose: pose, look: look, spot: spotId, expr: expr, flip: (state.catFlip || 1),
-    xf: leftPx / cw, bottom: 1 - bottomPx / ch, width: wpx / cw, z: 3, uid: catNextUid("a"),
+    xf: leftPx / cw, bottom: 1 - bottomPx / ch, width: wpx / cw, z: 3, uid: catNextUid("a"), catKey: "cur",
     pregnant: st.preg >= 0, cute: cuteNow
   })];
 }
@@ -18997,7 +19365,8 @@ function catRoomSceneHtml(dim, o) {
     const url = catSkinUrl(a.cat, a.stage, { asset: asset, expr: expr });
     const fxCls = fx ? (" fx-" + fx.kind) : "";
     const poseCls = a.pose ? (" pose-" + a.pose) : "";
-    h += `<div class="cat-actor${poseCls}" data-spot="${a.spot || ""}" data-pose="${a.pose || ""}" style="left:${(a.xf * 100).toFixed(2)}%;bottom:${((1 - a.bottom) * 100).toFixed(2)}%;width:${(a.width * 100).toFixed(2)}%;z-index:${a.z};--flip:${a.flip || 1}">`;
+    const twinCls = a.twin ? (" cat-twin tw" + a.twin) : "";
+    h += `<div class="cat-actor${poseCls}${twinCls}" data-twin="${a.twin || ""}" data-catkey="${a.catKey || ""}" data-spot="${a.spot || ""}" data-pose="${a.pose || ""}" style="left:${(a.xf * 100).toFixed(2)}%;bottom:${((1 - a.bottom) * 100).toFixed(2)}%;width:${(a.width * 100).toFixed(2)}%;z-index:${a.z};--flip:${a.flip || 1}">`;
     h += `<img class="cat-actor-img${fxCls}" src="${url || catFallbackSrc(asset)}" alt="" draggable="false">`;
     if (a.cute && !(fx && fx.kind === "pet")) h += `<span class="cat-fx-hearts"><i>💗</i><i>✨</i></span>`;   // v3.32: 쓰다듬기(fx pet)는 이모지 0 — 손+웨이브·웃는 눈만
     if (a.pregnant) h += `<span class="cat-fx-preg">💗</span>`;
@@ -19062,10 +19431,10 @@ function catSnapBase(s) { const i = String(s || "").indexOf("@"); return i >= 0 
 function catSnapStage(s) { const i = String(s || "").indexOf("@"); return i >= 0 ? String(s).slice(i + 1) : ""; }
 
 function catBadgeText(st) {
-  const nm = catDisplayName(st.gen) + " · ";
+  const nm = catDisplayName(st.gen, 1) + (st.twin ? (" · " + catDisplayName(st.gen, 2)) : "") + " · ";
   if (st.cohab) {
     const role = st.cohab.parent.sex === "F" ? "엄마" : "아빠";
-    return nm + st.day + "일째 함께해요! 💕 · " + role + "와 아기";
+    return nm + st.day + "일째 함께해요! 💕 · " + role + "와 " + (st.twin ? "쌍둥이 아기" : "아기");
   }
   if (st.preg >= 0) return nm + st.day + "일째 함께해요! 💕 · 어른 고양이 (아기를 기다려요 🤍)";
   return nm + st.day + "일째 함께해요! 💕 · " + st.stage.label;
@@ -19110,8 +19479,9 @@ function catLayerInner() {
   const albumHtmlMini = album.slice(-4).map(function (a) {
     const c = catUnpack(catSnapBase(a.snap)); if (!c) return "";
     const stg = catSnapStage(a.snap) || "adult";
-    return `<span class="cat-mini-avatar" title="${catRoleLabel(a.role)}">${catSoloHtml(c, { stage: stg, cls: "cat-mini-svg" })}</span>`;
+    return `<span class="cat-mini-avatar" title="${catRoleLabel(a.role)}${a.slot === 2 ? " · 둘째" : ""}">${catSoloHtml(c, { stage: stg, cls: "cat-mini-svg" })}</span>`;
   }).join("");
+  const nameTagTxt = catDisplayName(st.gen, 1) + (st.twin ? (" · " + catDisplayName(st.gen, 2)) : "");
   const chips = `<span class="cat-chip ${st.inv.food ? "" : "is-off"}">🍚 사료 ${st.inv.food ? "있음" : "없음"}</span><span class="cat-chip ${st.inv.toy ? "" : "is-off"}">🧶 장난감 ${st.inv.toy ? "있음" : "없음"}</span><span class="cat-chip ${st.inv.churu > 0 ? "" : "is-off"}"><img class="cat-chip-icon" src="assets/cat/churu_icon.svg" alt="" draggable="false">츄르 ${st.inv.churu}개</span>`;
   return `<div class="cat-layout">
     <section class="cat-main">
@@ -19122,7 +19492,7 @@ function catLayerInner() {
       </div>
       <div class="cat-room-wrap" id="catRoomWrap">
         <div id="catRoomScene" class="cat-room-scene"></div>
-        <button type="button" class="cat-name-tag" id="catNameBtn" onclick="catAct('name')" aria-label="고양이 이름 짓기 · 지금 이름 ${catDisplayName(st.gen)}"><span class="cat-name-ico" aria-hidden="true">🏷️</span><span class="cat-name-txt" id="catNameTagTxt">${catDisplayName(st.gen)}</span><span class="cat-name-pen" aria-hidden="true">✏️</span></button>
+        <button type="button" class="cat-name-tag" id="catNameBtn" onclick="catAct('name')" aria-label="고양이 이름 바꾸기 · 지금 이름 ${nameTagTxt}"><span class="cat-name-ico" aria-hidden="true">🏷️</span><span class="cat-name-txt" id="catNameTagTxt">${nameTagTxt}</span><span class="cat-name-pen" aria-hidden="true">✏️</span></button>
         ${catBookTowerPropHtml()}
         <div class="cat-weather-chip" id="catWeatherChip">${w.emoji} ${w.label} · ${w.seasonLabel}</div>
         <button type="button" class="cat-mute-btn${catSoundMuted() ? " off" : ""}" id="catMuteBtn" onclick="catAct('mute')" aria-label="${catSoundMuted() ? "소리 켜기" : "소리 끄기"}" aria-pressed="${catSoundMuted() ? "true" : "false"}" title="${catSoundMuted() ? "소리 켜기" : "소리 끄기"}">${catSoundMuted() ? "🔇" : "🔊"}</button>
@@ -19139,7 +19509,7 @@ function catLayerInner() {
         <div class="cat-diary-preview-album">${albumHtmlMini}</div>
         <button type="button" class="cat-diary-open-btn" onclick="catAct('diary')">📖 일기장 열기</button>
       </div>
-      <div class="cat-panel-tip">매일 출석하면 함께한 날이 하나씩 늘어요!<br>10일째부터는 산책에서 새 가족을 만날 수 있어요 🐾</div>
+      <div class="cat-panel-tip">매일 출석하면 함께한 날이 하나씩 늘어요!<br>5일째부터 산책에서 짝을 만나고, 7일째에 새 가족이 찾아와요 🐾</div>
     </aside>
   </div>`;
 }
@@ -19253,7 +19623,7 @@ function catWalkViewHtml(walk, st) {
 }
 
 /* ---------- 일기장 ---------- */
-const CAT_DTYPE_LABEL = { birth: "탄생", growth: "성장", leave: "이사", family: "가족", care: "돌봄", walk: "산책", choice: "산책 선택", special: "스페셜", shop: "쇼핑" };
+const CAT_DTYPE_LABEL = { birth: "탄생", growth: "성장", leave: "이사", graduate: "졸업", family: "가족", care: "돌봄", walk: "산책", choice: "산책 선택", special: "스페셜", shop: "쇼핑" };
 function catRoleLabel(role) {
   if (role === "first") return "첫 고양이";
   if (role === "baby") return "아기 고양이";
@@ -19274,7 +19644,7 @@ function catDateHeading(dateKey) {
 }
 function catDiaryEntryPic(e) {
   if (!e.snap) return "";
-  if (e.type === "growth") return `<div class="cat-dcard-pic">${catFamilyPicHtml(e.snap, null, { stage: catSnapStage(e.snap) || "adult" })}</div>`;
+  if (e.type === "growth" || e.type === "graduate") return `<div class="cat-dcard-pic">${catFamilyPicHtml(e.snap, null, { stage: catSnapStage(e.snap) || "adult" })}</div>`;
   if (e.type === "birth" || e.type === "leave") return `<div class="cat-dcard-pic cat-dcard-pic-wide">${catFamilyPicHtml(e.snap, e.snap2)}</div>`;
   return "";
 }
@@ -19284,16 +19654,20 @@ function catAlbumCardHtml(a, curGen) {
   const stg = catSnapStage(a.snap) || "adult";
   const mine = a.gen === curGen;
   const male = c.sex === "M";
-  return `<div class="cat-album-card${mine ? " is-current" : ""}" data-gen="${a.gen}"><span class="cat-album-sex ${male ? "male" : "female"}" title="${male ? "남아" : "여아"}" aria-label="${male ? "남아" : "여아"}">${male ? "♂" : "♀"}</span><div class="cat-album-pic">${catSoloHtml(c, { stage: stg, cls: "cat-album-svg" })}</div><div class="cat-album-name">${catDisplayName(a.gen)}</div><div class="cat-album-role">${a.gen}대 · ${catRoleLabel(a.role)}</div>${mine ? `<span class="cat-album-now">지금</span>` : ""}</div>`;
+  const twin = catFamilyHasTwin(a.gen);
+  const roleTxt = twin ? (a.slot === 2 ? "쌍둥이 둘째" : "쌍둥이 첫째") : catRoleLabel(a.role);
+  return `<div class="cat-album-card${mine ? " is-current" : ""}" data-gen="${a.gen}" data-slot="${a.slot || 1}"><span class="cat-album-sex ${male ? "male" : "female"}" title="${male ? "남아" : "여아"}" aria-label="${male ? "남아" : "여아"}">${male ? "♂" : "♀"}</span><div class="cat-album-pic">${catSoloHtml(c, { stage: stg, cls: "cat-album-svg" })}</div><div class="cat-album-name">${catDisplayName(a.gen, a.slot)}</div><div class="cat-album-role">${a.gen}대 · ${roleTxt}</div>${mine ? `<span class="cat-album-now">지금</span>` : ""}</div>`;
 }
-/* 가족 앨범 — 최근 8대만 가로 스와이프로 보여 주고, 전체는 🌳 우리 가족 가계도 버튼으로 */
+/* 가족 앨범 — 최근 8마리까지만 가로 스와이프로 보여 주고, 전체는 🌳 우리 가족 가계도 버튼으로 */
 function catAlbumBlockHtml(fam, st) {
   if (!fam || !fam.length) return "";
   const curGen = st ? st.gen : -1;
   const recent = fam.slice(-8);
   const hidden = fam.length - recent.length;
-  let h = `<div class="cat-album-block"><div class="cat-album-head"><div class="cat-sec-title">👨‍👩‍👧 우리 가족 앨범 <span class="cat-sec-count">${fam.length}마리${hidden > 0 ? ` · 최근 ${recent.length}대` : ""}</span></div><button type="button" class="cat-tree-open-btn" id="catFamilyTreeBtn" onclick="catAct('treeOpen')">🌳 우리 가족 가계도</button></div><div class="cat-album" id="catAlbumRow">`;
-  if (hidden > 0) h += `<button type="button" class="cat-album-more" id="catAlbumMore" onclick="catAct('treeOpen')"><b>🌳</b><span>전체 ${fam.length}대<br>가계도</span></button>`;
+  const genCount = {}; fam.forEach(function (a) { genCount[a.gen] = 1; });
+  const genN = Object.keys(genCount).length;
+  let h = `<div class="cat-album-block"><div class="cat-album-head"><div class="cat-sec-title">👨‍👩‍👧 우리 가족 앨범 <span class="cat-sec-count">${fam.length}마리${hidden > 0 ? ` · 최근 ${recent.length}마리` : ""}</span></div><button type="button" class="cat-tree-open-btn" id="catFamilyTreeBtn" onclick="catAct('treeOpen')">🌳 우리 가족 가계도</button></div><div class="cat-album" id="catAlbumRow">`;
+  if (hidden > 0) h += `<button type="button" class="cat-album-more" id="catAlbumMore" onclick="catAct('treeOpen')"><b>🌳</b><span>전체 ${genN}대<br>가계도</span></button>`;
   recent.forEach(function (a) { h += catAlbumCardHtml(a, curGen); });
   h += `</div></div>`;
   return h;
@@ -19307,7 +19681,7 @@ function catDiaryTimelineHtml() {
   all.forEach(function (e) {
     if (e.date !== lastDate) { main += `<div class="cat-date-head">${catDateHeading(e.date)}</div>`; lastDate = e.date; }
     const pic = catDiaryEntryPic(e);
-    const isPic = e.type === "birth" || e.type === "growth" || e.type === "leave";
+    const isPic = e.type === "birth" || e.type === "growth" || e.type === "leave" || e.type === "graduate";
     const who = catDiaryEntryName(e);
     main += `<div class="cat-dcard cat-dtype-${e.type}${isPic ? " has-pic" : ""}">
       <div class="cat-dcard-head"><span class="cat-dcard-emoji">${e.emoji}</span><span class="cat-dcard-text">${e.text}</span></div>
@@ -19401,8 +19775,10 @@ function catFamilyTreeHtml() {
   const fam = catFamilyAll();
   const st = catState();
   const curGen = st ? st.gen : -1;
+  const treeGenSet = {}; fam.forEach(function (a) { treeGenSet[a.gen] = 1; });
+  const treeGenN = Object.keys(treeGenSet).length;
   let h = `<div class="cat-tree-sheet" id="catTreeSheet" role="dialog" aria-modal="true" aria-label="우리 가족 가계도" onclick="event.stopPropagation()">
-    <div class="cat-tree-head"><div class="cat-tree-title">🌳 우리 가족 가계도 <span class="cat-tree-total">총 ${fam.length}대</span></div><button type="button" class="cat-tree-close" id="catTreeCloseBtn" aria-label="가계도 닫기" onclick="catAct('treeClose')">✕</button></div>
+    <div class="cat-tree-head"><div class="cat-tree-title">🌳 우리 가족 가계도 <span class="cat-tree-total">총 ${fam.length}마리 · ${treeGenN}대</span></div><button type="button" class="cat-tree-close" id="catTreeCloseBtn" aria-label="가계도 닫기" onclick="catAct('treeClose')">✕</button></div>
     <div class="cat-tree-body">`;
   if (!fam.length) {
     h += `<div class="cat-tree-empty">아직 가족 앨범이 없어요. 고양이와 함께 세대를 이어 가요! 🐾</div>`;
@@ -19420,7 +19796,10 @@ function catFamilyTreeHtml() {
         const stg = catSnapStage(a.snap) || "adult";
         const furName = CAT_FURS[c.fur] ? CAT_FURS[c.fur].name : "";
         const patName = CAT_PATTERNS[c.pat] ? CAT_PATTERNS[c.pat].name : "";
-        h += `<div class="cat-tree-card${mine ? " is-current" : ""}" data-gen="${a.gen}"><div class="cat-tree-gen">${a.gen}대${mine ? " · 지금 💕" : ""}</div><div class="cat-tree-pic">${catSoloHtml(c, { stage: stg, cls: "cat-dex-svg" })}</div><div class="cat-tree-name">${catDisplayName(a.gen)}</div><div class="cat-tree-genes">${furName} ${patName}</div><div class="cat-tree-role">${catRoleLabel(a.role)}</div><span class="cat-sex-badge ${male ? "male" : "female"}">${male ? "♂ 남아" : "♀ 여아"}</span></div>`;
+        const twGen = catFamilyHasTwin(a.gen);
+        const genTxt = a.gen + "대" + (twGen ? (a.slot === 2 ? " · 둘째" : " · 첫째") : "") + (mine ? " · 지금 💕" : "");
+        const roleTxt = twGen ? (a.slot === 2 ? "쌍둥이 둘째" : "쌍둥이 첫째") : catRoleLabel(a.role);
+        h += `<div class="cat-tree-card${mine ? " is-current" : ""}" data-gen="${a.gen}" data-slot="${a.slot || 1}"><div class="cat-tree-gen">${genTxt}</div><div class="cat-tree-pic">${catSoloHtml(c, { stage: stg, cls: "cat-dex-svg" })}</div><div class="cat-tree-name">${catDisplayName(a.gen, a.slot)}</div><div class="cat-tree-genes">${furName} ${patName}</div><div class="cat-tree-role">${roleTxt}</div><span class="cat-sex-badge ${male ? "male" : "female"}">${male ? "♂ 남아" : "♀ 여아"}</span></div>`;
       });
       h += `</div>`;
       if (r0 + 3 < fam.length && ri < 20) h += `<div class="cat-tree-turn ${rev ? "left" : "right"}" aria-hidden="true"><span class="cat-tree-turn-arrow">▼</span></div>`;
@@ -19458,41 +19837,310 @@ function catConfirmHtml() {
   </div>`;
 }
 
-/* 🏷️ 고양이 이름 짓기 팝업 — 직접 입력 + 🎲 랜덤 추천 (기본 이름 자동 · 나중에 언제든 수정) */
+/* =====================================================================
+   v3.36 ⌨️ 인앱 한글 두벌식 키보드 (이름 짓기 팝업) — 안드로이드 전체화면/WebView 에서 OS 키보드가 안 뜨는 문제 해결
+   · 초성·중성·종성 자동 조합(겹받침·도깨비불 분해) · Shift(쌍자음 ㄲㄸㅃㅆㅉ · ㅒㅖ) · 한/영 · 스페이스 · 지우기(←) · 완료
+   · <input readonly inputmode="none"> 로 모바일 OS 키보드 차단 · PC 물리 키보드(두벌식 자리)도 함께 지원
+   · 조합 상태: state.catNameIme = { text: 완성된 글자, comp: { cho, jung, jong } } (화면 값 = text + 현재 음절)
+   ===================================================================== */
+const HANGUL_CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+const HANGUL_JUNG = "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ";
+const HANGUL_JONG = ["", "ㄱ", "ㄲ", "ㄳ", "ㄴ", "ㄵ", "ㄶ", "ㄷ", "ㄹ", "ㄺ", "ㄻ", "ㄼ", "ㄽ", "ㄾ", "ㄿ", "ㅀ", "ㅁ", "ㅂ", "ㅄ", "ㅅ", "ㅆ", "ㅇ", "ㅈ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ"];
+const HANGUL_JUNG_COMBINE = { "ㅗㅏ": "ㅘ", "ㅗㅐ": "ㅙ", "ㅗㅣ": "ㅚ", "ㅜㅓ": "ㅝ", "ㅜㅔ": "ㅞ", "ㅜㅣ": "ㅟ", "ㅡㅣ": "ㅢ" };
+const HANGUL_JUNG_DECOMP = { "ㅘ": "ㅗ", "ㅙ": "ㅗ", "ㅚ": "ㅗ", "ㅝ": "ㅜ", "ㅞ": "ㅜ", "ㅟ": "ㅜ", "ㅢ": "ㅡ" };
+const HANGUL_JONG_COMBINE = { "ㄱㅅ": "ㄳ", "ㄴㅈ": "ㄵ", "ㄴㅎ": "ㄶ", "ㄹㄱ": "ㄺ", "ㄹㅁ": "ㄻ", "ㄹㅂ": "ㄼ", "ㄹㅅ": "ㄽ", "ㄹㅌ": "ㄾ", "ㄹㅍ": "ㄿ", "ㄹㅎ": "ㅀ", "ㅂㅅ": "ㅄ" };
+const HANGUL_JONG_SPLIT = { "ㄳ": ["ㄱ", "ㅅ"], "ㄵ": ["ㄴ", "ㅈ"], "ㄶ": ["ㄴ", "ㅎ"], "ㄺ": ["ㄹ", "ㄱ"], "ㄻ": ["ㄹ", "ㅁ"], "ㄼ": ["ㄹ", "ㅂ"], "ㄽ": ["ㄹ", "ㅅ"], "ㄾ": ["ㄹ", "ㅌ"], "ㄿ": ["ㄹ", "ㅍ"], "ㅀ": ["ㄹ", "ㅎ"], "ㅄ": ["ㅂ", "ㅅ"] };
+function hangulIsVowel(ch) { return HANGUL_JUNG.indexOf(ch) >= 0; }
+function hangulNewComp() { return { cho: "", jung: "", jong: "" }; }
+function hangulComposeStr(cho, jung, jong) {
+  if (!cho && !jung) return "";
+  if (cho && !jung) return cho;
+  if (jung && !cho) return jung;
+  const ci = HANGUL_CHO.indexOf(cho), ji = HANGUL_JUNG.indexOf(jung), ki = HANGUL_JONG.indexOf(jong || "");
+  if (ci < 0 || ji < 0 || ki < 0) return (cho || "") + (jung || "") + (jong || "");
+  return String.fromCharCode(0xAC00 + (ci * 21 + ji) * 28 + ki);
+}
+function hangulFlush(ime) {
+  const s = hangulComposeStr(ime.comp.cho, ime.comp.jung, ime.comp.jong);
+  if (s) ime.text += s;
+  ime.comp = hangulNewComp();
+  return ime;
+}
+function hangulDisplay(ime) { return ime.text + hangulComposeStr(ime.comp.cho, ime.comp.jung, ime.comp.jong); }
+function hangulType(ime, ch) {
+  if (!ch) return ime;
+  const c = ime.comp;
+  if (ch === " ") { hangulFlush(ime); ime.text += " "; return ime; }
+  if (hangulIsVowel(ch)) {
+    if (c.cho && c.jung && c.jong) {
+      // 도깨비불: 종성(겹받침이면 둘째 글자)이 다음 음절 초성으로 넘어간다 (값+ㅏ → 갑사)
+      const sp = HANGUL_JONG_SPLIT[c.jong];
+      const remain = sp ? sp[0] : "";
+      const moved = sp ? sp[1] : c.jong;
+      ime.text += hangulComposeStr(c.cho, c.jung, remain);
+      c.cho = moved; c.jung = ch; c.jong = "";
+      return ime;
+    }
+    if (c.cho && c.jung) {
+      const comb = HANGUL_JUNG_COMBINE[c.jung + ch];
+      if (comb) { c.jung = comb; return ime; }
+      ime.text += hangulComposeStr(c.cho, c.jung, "");
+      c.cho = ""; c.jung = ch; c.jong = "";
+      return ime;
+    }
+    if (c.cho && !c.jung) { c.jung = ch; return ime; }
+    if (c.jung) { ime.text += c.jung; c.jung = ""; }
+    c.jung = ch;
+    return ime;
+  }
+  // 자음
+  if (c.jung && !c.cho) { hangulFlush(ime); }
+  if (!c.cho) { c.cho = ch; return ime; }
+  if (!c.jung) { ime.text += c.cho; c.cho = ch; return ime; }
+  if (!c.jong) {
+    const ki = HANGUL_JONG.indexOf(ch);
+    if (ki > 0 && ch !== "ㄸ" && ch !== "ㅃ" && ch !== "ㅉ") { c.jong = ch; return ime; }
+    ime.text += hangulComposeStr(c.cho, c.jung, "");
+    c.cho = ch; c.jung = ""; c.jong = "";
+    return ime;
+  }
+  const combJ = HANGUL_JONG_COMBINE[c.jong + ch];
+  if (combJ) { c.jong = combJ; return ime; }
+  ime.text += hangulComposeStr(c.cho, c.jung, c.jong);
+  c.cho = ch; c.jung = ""; c.jong = "";
+  return ime;
+}
+function hangulBackspace(ime) {
+  const c = ime.comp;
+  if (c.jong) {
+    const sp = HANGUL_JONG_SPLIT[c.jong];
+    c.jong = sp ? sp[0] : "";
+    return ime;
+  }
+  if (c.jung) {
+    const dec = HANGUL_JUNG_DECOMP[c.jung];
+    c.jung = dec || "";
+    return ime;
+  }
+  if (c.cho) { c.cho = ""; return ime; }
+  if (ime.text.length) { const arr = ime.text.split(""); arr.pop(); ime.text = arr.join(""); }
+  return ime;
+}
+function catNameImeObj() {
+  if (!state.catNameIme || !state.catNameIme.comp) state.catNameIme = { text: String(state.catNameDraft || ""), comp: hangulNewComp() };
+  return state.catNameIme;
+}
+function catNameFlushComp() {
+  const ime = catNameImeObj();
+  hangulFlush(ime);
+  state.catNameDraft = ime.text;
+  return ime.text;
+}
+function catNameInputSync() {
+  const ime = catNameImeObj();
+  const val = hangulDisplay(ime);
+  const inp = document.getElementById("catNameInput");
+  if (inp) { inp.value = val; try { inp.setSelectionRange(val.length, val.length); } catch (e) {} }
+  state.catNameDraft = ime.text;
+  const slot = state.catNameSlot === 2 ? 2 : 1;
+  if (state.catNameDrafts) state.catNameDrafts[slot] = val;
+  const tab = document.getElementById("catNameTab" + slot);
+  if (tab) { const s = tab.querySelector(".cat-name-tab-nm"); if (s) s.textContent = val || "—"; }
+}
+function catNameTypeJamo(ch) {
+  const ime = catNameImeObj();
+  const snap = { text: ime.text, cho: ime.comp.cho, jung: ime.comp.jung, jong: ime.comp.jong };
+  hangulType(ime, ch);
+  if (hangulDisplay(ime).length > CAT_NAME_MAX) {
+    ime.text = snap.text; ime.comp.cho = snap.cho; ime.comp.jung = snap.jung; ime.comp.jong = snap.jong;
+    return false;
+  }
+  catNameInputSync();
+  return true;
+}
+function catNameTypeLetter(ch) {
+  if (!ch) return false;
+  const ime = catNameImeObj();
+  hangulFlush(ime);
+  if (ime.text.length >= CAT_NAME_MAX) { catNameInputSync(); return false; }
+  ime.text += ch;
+  catNameInputSync();
+  return true;
+}
+function catNameImeBackspace() {
+  const ime = catNameImeObj();
+  hangulBackspace(ime);
+  catNameInputSync();
+}
+function catNameKbSync() {
+  const kb = document.getElementById("catNameKb");
+  if (!kb) return;
+  const shift = !!state.catNameShift;
+  const en = state.catNameMode === "en";
+  const keys = kb.querySelectorAll(".cat-kb-key[data-k]");
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i];
+    const base = k.getAttribute("data-k") || "";
+    const sh = k.getAttribute("data-s") || "";
+    k.textContent = (shift && sh) ? sh : base;
+    k.classList.toggle("shifted-view", !!(shift && sh));
+  }
+  const shBtn = kb.querySelector(".cat-kb-shift");
+  if (shBtn) { shBtn.classList.toggle("on", shift); shBtn.setAttribute("aria-pressed", shift ? "true" : "false"); }
+  const langBtn = kb.querySelector(".cat-kb-lang");
+  if (langBtn) { langBtn.classList.toggle("en", en); langBtn.setAttribute("aria-pressed", en ? "true" : "false"); }
+}
+function catNameKbRows() {
+  const ko = [
+    [["ㅂ", "ㅃ"], ["ㅈ", "ㅉ"], ["ㄷ", "ㄸ"], ["ㄱ", "ㄲ"], ["ㅅ", "ㅆ"], ["ㅛ", ""], ["ㅕ", ""], ["ㅑ", ""], ["ㅐ", "ㅒ"], ["ㅔ", "ㅖ"]],
+    [["ㅁ", ""], ["ㄴ", ""], ["ㅇ", ""], ["ㄹ", ""], ["ㅎ", ""], ["ㅗ", ""], ["ㅓ", ""], ["ㅏ", ""], ["ㅣ", ""]],
+    [["ㅋ", ""], ["ㅌ", ""], ["ㅊ", ""], ["ㅍ", ""], ["ㅠ", ""], ["ㅜ", ""], ["ㅡ", ""]]
+  ];
+  const en = [
+    [["q", "Q"], ["w", "W"], ["e", "E"], ["r", "R"], ["t", "T"], ["y", "Y"], ["u", "U"], ["i", "I"], ["o", "O"], ["p", "P"]],
+    [["a", "A"], ["s", "S"], ["d", "D"], ["f", "F"], ["g", "G"], ["h", "H"], ["j", "J"], ["k", "K"], ["l", "L"]],
+    [["z", "Z"], ["x", "X"], ["c", "C"], ["v", "V"], ["b", "B"], ["n", "N"], ["m", "M"]]
+  ];
+  return state.catNameMode === "en" ? en : ko;
+}
+function catNameKbHtml() {
+  const rows = catNameKbRows();
+  const key = function (pair) { return `<button type="button" class="cat-kb-key" data-kb="char" data-k="${pair[0]}" data-s="${pair[1] || ""}" onclick="catNameKbPress(this)">${pair[0]}</button>`; };
+  let h = `<div class="cat-kb" id="catNameKb" role="group" aria-label="인앱 한글 두벌식 키보드">`;
+  h += `<div class="cat-kb-row">` + rows[0].map(key).join("") + `</div>`;
+  h += `<div class="cat-kb-row cat-kb-row2">` + rows[1].map(key).join("") + `</div>`;
+  h += `<div class="cat-kb-row cat-kb-row3"><button type="button" class="cat-kb-key mod cat-kb-shift${state.catNameShift ? " on" : ""}" id="catNameKbShift" data-kb="shift" aria-label="쉬프트 — 쌍자음과 ㅒㅖ" aria-pressed="${state.catNameShift ? "true" : "false"}" onclick="catNameKbPress(this)">⇧</button>` + rows[2].map(key).join("") + `<button type="button" class="cat-kb-key mod cat-kb-back" id="catNameKbBack" data-kb="back" aria-label="지우기" onclick="catNameKbPress(this)">←</button></div>`;
+  h += `<div class="cat-kb-row cat-kb-row4"><button type="button" class="cat-kb-key mod cat-kb-lang${state.catNameMode === "en" ? " en" : ""}" id="catNameKbLang" data-kb="lang" aria-label="한글/영어 전환" aria-pressed="${state.catNameMode === "en" ? "true" : "false"}" onclick="catNameKbPress(this)">한/영</button><button type="button" class="cat-kb-key mod cat-kb-space" id="catNameKbSpace" data-kb="space" aria-label="스페이스" onclick="catNameKbPress(this)">스페이스</button><button type="button" class="cat-kb-key mod cat-kb-done" id="catNameKbDone" data-kb="done" onclick="catNameKbPress(this)">완료</button></div>`;
+  h += `</div>`;
+  return h;
+}
+function catNameKbPress(el) {
+  if (!state.catNameOpen || !el) return;
+  const kind = el.getAttribute("data-kb") || "";
+  if (kind === "shift") { state.catNameShift = !state.catNameShift; catNameKbSync(); return; }
+  if (kind === "lang") { catNameFlushComp(); state.catNameMode = (state.catNameMode === "en") ? "ko" : "en"; state.catNameShift = false; catUIRefresh(); return; }
+  if (kind === "back") { catNameImeBackspace(); return; }
+  if (kind === "space") { catNameTypeJamo(" "); return; }
+  if (kind === "done") { catNameFlushComp(); catAct("nameSave"); return; }
+  if (kind === "char") {
+    const base = el.getAttribute("data-k") || "";
+    const sh = el.getAttribute("data-s") || "";
+    const ch = (state.catNameShift && sh) ? sh : base;
+    if (state.catNameMode === "en") catNameTypeLetter(ch); else catNameTypeJamo(ch);
+    if (state.catNameShift) { state.catNameShift = false; catNameKbSync(); }
+  }
+}
+/* PC 물리 키보드 (두벌식 자리) — OS 키보드 사용 가능한 PC 에서도 이름 입력 */
+const CAT_KO_KEYMAP = { KeyQ: ["ㅂ", "ㅃ"], KeyW: ["ㅈ", "ㅉ"], KeyE: ["ㄷ", "ㄸ"], KeyR: ["ㄱ", "ㄲ"], KeyT: ["ㅅ", "ㅆ"], KeyY: ["ㅛ"], KeyU: ["ㅕ"], KeyI: ["ㅑ"], KeyO: ["ㅐ", "ㅒ"], KeyP: ["ㅔ", "ㅖ"], KeyA: ["ㅁ"], KeyS: ["ㄴ"], KeyD: ["ㅇ"], KeyF: ["ㄹ"], KeyG: ["ㅎ"], KeyH: ["ㅗ"], KeyJ: ["ㅓ"], KeyK: ["ㅏ"], KeyL: ["ㅣ"], KeyZ: ["ㅋ"], KeyX: ["ㅌ"], KeyC: ["ㅊ"], KeyV: ["ㅍ"], KeyB: ["ㅠ"], KeyN: ["ㅜ"], KeyM: ["ㅡ"] };
+const CAT_KO_KEYMAP_CHAR = { q: ["ㅂ", "ㅃ"], w: ["ㅈ", "ㅉ"], e: ["ㄷ", "ㄸ"], r: ["ㄱ", "ㄲ"], t: ["ㅅ", "ㅆ"], y: ["ㅛ"], u: ["ㅕ"], i: ["ㅑ"], o: ["ㅐ", "ㅒ"], p: ["ㅔ", "ㅖ"], a: ["ㅁ"], s: ["ㄴ"], d: ["ㅇ"], f: ["ㄹ"], g: ["ㅎ"], h: ["ㅗ"], j: ["ㅓ"], k: ["ㅏ"], l: ["ㅣ"], z: ["ㅋ"], x: ["ㅌ"], c: ["ㅊ"], v: ["ㅍ"], b: ["ㅠ"], n: ["ㅜ"], m: ["ㅡ"] };
+(function () {
+  try {
+    if (typeof document === "undefined" || !document.addEventListener) return;
+    document.addEventListener("keydown", function (ev) {
+      if (!state.catNameOpen) return;
+      if (ev.isComposing || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      const k = ev.key;
+      if (k === "Escape") { ev.preventDefault(); ev.stopPropagation(); catAct("nameCancel"); return; }
+      if (k === "Enter") { ev.preventDefault(); ev.stopImmediatePropagation(); catNameFlushComp(); catAct("nameSave"); return; }
+      if (k === "Backspace") { ev.preventDefault(); ev.stopImmediatePropagation(); catNameImeBackspace(); return; }
+      if (k === " " || ev.code === "Space") { ev.preventDefault(); ev.stopImmediatePropagation(); catNameTypeJamo(" "); return; }
+      if (k === "Shift") return;
+      if (!k || k.length !== 1) return;
+      if (state.catNameMode === "ko") {
+        const m = CAT_KO_KEYMAP[ev.code] || CAT_KO_KEYMAP_CHAR[String(k).toLowerCase()];
+        if (m) { ev.preventDefault(); ev.stopImmediatePropagation(); catNameTypeJamo(ev.shiftKey && m[1] ? m[1] : m[0]); }
+        return;
+      }
+      ev.preventDefault(); ev.stopImmediatePropagation(); catNameTypeLetter(k);
+    }, true);
+  } catch (e) {}
+})();
+function catNameRandomDraft(gen, slot) {
+  const otherSlot = slot === 2 ? 1 : 2;
+  const otherDraft = (state.catNameDrafts && state.catNameDrafts[otherSlot]) ? catNameClean(state.catNameDrafts[otherSlot]) : "";
+  let nm = "";
+  for (let i = 0; i < 8; i++) {
+    nm = catRandomName(gen, null, slot);
+    if (!otherDraft || nm !== otherDraft) break;
+  }
+  return nm;
+}
+function catNameSlotTab(slot) {
+  const st = catState(); if (!st || !st.twin || !state.catNameOpen) return;
+  const target = slot === 2 ? 2 : 1;
+  if (target === state.catNameSlot) return;
+  const ime = catNameImeObj();
+  hangulFlush(ime);
+  if (!state.catNameDrafts) state.catNameDrafts = {};
+  state.catNameDrafts[state.catNameSlot === 2 ? 2 : 1] = ime.text;
+  state.catNameSlot = target;
+  state.catNameIme = { text: String(state.catNameDrafts[target] || catDisplayName(st.gen, target)), comp: hangulNewComp() };
+  state.catNameDraft = state.catNameIme.text;
+  state.catNameShift = false;
+  playTone("tap");
+  catUIRefresh();
+}
+
+/* 🏷️ 고양이 이름 짓기 팝업 — 인앱 한글 두벌식 키보드 + 🎲 랜덤 추천 (쌍둥이면 첫째/둘째 탭) */
 function catNameModalHtml() {
   const st = catState(); if (!st) return "";
-  const nm = catDisplayName(st.gen);
-  const draft = (state.catNameDraft === null || state.catNameDraft === undefined) ? nm : state.catNameDraft;
-  const esc = String(draft).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  return `<div class="cat-confirm-card cat-name-card" id="catNameCard" role="dialog" aria-modal="true" aria-label="고양이 이름 짓기">
-    <div class="cat-confirm-emoji">🏷️</div>
-    <div class="cat-confirm-title" id="catNameModalTitle">고양이 이름 짓기</div>
-    <div class="cat-confirm-desc">우리 고양이 이름을 지어 주세요!<br>나중에 언제든 바꿀 수 있어요.</div>
-    <input type="text" class="cat-name-input" id="catNameInput" value="${esc}" maxlength="${CAT_NAME_MAX}" placeholder="예: 보리, 모찌" autocomplete="off" oninput="catNameDraftChange(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();catAct('nameSave');}">
+  const ime = catNameImeObj();
+  const curText = hangulDisplay(ime);
+  const esc = function (v) { return String(v === null || v === undefined ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); };
+  const slot = (st.twin && state.catNameSlot === 2) ? 2 : 1;
+  const tabNm1 = esc((state.catNameDrafts && state.catNameDrafts[1] !== undefined) ? state.catNameDrafts[1] : catDisplayName(st.gen, 1));
+  const tabNm2 = esc((state.catNameDrafts && state.catNameDrafts[2] !== undefined) ? state.catNameDrafts[2] : catDisplayName(st.gen, 2));
+  const tabs = st.twin ? `<div class="cat-name-tabs" id="catNameTabs" role="tablist" aria-label="쌍둥이 이름 고르기">` +
+    `<button type="button" class="cat-name-tab${slot === 1 ? " on" : ""}" id="catNameTab1" role="tab" aria-selected="${slot === 1 ? "true" : "false"}" onclick="catNameSlotTab(1)"><span class="cat-name-tab-no">첫째</span><span class="cat-name-tab-nm">${tabNm1 || "—"}</span></button>` +
+    `<button type="button" class="cat-name-tab${slot === 2 ? " on" : ""}" id="catNameTab2" role="tab" aria-selected="${slot === 2 ? "true" : "false"}" onclick="catNameSlotTab(2)"><span class="cat-name-tab-no">둘째</span><span class="cat-name-tab-nm">${tabNm2 || "—"}</span></button></div>` : "";
+  return `<div class="cat-confirm-card cat-name-card${st.twin ? " has-twin" : ""}" id="catNameCard" role="dialog" aria-modal="true" aria-label="고양이 이름 짓기">
+    ${tabs}
+    <div class="cat-confirm-title" id="catNameModalTitle">${st.twin ? ("쌍둥이 " + (slot === 2 ? "둘째" : "첫째") + " 이름 짓기") : "고양이 이름 짓기"}</div>
+    <input type="text" class="cat-name-input" id="catNameInput" value="${esc(curText)}" maxlength="${CAT_NAME_MAX}" placeholder="예: 보리, 모찌" readonly inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="고양이 이름 — 아래 인앱 키보드로 입력">
+    ${catNameKbHtml()}
     <div class="cat-confirm-btns">
       <button type="button" class="cat-confirm-no" id="catNameCancelBtn" onclick="catAct('nameCancel')">취소</button>
-      <button type="button" class="cat-confirm-yes" id="catNameSaveBtn" onclick="catAct('nameSave')">이 이름으로 짓기</button>
+      <button type="button" class="cat-confirm-yes" id="catNameSaveBtn" onclick="catAct('nameSave')">${st.twin ? "이 이름으로 저장" : "이 이름으로 짓기"}</button>
     </div>
     <button type="button" class="cat-name-random-btn" id="catNameRandomBtn" onclick="catAct('nameRandom')">🎲 랜덤 이름 추천</button>
   </div>`;
 }
-function catNameDraftChange(v) { state.catNameDraft = String(v === null || v === undefined ? "" : v); }
+function catNameDraftChange(v) {
+  const ime = catNameImeObj();
+  ime.text = String(v === null || v === undefined ? "" : v).slice(0, CAT_NAME_MAX);
+  ime.comp = hangulNewComp();
+  state.catNameDraft = ime.text;
+}
 function catOpenNameModal() {
   const st = catState(); if (!st) return;
   state.catNameOpen = true;
-  state.catNameDraft = catDisplayName(st.gen);
+  state.catNameSlot = 1;
+  state.catNameDrafts = { 1: catDisplayName(st.gen, 1), 2: st.twin ? catDisplayName(st.gen, 2) : "" };
+  state.catNameIme = { text: state.catNameDrafts[1], comp: hangulNewComp() };
+  state.catNameDraft = state.catNameDrafts[1];
+  state.catNameMode = "ko";
+  state.catNameShift = false;
   catUIRefresh();
-  setTimeout(function () { try { const inp = document.getElementById("catNameInput"); if (inp && inp.focus) { inp.focus(); if (inp.select) inp.select(); } } catch (e) {} }, 60);
+  setTimeout(function () { try { const inp = document.getElementById("catNameInput"); if (inp && inp.focus) inp.focus({ preventScroll: true }); } catch (e) {} }, 60);
 }
 function catNameSave() {
   const st = catState(); if (!st) return;
-  const inp = document.getElementById("catNameInput");
-  const raw = inp ? inp.value : state.catNameDraft;
-  let nm = catNameClean(raw);
-  if (!nm) nm = catRandomName(st.gen);   // 비워 두면 자동으로 귀여운 이름
-  catSetName(st.gen, nm);
-  state.catNameOpen = false; state.catNameDraft = null;
-  showToast("🏷️ 우리 고양이 이름은 " + nm + "!", "ok");
+  const slotCur = (st.twin && state.catNameSlot === 2) ? 2 : 1;
+  const ime = catNameImeObj();
+  hangulFlush(ime);
+  if (state.catNameDrafts) state.catNameDrafts[slotCur] = ime.text;
+  const slots = st.twin ? [1, 2] : [1];
+  const names = [];
+  slots.forEach(function (slot) {
+    const raw = (state.catNameDrafts && state.catNameDrafts[slot] !== undefined) ? state.catNameDrafts[slot] : catDisplayName(st.gen, slot);
+    let nm = catNameClean(raw);
+    if (!nm) nm = catRandomName(st.gen, null, slot);   // 비워 두면 자동으로 귀여운 이름
+    catSetName(st.gen, nm, slot);
+    names.push(nm);
+  });
+  state.catNameOpen = false; state.catNameDraft = null; state.catNameDrafts = null; state.catNameIme = null;
+  state.catNameSlot = 1; state.catNameMode = "ko"; state.catNameShift = false;
+  showToast("🏷️ 우리 고양이 이름은 " + names.join(" · ") + "!", "ok");
   catUIRefresh();
 }
 
@@ -19543,6 +20191,8 @@ function catUIRefresh() {
   if (state.catNameOpen) {
     if (!nm) { nm = el("div", { id: "catNameModal", class: "cat-confirm-overlay cat-name-overlay" }); document.body.appendChild(nm); }
     nm.innerHTML = catNameModalHtml();
+    catNameKbSync();
+    catNameInputSync();
   } else if (nm && nm.parentNode) nm.parentNode.removeChild(nm);
 }
 
@@ -19574,8 +20224,20 @@ function catAct(action, arg) {
   if (action === "walkDone") { catWalkDone(); return; }
   if (action === "buyConfirm") { catActBuyConfirm(!!(parseInt(arg, 10))); return; }
   if (action === "name") { catOpenNameModal(); return; }
-  if (action === "nameCancel") { state.catNameOpen = false; state.catNameDraft = null; catUIRefresh(); return; }
-  if (action === "nameRandom") { const s2 = catState(); state.catNameDraft = s2 ? catRandomName(s2.gen) : ""; catUIRefresh(); return; }
+  if (action === "nameCancel") { state.catNameOpen = false; state.catNameDraft = null; state.catNameDrafts = null; state.catNameIme = null; state.catNameSlot = 1; state.catNameMode = "ko"; state.catNameShift = false; catUIRefresh(); return; }
+  if (action === "nameRandom") {
+    const s2 = catState();
+    if (s2) {
+      const slot = (s2.twin && state.catNameSlot === 2) ? 2 : 1;
+      const nm = catNameRandomDraft(s2.gen, slot);
+      state.catNameIme = { text: nm, comp: hangulNewComp() };
+      state.catNameDraft = nm;
+      if (state.catNameDrafts) state.catNameDrafts[slot] = nm;
+      state.catNameShift = false;
+    }
+    catUIRefresh();
+    return;
+  }
   if (action === "nameSave") { catNameSave(); return; }
 }
 
@@ -19591,7 +20253,7 @@ function catDemoClear() {
   state.catWalk = null; state.catBubble = null; state.catConfirm = null;
 }
 function catDemoSetState(st) {
-  setVal("cat_cur", catPack(st.cur));
+  setVal("cat_cur", catPack(st.cur) + (st.twin ? ("+" + catPack(st.twin)) : ""));
   setVal("cat_day", String(st.day));
   setVal("cat_last", st.last || todayKey());
   setVal("cat_inv", (st.food ? 1 : 0) + "|" + (st.toy ? 1 : 0) + "|" + (st.churu || 0));
@@ -19599,6 +20261,7 @@ function catDemoSetState(st) {
   setVal("cat_gen", String(st.gen || 1));
   setVal("cat_sexhist", st.sexHist || "F");
   setVal("cat_wn", String(st.wn || 0));
+  setVal("cat_gstart", catDateAdd(todayKey(), -((st.day || 1) - 1)));
   if (st.cohab) setVal("cat_cohab", catPack(st.cohab.parent) + "|" + (st.cohab.days || 1)); else setVal("cat_cohab", null);
   if (st.preg !== undefined && st.preg >= 0) setVal("cat_preg", String(st.preg)); else setVal("cat_preg", null);
 }
@@ -19614,6 +20277,22 @@ function catSeedDemo(scene) {
   const mk = catMake;
   const addDex = function (list) { list.forEach(function (c) { catDexRecord(c); }); };
 
+  if (scene === "twin") {
+    /* v3.36 검수 장면: 쌍둥이 아기 고양이 2마리 나란히 — 6개 형질 중 5개 동일(치즈 호랑이무늬·뾰족귀·긴라리·보통 체형), 눈색만 다름 */
+    const c1 = mk(0, 2, 0, 0, 0, 2, "F");
+    const c2 = mk(0, 2, 0, 0, 1, 2, "F");
+    catDemoSetState({ cur: c1, twin: c2, day: 2, food: 1, toy: 1, churu: 2, gen: 1 });
+    setVal("cat_fam_1", catPack(c1) + "@baby|first");
+    setVal("cat_fam_1b", catPack(c2) + "@baby|first");
+    catSetName(1, "보리", 1); catSetName(1, "모찌", 2);
+    addDex([c1, c2]);
+    catDemoDiary(seq, catDateAdd(today, -1), "birth", "🐾", "우리 집에 쪼꼬미 쌍둥이 아기 고양이 두 마리가 왔어요!", 0, catPack(c1) + "@baby");
+    catDemoDiary(seq, catDateAdd(today, -1), "birth", "🐾", "쌍둥이 둘째도 쏙 닮은 얼굴로 함께 왔어요!", 0, catPack(c2) + "@baby");
+    catDemoDiary(seq, today, "care", "😻", "쓰다듬자 눈을 감고 그르릉그르릉", 0, catPack(c1) + "@baby");
+    const dq = catUrlParam("catname");
+    if (dq === "1") { state.catNameOpen = true; state.catNameSlot = 1; state.catNameDrafts = { 1: "보리", 2: "모찌" }; state.catNameIme = { text: "보리", comp: hangulNewComp() }; state.catNameDraft = "보리"; state.catNameMode = "ko"; state.catNameShift = false; }
+    return;
+  }
   if (scene === "baby") {
     const cur = mk(0, 2, 0, 0, 0, 2, "F");
     catDemoSetState({ cur: cur, day: 2, food: 1, toy: 1, churu: 2, gen: 1 });
@@ -19729,6 +20408,9 @@ function catDemoBoot() {
 /* 테스트·콘솔용 핸들 (실계정 무영향 시연/검증에 사용) */
 window.CatGame = {
   state: catState, weather: catWeather, stageOfDay: catStageOfDay,
+  lifeDays: CAT_LIFE_DAYS, graduateDay: CAT_GRADUATE_DAY, unlockDay: CAT_UNLOCK_DAY, twinP: CAT_TWIN_P,
+  twinOf: catTwinOf, withTwin: catWithPossibleTwin, traitSameCount: catTraitSameCount, unpackList: catUnpackList, packCurList: catPackCurList,
+  hangul: { newIme: function () { return { text: "", comp: hangulNewComp() }; }, type: hangulType, backspace: hangulBackspace, display: hangulDisplay, compose: hangulComposeStr, flush: hangulFlush },
   randomCat: catRandomCat, inherit: catInherit, rollSex: catRollSex, usedPairs: catUsedPairs,
   dex: catDexSummary, dexPairs: catDexPairMap, diary: catDiaryAll, family: catFamilyAll,
   tick: catGameTick, startWalk: catStartWalk, reveal: catWalkReveal, choose: catWalkChoose, walkDone: catWalkDone,

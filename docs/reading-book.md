@@ -73,3 +73,13 @@
 - **끝에서 본 창으로 체이닝**: 내부 맨 끝(위/아래)에서 한 번 더 굴리거나 밀면 `#todayBoard`(본 창 스크롤)가 이어서 움직인다. 접힌 카드는 `overflow: clip`(스크롤 컨테이너 아님) → 접힌 독서통장 위를 밀어도 `#todayBoard` 가 그대로 스크롤.
 - **재렌더 시 스크롤 위치 유지**: `render()` 가 같은 화면에서 `#readingDrawer.open` 의 `scrollTop` 을 보존.
 - 검증: `390×844` · `1024×768` · `1280×720` 겹침 0px · `grid-auto-rows: max-content` 유지, 휠/터치 지점별 `scrollTop` 증가, 체이닝 확인 · `validate_html.py` · QuickJS 321 · Playwright 160 통과.
+
+
+## v3.36 (2026-12-30) — 접힌 독서통장 3버튼 · 완독 산책권 +1
+
+- **접힌 상태 3버튼(`#rdQuickRow`)**: `#rdTodaySeenBtn`(「오늘 책 봤어요!」 · +5P · 🚶 산책권 +1) + `#rdOpenListBtn`(「📖 독서통장 / 책 목록」 → `openReadingDrawerAt("list")`) + `#rdOpenShelfBtn`(「📚 다 본 책 / N권」 → `openReadingDrawerAt("shelf")`). 3열 그리드(`1.45fr 1fr 1fr`) · 버튼 최소 52px(44px+) · `390×844` · `1024×768` · `1280×720` 겹침 0 · 가로 넘침 0.
+- **헤더 토글 분리**: `#rdSumRow` 가 `role=button` · `aria-expanded` · 클릭 토글(기존 `#readingDrawerSum` 은 버튼들을 감싸는 div). 펼친 상태에서는 `#rdOpenBar` 안 「오늘 책 봤어요!」 전체 폭(`rd-sum-cta`) + 기존 탭(`#rdTabList` / `#rdTabShelf`) 유지.
+- **완독 산책권 +1 (공유 [READING] 블록)**: `readingWalkTicketsOn(stateMap, date)` = 「오늘 책 봤어요!」 1장(`rd_today_<날짜>`/`rd_seen_<날짜>`) + 그날 완독한 책 수(`rd_<bookId>` 날짜가 date) + 그날 다른 책 수(`rd_other_<YYYYMMDD>_*`). `getWalkTicketFromReading(date)` 가 이 수를 돌려준다.
+  - 「다 봤다」 완독: 기존 포인트(만화·그림책 5P · 동화 10P) + 🚶 산책권 +1장. 「다른 책 봤어요!」: +5P + 🚶 산책권 +1장. 모달 안내·토스트에 `🚶 산책권 +1`.
+  - 하루 총 산책 3회 상한(`cat_wt_<날짜> >= 3` 차단)은 그대로 유지 — 산책권이 3장이어도 무료 1회 포함 총 3회까지만 산책.
+- `parent.html` 엄마 페이지 독서통장 안내 문구에도 완독 산책권 +1 반영(공유 `READING`·`TICKET` 블록 바이트 동일).

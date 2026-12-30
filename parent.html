@@ -670,11 +670,25 @@ function hasReadToday(stateMap) {
   const today = (typeof todayKey === "function") ? todayKey() : "";
   return readingSeenOn(s, today) || hasReadOn(s, today);
 }
-// 🚶 산책권 +1 — 「오늘 책 봤어요!」(rd_seen_<날짜>)를 누른 날이면 1, 아니면 0 (고양이집 산책권 연동용 · date 생략 시 오늘)
+// 🚶 산책권 — v3.36: 「오늘 책 봤어요!」(하루 1회) +1장 · 「다 봤다」·「📖 다른 책 봤어요!」 완독 1권마다 +1장 (기록은 rd_ 키에서 그대로 계산 · 새 저장 키 없음)
+//   · 그날 산책권 수 = 「오늘 책 봤어요!」 1장(rd_today_/rd_seen_) + 그날 완독한 책(rd_<bookId> date) + 그날 다른 책(rd_other_* date)
+//   · 하루 총 산책 3회 상한은 고양이집(catStartWalk · cat_wt_<날짜>)에서 지킨다 · date 생략 시 오늘
+function readingWalkTicketsOn(stateMap, date) {
+  const s = stateMap || {};
+  const d = normalizeDateStr(date);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return 0;
+  let n = readingTicketOn(s, d) ? 1 : 0;
+  readingBooks().forEach(function (b) {
+    const rec = readingRecordOf(s, b.id);
+    if (rec && rec.date === d) n += 1;
+  });
+  readingOtherList(s).forEach(function (o) { if (o.date === d) n += 1; });
+  return n;
+}
 function getWalkTicketFromReading(date, stateMap) {
   const d = normalizeDateStr(date) || ((typeof todayKey === "function") ? todayKey() : "");
   if (!d) return 0;
-  return readingTicketOn(readingStateArg(stateMap), d) ? 1 : 0;   // 하루 1장 (rd_today_<날짜> · 이전 rd_seen_<날짜> 호환)
+  return readingWalkTicketsOn(readingStateArg(stateMap), d);   // 오늘 책 봤어요! 1장 + 오늘 완독 1권마다 +1장
 }
 function readingRecordedList(stateMap) {
   const s = stateMap || {};
@@ -2515,11 +2529,13 @@ function catUniqueComboSet(s) {
   };
   const addPack = function (raw) {
     if (raw === null || raw === undefined) return;
-    const base = String(raw).split("@")[0].split("|")[0].trim();
-    if (!base) return;
-    const p = base.split(".");
-    if (p.length < 6) return;
-    addNums(p.slice(0, 6).map(function (x) { return parseInt(x, 10); }));
+    const base0 = String(raw).split("@")[0].split("|")[0].trim();
+    if (!base0) return;
+    base0.split("+").forEach(function (base) {   // v3.36: 쌍둥이 cat_cur "pack1+pack2" 두 마리 다 집계
+      const p = base.split(".");
+      if (p.length < 6) return;
+      addNums(p.slice(0, 6).map(function (x) { return parseInt(x, 10); }));
+    });
   };
   Object.keys(src).forEach(function (k) {
     const v = src[k];
@@ -4757,8 +4773,19 @@ function mergeSyncState(remote, pending, localFlags) {
     merged["cat_today"] = (a.date > b.date) ? String(_rm["cat_today"]) : String(_pd["cat_today"]);
   };
   if (_rmAtt && !_pdAtt && !(_pdGen > _rmGen)) {
-    ["cat_day", "cat_last", "cat_gen", "cat_wn", "cat_cohab", "cat_preg", "cat_cur", "cat_sexhist"].forEach(function (k) {
+    ["cat_day", "cat_last", "cat_gen", "cat_wn", "cat_cohab", "cat_preg", "cat_cur", "cat_sexhist", "cat_gstart"].forEach(function (k) {
       if (k in _pd) merged[k] = (k in _rm) ? String(_rm[k]) : "";
+    });
+  }
+  /* v3.36: 세대가 다르면 새 세대(cat_gen 큰 쪽)의 출석 파생 상태를 통째로 따른다 — 새 세대는 day 1 로 리셋되므로
+     옛 세대의 큰 cat_day(예: 6)가 남으면 안 된다 (7일 일생 · 세대 교체 병합) */
+  if (_pdGen > _rmGen) {
+    ["cat_day", "cat_last", "cat_wn", "cat_cohab", "cat_preg", "cat_cur", "cat_sexhist", "cat_gstart"].forEach(function (k) {
+      if (k in _pd) merged[k] = String(_pd[k]);
+    });
+  } else if (_rmGen > _pdGen) {
+    ["cat_day", "cat_last", "cat_wn", "cat_cohab", "cat_preg", "cat_cur", "cat_sexhist", "cat_gstart"].forEach(function (k) {
+      if (k in _rm) merged[k] = String(_rm[k]);
     });
   }
   _mergeCatInv();
@@ -6556,7 +6583,7 @@ function buildReadingManageCard(st, today) {
     el("div", { class: "rd-p-rounds", id: "rdParentRounds" }, roundNodes.length ? roundNodes : [el("p", { class: "empty", text: "책 목록을 불러오는 중이에요…" })]),
     el("h3", { class: "dia-subtitle", id: "rdParentDoneTitle", text: "📚 다 본 책 · 완독 날짜 (" + finished.length + "권)" }),
     el("div", { class: "rd-p-honest", id: "rdParentDoneList" }, doneNodes),
-    el("p", { class: "muted", id: "rdParentGuide", text: "아이 화면 「오늘」 탭 아래 📚 독서통장 서랍에서 「오늘 책 봤어요!」(하루 1회 → +" + readingSeenPts(st) + "P · 🚶 산책권 +1 · 고양이집에서 오늘 산책을 마친 뒤 산책권으로 한 번 더 산책!) · 「다 봤다」(1권 완독 + 별점 + 느낌 칩 → 만화·그림책 " + readingTypePts(st, "comic") + "P / 동화 " + readingTypePts(st, "story") + "P) · 「📖 다른 책 봤어요!」(18권 밖 책 · 제목 선택 → " + readingOtherPts(st) + "P)를 기록해요. 어떤 느낌이든 포인트·독서일은 똑같이 인정! " + overall.total + "권을 다 읽어도 4탭 올클리어(필수 과제) 조건에는 들어가지 않아요." }),
+    el("p", { class: "muted", id: "rdParentGuide", text: "아이 화면 「오늘」 탭 아래 📚 독서통장 서랍에서 「오늘 책 봤어요!」(하루 1회 → +" + readingSeenPts(st) + "P · 🚶 산책권 +1 · 고양이집에서 오늘 산책을 마친 뒤 산책권으로 한 번 더 산책!) · 「다 봤다」(1권 완독 + 별점 + 느낌 칩 → 만화·그림책 " + readingTypePts(st, "comic") + "P / 동화 " + readingTypePts(st, "story") + "P · 🚶 산책권 +1) · 「📖 다른 책 봤어요!」(18권 밖 책 · 제목 선택 → " + readingOtherPts(st) + "P · 🚶 산책권 +1)를 기록해요. 하루 산책은 무료 1회 포함 총 3회까지! 어떤 느낌이든 포인트·독서일은 똑같이 인정! " + overall.total + "권을 다 읽어도 4탭 올클리어(필수 과제) 조건에는 들어가지 않아요." }),
     el("h3", { class: "dia-subtitle", text: "포인트 설정 (느낌 칩과 상관없이 똑같이 지급)" }),
     el("div", { class: "grid2", id: "rdParentPtsGrid" }, ptsDefs.map(ptsInput)),
     el("button", { class: "btn btn-primary", id: "rdParentSaveBtn", text: "📚 독서통장 설정 저장", onclick: saveReadingSettings }),
