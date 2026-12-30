@@ -2199,7 +2199,7 @@ html.fs-hint-guard .cat-room-wrap { min-height: 96px; }
      오른쪽 오늘의 돌봄 + 일기장 패널은 남은 가로 폭을 자연스럽게 채운다(flex:1 1 0 · min-width:0) */
   .cat-layout { max-width: 1120px; display: flex; flex-direction: row; align-items: stretch; gap: 12px; padding: max(8px, env(safe-area-inset-top)) 14px max(10px, env(safe-area-inset-bottom)); }
   .cat-layout.cat-layout-walk { display: flex; max-width: 780px; }
-  .cat-main { flex: 0 0 auto; min-width: 0; min-height: 0; height: 100%; width: auto; aspect-ratio: 756 / 1344; max-width: 62%; }
+  .cat-main { flex: 0 0 auto; min-width: 0; min-height: 0; height: 100%; width: auto; aspect-ratio: 756 / 1200; max-width: 62%; }
   .cat-panel { flex: 1 1 0; min-width: 0; min-height: 0; height: 100%; justify-content: flex-start; gap: 8px; padding: 12px; border-radius: 22px; background: rgba(255, 253, 247, 0.86); border: 2px solid #F1D3A8; box-shadow: 0 4px 14px rgba(120, 80, 30, 0.12); }
   .cat-panel > * { min-width: 0; }
   .cat-panel-title { display: block; text-align: center; }
@@ -2356,29 +2356,37 @@ html.fs-hint-guard .cat-room-wrap { min-height: 96px; }
 .rd-other-wrap .rd-other-btn { flex: 1 1 auto; }
 #todayBoard > .rd-drawer { grid-column: 1 / -1; }
 .cat-bs { display: flex; flex-direction: column; gap: 8px; }
+.cat-bs-topbar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .cat-bs-count { align-self: flex-start; padding: 2px 9px; border-radius: 999px; background: #FFF3BF; border: 1.5px solid #E9C08B; color: #6B4A00; font-size: 11.5px; font-weight: 800; }
 .cat-bs-count b { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 13px; }
-.cat-bs-top { position: relative; display: flex; align-items: flex-end; justify-content: center; padding: 22px 8px 0; min-height: 140px; background: linear-gradient(180deg, #FFF1D2 0%, #FFE6BC 70%, #E8B672 70%, #D89B52 100%); border-radius: 16px 16px 8px 8px; border: 2px solid #E0A866; box-shadow: inset 0 -5px 0 #C98A42, 0 4px 0 #B97A38; overflow: hidden; }
-.cat-bs-top::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 16px; background: repeating-linear-gradient(90deg, #E8B672 0 46px, #D0934E 46px 48px); border-top: 2px solid #C98A42; }
-.cat-bs-top-label { position: absolute; left: 8px; top: 7px; z-index: 2; font-size: 10.5px; font-weight: 800; color: #7A4A12; background: rgba(255, 253, 247, 0.92); border: 1.5px solid #E9B872; border-radius: 999px; padding: 1px 7px; }
-.cat-bs-top-cat { position: relative; z-index: 1; width: 112px; height: 112px; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 8px; }
-.cat-bs-top-cat img { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 3px 3px rgba(90, 50, 10, 0.25)); }
-.cat-bs-nocat { font-size: 46px; opacity: 0.5; line-height: 1; padding-bottom: 6px; }
-.cat-bs-shelves { display: flex; flex-direction: column; gap: 10px; }
-.cat-bs-shelf { display: flex; flex-direction: column; }
-.cat-bs-spines { display: flex; align-items: flex-end; justify-content: center; gap: 4px; min-height: 80px; padding: 0 6px; }
-.cat-bs-board { height: 12px; border-radius: 4px; background: linear-gradient(180deg, #E8B672 0%, #D89B52 70%, #B97A38 100%); box-shadow: 0 3px 0 #A96A2C; border: 1.5px solid #C98A42; }
-.cat-bs-spine { flex: 0 0 auto; width: calc((100% - 8 * 4px) / 9); max-width: 38px; min-width: 26px; height: 78px; padding: 5px 1px 4px; border: none; border-radius: 5px 5px 2px 2px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; color: #FFFFFF; font-family: inherit; box-shadow: inset -3px 0 0 rgba(0, 0, 0, 0.14), inset 3px 0 0 rgba(255, 255, 255, 0.25), 0 1px 0 rgba(0, 0, 0, 0.18); overflow: hidden; }
-.cat-bs-spine:active { transform: translateY(1px); }
-.cat-bs-spine .bs-emoji { font-size: 11px; line-height: 1; flex-shrink: 0; }
-.cat-bs-spine .bs-title { writing-mode: vertical-rl; text-orientation: upright; font-size: 10px; font-weight: 800; letter-spacing: -0.6px; line-height: 1.0; min-height: 0; overflow: hidden; display: block; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25); white-space: nowrap; max-height: 58px; }
-.cat-bs-spine.t-comic { background: linear-gradient(180deg, #FFA94D 0%, #F28C28 100%); }
-.cat-bs-spine.t-picture { background: linear-gradient(180deg, #FF9CC2 0%, #F2719F 100%); }
-.cat-bs-spine.t-story { background: linear-gradient(180deg, #57D6B0 0%, #2FB58D 100%); }
-.cat-bs-spine.t-other { background: linear-gradient(180deg, #AD8CF2 0%, #8560DA 100%); }
+.cat-bs-height { padding: 2px 9px; border-radius: 999px; background: #EAF6FF; border: 1.5px solid #9CCBF0; color: #174E82; font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+.cat-bs-height b { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 13px; }
+/* v3.31 📚 북적북적 책탑 — 가로로 누운 책이 아래→위로 차곡차곡 (최신 책이 맨 위 · 고양이는 맨 위 책 위) */
+.bt-stage { position: relative; display: flex; flex-direction: column; align-items: center; padding: 0 0 4px; }
+.bt-cat { position: relative; z-index: 2; width: 104px; height: 94px; display: flex; align-items: flex-end; justify-content: center; margin-bottom: -16px; pointer-events: none; filter: drop-shadow(0 4px 3px rgba(90, 50, 10, 0.22)); animation: btCatIdle 2.6s ease-in-out infinite alternate; }
+.bt-cat img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; display: block; }
+.bt-cat-none { font-size: 40px; opacity: 0.5; line-height: 1; margin-bottom: 0; }
+@keyframes btCatIdle { from { transform: translateY(0) rotate(-1deg); } to { transform: translateY(-4px) rotate(1.5deg); } }
+.bt-scroll { width: 100%; max-height: min(42vh, 360px); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 18px 4px 4px; border-radius: 12px; }
+.bt-stack { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 100%; }
+.bt-book { position: relative; display: flex; align-items: center; gap: 6px; width: 92%; min-height: 38px; padding: 5px 10px 5px 16px; border: 2px solid rgba(74, 42, 12, 0.42); border-radius: 5px 9px 9px 5px; color: #FFFFFF; font-family: inherit; cursor: pointer; box-shadow: 0 3px 0 rgba(74, 42, 12, 0.26), inset 0 2px 0 rgba(255, 255, 255, 0.32), inset 0 -3px 0 rgba(0, 0, 0, 0.14); overflow: hidden; }
+.bt-book::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 9px; background: rgba(255, 255, 255, 0.34); border-right: 1.5px solid rgba(74, 42, 12, 0.2); }
+.bt-book:active { transform: translateY(1px); }
+.bt-book-emoji { flex: 0 0 auto; font-size: 15px; line-height: 1; }
+.bt-book-title { flex: 1 1 auto; min-width: 0; text-align: left; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.24); }
+.bt-book-date { flex: 0 0 auto; font-size: 10.5px; font-weight: 800; opacity: 0.95; white-space: nowrap; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.22); }
+.bt-book.t-comic { background: linear-gradient(180deg, #FFB05C 0%, #F28C28 100%); }
+.bt-book.t-picture { background: linear-gradient(180deg, #FFA5C8 0%, #F2719F 100%); }
+.bt-book.t-story { background: linear-gradient(180deg, #62DDB8 0%, #2FB58D 100%); }
+.bt-book.t-other { background: linear-gradient(180deg, #B596F5 0%, #8560DA 100%); }
+.bt-floor { width: 84%; height: 9px; margin-top: -3px; border-radius: 5px; background: linear-gradient(180deg, #E0A960 0%, #C08542 100%); box-shadow: 0 3px 0 #9C6328, inset 0 2px 0 rgba(255, 255, 255, 0.25); }
+.bt-legend-empty { width: 100%; }
 .cat-bs-empty { text-align: center; font-size: 12.5px; font-weight: 800; color: #8A6A48; padding: 18px 10px; background: #FFFDF7; border: 2px dashed #E9C896; border-radius: 14px; line-height: 1.55; word-break: keep-all; }
 .cat-bs-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; font-size: 10.5px; font-weight: 800; color: #7A5A34; }
 .cat-bs-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 3px; vertical-align: -1px; }
+@keyframes btCatIdle2 { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .bt-cat { animation: none; } }
+
 .bs-pop-overlay { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 170; background: rgba(42, 26, 10, 0.55); display: flex; align-items: center; justify-content: center; padding: 18px; }
 .bs-pop-card { width: min(320px, 100%); padding: 16px 14px 12px; border-radius: 20px; background: linear-gradient(170deg, #FFFBF3, #FFFFFF); border: 3px solid #FFC078; box-shadow: 0 16px 44px rgba(60, 35, 10, 0.4); display: flex; flex-direction: column; gap: 7px; color: #3B2B1C; }
 .bs-pop-top { display: flex; align-items: center; gap: 9px; min-width: 0; }
@@ -2396,9 +2404,11 @@ html.fs-hint-guard .cat-room-wrap { min-height: 96px; }
 .bs-pop-close { width: 100%; min-height: 42px; border-radius: 13px; border: 2px solid #E9B872; background: #FFFDF7; color: #8A5A2B; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 14px; font-weight: 800; cursor: pointer; }
 .bs-pop-close:active { transform: translateY(1px); }
 /* 🐱 고양이방 📚 책장 버튼 · 책장 오버레이 · 도감 첫 만남 날짜 */
-.cat-bookshelf-btn { position: absolute; right: 10px; bottom: 10px; z-index: 2; display: inline-flex; align-items: center; gap: 4px; min-height: 34px; padding: 4px 11px 4px 8px; border-radius: 999px; border: 2px solid #C9A6F2; background: rgba(255, 253, 247, 0.94); color: #4A2B86; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 13px; font-weight: 800; line-height: 1.15; cursor: pointer; box-shadow: 0 2px 0 #B48AE8; white-space: nowrap; }
-.cat-bookshelf-btn:active { transform: translateY(2px); box-shadow: none; }
-.cat-bookshelf-n { padding: 0 6px; border-radius: 999px; background: #EDE0FF; color: #5B33A6; font-size: 11px; font-family: "Pretendard Variable", "Pretendard", sans-serif; font-weight: 800; }
+/* 🐱 고양이방 📚 북적북적 책탑 소품 (방 바닥 오른쪽 구석) — 텍스트 버튼 없이 작은 책탑 일러스트만 · 탭하면 책탑 모달 */
+.cat-bt-prop { position: absolute; right: 8px; bottom: 8px; z-index: 2; width: 70px; height: 78px; padding: 0; border: none; background: none; cursor: pointer; filter: drop-shadow(0 3px 2px rgba(60, 35, 10, 0.28)); }
+.cat-bt-prop:active { transform: translateY(2px) scale(0.98); }
+.cat-bt-prop-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.cat-bt-prop-n { position: absolute; top: -6px; right: -8px; padding: 1px 6px; border-radius: 999px; background: rgba(255, 253, 247, 0.96); border: 1.5px solid #C9A6F2; color: #5B33A6; font-family: "Pretendard Variable", "Pretendard", sans-serif; font-size: 10px; font-weight: 800; line-height: 1.35; box-shadow: 0 1px 0 #B48AE8; white-space: nowrap; }
 .cat-book-overlay { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 158; background: rgba(42, 26, 10, 0.58); display: flex; align-items: center; justify-content: center; padding: 12px; font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
 .cat-book-sheet { width: 100%; max-width: 560px; max-height: calc(100dvh - 24px); display: flex; flex-direction: column; background: linear-gradient(180deg, #FFFBF4 0%, #FFF3E3 100%); border-radius: 22px; border: 3px solid #F3C98B; box-shadow: 0 18px 48px rgba(60, 35, 10, 0.4); overflow: hidden; color: #3B2B1C; }
 .cat-book-head { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px 8px; }
@@ -11605,33 +11615,42 @@ function rdShelfDateText(d) {
   return /^\d{4}-\d{2}-\d{2}$/.test(x) ? x : "";
 }
 function rdBookshelfHtml(st, opts) {
+  /* v3.31 📚 북적북적 책탑 — 완독한 책(18권 「다 봤다」 + 「다른 책 봤어요!」)을 아래→위로 차곡차곡 쌓은 세로 책탑.
+     · 최신 책이 맨 위 · 맨 꼭대기 책 위에 현재 우리 고양이(실제 스킨)가 올라앉는다
+     · 각 책등(가로) = 종류별 색 + 🏷 제목(말줄임) + 완독 날짜 · 탭하면 완독 날짜 · 전체 제목 · 종류 · 별점 · 느낌 칩 팝업
+     · 1권 = 2cm 기준으로 높이 표시 (총 N권 · 약 Xcm!) · 많아지면 .bt-scroll 안에서 내부 스크롤 */
   const o = opts || {};
-  const items = readingFinishedList(st);
+  const items = readingFinishedList(st);   // 오래된 책 → 최신 책
   const n = items.length;
+  const cm = n * 2;   // 1권 = 2cm
   const cs = (typeof catState === "function") ? catState() : null;
+  const countChip = o.hideCount ? "" : `<span class="cat-bs-count" id="catBsCount">📚 다 본 책 <b>${n}권</b></span>`;
+  if (!n) {
+    return `<div class="cat-bs" id="catBookshelf"><div class="cat-bs-topbar">${countChip}<span class="cat-bs-height" id="catBsHeight">📏 총 <b>0권</b> · 약 <b>0cm</b></span></div>` +
+      `<div class="cat-bs-empty" id="catBsEmpty">아직 다 본 책이 없어요.<br>책을 다 읽고 「다 봤다」를 누르면<br>이 책탑에 한 권씩 차곡차곡 쌓여요! 📚</div>` +
+      `<div class="cat-bs-legend"><span><i style="background:#F28C28"></i>만화</span><span><i style="background:#F2719F"></i>그림책</span><span><i style="background:#2FB58D"></i>동화</span><span><i style="background:#8560DA"></i>다른 책</span></div></div>`;
+  }
   let top;
   if (cs && cs.cur && typeof catSoloHtml === "function") {
-    top = `<div class="cat-bs-top"><span class="cat-bs-top-label">🐱 우리 고양이</span><div class="cat-bs-top-cat">${catSoloHtml(cs.cur, { stage: cs.stage.id, cls: "cat-bs-svg" })}</div></div>`;
+    top = `<div class="bt-cat" aria-hidden="true">${catSoloHtml(cs.cur, { stage: cs.stage.id, cls: "bt-cat-svg" })}</div>`;
   } else {
-    top = `<div class="cat-bs-top"><span class="cat-bs-top-label">🐱 우리 고양이</span><div class="cat-bs-top-cat"><span class="cat-bs-nocat" aria-hidden="true">🐱</span></div></div>`;
+    top = `<div class="bt-cat bt-cat-none" aria-hidden="true">🐱</div>`;
   }
-  let shelves = "";
-  if (!n) {
-    shelves = `<div class="cat-bs-empty" id="catBsEmpty">아직 다 본 책이 없어요.<br>책을 다 읽고 「다 봤다」를 누르면<br>이 책장에 한 권씩 꽂혀요! 📚</div>`;
-  } else {
-    const PER = 9;
-    for (let i = 0; i < n; i += PER) {
-      const chunk = items.slice(i, i + PER);
-      shelves += `<div class="cat-bs-shelf"><div class="cat-bs-spines">` + chunk.map(function (it) {
-        const ti = rdShelfTypeInfo(it.type);
-        const ttl = String(it.title || ti.name);
-        const short = (ttl.length > 4) ? (ttl.slice(0, 4) + "…") : ttl;   // 책등(세로)에 들어가는 만큼만 · 전체 제목은 탭 팝업에서
-        const sk = String(it.key).replace(/[^A-Za-z0-9_]/g, "_");
-        return `<button type="button" class="cat-bs-spine t-${rdEscHtml(it.type)}" id="catBsSpine_${rdEscHtml(sk)}" data-bs-key="${rdEscHtml(it.key)}" title="${rdEscHtml(ttl)} · ${rdEscHtml(it.date)} 완독" aria-label="${rdEscHtml(ttl)} · ${rdEscHtml(it.date)} 완독" onclick="rdBsOpen('${rdEscHtml(it.key)}')"><span class="bs-emoji" aria-hidden="true">${ti.emoji}</span><span class="bs-title">${rdEscHtml(short)}</span></button>`;
-      }).join("") + `</div><div class="cat-bs-board" aria-hidden="true"></div></div>`;
-    }
-  }
-  return `<div class="cat-bs" id="catBookshelf">` + (o.hideCount ? "" : `<div class="cat-bs-count" id="catBsCount">📚 다 본 책 <b>${n}권</b></div>`) + top + `<div class="cat-bs-shelves" id="catBsShelves">` + shelves + `</div>` +
+  const rev = items.slice().reverse();   // 최신 책이 맨 위 (DOM 첫 번째)
+  const books = rev.map(function (it, i) {
+    const ti = rdShelfTypeInfo(it.type);
+    const ttl = String(it.title || ti.name);
+    const short = (ttl.length > 14) ? (ttl.slice(0, 14) + "…") : ttl;
+    const sk = String(it.key).replace(/[^A-Za-z0-9_]/g, "_");
+    const d = rdShelfDateText(it.date);
+    const md = d ? (Number(d.slice(5, 7)) + "." + Number(d.slice(8, 10))) : "";
+    const wpc = 86 + ((i * 5) % 4) * 3;   // 86 ~ 95% — 책마다 살짝 다른 폭으로 쌓인 느낌
+    return `<button type="button" class="bt-book t-${rdEscHtml(it.type)}" id="catBsSpine_${rdEscHtml(sk)}" data-bs-key="${rdEscHtml(it.key)}" style="width:${wpc}%" title="${rdEscHtml(ttl)} · ${rdEscHtml(d)} 완독" aria-label="${rdEscHtml(ttl)} · ${rdEscHtml(d)} 완독" onclick="rdBsOpen('${rdEscHtml(it.key)}')">` +
+      `<span class="bt-book-emoji" aria-hidden="true">${ti.emoji}</span><span class="bt-book-title">${rdEscHtml(short)}</span><span class="bt-book-date">${rdEscHtml(md)}</span></button>`;
+  }).join("");
+  return `<div class="cat-bs" id="catBookshelf">` +
+    `<div class="cat-bs-topbar">${countChip}<span class="cat-bs-height" id="catBsHeight">📏 총 <b>${n}권</b> · 약 <b>${cm}cm</b></span></div>` +
+    `<div class="bt-stage">${top}<div class="bt-scroll" id="btScroll"><div class="bt-stack" id="btStack">${books}</div></div><div class="bt-floor" aria-hidden="true"></div></div>` +
     `<div class="cat-bs-legend"><span><i style="background:#F28C28"></i>만화</span><span><i style="background:#F2719F"></i>그림책</span><span><i style="background:#2FB58D"></i>동화</span><span><i style="background:#8560DA"></i>다른 책</span></div></div>`;
 }
 function rdBsPopHtml(st) {
@@ -17651,7 +17670,7 @@ function catFamilyPicHtml(snapBaby, snapMom, opts) {
 /* ---------- 방 무대 계산 (배경 cover 크롭에 맞춰 고양이 크기·발 위치를 px 비례로 계산)
    v3.30: 가로(넓고 낮은) 방에서도 고양이가 러그 한가운데에 온전히 안착하도록,
    고양이 폭·높이·바닥 위치를 실제 방 카드 비율과 배경(756×1344) 커버 스케일에 비례해 계산한다. */
-const CAT_ROOM_BG_W = 756, CAT_ROOM_BG_H = 1344;
+const CAT_ROOM_BG_W = 756, CAT_ROOM_BG_H = 1200;   // v3.31: 러그 아래 빈 나무 바닥을 잘라낸 room_bg(756×1200) 기준
 const CAT_ASSET_ASPECT = { cat_baby: 460 / 440, cat_kid: 480 / 540, cat_adult_petite: 440 / 405, cat_adult_slim: 540 / 405, cat_adult_normal: 540 / 405, cat_adult_chubby: 520 / 402, cat_adult_big: 560 / 395, cat_walk_back: 480 / 387 };
 function catAssetAspect(asset) { return CAT_ASSET_ASPECT[asset] || 1; }
 function catRoomStage(cw, ch) {
@@ -17659,7 +17678,7 @@ function catRoomStage(cw, ch) {
   const scale = Math.max(cw / CAT_ROOM_BG_W, ch / CAT_ROOM_BG_H);
   const rw = CAT_ROOM_BG_W * scale, rh = CAT_ROOM_BG_H * scale;
   const ox = (cw - rw) / 2, oy = (ch - rh) * 0.42;   // object-position: 50% 42%
-  return { feet: 0.755, feetBack: 0.700, feetFront: 0.772, ratio: ratio, rw: rw, rh: rh, ox: ox, oy: oy,
+  return { feet: 0.8456, feetBack: 0.784, feetFront: 0.8646, ratio: ratio, rw: rw, rh: rh, ox: ox, oy: oy,   // v3.31: 1344→1200 크롭 비율 반영
     px: function (bgX) { return ox + bgX * rw; }, py: function (bgY) { return oy + bgY * rh; } };
 }
 
@@ -17810,7 +17829,7 @@ function catLayerInner() {
       <div class="cat-room-wrap" id="catRoomWrap">
         <div id="catRoomScene" class="cat-room-scene"></div>
         <button type="button" class="cat-name-tag" id="catNameBtn" onclick="catAct('name')" aria-label="고양이 이름 짓기 · 지금 이름 ${catDisplayName(st.gen)}"><span class="cat-name-ico" aria-hidden="true">🏷️</span><span class="cat-name-txt" id="catNameTagTxt">${catDisplayName(st.gen)}</span><span class="cat-name-pen" aria-hidden="true">✏️</span></button>
-        <button type="button" class="cat-bookshelf-btn" id="catBookshelfBtn" onclick="catAct('bookshelf')" aria-label="고양이 책장 열기 · 다 본 책 ${catShelfCount()}권"><span aria-hidden="true">📚</span><span>책장</span><span class="cat-bookshelf-n" id="catBookshelfN">${catShelfCount()}</span></button>
+        ${catBookTowerPropHtml()}
         <div class="cat-weather-chip" id="catWeatherChip">${w.emoji} ${w.label} · ${w.seasonLabel}</div>
         ${bubble}
       </div>
@@ -18182,14 +18201,37 @@ function catNameSave() {
   catUIRefresh();
 }
 
-/* v3.30: 📚 고양이 책장 — 고양이방 버튼/아이콘으로 열면 오늘 탭 독서통장 「다 본 책」 탭과 똑같은 책장을 보여 준다 */
+/* v3.30/3.31: 📚 고양이방 책탑 — 방 바닥 소품(북적북적 책탑)으로 열면 오늘 탭 독서통장 「다 본 책」 탭과 똑같은 북적북적 책탑을 보여 준다 */
 function catShelfCount() { try { return readingFinishedList(readLocalFlags()).length; } catch (e) { return 0; } }
+function catBookTowerPropHtml() {
+  const n = catShelfCount();
+  const badge = n > 0 ? `<span class="cat-bt-prop-n" id="catBookshelfN">${n}권</span>` : "";
+  const O = "#5B3B1A";
+  return `<button type="button" class="cat-bt-prop" id="catBookshelfBtn" onclick="catAct('bookshelf')" aria-label="북적북적 책탑 열기 · 다 본 책 ${n}권">` +
+    `<svg class="cat-bt-prop-svg" viewBox="0 0 70 78" aria-hidden="true">` +
+      `<ellipse cx="35" cy="72" rx="27" ry="4.5" fill="rgba(70,40,10,0.24)"/>` +
+      `<rect x="13" y="26" width="44" height="12" rx="4.5" fill="#F28C28" stroke="${O}" stroke-width="2.2"/><rect x="18" y="30" width="6" height="4" rx="1.5" fill="rgba(255,255,255,0.55)"/>` +
+      `<rect x="8" y="38" width="50" height="12" rx="4.5" fill="#F2719F" stroke="${O}" stroke-width="2.2"/><rect x="13" y="42" width="6" height="4" rx="1.5" fill="rgba(255,255,255,0.55)"/>` +
+      `<rect x="12" y="50" width="46" height="12" rx="4.5" fill="#2FB58D" stroke="${O}" stroke-width="2.2"/><rect x="17" y="54" width="6" height="4" rx="1.5" fill="rgba(255,255,255,0.55)"/>` +
+      `<rect x="10" y="62" width="50" height="11" rx="4.5" fill="#8560DA" stroke="${O}" stroke-width="2.2"/><rect x="15" y="65.5" width="6" height="4" rx="1.5" fill="rgba(255,255,255,0.55)"/>` +
+      // 맨 꼭대기 책 위에 쪼꼬미 고양이 머리 (귀 + 얼굴 + 볼 + 눈)
+      `<g>` +
+        `<path d="M22 22 L23 11 L30 17 Z" fill="#FFE7C4" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>` +
+        `<path d="M48 22 L47 11 L40 17 Z" fill="#FFE7C4" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>` +
+        `<path d="M25 15 L26 17 L28 17 Z" fill="#FFB3C1"/><path d="M45 15 L44 17 L42 17 Z" fill="#FFB3C1"/>` +
+        `<ellipse cx="35" cy="21.5" rx="12" ry="9.5" fill="#FFE7C4" stroke="${O}" stroke-width="2"/>` +
+        `<circle cx="30.5" cy="20.5" r="1.5" fill="${O}"/><circle cx="39.5" cy="20.5" r="1.5" fill="${O}"/>` +
+        `<ellipse cx="27.5" cy="24" rx="2.2" ry="1.4" fill="#FFB3C1" opacity="0.9"/><ellipse cx="42.5" cy="24" rx="2.2" ry="1.4" fill="#FFB3C1" opacity="0.9"/>` +
+        `<path d="M33.4 23.2 Q35 24.8 36.6 23.2" fill="none" stroke="${O}" stroke-width="1.4" stroke-linecap="round"/>` +
+      `</g>` +
+    `</svg>${badge}</button>`;
+}
 function catBookModalHtml() {
   const st = readLocalFlags();
   const n = readingFinishedList(st).length;
   const body = rdBookshelfHtml(st);
   const pop = state.rdBsPop ? rdBsPopHtml(st) : "";
-  return `<div class="cat-book-sheet" id="catBookSheet" onclick="event.stopPropagation()"><div class="cat-book-head"><div class="cat-book-title">📚 고양이 책장 <span class="cat-book-total">다 본 책 ${n}권</span></div><button type="button" class="cat-book-close" id="catBookCloseBtn" aria-label="책장 닫기" onclick="catAct('bookClose')">✕</button></div><div class="cat-book-body" id="catBookBody">${body}</div></div>` + pop;
+  return `<div class="cat-book-sheet" id="catBookSheet" onclick="event.stopPropagation()"><div class="cat-book-head"><div class="cat-book-title">📚 북적북적 책탑 <span class="cat-book-total">다 본 책 ${n}권 · 약 ${n * 2}cm!</span></div><button type="button" class="cat-book-close" id="catBookCloseBtn" aria-label="책탑 닫기" onclick="catAct('bookClose')">✕</button></div><div class="cat-book-body" id="catBookBody">${body}</div></div>` + pop;
 }
 function catUIRefresh() {
   if (!state.catOpen) return;
