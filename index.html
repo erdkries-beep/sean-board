@@ -1610,16 +1610,16 @@ button.bonus-chip { cursor: pointer; min-height: 32px; }
 @media (min-width: 900px) and (orientation: landscape) {
   .shell { max-width: 1120px; }
   /* 오늘 탭: 메인 카드 2컬럼 (일일 체크리스트 왼쪽 · 보너스 칩 오른쪽 · 배너·영어 리뷰·하단 버튼은 전체폭) */
-  #todayBoard { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; align-content: start; gap: 10px 16px; overflow-y: auto; }
-  #todayBoard > * { min-width: 0; }
+  /* v3.31: grid-auto-rows: max-content — #todayBoard 는 높이가 정해진 스크롤 그리드라 auto 행은
+     내용(min-content) 높이에서 멈춰 overflow:hidden 인 독서통장 카드 행이 4px 로 접혀 아래 버튼과 겹쳤다.
+     max-content 로 각 행을 내용 높이만큼 확실히 잡는다 (겹침 0). */
+  #todayBoard { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: max-content; align-items: start; align-content: start; gap: 10px 16px; overflow-y: auto; }
+  #todayBoard > * { grid-column: 1 / -1; min-width: 0; }
   #todayBoard > .chk-list { min-height: auto; }   /* grid 아이템에서 min-height:0 이면 auto row 가 내용 높이를 못 잡아 겹침 → auto 로 */
-  #todayBoard > .today-top-row, #todayBoard > .today-max-note, #todayBoard > #allClearTicketHint, #todayBoard > #allClearTicketBanner,
-  #todayBoard > .allskip-banner, #todayBoard > .neg-alert, #todayBoard > .xp-bar-btn, #todayBoard > .dia-chip-row,
-  #todayBoard > .today-divider, #todayBoard > .today-shortcut-row, #todayBoard > .done-cats-box, #todayBoard > #preloadBox,
-  #todayBoard > #gitanTopCard, #todayBoard > #gitanBelowCard, #todayBoard > .chk-list:not(.daily),
-  #todayBoard > #engReviewHead, #todayBoard > .eng-note-row, #todayBoard > #engReviewList, #todayBoard > #engReviewDoneFold { grid-column: 1 / -1; }
   #todayBoard > .chk-list.daily { grid-column: 1; }
-  #todayBoard > .bonus-row { grid-column: 2; }
+  /* v3.31: 가로모드 우측 컬럼 = 「엄마·아빠 사랑해」 → 「📚 독서통장」 → (영어 리뷰) 세로 스택 */
+  #todayBoard > .today-side-col { grid-column: 2; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  #todayBoard:not(:has(> .chk-list.daily)) > .today-side-col { grid-column: 1 / -1; }
   /* 수학(연산·문장제·무한모드): 문제·입력 왼쪽 + 연습장 오른쪽 (CSS Grid 만으로 · DOM 재배치 0) */
   .board-card.gen-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-content: start; align-items: start; gap: 8px 14px; overflow-y: auto; }
   .board-card.gen-card > * { min-width: 0; }
@@ -1666,19 +1666,15 @@ button.bonus-chip { cursor: pointer; min-height: 32px; }
   .top-lv-badge { min-height: 26px; padding: 2px 10px; }
   .top-dia-chip { flex: 0 1 auto; min-height: 26px; padding: 2px 10px; font-size: 11.5px; }
 
-  /* 오늘 탭 2컬럼: 왼쪽 = 할 일 목록 + 줄글책·만화책·엄마아빠 사랑해 / 오른쪽 = 이번 주 영어 리뷰 (dense 로 두 열이 같은 줄부터 나란히) */
-  #todayBoard.today-has-eng { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; grid-auto-rows: min-content; align-items: start; align-content: start; gap: 8px 16px; overflow-y: auto; }
+  /* 오늘 탭 2컬럼 (v3.31): 왼쪽 = 할 일 목록 / 오른쪽 = 사랑해 → 독서통장 → 영어 리뷰 세로 스택 (.today-side-col)
+     dense back-fill 제거 · grid-auto-rows: max-content 로 겹침 0 */
+  #todayBoard.today-has-eng { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: max-content; align-items: start; align-content: start; gap: 8px 16px; overflow-y: auto; }
   #todayBoard.today-has-eng > * { grid-column: 1 / -1; min-width: 0; }
   #todayBoard.today-has-eng > .chk-list { min-height: auto; }
-  #todayBoard.today-has-eng > .today-top-row,
-  #todayBoard.today-has-eng > .today-max-note,
-  #todayBoard.today-has-eng > .chk-list.daily,
-  #todayBoard.today-has-eng > .bonus-row { grid-column: 1; }
-  #todayBoard.today-has-eng > #engReviewHead,
-  #todayBoard.today-has-eng > #engReviewNote,
-  #todayBoard.today-has-eng > #engReviewList,
-  #todayBoard.today-has-eng > #engReviewDoneFold { grid-column: 2; }
-  #todayBoard.today-has-eng > #engReviewHead { flex-wrap: wrap; row-gap: 4px; }
+  #todayBoard.today-has-eng > .chk-list.daily { grid-column: 1; }
+  #todayBoard.today-has-eng > .today-side-col { grid-column: 2; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  #todayBoard.today-has-eng:not(:has(> .chk-list.daily)) > .today-side-col { grid-column: 1 / -1; }
+  #engReviewHead { flex-wrap: wrap; row-gap: 4px; }
 
   /* 퀴즈·카드 2컬럼 그리드: 상단 진행바 전체 폭 · 아래 좌우 분할 */
   .board-card.split-card { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); grid-template-rows: auto minmax(0, 1fr) auto auto; column-gap: 14px; row-gap: 6px; align-items: stretch; align-content: stretch; padding: 10px 12px 0; overflow-y: auto; overflow-x: hidden; }
@@ -2346,6 +2342,8 @@ html.fs-hint-guard .cat-room-wrap { min-height: 96px; }
 
 /* ===== v3.30 📚 독서통장 서랍 — 접힌 상태에서도 「오늘 책 봤어요!」 노출 · 목록/다 본 책 탭 · 🐱 고양이 책장 ===== */
 .rd-drawer-head { display: flex; flex-direction: column; align-items: stretch; gap: 7px; padding: 10px 11px 9px; cursor: pointer; }
+/* v3.31: 세로(1열)에서는 display:contents 로 기존과 같은 순서·간격, 가로 2열에서만 우측 컬럼 스택 */
+.today-side-col { display: contents; }
 .rd-drawer-head:focus-visible { outline: 2px solid #4DABF7; outline-offset: -2px; border-radius: 14px; }
 .rd-sum-row { display: flex; align-items: center; gap: 6px; min-width: 0; width: 100%; }
 .rd-sum-cta { width: 100%; flex-direction: row; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 6px 10px; border-radius: 12px; }
@@ -11678,7 +11676,7 @@ function renderReadingDrawer(st, today) {
   const body = [];
   // v3.30: 탭은 상단 고정 영역(sub-header)으로 — 본문만 고정 높이 안에서 스크롤
   const tabsNode = el("div", { class: "rd-tabs", id: "rdTabs", role: "tablist" }, [
-    el("button", { type: "button", class: "rd-tab" + (tab === "list" ? " on" : ""), id: "rdTabList", role: "tab", "aria-selected": tab === "list" ? "true" : "false", text: "📖 " + overall.total + "권 독서통장", onclick: function () { rdSetTab("list"); } }),
+    el("button", { type: "button", class: "rd-tab" + (tab === "list" ? " on" : ""), id: "rdTabList", role: "tab", "aria-selected": tab === "list" ? "true" : "false", text: "📖 독서통장", onclick: function () { rdSetTab("list"); } }),
     el("button", { type: "button", class: "rd-tab" + (tab === "shelf" ? " on" : ""), id: "rdTabShelf", role: "tab", "aria-selected": tab === "shelf" ? "true" : "false", text: "📚 다 본 책 " + finished.length + "권", onclick: function () { rdSetTab("shelf"); } })
   ]);
   if (tab === "shelf") {
@@ -12198,20 +12196,24 @@ function renderChecklist() {
   if (!allDailyDone) {
     dailyBlockNodes.forEach(function (n) { nodes.push(n); });
   }
-  nodes.push(bonusNode);   // v3.13: 보너스 줄은 항상 펼쳐진 채로 표시
+  // v3.31: 세로(1열)에서는 .today-side-col 이 display:contents 라 기존 순서 그대로:
+  //   사랑해 → 📚 독서통장 → (영어 리뷰) → 풀러가기. 가로 2열에서는 우측 컬럼에 세로로 쌓인다.
+  const sideNodes = [];
+  sideNodes.push(bonusNode);   // v3.13: 보너스 줄은 항상 펼쳐진 채로 표시
+  sideNodes.push(el("div", { class: "today-divider" }));
+  // v3.30/3.31 📚 독서통장 — 「엄마 사랑해 · 아빠 사랑해」 바로 아래 · 접힌 상태에서도 「오늘 책 봤어요!」 버튼 바로 노출
+  //   (상단 4탭 유지 · 🐱 고양이집 연동 훅 getReadingDaysCount/hasReadToday/getWalkTicketFromReading)
+  sideNodes.push(renderReadingDrawer(st, today));
+  if (!allEngReviewDone) {
+    sideNodes.push(el("div", { class: "today-divider" }));
+    sideNodes.push(engHeader, engNoteNode, engList);
+    if (engDoneFold) sideNodes.push(engDoneFold);
+  }
+  nodes.push(el("div", { class: "today-side-col", id: "todaySideCol" }, sideNodes));
   if (mathRangeOn && !gitanFormMode && !mathCatDone) nodes.push(el("div", { class: "gt-wrap", id: "gitanBelowCard" }, [gitanGoalUI]));
   if (allSkipSt === "used") nodes.push(el("div", { class: "allskip-banner used", text: "🌴 오늘 전체 면제 적용됨! 푹 쉬세요" }));
   else if (allSkipSt === "req") nodes.push(el("div", { class: "allskip-banner", text: "🌴 전체 면제 요청됨 · 엄마 확인 대기" }));
   if (negWarn) nodes.push(negWarn);
-  // v3.30 📚 독서통장 — 「엄마 사랑해 · 아빠 사랑해」 바로 아래 · 접힌 상태에서도 「오늘 책 봤어요!」 버튼 바로 노출
-  //   (상단 4탭 유지 · 🐱 고양이집 연동 훅 getReadingDaysCount/hasReadToday/getWalkTicketFromReading)
-  nodes.push(el("div", { class: "today-divider" }));
-  nodes.push(renderReadingDrawer(st, today));
-  if (!allEngReviewDone) {
-    nodes.push(el("div", { class: "today-divider" }));
-    nodes.push(engHeader, engNoteNode, engList);
-    if (engDoneFold) nodes.push(engDoneFold);
-  }
   nodes.push(el("div", { class: "today-divider" }));
   // v3.30: 영어 풀러 가기 · 연산도전! 풀러 가기 → 오늘 탭 맨 아래로 (엄마·아빠 사랑해와 독서통장 아래)
   nodes.push(el("div", { class: "today-shortcut-row", id: "todayShortcutRow" }, [
@@ -12237,7 +12239,7 @@ function renderChecklist() {
   const preloadNode = renderPreloadBox(today);
   if (preloadNode) nodes.push(preloadNode);
   // v3.2: 🌴 오늘 전체 면제는 오늘 탭 맨 아래로 (아플 때·여행 갈 때만!)
-  nodes.push(el("div", { style: "display:flex;justify-content:center;margin-top:2px" }, [allSkipBtn]));
+  nodes.push(el("div", { class: "allskip-wrap", style: "display:flex;justify-content:center;margin-top:2px" }, [allSkipBtn]));
   return el("div", { class: "board-card today-card" + (!allEngReviewDone ? " today-has-eng" : ""), id: "todayBoard" }, nodes);
 }
 
