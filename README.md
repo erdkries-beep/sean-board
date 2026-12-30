@@ -3,6 +3,14 @@
 맑은 하늘색 교실 자석 보드 스타일의 **한 화면 공부판** 웹앱입니다.
 피클 앱 없이 아이 폰 · 엄마 폰의 브라우저에서 똑같이 쓸 수 있고, Google 스프레드시트와 선택적으로 동기화됩니다.
 
+> **v3.33 (2026-12-30)** — 🐱 고양이방 일러스트 손·동화풍 책탑 소품 · CC0 실제 고양이 음원 · 가구 터치 이동 · N일째 버그 수정:
+> - **쓰다듬기 손 교체**: `assets/cat/pet_hand.svg` 제거 → `assets/cat/pet_hand.webp`(420×217 · 투명 WebP · 손 안쪽 흰 소매 커프스 유지 · 손가락 사이 빈틈만 투명). 포인터 드래그·하단 `쓰다듬기` 버튼에서 손이 좌우로 살랑살랑(`catPetStroke` rotate -10°~+5° · translateX ±9%), 고양이 **웃는 눈(`^ ^`)**·기울기 유지, 이모지 0.
+> - **책탑 소품 교체**: `assets/cat/book_tower_prop.webp`(360×301 · 투명 WebP · 책 옆면 흰 페이지 유지) — 방 오른쪽 아래 러그 옆 바닥, 탭하면 기존 `북적북적 책탑` 모달 + 완독 권수 `N권` 배지.
+> - **진짜 고양이 음원 (CC0 1.0 Public Domain)**: `assets/cat/audio/meow.mp3`(0.69초 · 6.1KB) · `assets/cat/audio/purr.mp3`(1.8초 · 14.9KB) — 출처 `"Cat Purr And Meow" by skymary`, https://sfxfree.com/sound/fs-412016-cat-purr-and-meow (야옹 1.93~2.62초 · 골골 0.08~1.88초 구간을 길이·음량 정규화). Web Audio 기계 합성음 제거, `catPlaySound()` 가 `Audio` 로 재생(`volume` 0.55~0.68 · 아기 `meowBaby` 는 `playbackRate 1.30`), 기본 소리 켬 · 🔊/🔇 토글 그대로. `hop`·`scratch` 의 로봇 비프음은 생략하고 시각 모션만.
+> - **가구 톡 이동**: 투명 히트영역 `.cat-hit` 3곳(베이지 방석 · 왼쪽 창가 · 오른쪽 캣타워 기둥 · `z-index:1` 로 책탑 z2·상단 버튼 z2/z4보다 아래 → 겹침 0). 톡 누르면 즉시 `roam-walk` 후 `pose-cushion`·`pose-window`·`pose-tower`. 자동 랜덤 이동 체류 시간은 **4~9초**(점선 동선 0 유지).
+> - **N일째 함께해요! 버그 수정**: Google Sheets 가 날짜 셀을 Date 로 바꿔 `cat_last` 가 `"Wed Dec 30 2026 00:00:00 GMT+0900 (Korean Standard Time)"` 처럼 돌아오면 `st.last === d` 비교가 깨져 같은 날 여러 번 `+1` 되던 문제 → `catNormDayKey()` 로 `YYYY-MM-DD` 정규화 + `catDayCapToday()`(현재 세대 출생일 이후 달력 일수 상한)로 부풀려진 `cat_day` 보정. `catGameTick()` 이 오늘 중복 틱에서 `cat_last`·`cat_day`·`cat_att_<오늘>` 을 스스로 복구.
+> - `index.html` + `assets/cat/*` 만 변경 · `Code.gs`·`data/*.json`·`parent.html`·공유 블록 무변경 · `validate_html.py` · QuickJS 293 · Playwright 37 통과.
+
 > **v3.32 (2026-12-30)** — 🐱 고양이방 생동감 포즈 · 방 안 자유 이동 · 일러스트 젖병 · 손+웨이브 쓰다듬기(이모지 0):
 > - **정면 대기 생동감**: 숨쉬기(scaleY 호흡) · 2.5~5.5초마다 **눈 깜빡임**(감은 눈 오버레이 스킨) · **고개 살짝 좌/우 돌리기**(`cat_look` 포즈 에셋 · 성인 normal/petite, 나머지 체형·단계는 CSS 기울임) · 갸웃·기지개·폴짝·꼬리(3.6~6.4초 랜덤).
 > - **방 안 자유 이동 (점선 동선 없음)**: 러그 중앙 ↔ **베이지 방석**(동그랗게 말려 낮잠 `cat_cushion` + zZ) ↔ **왼쪽 창가**(창틀 짚고 밖 구경 뒷모습 `cat_window` · 아기·어린이는 창틀 위에서) ↔ **오른쪽 캣타워 기둥**(앞발로 박박 스크래칭 `cat_scratch` + 작은 선 스크래치 3줄 · 박박 소리) ↔ **책탑 근처**. 좌우 반전 + 통통 걸음(`roam-walk`) + 1.1~2.4초 transition, 4~13초 머문 뒤 랜덤 이동. 하단 액션(사료·장난감·쓰다듬기·츄르·산책)이나 화면 터치 시 즉시 러그 복귀. 검수 훅 `state.catForceSpot` · `CatGame.forceSpot(id)` · `?catspot=`/`?catexpr=`.

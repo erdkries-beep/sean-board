@@ -138,7 +138,7 @@
 | 파일 | 내용 | 크기 |
 |---|---|---|
 | `bottle_baby.webp` | 파스텔 크림·하늘색 아기 젖병 일러스트(짙은 갈색 외곽선, 투명 · nipple 왼쪽) | 333×150 · 8KB |
-| `pet_hand.svg` | 따뜻한 일러스트 손 + 양옆 웨이브 4줄(내장 CSS 애니메이션 · 이모지 0) | 3.2KB |
+| `pet_hand.webp` | 따뜻한 일러스트 손 + 양옆 웨이브 4줄(투명 WebP · 이모지 0) — v3.33에서 `pet_hand.svg` 교체 | 420×217 · 12KB |
 | `cat_cushion.webp` + `_m` | 방석 위 동그랗게 말려 자는 모습(감은 눈 · 흰 털 베이스+마스크) | 450×320 · 22KB/7KB |
 | `cat_window.webp` + `_m` | 창틀 짚고 일어서 밖 구경하는 뒷모습(뒷모습 기하 `back:true`) | 435×540 · 22KB/5KB |
 | `cat_look.webp` + `_m` | 고개를 살짝 왼쪽으로 돌린 앉은 모습(성인 normal·petite 전용, 오른쪽은 `--flip:-1` 반전) | 405×540 · 29KB/9KB |
@@ -158,7 +158,7 @@
 
 ### 쓰다듬기 (이모지 0)
 - 떠다니던 하트·반짝이(`catSpawnHeartAt`, `.cat-pet-fx`, `.cp-pet-hearts`, 쓰다듬기 `cat-fx-hearts`) 제거. 츄르 등 다른 반응의 하트는 유지.
-- 드래그: `.cat-pet-hand`(pet_hand.svg)가 포인터를 따라 이동, `--pet-lean`(±4deg)으로 고양이가 손길 쪽으로 기움, `happy` 스킨, 골골 사운드.
+- 드래그: `.cat-pet-hand`(v3.33 `pet_hand.webp`)가 포인터를 따라 이동, `--pet-lean`(±4deg)으로 고양이가 손길 쪽으로 기움, `happy` 스킨, 골골 사운드.
 - 하단 `쓰다듬기` 버튼(fx pet): 같은 손+웨이브를 머리 위에 띄우고 `is-stroke` 스트로크 모션. 말풍선은 이모지 없이 텍스트만(일기장 기록은 기존대로).
 
 ### 젖병 · 놀아주기
@@ -167,3 +167,29 @@
 
 ### 회귀
 - 기존 에셋 8종의 스킨 렌더 경로·캐시 키(표정 없음) 불변 · 공유 블록·`parent.html`·`Code.gs`·`data/*.json` 변경 0 · `sync.loaded` 게이트·하루 1회 잠금 유지.
+
+
+## v3.33 (2026-12-30) — 일러스트 손·책탑 소품 · CC0 실제 음원 · 가구 터치 이동 · N일째 보정
+
+### 새 에셋 (`assets/cat/`)
+| 파일 | 내용 | 크기 |
+|---|---|---|
+| `pet_hand.webp` | 따뜻한 일러스트 손 + 양옆 웨이브(투명 WebP · 손 안쪽 흰 소매 유지 · 손가락 사이 빈틈만 투명) — `pet_hand.svg` 제거 | 420×217 · 12KB |
+| `book_tower_prop.webp` | 동화풍 책 4권 탑 소품(파스텔 민트·코랄·노랑·하늘 · 흰 페이지 유지 · 투명 WebP) | 360×301 · 20KB |
+| `audio/meow.mp3` | **CC0 1.0** "Cat Purr And Meow" by skymary (sfxfree.com `fs-412016-cat-purr-and-meow`) 1.93~2.62초 야옹 구간 | 0.69초 · 6.1KB |
+| `audio/purr.mp3` | 같은 음원 0.08~1.88초 골골 구간 | 1.8초 · 14.9KB |
+
+- 출처: https://sfxfree.com/sound/fs-412016-cat-purr-and-meow — License: CC0 1.0 (Public Domain).
+- 쓰다듬기 손: 포인터 드래그·하단 `쓰다듬기` 버튼에서 `catPetStroke` 좌우 살랑(rotate -10°~+5° · translateX ±9%), 고양이 `^ ^`·기울기 유지, 이모지 0.
+- 책탑 소품: 방 오른쪽 아래 러그 옆 바닥(`#catBookshelfBtn`) · 탭하면 기존 `북적북적 책탑` 모달 · 완독 권수 `N권` 배지 유지.
+- 소리: Web Audio 기계 합성음 제거 → `catPlaySound(name, opt)` 가 `Audio` 로 `meow.mp3`·`purr.mp3` 재생(`volume` 0.55~0.68, 아기 `meowBaby` `playbackRate 1.30`, 드래그 골골은 이어 재생). 기본 소리 켬 · 🔊/🔇 로컬 토글(`seanboard_cat_mute`) 유지. `hop`·`scratch` 비프음은 생략(시각 모션만).
+
+### 가구 터치 이동
+- `.cat-hit-layer` 위 투명 `.cat-hit` 3곳 — 베이지 방석(cushion) · 왼쪽 창가(window) · 오른쪽 캣타워 기둥(tower), 방 배경 좌표(756×1200) → 커버 크롭 비율로 % 변환.
+- `z-index:1` (책탑·이름표·날씨 칩 z2 · 음소거 z4보다 아래) 라 겹쳐도 버튼을 가리지 않는다. 러그와는 겹치지 않는다.
+- 톡 누르면 `catFurnitureGo(spot)` → `catRoamWalkTo(spot)` 즉시 `roam-walk` → 도착 시 `pose-cushion`·`pose-window`·`pose-tower`. 같은 가구에 이미 있으면 기존 러그 복귀·쓰다듬기 흐름 유지.
+- 자동 랜덤 이동 체류 `catSpotStayMs`: 방석 5.5~9 · 창가 4.2~7 · 캣타워 4~6.6 · 책탑 4~6.2 · 러그 4.5~9초(전체 4~9초). 바닥 점선 동선 0 유지.
+
+### N일째 함께해요! 보정 (v3.30 이전 중복 출석)
+- 원인: Google Sheets 가 `cat_last` 셀을 날짜(Date)로 저장해 `Code.gs` 의 `String(value)` 가 `"Wed Dec 30 2026 00:00:00 GMT+0900 (Korean Standard Time)"` 를 돌려주면 `catGameTick()` 의 `st.last === d` 가 항상 false → v3.30 날짜 잠금(`cat_att_<날짜>`) 이전에 앱을 열 때마다 `cat_day` 가 +1.
+- 수정: `catNormDayKey()` 가 `"YYYY-MM-DD"` · Date 문자열 · ISO(KST +9) 를 모두 `YYYY-MM-DD` 로 정규화하고, `catDayCapToday()` 가 가장 최근 `birth` 일기 날짜부터 오늘까지의 달력 일수(같은 날 최대 1)로 `cat_day` 상한을 둔다. `catState()` 는 보정된 `day`·`last`를 읽고, `catGameTick()` 은 오늘 중복 틱에서 `cat_last`·`cat_day`·`cat_att_<오늘>` 을 저장소에 복구한다.
