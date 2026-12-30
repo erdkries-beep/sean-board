@@ -193,3 +193,10 @@
 ### N일째 함께해요! 보정 (v3.30 이전 중복 출석)
 - 원인: Google Sheets 가 `cat_last` 셀을 날짜(Date)로 저장해 `Code.gs` 의 `String(value)` 가 `"Wed Dec 30 2026 00:00:00 GMT+0900 (Korean Standard Time)"` 를 돌려주면 `catGameTick()` 의 `st.last === d` 가 항상 false → v3.30 날짜 잠금(`cat_att_<날짜>`) 이전에 앱을 열 때마다 `cat_day` 가 +1.
 - 수정: `catNormDayKey()` 가 `"YYYY-MM-DD"` · Date 문자열 · ISO(KST +9) 를 모두 `YYYY-MM-DD` 로 정규화하고, `catDayCapToday()` 가 가장 최근 `birth` 일기 날짜부터 오늘까지의 달력 일수(같은 날 최대 1)로 `cat_day` 상한을 둔다. `catState()` 는 보정된 `day`·`last`를 읽고, `catGameTick()` 은 오늘 중복 틱에서 `cat_last`·`cat_day`·`cat_att_<오늘>` 을 저장소에 복구한다.
+
+
+## v3.34 (2026-12-30) — 츄르 입 위치 보정 (아기·어린이·어른 체형 5종)
+
+- **원인**: 츄르 좌표가 `actorCx + 4%` · `oldMouthY(이미지 높이 60%)` 라는 일괄 공식이었고, `CAT_ASSET_ASPECT` 의 `cat_adult_petite`(440/405 → 실제 330×440) · `cat_adult_slim`(540/405 → 실제 438×540) 가 옛 파일 크기라 머즐 y 계산이 어긋났다.
+- **수정**: `catFxPropHtml` 츄르 = 젖병과 같은 `fp.mouth`(체형별 `CAT_FACE_GEO.muzzle`) 기준 `mouth.x + (mouthRx - mouth.x) * 0.28` · `mouth.y - 0.4%`. `.cp-churu` 는 0×0 기준점(`left: var(--cp-x); bottom: var(--cp-y)`)이고 `.cp-churu img` 가 츄르 뜯는 팁(`42.1% 19.7%`, `translate(-42.1%, -19.7%) rotate(-48deg)`)을 기준점에 맞추므로 어느 체형이든 팁이 입 바로 옆에 닿는다. `cpChuruIn`/`cpChuruWiggle` 은 `transform` 으로만 움직여 팁(입)을 축으로 살랑인다. `CAT_ASSET_ASPECT.cat_adult_petite = 440/330`, `cat_adult_slim = 540/438` 로 보정(젖병·손 높이 계산도 함께 정확해짐).
+- 검증: `baby` · `kid` · `adult_petite` · `adult_slim` · `adult_normal` · `adult_chubby` · `adult_big` 7종 스크린샷 눈 검수 + Playwright(팁 위치 dx 0.023~0.026 · dy 0.004~0.011 of actor ≈ 입 바로 오른쪽).

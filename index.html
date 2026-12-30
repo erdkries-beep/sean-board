@@ -2261,12 +2261,17 @@ html.fs-hint-guard .cat-room-wrap { min-height: 96px; }
 }
 
 /* ===== v3.27 📚 독서통장 — 오늘 탭 서랍 · 별점/느낌 칩 리뷰 팝업 ===== */
-.rd-drawer { flex-shrink: 0; border: 2px solid #BFD8F2; border-radius: 16px; background: linear-gradient(180deg, #FFFDF3 0%, #F4FAFF 46%); overflow: hidden; }
-/* v3.30: 펼친 독서통장 = 상단(제목·오늘 책 봤어요!·탭) 고정 + 본문만 고정 높이 안에서 스크롤 (아래 버튼과 겹침 0) */
-.rd-drawer.open { display: flex; flex-direction: column; max-height: min(62vh, 560px); }
-.rd-drawer.open .rd-drawer-head { flex: 0 0 auto; }
+/* v3.34: 접힌 독서통장은 overflow:clip(스크롤 컨테이너 아님) → 카드 위에서 밀어도 바깥 #todayBoard 가 그대로 스크롤 */
+.rd-drawer { flex-shrink: 0; border: 2px solid #BFD8F2; border-radius: 16px; background: linear-gradient(180deg, #FFFDF3 0%, #F4FAFF 46%); overflow: hidden; overflow: clip; }
+/* v3.34: 펼친 독서통장 = 카드 전체가 하나의 스크롤 영역. 상단(제목·오늘 책 봤어요!·탭)은 sticky 고정.
+   예전엔 헤더·탭이 본문 스크롤 밖 + .rd-drawer overflow:hidden 이라 그 위에서 휠·터치를 시작하면 아무것도 스크롤되지 않는 데드존이었다.
+   · 어디를 잡고 밀어도(제목·버튼·탭·책 카드·여백·좌우 가장자리) 같은 영역이 스크롤된다
+   · overscroll-behavior:auto — 내부 끝에 닿으면 본 창(#todayBoard)으로 이어 스크롤 */
+.rd-drawer.open { display: block; max-height: min(62vh, 560px); overflow-x: hidden; overflow-y: auto; overscroll-behavior: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+.rd-topbar { position: sticky; top: 0; z-index: 3; background: linear-gradient(180deg, #FFFDF3 0%, #F6FBFF 100%); }
+.rd-drawer.open .rd-topbar { box-shadow: 0 1px 0 rgba(191, 216, 242, 0.75); }
+.rd-drawer-head { flex: 0 0 auto; }
 .rd-subhead { flex: 0 0 auto; padding: 0 10px 8px; }
-.rd-drawer.open .rd-drawer-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 @media (orientation: landscape) and (min-width: 760px) {
   .rd-drawer.open { max-height: min(60vh, 460px); }
 }
@@ -2278,7 +2283,7 @@ html.fs-hint-guard .cat-room-wrap { min-height: 96px; }
 .rd-sum-arrow::after { content: "▾"; margin-left: 3px; }
 .rd-drawer.open .rd-sum-arrow::after { content: "▴"; }
 .rd-drawer-body { display: flex; flex-direction: column; gap: 8px; padding: 0 10px 12px; }
-.rd-drawer.open .rd-drawer-body { padding-bottom: 10px; }
+.rd-drawer.open .rd-drawer-body { padding-bottom: 12px; }
 .rd-overall { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: 12px; background: #FFFFFF; border: 1.5px solid var(--line); }
 .rd-overall-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
 .rd-overall-label { font-size: 13px; font-weight: 800; color: var(--ink); }
@@ -2345,7 +2350,12 @@ html.fs-hint-guard .cat-room-wrap { min-height: 96px; }
 /* v3.31: 세로(1열)에서는 display:contents 로 기존과 같은 순서·간격, 가로 2열에서만 우측 컬럼 스택 */
 .today-side-col { display: contents; }
 .rd-drawer-head:focus-visible { outline: 2px solid #4DABF7; outline-offset: -2px; border-radius: 14px; }
-.rd-sum-row { display: flex; align-items: center; gap: 6px; min-width: 0; width: 100%; }
+/* v3.34: 헤더 첫 줄 = 누르기 쉬운「📚 독서통장 펼치기/접기」버튼(최소 44px) — 접힌 상태에서도 한눈에 보인다 */
+.rd-sum-row { display: flex; align-items: center; gap: 6px; min-width: 0; width: 100%; min-height: 44px; padding: 5px 8px 5px 10px; border: 2px solid #9CCBF0; border-radius: 12px; background: linear-gradient(180deg, #FFFFFF 0%, #EAF6FF 100%); box-shadow: 0 2px 0 #C5DCF7; cursor: pointer; }
+.rd-drawer-head:active .rd-sum-row { transform: translateY(1px); box-shadow: none; }
+.rd-toggle-chip { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 2px; padding: 4px 9px; border-radius: 999px; background: #4DABF7; color: #FFFFFF; font-size: 12px; font-weight: 800; white-space: nowrap; box-shadow: 0 2px 0 #2F86D6; }
+.rd-drawer.open .rd-toggle-chip { background: #20C997; box-shadow: 0 2px 0 #109A70; }
+@media (max-width: 399px) { .rd-sum-row .rd-days-mini { display: none; } }
 .rd-sum-cta { width: 100%; flex-direction: row; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 6px 10px; border-radius: 12px; }
 .rd-sum-cta b { font-size: 14px; }
 .rd-sum-cta small { font-size: 11px; }
@@ -2494,10 +2504,11 @@ html.fs-hint-guard .cat-room-wrap { min-height: 96px; }
 .cp-bowl svg { width: 78px; height: auto; display: block; transform-origin: 50% 100%; animation: cpBowlNibble 0.62s ease-in-out 0.4s infinite alternate; filter: drop-shadow(0 4px 3px rgba(70, 40, 10, 0.28)); }
 @keyframes cpBowlPop { from { opacity: 0; margin-bottom: 22px; scale: 0.55; } to { opacity: 1; margin-bottom: 0; scale: 1; } }
 @keyframes cpBowlNibble { from { transform: rotate(-2deg); } to { transform: rotate(2deg) translateY(-2px); } }
-.cp-churu { left: var(--cp-x, 50%); bottom: var(--cp-y, 40%); transform: translateX(-50%) translateY(50%); animation: cpChuruIn 0.45s cubic-bezier(0.34, 1.5, 0.64, 1) both, cpChuruWiggle 0.6s ease-in-out 0.45s infinite alternate; }
-.cp-churu img { width: 52px; height: auto; display: block; transform: rotate(-48deg); filter: drop-shadow(0 3px 2px rgba(70, 40, 10, 0.25)); }
-@keyframes cpChuruIn { from { opacity: 0; margin-left: 66px; margin-bottom: 16px; } to { opacity: 1; margin-left: 34px; margin-bottom: 4px; } }
-@keyframes cpChuruWiggle { from { margin-left: 34px; margin-bottom: 4px; } to { margin-left: 38px; margin-bottom: 6px; } }
+/* v3.34: --cp-x/--cp-y = 츄르 뜯는 부분(팁)이 닿을 입 위치(%). 0크기 기준점에 팁(42.1% 19.7%)을 맞춰 체형별 머즐 어디든 입 바로 옆에 붙는다 */
+.cp-churu { left: var(--cp-x, 50%); bottom: var(--cp-y, 40%); width: 0; height: 0; transform: none; animation: cpChuruIn 0.45s cubic-bezier(0.34, 1.5, 0.64, 1) both, cpChuruWiggle 0.6s ease-in-out 0.45s infinite alternate; }
+.cp-churu img { position: absolute; left: 0; top: 0; width: 52px; height: auto; display: block; transform-origin: 42.1% 19.7%; transform: translate(-42.1%, -19.7%) rotate(-48deg); filter: drop-shadow(0 3px 2px rgba(70, 40, 10, 0.25)); }
+@keyframes cpChuruIn { from { opacity: 0; transform: translate(34px, -10px); } to { opacity: 1; transform: translate(0, 0); } }
+@keyframes cpChuruWiggle { from { transform: translate(0, 0); } to { transform: translate(3px, -2px) rotate(-2deg); } }
 .cp-churu-hearts { left: 50%; bottom: 46%; display: flex; gap: 9px; font-size: 24px; animation: cpHideHearts 1.5s ease-in-out infinite; }
 .cat-pet-fx { position: absolute; z-index: 6; font-size: 20px; line-height: 1; pointer-events: none; transform: translate(-50%, -50%); animation: catPetFx 0.9s ease-out forwards; will-change: transform, opacity; }
 @keyframes catPetFx { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); } 25% { opacity: 1; transform: translate(-50%, -70%) scale(1.12); } 100% { opacity: 0; transform: translate(-50%, -180%) scale(0.96); } }
@@ -11862,6 +11873,20 @@ function rdSetTab(tab) {
   state.rdBsPop = "";
   render();
 }
+/* v3.34: 회차 목록 정렬 — 미완독 책을 위, 다 본 책(rd_<id> 완독 기록)은 맨 아래로.
+   완독 그룹은 완독한 날 오래된 순 → 방금 「다 봤다」한 책이 맨 아래(마지막 줄)에 온다. 같은 날이면 책 순서 유지(안정). */
+function rdRoundSortedBooks(list, st) {
+  const pending = [], done = [];
+  (list || []).forEach(function (b, i) {
+    const rec = readingRecordOf(st, b.id);
+    if (rec) done.push({ b: b, date: rec.date, i: i }); else pending.push(b);
+  });
+  done.sort(function (a, b) {
+    if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+    return a.i - b.i;
+  });
+  return pending.concat(done.map(function (x) { return x.b; }));
+}
 function renderReadingDrawer(st, today) {
   const overall = readingOverallStats(st);
   const days = readingDaysCount(st);
@@ -11906,7 +11931,7 @@ function renderReadingDrawer(st, today) {
           el("span", { class: "rd-round-count" + (rs.complete ? " ok" : ""), id: "rdRoundCount_" + rs.id, text: rs.done + "/" + rs.total + "권 · " + rs.pct + "%" })
         ]),
         el("div", { class: "rd-bar thin" }, [el("div", { class: "rd-bar-fill", style: "width:" + rs.pct + "%" })]),
-        el("div", { class: "rd-books" }, readingBooksInRound(rs.id).map(function (b) { return rdDrawerBookNode(b, st); }))
+        el("div", { class: "rd-books" }, rdRoundSortedBooks(readingBooksInRound(rs.id), st).map(function (b) { return rdDrawerBookNode(b, st); }))
       ]));
     });
   }
@@ -11916,15 +11941,19 @@ function renderReadingDrawer(st, today) {
   const isOpen = !!state.readingOpen;
   const head = el("div", {
     class: "rd-drawer-head", id: "readingDrawerSum", role: "button", tabindex: "0",
-    "aria-expanded": isOpen ? "true" : "false", title: isOpen ? "접기" : "펼치기",
+    "aria-expanded": isOpen ? "true" : "false", "aria-label": "독서통장 " + (isOpen ? "접기" : "펼치기"), title: isOpen ? "접기" : "펼치기",
     onclick: toggleReadingOpen,
     onkeydown: function (ev) { if (ev && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); toggleReadingOpen(); } }
   }, [
-    el("div", { class: "rd-sum-row" }, [
+    // v3.34: 접힌 상태에서도 한눈에 보이는 「📚 독서통장 펼치기 ▾」 버튼(최소 44px) — 헤더 전체가 넓은 터치 영역
+    el("div", { class: "rd-sum-row", id: "rdSumRow" }, [
       el("span", { class: "rd-drawer-title", text: "📚 독서통장" }),
       el("span", { class: "rd-days-mini", id: "rdDaysMini", text: "📚 독서 " + days + "일째" }),
       el("span", { class: "rd-drawer-count" }, [
-        el("span", { id: "rdDrawerCountTxt", text: overall.done + "/" + overall.total + "권" }),
+        el("span", { id: "rdDrawerCountTxt", text: overall.done + "/" + overall.total + "권" })
+      ]),
+      el("span", { class: "rd-toggle-chip", id: "rdToggleChip" }, [
+        el("span", { id: "rdToggleTxt", text: isOpen ? "접기" : "펼치기" }),
         el("span", { class: "rd-sum-arrow" })
       ])
     ]),
@@ -11939,10 +11968,14 @@ function renderReadingDrawer(st, today) {
       el("small", { text: seen ? ("+" + seenPts + "P · 🚶 산책권 받음") : ("+" + seenPts + "P · 🚶 산책권 +1") })
     ])
   ]);
-  const drawerKids = [head];
+  // v3.34: 펼치면 카드 전체가 하나의 스크롤 영역(.rd-drawer.open) — 상단(제목·오늘 책 봤어요!·탭)은 sticky 로 고정.
+  //        「오늘 책 봤어요!」·탭·책 카드·여백 어디를 잡고 밀어도 같은 스크롤이 움직이고, 끝에 닿으면 #todayBoard 로 이어 스크롤된다.
+  const drawerKids = [];
   if (isOpen) {
-    drawerKids.push(el("div", { class: "rd-subhead", id: "rdSubHead" }, [tabsNode]));
+    drawerKids.push(el("div", { class: "rd-topbar", id: "rdTopbar" }, [head, el("div", { class: "rd-subhead", id: "rdSubHead" }, [tabsNode])]));
     drawerKids.push(el("div", { class: "rd-drawer-body", id: "rdDrawerBody" }, body));
+  } else {
+    drawerKids.push(head);
   }
   return el("div", { class: "rd-drawer" + (isOpen ? " open" : ""), id: "readingDrawer" }, drawerKids);
 }
@@ -18136,7 +18169,9 @@ function catFamilyPicHtml(snapBaby, snapMom, opts) {
    v3.30: 가로(넓고 낮은) 방에서도 고양이가 러그 한가운데에 온전히 안착하도록,
    고양이 폭·높이·바닥 위치를 실제 방 카드 비율과 배경(756×1344) 커버 스케일에 비례해 계산한다. */
 const CAT_ROOM_BG_W = 756, CAT_ROOM_BG_H = 1200;   // v3.31: 러그 아래 빈 나무 바닥을 잘라낸 room_bg(756×1200) 기준
-const CAT_ASSET_ASPECT = { cat_baby: 460 / 440, cat_kid: 480 / 540, cat_adult_petite: 440 / 405, cat_adult_slim: 540 / 405, cat_adult_normal: 540 / 405, cat_adult_chubby: 520 / 402, cat_adult_big: 560 / 395, cat_walk_back: 480 / 387, cat_cushion: 450 / 320, cat_window: 435 / 540, cat_look: 405 / 540, cat_scratch: 415 / 540 };
+/* v3.34: 실제 에셋 높이/폭 비율로 보정 (cat_adult_petite 330×440 → 440/330 · cat_adult_slim 438×540 → 540/438).
+   이전 값이 옛 파일 크기(405 폭)라 입·젖병·츄르 y좌표가 어긋났다 */
+const CAT_ASSET_ASPECT = { cat_baby: 460 / 440, cat_kid: 480 / 540, cat_adult_petite: 440 / 330, cat_adult_slim: 540 / 438, cat_adult_normal: 540 / 405, cat_adult_chubby: 520 / 402, cat_adult_big: 560 / 395, cat_walk_back: 480 / 387, cat_cushion: 450 / 320, cat_window: 435 / 540, cat_look: 405 / 540, cat_scratch: 415 / 540 };
 function catAssetAspect(asset) { return CAT_ASSET_ASPECT[asset] || 1; }
 function catRoomStage(cw, ch) {
   const ratio = cw / Math.max(1, ch);
@@ -18726,7 +18761,10 @@ function catFxPropHtml(fx, fp, dim) {
   if (!fx || !fx.kind) return "";
   const k = fx.kind;
   const mx = (fp.actorCx * 100).toFixed(2), bowlY = Math.max(6, (fp.feet * 100) - 7).toFixed(2);   // 밥그릇 — 기존(3.31) 자리 그대로
-  const mxCh = (fp.actorCx * 100 + 4).toFixed(2), myCh = (fp.oldMouthY * 100 - 2.5).toFixed(2);     // 츄르 — 기존(3.31) 자리 그대로
+  /* v3.34: 츄르 — 젖병과 같은 체형별 머즐(입) 기하에서 입 바로 오른쪽에 닿도록 (아기·어린이·어른 체형 5종 모두) */
+  const chBase = fp.mouth || { x: fp.actorCx, y: fp.oldMouthY };
+  const chSpan = (fp.mouth && fp.mouthRx !== undefined) ? (fp.mouthRx - fp.mouth.x) : 0;
+  const mxCh = ((chBase.x + chSpan * 0.28) * 100).toFixed(2), myCh = ((chBase.y - 0.004) * 100).toFixed(2);   // 츄르 뜯는 팁이 닿을 입 위치
   const mxR = (fp.mouthRx * 100).toFixed(2), myB = (fp.mouth.y * 100 - 0.5).toFixed(2);             // 젖병 — 입 옆(오른쪽)에 꽂혀 꼴깍꼴깍
   if (k === "yarn") return `<div class="cat-prop-layer" aria-hidden="true"><div class="cp cp-yarn"><span class="cp-ball">🧶</span></div></div>`;
   if (k === "feather") return `<div class="cat-prop-layer" aria-hidden="true"><div class="cp cp-feather"><span class="cp-wand"></span><span class="cp-feather-e">🪶</span></div></div>`;
@@ -19623,6 +19661,8 @@ function render() {
   const prevCard = root.querySelector(".board-card");
   const prevCardTop = (sameView && prevCard) ? prevCard.scrollTop : 0;
   const prevWinY = sameView ? (window.scrollY || document.documentElement.scrollTop || 0) : 0;
+  const prevRdEl = sameView ? document.getElementById("readingDrawer") : null;
+  const prevRdTop = (prevRdEl && prevRdEl.classList.contains("open")) ? prevRdEl.scrollTop : 0;   // v3.34: 독서통장 내부 스크롤 위치 유지
   root.replaceChildren();
   if (PREVIEW) root.appendChild(el("div", { class: "preview-bar", text: "👀 미리보기 (풀어 봐도 저장·동기화 안 돼요)" }));
   root.appendChild(renderTop());
@@ -19650,6 +19690,8 @@ function render() {
   if (sameView) {
     const cardNow = root.querySelector(".board-card");
     if (cardNow) cardNow.scrollTop = prevCardTop;
+    const rdNow = root.querySelector("#readingDrawer.open");
+    if (rdNow && prevRdTop > 0) rdNow.scrollTop = prevRdTop;
     try { window.scrollTo(0, prevWinY); } catch (e) {}
   }
   lastRenderSig = sig;

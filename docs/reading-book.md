@@ -64,3 +64,12 @@
 - **`📚 다 본 책 N권` 탭 = 🐱 고양이 책장**: `readingFinishedList()` = `rd_<bookId>` 완독 + `rd_other_*` 날짜순. 만화=주황 · 그림책=분홍 · 동화=민트 · 다른 책=보라 책등을 나무 선반에 꽂고, 맨 위 선반에 현재 고양이 스킨. 책등 탭 → 완독 날짜·제목·종류·별점·느낌 팝업. 🐱 고양이방 `📚 책장` 버튼도 같은 책장 오버레이.
 - **다른 책 모달**: 제목 필수(비면 저장 안 됨) + 별점·느낌 칩 선택 → `rd_other_<YYYYMMDD>_<n> = "날짜|제목|별점|느낌"` · +5P 동일.
 - **`parent.html`**: `📚 다 본 책 · 완독 날짜 (N권)` 목록 · 다른 책 목록에 제목·날짜·별점·느낌.
+
+## v3.34 (2026-12-30) — 펼치기 버튼 · 다 본 책 맨 아래 정렬 · 스크롤 데드존 0 · 끝에서 본 창 체이닝
+
+- **펼치기 전에도 보이는 `📚 독서통장` 버튼**: 헤더 첫 줄 `#rdSumRow` 를 최소 높이 44px · 파란 테두리/그림자 버튼 모양으로 만들고 오른쪽에 `#rdToggleChip`(접힘 `펼치기 ▾` · 펼침 `접기 ▴` 인디고/민트 칩). 「오늘 책 봤어요!」(`#rdTodaySeenBtn`, 44px) 와 나란히 보인다. 헤더 `#readingDrawerSum` 전체(`role=button`, `aria-expanded`, `aria-label="독서통장 펼치기/접기"`)가 넓은 터치 영역. 폭 400px 미만에서는 헤더 줄의 `📚 독서 N일째` 미니 배지를 숨겨 버튼이 겹치지 않게 함(본문 `#rdDaysBadge` 는 그대로). 탭 라벨 `📖 독서통장` / `📚 다 본 책 N권` 유지.
+- **다 본 책 맨 아래 정렬 (`rdRoundSortedBooks(list, st)`)**: 회차 목록을 `미완독(원래 순서) → 완독(완독 날짜 오래된 순, 같으면 책 순서)` 로 정렬. `rd_<bookId>` 기록이 있는 책은 맨 아래로 내려가고, 방금 「다 봤다」 한 책(오늘 날짜)이 **맨 마지막 줄**이 된다. `saveReadingRecord()` → `render()` 즉시 재렌더. 공유 `READING` 블록은 바꾸지 않고 `index.html` 렌더 함수에서만 정렬.
+- **스크롤 데드존 제거**: 이전에는 `.rd-drawer.open` 이 flex 컬럼이고 `.rd-drawer-body` 만 `overflow-y:auto`(overscroll-behavior:contain) · 헤더/탭은 그 밖 + `.rd-drawer` 가 `overflow:hidden` 이라 헤더·탭·여백·가장자리 위에서 휠/터치를 시작하면 아무것도 스크롤되지 않았다. → 펼친 카드 전체 `.rd-drawer.open` 이 유일한 스크롤 영역(`max-height: min(62vh,560px)` · 가로 `min(60vh,460px)` 유지), 상단 `head + tabs` 는 `.rd-topbar { position: sticky; top:0 }` 로 고정(불투명 배경). `overflow-y:auto` · `overscroll-behavior:auto` · `touch-action: pan-y` · `-webkit-overflow-scrolling: touch`.
+- **끝에서 본 창으로 체이닝**: 내부 맨 끝(위/아래)에서 한 번 더 굴리거나 밀면 `#todayBoard`(본 창 스크롤)가 이어서 움직인다. 접힌 카드는 `overflow: clip`(스크롤 컨테이너 아님) → 접힌 독서통장 위를 밀어도 `#todayBoard` 가 그대로 스크롤.
+- **재렌더 시 스크롤 위치 유지**: `render()` 가 같은 화면에서 `#readingDrawer.open` 의 `scrollTop` 을 보존.
+- 검증: `390×844` · `1024×768` · `1280×720` 겹침 0px · `grid-auto-rows: max-content` 유지, 휠/터치 지점별 `scrollTop` 증가, 체이닝 확인 · `validate_html.py` · QuickJS 321 · Playwright 160 통과.
