@@ -1667,7 +1667,7 @@ button.bonus-chip { cursor: pointer; min-height: 32px; }
   .top-dia-chip { flex: 0 1 auto; min-height: 26px; padding: 2px 10px; font-size: 11.5px; }
 
   /* 오늘 탭 2컬럼: 왼쪽 = 할 일 목록 + 줄글책·만화책·엄마아빠 사랑해 / 오른쪽 = 이번 주 영어 리뷰 (dense 로 두 열이 같은 줄부터 나란히) */
-  #todayBoard.today-has-eng { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; align-items: start; align-content: start; gap: 8px 16px; overflow-y: auto; }
+  #todayBoard.today-has-eng { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; grid-auto-rows: min-content; align-items: start; align-content: start; gap: 8px 16px; overflow-y: auto; }
   #todayBoard.today-has-eng > * { grid-column: 1 / -1; min-width: 0; }
   #todayBoard.today-has-eng > .chk-list { min-height: auto; }
   #todayBoard.today-has-eng > .today-top-row,
@@ -2199,14 +2199,19 @@ html.fs-hint-guard .cat-room-wrap { min-height: 96px; }
 
 /* 패드 가로 2단 레이아웃 (min-width 760px / 가로) */
 @media (orientation: landscape) and (min-width: 760px) {
-  .cat-layout { max-width: 1120px; display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(290px, 1fr); gap: 12px; padding: max(8px, env(safe-area-inset-top)) 14px max(10px, env(safe-area-inset-bottom)); align-items: stretch; }
+  /* v3.30: 태블릿 가로 — 왼쪽 고양이방은 '세로 꽉' + room_bg 원본 비율(756:1344) 유지(찌그러짐·잘림 0),
+     오른쪽 오늘의 돌봄 + 일기장 패널은 남은 가로 폭을 자연스럽게 채운다(flex:1 1 0 · min-width:0) */
+  .cat-layout { max-width: 1120px; display: flex; flex-direction: row; align-items: stretch; gap: 12px; padding: max(8px, env(safe-area-inset-top)) 14px max(10px, env(safe-area-inset-bottom)); }
   .cat-layout.cat-layout-walk { display: flex; max-width: 780px; }
-  .cat-main { min-height: 0; height: 100%; }
-  .cat-panel { min-height: 0; height: 100%; justify-content: flex-start; gap: 8px; padding: 12px; border-radius: 22px; background: rgba(255, 253, 247, 0.86); border: 2px solid #F1D3A8; box-shadow: 0 4px 14px rgba(120, 80, 30, 0.12); }
+  .cat-main { flex: 0 0 auto; min-width: 0; min-height: 0; height: 100%; width: auto; aspect-ratio: 756 / 1344; max-width: 62%; }
+  .cat-panel { flex: 1 1 0; min-width: 0; min-height: 0; height: 100%; justify-content: flex-start; gap: 8px; padding: 12px; border-radius: 22px; background: rgba(255, 253, 247, 0.86); border: 2px solid #F1D3A8; box-shadow: 0 4px 14px rgba(120, 80, 30, 0.12); }
+  .cat-panel > * { min-width: 0; }
   .cat-panel-title { display: block; text-align: center; }
-  .cat-status-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-  .cat-chip { font-size: 11.5px; padding: 5px 4px; }
-  .cat-dock { gap: 6px; }
+  .cat-status-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; min-width: 0; }
+  .cat-chip { font-size: 11.5px; padding: 5px 4px; min-width: 0; }
+  .cat-dock { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; min-width: 0; }
+  .cat-dock-btn { min-width: 0; }
+  .cat-book-sheet { max-width: 760px; }
   .cat-dock-btn { min-height: 78px; padding: 6px 3px; }
   .cat-dock-emoji { font-size: 25px; height: 31px; }
   .cat-dock-icon { width: 32px; height: 32px; }
@@ -2261,14 +2266,23 @@ html.fs-hint-guard .cat-room-wrap { min-height: 96px; }
 
 /* ===== v3.27 📚 독서통장 — 오늘 탭 서랍 · 별점/느낌 칩 리뷰 팝업 ===== */
 .rd-drawer { flex-shrink: 0; border: 2px solid #BFD8F2; border-radius: 16px; background: linear-gradient(180deg, #FFFDF3 0%, #F4FAFF 46%); overflow: hidden; }
+/* v3.30: 펼친 독서통장 = 상단(제목·오늘 책 봤어요!·탭) 고정 + 본문만 고정 높이 안에서 스크롤 (아래 버튼과 겹침 0) */
+.rd-drawer.open { display: flex; flex-direction: column; max-height: min(62vh, 560px); }
+.rd-drawer.open .rd-drawer-head { flex: 0 0 auto; }
+.rd-subhead { flex: 0 0 auto; padding: 0 10px 8px; }
+.rd-drawer.open .rd-drawer-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+@media (orientation: landscape) and (min-width: 760px) {
+  .rd-drawer.open { max-height: min(60vh, 460px); }
+}
 .rd-drawer > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 10px 11px; }
 .rd-drawer > summary::-webkit-details-marker { display: none; }
 .rd-drawer-title { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 16px; color: var(--ink); white-space: nowrap; }
 .rd-days-mini { padding: 2px 7px; border-radius: 999px; background: var(--mint-soft); color: #0B7A5E; font-size: 11px; font-weight: 800; white-space: nowrap; }
 .rd-drawer-count { margin-left: auto; padding: 2px 8px; border-radius: 999px; background: #FFF3BF; color: #6B4A00; font-size: 11.5px; font-weight: 800; white-space: nowrap; }
 .rd-sum-arrow::after { content: "▾"; margin-left: 3px; }
-.rd-drawer[open] .rd-sum-arrow::after { content: "▴"; }
+.rd-drawer.open .rd-sum-arrow::after { content: "▴"; }
 .rd-drawer-body { display: flex; flex-direction: column; gap: 8px; padding: 0 10px 12px; }
+.rd-drawer.open .rd-drawer-body { padding-bottom: 10px; }
 .rd-overall { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: 12px; background: #FFFFFF; border: 1.5px solid var(--line); }
 .rd-overall-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
 .rd-overall-label { font-size: 13px; font-weight: 800; color: var(--ink); }
@@ -2329,6 +2343,75 @@ html.fs-hint-guard .cat-room-wrap { min-height: 96px; }
 .rd-chip.on { background: #FFF3BF; border-color: #E0A800; color: #241A00; box-shadow: 0 2px 0 #D9A400; }
 .rd-modal-note { padding: 7px 9px; border-radius: 11px; background: #FFF7E6; color: #7A5200; font-size: 11.5px; font-weight: 700; line-height: 1.4; word-break: keep-all; }
 .rd-modal-del { align-self: center; border: none; background: transparent; color: #B3392F; font-family: inherit; font-size: 11.5px; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 4px 6px; }
+
+/* ===== v3.30 📚 독서통장 서랍 — 접힌 상태에서도 「오늘 책 봤어요!」 노출 · 목록/다 본 책 탭 · 🐱 고양이 책장 ===== */
+.rd-drawer-head { display: flex; flex-direction: column; align-items: stretch; gap: 7px; padding: 10px 11px 9px; cursor: pointer; }
+.rd-drawer-head:focus-visible { outline: 2px solid #4DABF7; outline-offset: -2px; border-radius: 14px; }
+.rd-sum-row { display: flex; align-items: center; gap: 6px; min-width: 0; width: 100%; }
+.rd-sum-cta { width: 100%; flex-direction: row; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 6px 10px; border-radius: 12px; }
+.rd-sum-cta b { font-size: 14px; }
+.rd-sum-cta small { font-size: 11px; }
+.rd-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.rd-tab { min-width: 0; min-height: 40px; padding: 5px 6px; border: 2px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rd-tab.on { background: #E7F4FF; border-color: #4DABF7; color: #0B5796; box-shadow: 0 2px 0 #9CCBF0; }
+.rd-other-wrap { display: flex; }
+.rd-other-wrap .rd-other-btn { flex: 1 1 auto; }
+#todayBoard > .rd-drawer { grid-column: 1 / -1; }
+.cat-bs { display: flex; flex-direction: column; gap: 8px; }
+.cat-bs-count { align-self: flex-start; padding: 2px 9px; border-radius: 999px; background: #FFF3BF; border: 1.5px solid #E9C08B; color: #6B4A00; font-size: 11.5px; font-weight: 800; }
+.cat-bs-count b { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 13px; }
+.cat-bs-top { position: relative; display: flex; align-items: flex-end; justify-content: center; padding: 22px 8px 0; min-height: 140px; background: linear-gradient(180deg, #FFF1D2 0%, #FFE6BC 70%, #E8B672 70%, #D89B52 100%); border-radius: 16px 16px 8px 8px; border: 2px solid #E0A866; box-shadow: inset 0 -5px 0 #C98A42, 0 4px 0 #B97A38; overflow: hidden; }
+.cat-bs-top::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 16px; background: repeating-linear-gradient(90deg, #E8B672 0 46px, #D0934E 46px 48px); border-top: 2px solid #C98A42; }
+.cat-bs-top-label { position: absolute; left: 8px; top: 7px; z-index: 2; font-size: 10.5px; font-weight: 800; color: #7A4A12; background: rgba(255, 253, 247, 0.92); border: 1.5px solid #E9B872; border-radius: 999px; padding: 1px 7px; }
+.cat-bs-top-cat { position: relative; z-index: 1; width: 112px; height: 112px; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 8px; }
+.cat-bs-top-cat img { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 3px 3px rgba(90, 50, 10, 0.25)); }
+.cat-bs-nocat { font-size: 46px; opacity: 0.5; line-height: 1; padding-bottom: 6px; }
+.cat-bs-shelves { display: flex; flex-direction: column; gap: 10px; }
+.cat-bs-shelf { display: flex; flex-direction: column; }
+.cat-bs-spines { display: flex; align-items: flex-end; justify-content: center; gap: 4px; min-height: 80px; padding: 0 6px; }
+.cat-bs-board { height: 12px; border-radius: 4px; background: linear-gradient(180deg, #E8B672 0%, #D89B52 70%, #B97A38 100%); box-shadow: 0 3px 0 #A96A2C; border: 1.5px solid #C98A42; }
+.cat-bs-spine { flex: 0 0 auto; width: calc((100% - 8 * 4px) / 9); max-width: 38px; min-width: 26px; height: 78px; padding: 5px 1px 4px; border: none; border-radius: 5px 5px 2px 2px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; color: #FFFFFF; font-family: inherit; box-shadow: inset -3px 0 0 rgba(0, 0, 0, 0.14), inset 3px 0 0 rgba(255, 255, 255, 0.25), 0 1px 0 rgba(0, 0, 0, 0.18); overflow: hidden; }
+.cat-bs-spine:active { transform: translateY(1px); }
+.cat-bs-spine .bs-emoji { font-size: 11px; line-height: 1; flex-shrink: 0; }
+.cat-bs-spine .bs-title { writing-mode: vertical-rl; text-orientation: upright; font-size: 10px; font-weight: 800; letter-spacing: -0.6px; line-height: 1.0; min-height: 0; overflow: hidden; display: block; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25); white-space: nowrap; max-height: 58px; }
+.cat-bs-spine.t-comic { background: linear-gradient(180deg, #FFA94D 0%, #F28C28 100%); }
+.cat-bs-spine.t-picture { background: linear-gradient(180deg, #FF9CC2 0%, #F2719F 100%); }
+.cat-bs-spine.t-story { background: linear-gradient(180deg, #57D6B0 0%, #2FB58D 100%); }
+.cat-bs-spine.t-other { background: linear-gradient(180deg, #AD8CF2 0%, #8560DA 100%); }
+.cat-bs-empty { text-align: center; font-size: 12.5px; font-weight: 800; color: #8A6A48; padding: 18px 10px; background: #FFFDF7; border: 2px dashed #E9C896; border-radius: 14px; line-height: 1.55; word-break: keep-all; }
+.cat-bs-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; font-size: 10.5px; font-weight: 800; color: #7A5A34; }
+.cat-bs-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 3px; vertical-align: -1px; }
+.bs-pop-overlay { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 170; background: rgba(42, 26, 10, 0.55); display: flex; align-items: center; justify-content: center; padding: 18px; }
+.bs-pop-card { width: min(320px, 100%); padding: 16px 14px 12px; border-radius: 20px; background: linear-gradient(170deg, #FFFBF3, #FFFFFF); border: 3px solid #FFC078; box-shadow: 0 16px 44px rgba(60, 35, 10, 0.4); display: flex; flex-direction: column; gap: 7px; color: #3B2B1C; }
+.bs-pop-top { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.bs-pop-spine { flex: 0 0 auto; width: 34px; height: 62px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #fff; box-shadow: inset -3px 0 0 rgba(0, 0, 0, 0.14), inset 3px 0 0 rgba(255, 255, 255, 0.25); }
+.bs-pop-spine.t-comic { background: linear-gradient(180deg, #FFA94D, #F28C28); }
+.bs-pop-spine.t-picture { background: linear-gradient(180deg, #FF9CC2, #F2719F); }
+.bs-pop-spine.t-story { background: linear-gradient(180deg, #57D6B0, #2FB58D); }
+.bs-pop-spine.t-other { background: linear-gradient(180deg, #AD8CF2, #8560DA); }
+.bs-pop-title { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 18px; color: #3B2B1C; line-height: 1.22; word-break: keep-all; overflow-wrap: anywhere; }
+.bs-pop-type { font-size: 11.5px; font-weight: 800; color: #8A5A2B; }
+.bs-pop-rows { display: flex; flex-direction: column; gap: 5px; padding: 8px 9px; border-radius: 13px; background: #FFF7E6; border: 1.5px solid #F1D3A8; }
+.bs-pop-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 800; color: #5B3A1A; }
+.bs-pop-row span:first-child { color: #9A7A55; font-weight: 700; font-size: 11.5px; }
+.bs-pop-row .bs-stars { color: #FFB800; letter-spacing: 1px; }
+.bs-pop-close { width: 100%; min-height: 42px; border-radius: 13px; border: 2px solid #E9B872; background: #FFFDF7; color: #8A5A2B; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 14px; font-weight: 800; cursor: pointer; }
+.bs-pop-close:active { transform: translateY(1px); }
+/* 🐱 고양이방 📚 책장 버튼 · 책장 오버레이 · 도감 첫 만남 날짜 */
+.cat-bookshelf-btn { position: absolute; right: 10px; bottom: 10px; z-index: 2; display: inline-flex; align-items: center; gap: 4px; min-height: 34px; padding: 4px 11px 4px 8px; border-radius: 999px; border: 2px solid #C9A6F2; background: rgba(255, 253, 247, 0.94); color: #4A2B86; font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 13px; font-weight: 800; line-height: 1.15; cursor: pointer; box-shadow: 0 2px 0 #B48AE8; white-space: nowrap; }
+.cat-bookshelf-btn:active { transform: translateY(2px); box-shadow: none; }
+.cat-bookshelf-n { padding: 0 6px; border-radius: 999px; background: #EDE0FF; color: #5B33A6; font-size: 11px; font-family: "Pretendard Variable", "Pretendard", sans-serif; font-weight: 800; }
+.cat-book-overlay { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 158; background: rgba(42, 26, 10, 0.58); display: flex; align-items: center; justify-content: center; padding: 12px; font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+.cat-book-sheet { width: 100%; max-width: 560px; max-height: calc(100dvh - 24px); display: flex; flex-direction: column; background: linear-gradient(180deg, #FFFBF4 0%, #FFF3E3 100%); border-radius: 22px; border: 3px solid #F3C98B; box-shadow: 0 18px 48px rgba(60, 35, 10, 0.4); overflow: hidden; color: #3B2B1C; }
+.cat-book-head { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px 8px; }
+.cat-book-title { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 19px; color: #5B3512; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.cat-book-total { font-family: "Pretendard Variable", "Pretendard", sans-serif; font-size: 11.5px; font-weight: 800; padding: 1px 8px; border-radius: 999px; background: #EDE0FF; border: 1.5px solid #C9A6F2; color: #5B33A6; }
+.cat-book-close { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%; border: 2px solid #E9B872; background: #FFFDF7; color: #8A5A2B; font-size: 15px; font-weight: 900; cursor: pointer; padding: 0; font-family: inherit; }
+.cat-book-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 2px 12px 12px; -webkit-overflow-scrolling: touch; }
+.cat-dex-date { font-size: 9.5px; font-weight: 800; color: #8A6A48; line-height: 1.15; white-space: nowrap; }
+.cat-dex-date.none { color: #B9A88E; }
+.cat-dex-pat.done .cat-dex-date { color: #8A5A00; }
+.cat-dex-pop-date { display: inline-block; padding: 1px 8px; border-radius: 999px; background: #FFF1D6; border: 1.5px solid #E9C08B; color: #7A4A12; font-size: 11.5px; font-weight: 800; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -2482,19 +2565,39 @@ function readingSeenOn(stateMap, date) {
   if (!k) return false;
   return String((stateMap || {})[k] || "") === "1";
 }
+// v3.30: 🚶 독서 산책권 지급 기록 — 「오늘 책 봤어요!」 버튼을 눌러야만 하루 1장 생긴다 (다른 경로 자동 지급 없음 · 모든 기기 공통 1일 1회)
+const READING_TICKET_PREFIX = "rd_today_";
+function readingTicketKey(date) {
+  const d = normalizeDateStr(date);
+  return /^\d{4}-\d{2}-\d{2}$/.test(d) ? (READING_TICKET_PREFIX + d) : "";
+}
+function readingTicketOn(stateMap, date) {
+  const k = readingTicketKey(date);
+  if (!k) return false;
+  const s = stateMap || {};
+  if (String(s[k] || "") === "1") return true;
+  return readingSeenOn(s, date);   // v3.27~v3.29 에서 누른 날의 rd_seen_ 기록 호환
+}
 // ---- 「📖 다른 책 봤어요!」 (18권 목록 밖 책 · 제목 선택 · 바로 +5P) : rd_other_<YYYYMMDD>_<n> = "YYYY-MM-DD|책이름" ----
-function readingFormatOtherValue(date, title) {
+function readingFormatOtherValue(date, title, stars, chipLabel) {
   const d = normalizeDateStr(date);
   const t = String(title === null || title === undefined ? "" : title).replace(/[|\r\n]/g, " ").replace(/\s+/g, " ").trim().slice(0, 40);
-  return d + "|" + t;
+  const n = parseInt(stars, 10);
+  const st = (isFinite(n) && n >= 1) ? Math.min(5, n) : 0;
+  const c = String(chipLabel === null || chipLabel === undefined ? "" : chipLabel).replace(/[|\r\n]/g, " ").replace(/\s+/g, " ").trim();
+  return d + "|" + t + (st > 0 ? ("|" + st + "|" + c) : "");
 }
 function readingParseOtherValue(v) {
   const raw = String(v === null || v === undefined ? "" : v);
   if (!raw || raw === "0") return null;
-  const i = raw.indexOf("|");
-  const date = normalizeDateStr(i === -1 ? raw : raw.slice(0, i));
+  const parts = raw.split("|");
+  const date = normalizeDateStr(parts[0]);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
-  return { date: date, title: i === -1 ? "" : raw.slice(i + 1) };
+  const title = parts.length > 1 ? parts[1] : "";
+  const n = parseInt(parts[2], 10);
+  const stars = (isFinite(n) && n >= 1) ? Math.min(5, n) : 0;
+  const chip = parts.length > 3 ? parts.slice(3).join("|") : "";
+  return { date: date, title: title, stars: stars, chip: chip };
 }
 function readingOtherKey(date, seq) {
   const d = normalizeDateStr(date);
@@ -2519,9 +2622,24 @@ function readingOtherList(stateMap) {
   Object.keys(s).forEach(function (k) {
     if (k.indexOf("rd_other_") !== 0) return;
     const o = readingParseOtherValue(s[k]);
-    if (o) out.push({ key: k, date: o.date, title: o.title, pts: readingOtherPts(s) });
+    if (o) out.push({ key: k, date: o.date, title: o.title, stars: o.stars || 0, chip: o.chip || "", chipInfo: readingChipByLabel(o.chip || ""), pts: readingOtherPts(s) });
   });
   out.sort(function (a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : (a.key < b.key ? 1 : -1)); });
+  return out;
+}
+// v3.30: 🐱 고양이 책장 — 완독한 책(18권 「다 봤다」 + 「다른 책 봤어요!」)을 읽은 날짜순으로 모은 목록 (rd_ 키만 읽음 · 모든 기기 공통)
+function readingFinishedList(stateMap) {
+  const s = stateMap || {};
+  const out = [];
+  readingBooks().forEach(function (b, bi) {
+    const rec = readingRecordOf(s, b.id);
+    if (!rec) return;
+    out.push({ key: "b:" + b.id, kind: "book", type: b.type, title: b.title, date: rec.date, stars: rec.stars, chip: rec.chip, chipInfo: readingChipByLabel(rec.chip), ord: bi });
+  });
+  readingOtherList(s).forEach(function (o, oi) {
+    out.push({ key: "o:" + o.key, kind: "other", type: "other", title: (o.title || ""), date: o.date, stars: o.stars || 0, chip: o.chip || "", chipInfo: o.chipInfo || readingChipByLabel(o.chip || ""), ord: 1000 + oi });
+  });
+  out.sort(function (a, b) { if (a.date !== b.date) return a.date < b.date ? -1 : 1; return a.ord - b.ord; });
   return out;
 }
 // ---- 표시 도우미 ----
@@ -2634,7 +2752,7 @@ function hasReadToday(stateMap) {
 function getWalkTicketFromReading(date, stateMap) {
   const d = normalizeDateStr(date) || ((typeof todayKey === "function") ? todayKey() : "");
   if (!d) return 0;
-  return readingSeenOn(readingStateArg(stateMap), d) ? 1 : 0;
+  return readingTicketOn(readingStateArg(stateMap), d) ? 1 : 0;   // 하루 1장 (rd_today_<날짜> · 이전 rd_seen_<날짜> 호환)
 }
 function readingRecordedList(stateMap) {
   const s = stateMap || {};
@@ -7448,6 +7566,41 @@ function mergeSyncState(remote, pending, localFlags) {
   Object.keys(localFlags || {}).forEach(function (k) {
     if (!(k in merged) || merged[k] === "") merged[k] = String(localFlags[k]);
   });
+  /* v3.30: 🐱 고양이 일일 지급/사용 기록은 시트의 날짜별 잠금 키와 최신 동기화 값을 존중한다
+     · 날짜 잠금 키 cat_att_<날짜>·cat_walk_<날짜>·rd_today_<날짜> 는 한 번 "1" 이면 유지 (OR)
+     · cat_day·cat_gen·cat_wn·cat_wt_<날짜> 는 큰 값(최신) 유지
+     · 시트에 오늘 출석(cat_att_<오늘>="1")이 이미 있는데 이 기기의 대기값에 오늘 잠금이 없으면
+       출석에서 파생된 대기값(cat_day·cat_inv·cat_today …)은 버리고 시트 값을 따른다 (기기별 중복 +1 방지) */
+  const _rm = remote || {}, _pd = pending || {};
+  const _claimRe = /^(cat_att_|cat_walk_|rd_today_)\d{4}-\d{2}-\d{2}$/;
+  Object.keys(_pd).forEach(function (k) {
+    if (_claimRe.test(k) && (String(_rm[k] || "") === "1" || String(_pd[k]) === "1")) merged[k] = "1";
+  });
+  ["cat_day", "cat_gen", "cat_wn"].forEach(function (k) {
+    const a = parseInt(_rm[k], 10), b = parseInt(_pd[k], 10);
+    if (isFinite(a) && isFinite(b) && b < a) merged[k] = String(a);
+  });
+  Object.keys(_pd).forEach(function (k) {
+    if (k.indexOf("cat_wt_") === 0) {
+      const a = parseInt(_rm[k], 10), b = parseInt(_pd[k], 10);
+      if (isFinite(a) && (!isFinite(b) || a > b)) merged[k] = String(a);
+    }
+  });
+  const _today = (typeof todayKey === "function") ? todayKey() : "";
+  const _attK = _today ? ("cat_att_" + _today) : "";
+  if (_attK && String(_rm[_attK] || "") === "1") {
+    if (String(_pd[_attK] || "") !== "1") {
+      ["cat_day", "cat_inv", "cat_last", "cat_today", "cat_gen", "cat_wn", "cat_cohab", "cat_preg", "cat_cur", "cat_sexhist"].forEach(function (k) {
+        if (k in _pd) merged[k] = (k in _rm) ? String(_rm[k]) : "";
+      });
+    } else {
+      const ia = String(_rm["cat_inv"] || "").split("|"), ib = String(_pd["cat_inv"] || "").split("|");
+      if (ia.length >= 3 && ib.length >= 3) {
+        const ca = parseInt(ia[2], 10), cb = parseInt(ib[2], 10);
+        if (isFinite(ca) && isFinite(cb)) merged["cat_inv"] = [ia[0], ia[1], String(Math.max(ca, cb))].join("|");
+      }
+    }
+  }
   const items = {};
   Object.keys(pending || {}).forEach(function (k) { items[k] = merged[k]; });
   Object.keys(merged).forEach(function (k) {
@@ -11324,9 +11477,9 @@ function renderBonusRow(today) {
       el("small", { text: full ? "✓" : "(+" + pts + "P)" })
     ]);
   }
-  return el("div", { class: "bonus-row bonus-grid-4" }, [
-    pill("book", "📖 줄글책 20분", bonusPts(st, "book")),
-    pill("comic", "📚 만화책 20분", bonusPts(st, "comic")),
+  // v3.30: 「줄글책 20분」·「만화책 20분」 버튼은 숨김 — 「오늘 책 봤어요!」(📚 독서통장)가 대신해요.
+  //        (이미 적립된 bonus_<날짜>_book/comic 기록·포인트 계산은 그대로 보존! UI 에서만 숨김)
+  return el("div", { class: "bonus-row bonus-grid-4 bonus-grid-2", id: "bonusRow" }, [
     pill("love", "❤️ 엄마 사랑해", bonusPts(st, "love")),
     pill("dad", "💙 아빠 사랑해", bonusPts(st, "dad"))
   ]);
@@ -11438,36 +11591,99 @@ function rdDrawerBookNode(book, st) {
     right
   ]);
 }
-function rdTodayBoxNode(st, today) {
-  const seen = readingSeenOn(st, today);
-  const otherPts = readingOtherPts(st);
-  const seenPts = readingSeenPts(st);
-  return el("div", { class: "rd-today", id: "rdTodayBox" }, [
-    el("div", { class: "rd-today-main" }, [
-      el("div", { class: "rd-today-title", text: "📖 오늘의 독서" }),
-      el("div", { class: "rd-today-sub", id: "rdTodaySub", text: seen ? ("오늘 책 봤어요! +" + seenPts + "P · 🚶 산책권 +1 받았어요") : ("조금이라도 읽었으면 눌러요 (하루 1번 · +" + seenPts + "P · 🚶 산책권 +1)") })
-    ]),
-    el("button", {
-      type: "button", class: "rd-today-btn" + (seen ? " on" : ""), id: "rdTodaySeenBtn",
-      "data-rd-seen": seen ? "1" : "0", "aria-pressed": seen ? "true" : "false",
-      onclick: toggleReadingTodaySeen
-    }, [
-      el("b", { text: seen ? "✓ 오늘 책 봤어요!" : "오늘 책 봤어요!" }),
-      el("small", { text: seen ? ("+" + seenPts + "P · 🚶 산책권 받음") : ("+" + seenPts + "P · 🚶 산책권 +1") })
-    ]),
-    el("button", {
-      type: "button", class: "rd-other-btn", id: "rdOtherBtn", "data-rd-other-btn": "1",
-      text: "📖 다른 책 봤어요! · +" + otherPts + "P", onclick: openReadingOtherModal
-    })
-  ]);
+/* v3.30: 🐱 고양이 책장 — 완독한 책(18권 「다 봤다」 + 「다른 책 봤어요!」)을 나무 선반 위 컬러 책등으로.
+   · 책등을 탭하면 완독 날짜 · 전체 제목 · 종류 · 별점 · 느낌 칩 팝업
+   · 맨 위 선반엔 현재 키우는 우리 고양이(실제 모습)가 올라앉는다
+   · 오늘 탭 📚 독서통장 「다 본 책」 탭과 🐱 고양이방 📚 책장 버튼이 같은 책장을 연다 */
+function rdEscHtml(v) {
+  return String(v === null || v === undefined ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function rdShelfTypeInfo(type) {
+  if (type === "other") return { key: "other", name: "다른 책", emoji: "📖" };
+  return readingTypeInfo(type);
+}
+function rdShelfDateText(d) {
+  const x = normalizeDateStr(d);
+  return /^\d{4}-\d{2}-\d{2}$/.test(x) ? x : "";
+}
+function rdBookshelfHtml(st, opts) {
+  const o = opts || {};
+  const items = readingFinishedList(st);
+  const n = items.length;
+  const cs = (typeof catState === "function") ? catState() : null;
+  let top;
+  if (cs && cs.cur && typeof catSoloHtml === "function") {
+    top = `<div class="cat-bs-top"><span class="cat-bs-top-label">🐱 우리 고양이</span><div class="cat-bs-top-cat">${catSoloHtml(cs.cur, { stage: cs.stage.id, cls: "cat-bs-svg" })}</div></div>`;
+  } else {
+    top = `<div class="cat-bs-top"><span class="cat-bs-top-label">🐱 우리 고양이</span><div class="cat-bs-top-cat"><span class="cat-bs-nocat" aria-hidden="true">🐱</span></div></div>`;
+  }
+  let shelves = "";
+  if (!n) {
+    shelves = `<div class="cat-bs-empty" id="catBsEmpty">아직 다 본 책이 없어요.<br>책을 다 읽고 「다 봤다」를 누르면<br>이 책장에 한 권씩 꽂혀요! 📚</div>`;
+  } else {
+    const PER = 9;
+    for (let i = 0; i < n; i += PER) {
+      const chunk = items.slice(i, i + PER);
+      shelves += `<div class="cat-bs-shelf"><div class="cat-bs-spines">` + chunk.map(function (it) {
+        const ti = rdShelfTypeInfo(it.type);
+        const ttl = String(it.title || ti.name);
+        const short = (ttl.length > 4) ? (ttl.slice(0, 4) + "…") : ttl;   // 책등(세로)에 들어가는 만큼만 · 전체 제목은 탭 팝업에서
+        const sk = String(it.key).replace(/[^A-Za-z0-9_]/g, "_");
+        return `<button type="button" class="cat-bs-spine t-${rdEscHtml(it.type)}" id="catBsSpine_${rdEscHtml(sk)}" data-bs-key="${rdEscHtml(it.key)}" title="${rdEscHtml(ttl)} · ${rdEscHtml(it.date)} 완독" aria-label="${rdEscHtml(ttl)} · ${rdEscHtml(it.date)} 완독" onclick="rdBsOpen('${rdEscHtml(it.key)}')"><span class="bs-emoji" aria-hidden="true">${ti.emoji}</span><span class="bs-title">${rdEscHtml(short)}</span></button>`;
+      }).join("") + `</div><div class="cat-bs-board" aria-hidden="true"></div></div>`;
+    }
+  }
+  return `<div class="cat-bs" id="catBookshelf">` + (o.hideCount ? "" : `<div class="cat-bs-count" id="catBsCount">📚 다 본 책 <b>${n}권</b></div>`) + top + `<div class="cat-bs-shelves" id="catBsShelves">` + shelves + `</div>` +
+    `<div class="cat-bs-legend"><span><i style="background:#F28C28"></i>만화</span><span><i style="background:#F2719F"></i>그림책</span><span><i style="background:#2FB58D"></i>동화</span><span><i style="background:#8560DA"></i>다른 책</span></div></div>`;
+}
+function rdBsPopHtml(st) {
+  const key = state.rdBsPop;
+  if (!key) return "";
+  const items = readingFinishedList(st);
+  let it = null;
+  for (let i = 0; i < items.length; i++) if (items[i].key === key) { it = items[i]; break; }
+  if (!it) return "";
+  const ti = rdShelfTypeInfo(it.type);
+  const date = rdShelfDateText(it.date);
+  const stars = it.stars ? readingStarsText(it.stars) : "아직 없음";
+  const chip = it.chip ? rdEscHtml(it.chip) : "아직 없음";
+  return `<div class="bs-pop-overlay" id="bsPopOverlay" onclick="if(event.target===this)rdBsClose()"><div class="bs-pop-card" id="bsPopCard" role="dialog" aria-modal="true" aria-label="다 본 책 정보">` +
+    `<div class="bs-pop-top"><span class="bs-pop-spine t-${rdEscHtml(it.type)}" aria-hidden="true">${ti.emoji}</span><div><div class="bs-pop-title" id="bsPopTitle">${rdEscHtml(it.title || ti.name)}</div><div class="bs-pop-type" id="bsPopType">${rdEscHtml(ti.name)}</div></div></div>` +
+    `<div class="bs-pop-rows"><div class="bs-pop-row"><span>다 본 날</span><b id="bsPopDate">${rdEscHtml(date || "기록 없음")}</b></div><div class="bs-pop-row"><span>별점</span><b class="bs-stars" id="bsPopStars">${rdEscHtml(stars)}</b></div><div class="bs-pop-row"><span>느낌</span><b id="bsPopChip">${chip}</b></div></div>` +
+    `<button type="button" class="bs-pop-close" id="bsPopClose" onclick="rdBsClose()">닫기</button></div></div>`;
+}
+function rdBsOpen(key) {
+  state.rdBsPop = String(key || "");
+  if (state.catBookOpen) catUIRefresh(); else render();
+}
+function rdBsClose() {
+  state.rdBsPop = "";
+  if (state.catBookOpen) catUIRefresh(); else render();
+}
+function rdSetTab(tab) {
+  state.rdTab = (tab === "shelf") ? "shelf" : "list";
+  state.rdBsPop = "";
+  render();
 }
 function renderReadingDrawer(st, today) {
   const overall = readingOverallStats(st);
   const days = readingDaysCount(st);
   const readToday = hasReadToday(st);
+  const seen = readingSeenOn(st, today);
+  const seenPts = readingSeenPts(st);
+  const otherPts = readingOtherPts(st);
   const roundStats = readingRoundStats(st);
+  const finished = readingFinishedList(st);
+  const tab = state.rdTab === "shelf" ? "shelf" : "list";
   const body = [];
-  if (!readingBooks().length) {
+  // v3.30: 탭은 상단 고정 영역(sub-header)으로 — 본문만 고정 높이 안에서 스크롤
+  const tabsNode = el("div", { class: "rd-tabs", id: "rdTabs", role: "tablist" }, [
+    el("button", { type: "button", class: "rd-tab" + (tab === "list" ? " on" : ""), id: "rdTabList", role: "tab", "aria-selected": tab === "list" ? "true" : "false", text: "📖 " + overall.total + "권 독서통장", onclick: function () { rdSetTab("list"); } }),
+    el("button", { type: "button", class: "rd-tab" + (tab === "shelf" ? " on" : ""), id: "rdTabShelf", role: "tab", "aria-selected": tab === "shelf" ? "true" : "false", text: "📚 다 본 책 " + finished.length + "권", onclick: function () { rdSetTab("shelf"); } })
+  ]);
+  if (tab === "shelf") {
+    body.push(el("div", { class: "rd-shelf-wrap", id: "rdShelfWrap", html: rdBookshelfHtml(st, { hideCount: true }) }));   // 탭 라벨에 이미 권수 표시
+  } else if (!readingBooks().length) {
     body.push(el("div", { class: "rd-empty", text: "📚 책 목록을 불러오는 중이에요…" }));
   } else {
     body.push(el("div", { class: "rd-overall" }, [
@@ -11477,10 +11693,12 @@ function renderReadingDrawer(st, today) {
       ]),
       el("div", { class: "rd-bar" }, [el("div", { class: "rd-bar-fill", style: "width:" + overall.pct + "%" })])
     ]));
-    body.push(rdTodayBoxNode(st, today));
     body.push(el("div", { class: "rd-cat-hint", id: "rdCatHint" }, [
       el("span", { class: "rd-cat-badge", id: "rdDaysBadge", text: "📚 독서 " + days + "일째" }),
       el("span", { class: "rd-cat-text", text: readToday ? "오늘도 읽었어요! 🐱 산책권으로 고양이와 한 번 더 산책!" : (days > 0 ? "🐱 읽은 날마다 🚶 산책권 +1 · 고양이와 더 산책해요" : "🐱 첫 책을 읽고 🚶 산책권을 받아 보세요!") })
+    ]));
+    body.push(el("div", { class: "rd-other-wrap" }, [
+      el("button", { type: "button", class: "rd-other-btn", id: "rdOtherBtn", "data-rd-other-btn": "1", text: "📖 다른 책 봤어요! · +" + otherPts + "P", onclick: openReadingOtherModal })
     ]));
     roundStats.forEach(function (rs) {
       const r = rs.round || { id: rs.id, name: rs.id };
@@ -11495,12 +11713,17 @@ function renderReadingDrawer(st, today) {
       ]));
     });
   }
-  return el("details", {
-    class: "rd-drawer", id: "readingDrawer",
-    ontoggle: function (ev) { state.readingOpen = !!(ev && ev.target && ev.target.open); },
-    open: !!state.readingOpen
+  if (state.rdBsPop) body.push(el("div", { id: "bsPopHost", html: rdBsPopHtml(st) }));
+  // v3.30: <details> 대신 div + 헤더 버튼 — 펼친 카드가 고정 높이(max-height) 안에서 본문만 스크롤되고,
+  //        헤더(독서통장 제목 · 오늘 책 봤어요! · 탭)는 항상 위에 고정된다. (아래 섹션과 겹침 0)
+  const isOpen = !!state.readingOpen;
+  const head = el("div", {
+    class: "rd-drawer-head", id: "readingDrawerSum", role: "button", tabindex: "0",
+    "aria-expanded": isOpen ? "true" : "false", title: isOpen ? "접기" : "펼치기",
+    onclick: toggleReadingOpen,
+    onkeydown: function (ev) { if (ev && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); toggleReadingOpen(); } }
   }, [
-    el("summary", { class: "rd-drawer-sum", id: "readingDrawerSum" }, [
+    el("div", { class: "rd-sum-row" }, [
       el("span", { class: "rd-drawer-title", text: "📚 독서통장" }),
       el("span", { class: "rd-days-mini", id: "rdDaysMini", text: "📚 독서 " + days + "일째" }),
       el("span", { class: "rd-drawer-count" }, [
@@ -11508,8 +11731,32 @@ function renderReadingDrawer(st, today) {
         el("span", { class: "rd-sum-arrow" })
       ])
     ]),
-    el("div", { class: "rd-drawer-body", id: "rdDrawerBody" }, body)
+    // 접힌 상태에서도 「오늘 책 봤어요!」 버튼이 바로 보이고 눌린다
+    el("button", {
+      type: "button", class: "rd-today-btn rd-sum-cta" + (seen ? " on" : ""), id: "rdTodaySeenBtn",
+      "data-rd-seen": seen ? "1" : "0", "aria-pressed": seen ? "true" : "false",
+      title: seen ? "오늘 책 봤어요! (한 번 더 누르면 취소)" : "조금이라도 읽었으면 눌러요 (하루 1번 · 산책권 +1)",
+      onclick: function (ev) { if (ev) { ev.preventDefault(); ev.stopPropagation(); } toggleReadingTodaySeen(); }
+    }, [
+      el("b", { text: seen ? "✓ 오늘 책 봤어요!" : "오늘 책 봤어요!" }),
+      el("small", { text: seen ? ("+" + seenPts + "P · 🚶 산책권 받음") : ("+" + seenPts + "P · 🚶 산책권 +1") })
+    ])
   ]);
+  const drawerKids = [head];
+  if (isOpen) {
+    drawerKids.push(el("div", { class: "rd-subhead", id: "rdSubHead" }, [tabsNode]));
+    drawerKids.push(el("div", { class: "rd-drawer-body", id: "rdDrawerBody" }, body));
+  }
+  return el("div", { class: "rd-drawer" + (isOpen ? " open" : ""), id: "readingDrawer" }, drawerKids);
+}
+/* 독서통장 펼치기/접기 (버튼·오늘 책 봤어요! 는 토글에 영향 없음) */
+function toggleReadingOpen(ev) {
+  const t = ev && ev.target;
+  if (t && t.closest && t.closest("#rdTodaySeenBtn")) return;
+  state.readingOpen = !state.readingOpen;
+  if (!state.readingOpen) state.rdBsPop = "";
+  playTone("tap");
+  render();
 }
 /* ----- 「오늘 책 봤어요!」 체크 (하루 1회 · +5P · 🚶 산책권 +1) ----- */
 function toggleReadingTodaySeen() {
@@ -11520,6 +11767,8 @@ function toggleReadingTodaySeen() {
   const was = readingSeenOn(st, today);
   const beforePts = readingPointsTotal(st);
   setVal(key, was ? null : "1");
+  const ticketKey = readingTicketKey(today);       // v3.30: 🚶 산책권 지급 기록 — 오직 이 버튼으로만 하루 1장 (모든 기기 공통)
+  if (ticketKey) setVal(ticketKey, was ? null : "1");
   const st1 = readLocalFlags();
   const delta = readingPointsTotal(st1) - beforePts;
   playTone(was ? "tap" : "ok");
@@ -11643,30 +11892,54 @@ function deleteReadingRecord() {
   render();
   showToast("독서 기록을 지웠어요", "warn");
 }
-/* ----- 「📖 다른 책 봤어요!」 (18권 밖 책 · 제목 선택 · 바로 +5P) ----- */
+/* ----- 「📖 다른 책 봤어요!」 (18권 밖 책 · 제목 입력(필수) + 별점·느낌 칩(선택) · 바로 +5P) ----- */
 function openReadingOtherModal() {
-  state.rdOtherText = "";
+  state.rdOtherText = ""; state.rdOtherStars = 0; state.rdOtherChip = "";
   openModalNode(buildReadingOtherModal());
   playTone("tap");
 }
 function closeReadingOtherModal() {
-  state.rdOtherText = "";
+  state.rdOtherText = ""; state.rdOtherStars = 0; state.rdOtherChip = "";
   closeModal();
+}
+function updateReadingOtherModal() {
+  const inp = document.getElementById("rdOtherTitleInput");
+  if (inp && typeof inp.value === "string") state.rdOtherText = inp.value;
+  openModalNode(buildReadingOtherModal());
 }
 function buildReadingOtherModal() {
   const st = readLocalFlags();
   const pts = readingOtherPts(st);
+  const mStars = state.rdOtherStars || 0;
+  const mChip = state.rdOtherChip || "";
+  const mText = state.rdOtherText || "";
   const kids = [
     el("div", { class: "modal-head" }, [
       el("h2", { class: "rd-modal-title", id: "rdOtherTitle", text: "📖 다른 책 봤어요!" }),
       el("button", { type: "button", class: "modal-x", id: "rdOtherClose", "aria-label": "닫기", text: "✕", onclick: closeReadingOtherModal })
     ]),
-    el("p", { class: "modal-desc", id: "rdOtherDesc", text: "대여 18권에 없는 책(집·학교·도서관 책)을 읽었어요! 책 이름은 적어도 되고, 안 적어도 돼요." }),
+    el("p", { class: "modal-desc", id: "rdOtherDesc", text: "대여 18권에 없는 책(집·학교·도서관 책)을 읽었어요! 책 이름을 적어 주세요. 별점·느낌 칩은 골라도 되고 안 골라도 돼요." }),
     el("label", { class: "field" }, [
-      el("span", { text: "책 이름 (선택)" }),
-      el("input", { id: "rdOtherTitleInput", type: "text", maxlength: "40", placeholder: "예: 뽀로로, 과학동화", value: state.rdOtherText || "", oninput: function (ev) { state.rdOtherText = ev.target.value; } })
+      el("span", { text: "📚 책 이름 (꼭 적어 주세요)" }),
+      el("input", { id: "rdOtherTitleInput", type: "text", maxlength: "40", placeholder: "예: 뽀로로, 과학동화", value: mText, oninput: function (ev) { state.rdOtherText = ev.target.value; } })
     ]),
-    el("div", { class: "rd-modal-note", id: "rdOtherNote", text: "저장하면 바로 +" + pts + "P! (별점·느낌 칩 없이 오늘 날짜로 기록돼요)" }),
+    el("div", { class: "rd-modal-label", text: "별점 — 얼마나 좋았어요? (선택)" }),
+    el("div", { class: "rd-stars", id: "rdOtherStars" }, [1, 2, 3, 4, 5].map(function (n) {
+      return el("button", {
+        type: "button", class: "rd-star" + (mStars >= n ? " on" : ""), "data-rd-ostar": String(n),
+        "aria-label": n + "점 (다시 누르면 취소)", "aria-pressed": mStars === n ? "true" : "false", text: "★",
+        onclick: function () { const inp = document.getElementById("rdOtherTitleInput"); if (inp) state.rdOtherText = inp.value; state.rdOtherStars = (state.rdOtherStars === n) ? 0 : n; playTone("tap"); updateReadingOtherModal(); }
+      });
+    })),
+    el("div", { class: "rd-modal-label", text: "느낌은 어땠어요? (선택 · 하나 고르기)" }),
+    el("div", { class: "rd-chips", id: "rdOtherChips" }, READING_CHIPS.map(function (c) {
+      return el("button", {
+        type: "button", class: "rd-chip" + (mChip === c.label ? " on" : ""), "data-rd-ochip": c.key,
+        "aria-pressed": mChip === c.label ? "true" : "false", text: c.label,
+        onclick: function () { const inp = document.getElementById("rdOtherTitleInput"); if (inp) state.rdOtherText = inp.value; state.rdOtherChip = (state.rdOtherChip === c.label) ? "" : c.label; playTone("tap"); updateReadingOtherModal(); }
+      });
+    })),
+    el("div", { class: "rd-modal-note", id: "rdOtherNote", text: "저장하면 오늘 날짜(" + todayKey() + ")로 기록되고 바로 +" + pts + "P! 어떤 느낌이든 포인트는 똑같이 인정해요." }),
     el("div", { class: "modal-actions" }, [
       el("button", { type: "button", class: "btn btn-secondary", id: "rdOtherCancel", text: "취소", onclick: closeReadingOtherModal }),
       el("button", { type: "button", class: "btn btn-primary", id: "rdOtherSave", text: "저장하고 +" + pts + "P 받기", onclick: saveReadingOther })
@@ -11682,19 +11955,26 @@ function saveReadingOther() {
   const today = todayKey();
   const st0 = readLocalFlags();
   const inp = document.getElementById("rdOtherTitleInput");
-  const title = inp ? inp.value : (state.rdOtherText || "");
+  const title = String((inp ? inp.value : (state.rdOtherText || "")) || "").replace(/\s+/g, " ").trim().slice(0, 40);
+  if (!title) {
+    showToast("📚 책 이름을 먼저 적어 주세요!", "warn");
+    const inpEl = document.getElementById("rdOtherTitleInput");
+    if (inpEl && inpEl.focus) inpEl.focus();
+    return;
+  }
+  const chipInfo = readingChipByLabel(state.rdOtherChip || "");
   const key = readingOtherKey(today, readingNextOtherSeq(st0, today));
   const beforePts = readingPointsTotal(st0);
   const beforeDays = readingDaysCount(st0);
-  setVal(key, readingFormatOtherValue(today, title));
+  setVal(key, readingFormatOtherValue(today, title, state.rdOtherStars || 0, chipInfo ? chipInfo.label : ""));
   const st1 = readLocalFlags();
   const delta = readingPointsTotal(st1) - beforePts;
   const afterDays = readingDaysCount(st1);
-  state.rdOtherText = "";
+  state.rdOtherText = ""; state.rdOtherStars = 0; state.rdOtherChip = "";
   closeModal();
   playTone("ok");
   if (delta > 0) showPointPop(delta, "독서통장 · 다른 책");
-  showToast("📖 다른 책 봤어요!" + (delta > 0 ? (" +" + delta + "P") : "") + (afterDays > beforeDays ? (" · 📚 독서 " + afterDays + "일째") : ""), "ok");
+  showToast("📖 「" + title + "」 다른 책 봤어요!" + (delta > 0 ? (" +" + delta + "P") : "") + (afterDays > beforeDays ? (" · 📚 독서 " + afterDays + "일째") : ""), "ok");
   render();
 }
 
@@ -11923,20 +12203,21 @@ function renderChecklist() {
   if (allSkipSt === "used") nodes.push(el("div", { class: "allskip-banner used", text: "🌴 오늘 전체 면제 적용됨! 푹 쉬세요" }));
   else if (allSkipSt === "req") nodes.push(el("div", { class: "allskip-banner", text: "🌴 전체 면제 요청됨 · 엄마 확인 대기" }));
   if (negWarn) nodes.push(negWarn);
+  // v3.30 📚 독서통장 — 「엄마 사랑해 · 아빠 사랑해」 바로 아래 · 접힌 상태에서도 「오늘 책 봤어요!」 버튼 바로 노출
+  //   (상단 4탭 유지 · 🐱 고양이집 연동 훅 getReadingDaysCount/hasReadToday/getWalkTicketFromReading)
+  nodes.push(el("div", { class: "today-divider" }));
+  nodes.push(renderReadingDrawer(st, today));
   if (!allEngReviewDone) {
     nodes.push(el("div", { class: "today-divider" }));
     nodes.push(engHeader, engNoteNode, engList);
     if (engDoneFold) nodes.push(engDoneFold);
   }
   nodes.push(el("div", { class: "today-divider" }));
-  // v3.2.1: 영어 풀러 가기 · 연산도전! 풀러 가기 나란히 2열
+  // v3.30: 영어 풀러 가기 · 연산도전! 풀러 가기 → 오늘 탭 맨 아래로 (엄마·아빠 사랑해와 독서통장 아래)
   nodes.push(el("div", { class: "today-shortcut-row", id: "todayShortcutRow" }, [
     el("button", { class: "btn btn-eng-red", id: "goEngBtn", text: "영어 풀러 가기 →", onclick: () => { state.tab = "eng"; startMixed(false); } }),
     el("button", { class: "btn btn-primary", id: "goMathBtn", text: "연산도전! 풀러 가기 →", onclick: () => { clearEngAutoTimer(); clearMathAutoTimer(); state.tab = "math"; render(); } })
   ]));
-  // v3.27 📚 독서통장 서랍 — 오늘 탭 (상단 4탭 유지 · 🐱 고양이집 연동 훅 getReadingDaysCount/hasReadToday/getWalkTicketFromReading)
-  nodes.push(el("div", { class: "today-divider" }));
-  nodes.push(renderReadingDrawer(st, today));
   // v3.2.1: ✅ 완료한 과제 보기 (N) — 전체 완료된 카테고리를 접이식으로 자동 이동 (기본 접힘 · state.doneCatsOpen 유지)
   if (completedCatCount > 0) {
     const blocks = [];
@@ -15633,19 +15914,51 @@ function catUnusedPairIds(u) {
   for (let id = 0; id < CAT_FURS.length * CAT_PATTERNS.length; id++) if (!u[id]) out.push(id);
   return out;
 }
+/* v3.30: 희귀 확률 가중치 (비공개! — 화면에 확률 숫자를 절대 표기하지 않는다)
+   · 털색·무늬 각각 일반 85% : 희귀 15% 가중치로 뽑는다 (희귀 털색 6종 · 희귀 무늬 별·하트 반점/은하수 점박이)
+     (이전: 안 키운 180쌍 균등 랜덤 → 털색 절반이 희귀로 나왔다)
+   · 아직 도감에 없는(미발견) 희귀 털색·희귀 무늬는 가중치 ×4 로 더 자주 만난다
+   · 이미 키운 "털색+무늬" 쌍(180쌍)은 계속 피하고, 안 키운 쌍에서만 고른다 (체형은 제외) */
+const CAT_RARE_TIER_P = 0.15;
+function catDexSeenSets() {
+  return { f: catDexList("cat_dex_f", CAT_FURS.length), p: catDexList("cat_dex_p", CAT_PATTERNS.length) };
+}
+function catWeightedGenePick(pool, isRare, seenMap, rnd) {
+  const r = rnd || Math.random;
+  const norm = [], rare = [];
+  for (let i = 0; i < pool.length; i++) (isRare(pool[i]) ? rare : norm).push(pool[i]);
+  let cand;
+  if (norm.length && rare.length) cand = (r() < CAT_RARE_TIER_P) ? rare : norm;
+  else cand = norm.length ? norm : rare;
+  let tot = 0; const w = [];
+  for (let j = 0; j < cand.length; j++) {
+    let wt = 1;
+    if (isRare(cand[j]) && !(seenMap && seenMap[cand[j]])) wt *= 4;   // 미발견 희귀 털색·무늬 우선
+    w.push(wt); tot += wt;
+  }
+  let x = r() * tot;
+  for (let j = 0; j < cand.length; j++) { x -= w[j]; if (x <= 0) return cand[j]; }
+  return cand[cand.length - 1];
+}
 function catRandomGenes(used, rnd, fixedSex) {
   const r = rnd || Math.random;
   const u = used || catUsedPairs();
-  let fur, pat;
+  const seen = catDexSeenSets();
+  const N = CAT_PATTERNS.length;
+  const furIsRare = function (f) { return !!CAT_FURS[f].rare; };
+  const patIsRare = function (p) { return !!CAT_PATTERNS[p].rare; };
   const unused = catUnusedPairIds(u);
-  if (unused.length) {
-    // 아직 키워 보지 않은 "털색+무늬" 쌍에서 균등하게 고름 (180쌍 = 12×15 · 체형은 제외)
-    const id = unused[Math.floor(r() * unused.length) % unused.length];
-    fur = Math.floor(id / CAT_PATTERNS.length); pat = id % CAT_PATTERNS.length;
-  } else {
-    fur = Math.floor(r() * CAT_FURS.length) % CAT_FURS.length;
-    pat = Math.floor(r() * CAT_PATTERNS.length) % CAT_PATTERNS.length;
+  const anyUnused = unused.length > 0;
+  const furPool = [];
+  let fur, pat;
+  for (let f = 0; f < CAT_FURS.length; f++) {
+    if (!anyUnused) { furPool.push(f); continue; }
+    for (let p = 0; p < N; p++) if (!u[f * N + p]) { furPool.push(f); break; }
   }
+  fur = catWeightedGenePick(furPool, furIsRare, seen.f, r);
+  const patPool = [];
+  for (let p = 0; p < N; p++) if (!anyUnused || !u[fur * N + p]) patPool.push(p);
+  pat = catWeightedGenePick(patPool, patIsRare, seen.p, r);
   return { fur: fur, pat: pat, ear: Math.floor(r() * 3) % 3, tail: Math.floor(r() * 3) % 3, eye: Math.floor(r() * 4) % 4, body: Math.floor(r() * 5) % 5, sex: fixedSex || (r() < 0.5 ? "F" : "M") };
 }
 function catRandomCat(used, rnd, fixedSex) {
@@ -15657,9 +15970,16 @@ const CAT_INHERIT_P = 0.73;
 function catInherit(mom, rnd, used) {
   const r = rnd || Math.random;
   const u = used || catUsedPairs();
-  function pick(prob, momVal, n) { return r() < prob ? momVal : Math.floor(r() * n) % n; }
-  let fur = pick(CAT_INHERIT_P, mom.fur, CAT_FURS.length);
-  let pat = pick(CAT_INHERIT_P, mom.pat, CAT_PATTERNS.length);
+  const seen = catDexSeenSets();
+  const allF = [], allP = [];
+  for (let f0 = 0; f0 < CAT_FURS.length; f0++) allF.push(f0);
+  for (let p0 = 0; p0 < CAT_PATTERNS.length; p0++) allP.push(p0);
+  const furRare = function (f) { return !!CAT_FURS[f].rare; };
+  const patRare = function (p) { return !!CAT_PATTERNS[p].rare; };
+  // 돌연변이도 일반 85:희귀 15 가중치 + 미발견 희귀 우선
+  function pick(prob, momVal, pool, isRare, seenMap) { return r() < prob ? momVal : catWeightedGenePick(pool, isRare, seenMap, r); }
+  let fur = pick(CAT_INHERIT_P, mom.fur, allF, furRare, seen.f);
+  let pat = pick(CAT_INHERIT_P, mom.pat, allP, patRare, seen.p);
   const ear = pick(CAT_INHERIT_P, mom.ear, 3);
   const tail = pick(CAT_INHERIT_P, mom.tail, 3);
   const eye = pick(CAT_INHERIT_P, mom.eye, 4);
@@ -15742,7 +16062,12 @@ function catDexSave(key, map) { const ids = Object.keys(map).map(function (k) { 
 function catDexRecord(c) {
   if (!c) return;
   const f = catDexList("cat_dex_f", 12); const f2 = catDexAdd(f, c.fur, 12); if (Object.keys(f2).length !== Object.keys(f).length) catDexSave("cat_dex_f", f2);
-  const p = catDexList("cat_dex_p", 15); const p2 = catDexAdd(p, c.pat, 15); if (Object.keys(p2).length !== Object.keys(p).length) catDexSave("cat_dex_p", p2);
+  const p = catDexList("cat_dex_p", 15); const p2 = catDexAdd(p, c.pat, 15);
+  if (Object.keys(p2).length !== Object.keys(p).length) {
+    catDexSave("cat_dex_p", p2);
+    // v3.30: 무늬가 처음 해금된 날 — cat_pdt_<무늬번호> = "YYYY-MM-DD" (처음 한 번만 기록 · cat_ 접두사로 시트 동기화)
+    if (!storeGet("cat_pdt_" + c.pat)) setVal("cat_pdt_" + c.pat, todayKey());
+  }
   const e = catDexList("cat_dex_e", 3); const e2 = catDexAdd(e, c.ear, 3); if (Object.keys(e2).length !== Object.keys(e).length) catDexSave("cat_dex_e", e2);
   const t = catDexList("cat_dex_t", 3); const t2 = catDexAdd(t, c.tail, 3); if (Object.keys(t2).length !== Object.keys(t).length) catDexSave("cat_dex_t", t2);
   const y = catDexList("cat_dex_y", 4); const y2 = catDexAdd(y, c.eye, 4); if (Object.keys(y2).length !== Object.keys(y).length) catDexSave("cat_dex_y", y2);
@@ -15782,6 +16107,12 @@ function catDexFurDot(f, on) {
   const label = f.name + (f.rare ? " (희귀)" : "") + (on ? " · 발견!" : " · 아직 만나지 못했어요");
   if (!on) return `<span class="cat-dex-dot off" title="${label}" aria-label="${label}"></span>`;
   return `<span class="cat-dex-dot on${f.rare ? " rare" : ""}" style="background:${f.hex};border-color:${f.dark}" title="${label}" aria-label="${label}"><span class="cat-dex-dot-ck" style="color:${catDexFurInk(f.hex)}">✓</span></span>`;
+}
+
+/* v3.30: 도감 첫 해금 날짜 — 무늬 i 를 처음 만난 날 (cat_pdt_<i> · 없으면 "") */
+function catPatFirstDate(i) {
+  const v = storeGet("cat_pdt_" + i);
+  return /^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) ? String(v) : "";
 }
 
 /* ---------- 일기장 기록 (cat_d_<seq> · 각 200자 이하) ---------- */
@@ -15975,10 +16306,24 @@ function catNoteStage(stage, cat, emoji) {
   if (s === "child") catDiaryAdd("growth", "🌱", "아기가 어린이가 되었어요! 씩씩하게 자라요", 0, catPack(cat) + "@child");
   else if (s === "adult") catDiaryAdd("growth", "✨", "어린이가 어른 고양이가 되었어요! 늠름해졌어요", 0, catPack(cat) + "@adult");
 }
-/* 출석 하루 진행 (runDailyAttendanceFlow 에서 호출) */
+/* 출석 하루 진행 (runDailyAttendanceFlow 에서 호출)
+   v3.30 긴급 수정 — 성장 +1일 · 출석 츄르 +1 은 모든 기기를 통틀어 하루(YYYY-MM-DD) 딱 1번만!
+   · 시트 동기화(sync.loaded) 전에는 절대 day 를 올리거나 츄르를 지급하지 않는다 (기기별 로컬 출석 금지)
+   · 모든 기기 공통 날짜 잠금 키 cat_att_<YYYY-MM-DD> = "1" + cat_last === d 이중 방어 */
+function catAttKey(day) { return "cat_att_" + day; }
+function catSyncReady() {
+  // 시트 동기화를 쓰지 않는 기기(API 미설정)는 이 기기 저장소가 유일한 기록이라 바로 진행,
+  // 시트를 쓰는 기기에서는 sync.loaded(시트 load 성공) 전에는 지급·증가를 미룬다.
+  const api = (typeof cfgApi === "function") ? cfgApi() : "";
+  if (!api) return true;
+  return !!(typeof sync !== "undefined" && sync && sync.loaded);
+}
 function catGameTick(day) {
-  if (PREVIEW) return;
+  if (PREVIEW) return { advanced: false, preview: true };
   const d = (day && /^\d{4}-\d{2}-\d{2}$/.test(String(day))) ? String(day) : todayKey();
+  if (!catSyncReady()) return { advanced: false, deferred: true };          // 시트 load 성공 전에는 지급·증가 금지
+  const claimKey = catAttKey(d);
+  if (String(storeGet(claimKey) || "") === "1") return { advanced: false, already: true };   // 이 날짜는 이미 출석함 (모든 기기 공통)
   let st = catState();
   if (!st) {
     // 첫 고양이 맞이 — 1대 아기 고양이
@@ -15993,10 +16338,12 @@ function catGameTick(day) {
     catFamilyAdd(1, catPack(c) + "@baby", "first");
     catDexRecord(c);
     catDiaryAdd("birth", "🐾", "우리 집에 쪼꼬미 아기 고양이가 왔어요!", 0, catPack(c) + "@baby");
+    setVal(claimKey, "1");   // v3.30: 날짜 잠금 — 다른 기기에서도 같은 날 또 +1 되지 않게
     if (state.catOpen) catUIRefresh();
     return { advanced: false, first: true };
   }
-  if (st.last === d) return { advanced: false, already: true };
+  if (st.last === d) { setVal(claimKey, "1"); return { advanced: false, already: true }; }
+  setVal(claimKey, "1");     // v3.30: 이 날짜 출석 잠금 (day·츄르 증가 전에 먼저 기록)
 
   // 하루 출석 → 츄르 +1
   const inv = st.inv;
@@ -16087,7 +16434,13 @@ function catReaction(emoji, text, cute) {
   state.catBubble = { emoji: emoji, text: text, at: Date.now(), cute: !!cute };
   setTimeout(function () { if (state.catBubble && Date.now() - state.catBubble.at >= 1900) { state.catBubble = null; if (state.catOpen) catUIRefresh(); } }, 2000);
 }
+function catNeedSyncToast() {
+  if (PREVIEW || catSyncReady()) return true;
+  showToast("시트와 동기화되는 중이에요. 잠깐 뒤에 다시 해 주세요!", "warn");
+  return false;
+}
 function catActFeed() {
+  if (!catNeedSyncToast()) return;
   const st = catState(); if (!st) return;
   if (catIsCohabit(st)) { showToast("아직 아기 고양이와 함께하는 시간이에요 🐾", "warn"); return; }
   if (st.preg >= 0 && st.preg > 0) { /* 임신 중에도 밥은 줘요 */ }
@@ -16100,6 +16453,7 @@ function catActFeed() {
   catUIRefresh();
 }
 function catActToy() {
+  if (!catNeedSyncToast()) return;
   const st = catState(); if (!st) return;
   if (catIsCohabit(st)) { showToast("아직 아기 고양이와 함께하는 시간이에요 🐾", "warn"); return; }
   if (!st.inv.toy) { catOpenBuyConfirm("toy"); return; }
@@ -16111,6 +16465,7 @@ function catActToy() {
   catUIRefresh();
 }
 function catActPet() {
+  if (!catNeedSyncToast()) return;
   const st = catState(); if (!st) return;
   if (catCareHas("p")) { showToast("오늘은 이미 쓰다듬어 줬어요 ✋", "warn"); return; }
   catCareAdd("p");
@@ -16124,7 +16479,9 @@ function catBuffActive() {
   return !!(st && st.careDate === todayKey() && String(st.care || "").indexOf("c") >= 0);
 }
 function catActChuru() {
+  if (!catNeedSyncToast()) return;
   const st = catState(); if (!st) return;
+  if (catCareHas("c")) { showToast("오늘은 이미 츄르를 줬어요 🐟 (하루 1개)", "warn"); return; }   // v3.30: 츄르도 하루 1번
   if (st.inv.churu <= 0) { showToast("츄르가 없어요! 출석하면 하나씩 생겨요 🐟", "warn"); return; }
   st.inv.churu -= 1; catSetInv(st.inv);
   catCareAdd("c");   // 🐟 츄르 효과 — 특별 애교 포즈 + 하트 반응 + 그날 산책 행운 버프(반짝이 +2P · 희귀 자연친구 UP)
@@ -16162,7 +16519,8 @@ function catWalkTicketKey(day) { const d = catWalkTicketDay(day); return d ? ("c
 function catWalkTicketCount(day) {
   const d = catWalkTicketDay(day);
   if (!d) return 0;
-  if (typeof getWalkTicketFromReading === "function") { try { return Math.max(0, _intVal(getWalkTicketFromReading(d))); } catch (e) {} }
+  // v3.30: 산책권은 「오늘 책 봤어요!」 버튼(rd_today_<날짜> · 이전 rd_seen_<날짜> 호환)으로만 하루 딱 1장
+  if (typeof getWalkTicketFromReading === "function") { try { return getWalkTicketFromReading(d) >= 1 ? 1 : 0; } catch (e) {} }
   return 0;
 }
 function catWalkTicketUsed(day) { const k = catWalkTicketKey(day); return k ? Math.max(0, _intVal(storeGet(k))) : 0; }
@@ -16176,20 +16534,24 @@ function catPickWalkBg(weather, season, rnd) {
   return catPick(arr, rnd);
 }
 function catStartWalk() {
+  if (!catNeedSyncToast()) return;
   const st = catState(); if (!st) return;
-  const wDone = catCareHas("w");
+  const today = todayKey();
+  const freeKey = "cat_walk_" + today;      // v3.30: 무료 산책 하루 1회 날짜 잠금 (모든 기기 공통)
+  const wDone = catCareHas("w") || String(storeGet(freeKey) || "") === "1";
   let ticketWalk = false;
   if (wDone) {
-    // 🚶 독서 산책권 — 「오늘 책 봤어요!」로 받은 산책권이 있으면 오늘 한 번 더 산책!
+    // 🚶 독서 산책권 — 「오늘 책 봤어요!」로 받은 산책권이 있으면 오늘 한 번 더 산책! (하루 1장)
     if (catWalkTicketLeft() > 0) {
       ticketWalk = true;
-      setVal(catWalkTicketKey(todayKey()), String(catWalkTicketUsed(todayKey()) + 1));
+      setVal(catWalkTicketKey(today), String(Math.min(1, catWalkTicketUsed(today) + 1)));
     } else {
       showToast("오늘 산책은 이미 다녀왔어요 🌿 책을 보면 산책권이 생겨요!", "warn");
       return;
     }
   } else {
     catCareAdd("w");
+    setVal(freeKey, "1");
   }
   const w = catWeather();
   const bg = catPickWalkBg(w.kind, w.season, Math.random);
@@ -16306,6 +16668,13 @@ function catOpenGame() {
   state.catBubble = null;
   catWeatherFetchOnce();
   if (!catState()) {
+    if (!PREVIEW) {
+      // v3.30: 시트와 동기화된 출석(catGameTick)에서만 첫 고양이를 만든다 — 기기별 로컬 생성 금지
+      if (catSyncReady()) { try { catGameTick(todayKey()); } catch (e) {} }
+      if (!catState()) { showToast("시트와 동기화되는 중이에요. 잠깐 뒤에 다시 열어 주세요!", "warn"); return; }
+    }
+  }
+  if (!catState()) {
     // 미리보기 등에서 상태가 없으면 메모리에만 첫 고양이 생성
     const c = catRandomCat(catUsedPairs(), Math.random, catRollSex("", Math.random));
     setVal("cat_cur", catPack(c)); setVal("cat_day", "1"); setVal("cat_last", todayKey()); setVal("cat_gen", "1"); setVal("cat_sexhist", c.sex);
@@ -16319,6 +16688,7 @@ function catOpenGame() {
 function catCloseGame() {
   state.catOpen = false; state.catDiaryOpen = false; state.catWalk = null; state.catConfirm = null;
   state.catDexPopup = null; state.catTreeOpen = false; state.catNameOpen = false; state.catNameDraft = null;
+  state.catBookOpen = false; state.rdBsPop = "";
   const l = document.getElementById("catGameLayer");
   if (l && l.parentNode) l.parentNode.removeChild(l);
   const dm = document.getElementById("catDiaryModal");
@@ -16329,6 +16699,8 @@ function catCloseGame() {
   if (cm && cm.parentNode) cm.parentNode.removeChild(cm);
   const nm = document.getElementById("catNameModal");
   if (nm && nm.parentNode) nm.parentNode.removeChild(nm);
+  const bm = document.getElementById("catBookModal");
+  if (bm && bm.parentNode) bm.parentNode.removeChild(bm);
 }
 
 
@@ -16373,6 +16745,7 @@ function catArtLoad(asset) {
     CAT_ART.loading[asset] = false;
     if (ok) CAT_ART.ready[asset] = true;
     try { if (ok && typeof state !== "undefined" && state.catOpen && typeof catUIRefresh === "function") catUIRefresh(); } catch (e) {}
+    try { if (ok && typeof document !== "undefined" && document.getElementById && document.getElementById("catBookshelf") && typeof render === "function" && !(typeof state !== "undefined" && state.catOpen)) render(); } catch (e) {}   // v3.30: 오늘 탭 고양이 책장 위 선반 고양이도 스킨 반영
   };
   const onOne = function () {
     left--;
@@ -16884,6 +17257,101 @@ function catTuxedoPoints(ctx, W, H, geo) {
   });
 }
 
+/* ===== v3.30 에셋 8종 얼굴 기하 (정규화 [0..1]) — 무늬가 눈·코·입·수염·귀를 침범하지 않게 =====
+   eyes: [[cx,cy,rx,ry]..] 실제 눈 위치(마스크 G 홍채 영역에서 측정 · baby 는 실측)
+   muzzle: [cx, topY, wideY, bottomY, halfW] = CAT_TUXEDO_GEO 의 코~입~턱 머즐 영역
+   head: [cx,cy,rx,ry] = CAT_TABBY_GEO 의 머리 타원 */
+const CAT_FACE_GEO = {
+  cat_adult_normal: { eyes: [[0.263, 0.278, 0.036, 0.039], [0.589, 0.278, 0.036, 0.039]], muzzle: [0.430, 0.316, 0.366, 0.456, 0.098], head: [0.455, 0.258, 0.400, 0.215] },
+  cat_adult_petite: "cat_adult_normal",
+  cat_adult_chubby: { eyes: [[0.277, 0.253, 0.041, 0.036], [0.594, 0.253, 0.044, 0.036]], muzzle: [0.437, 0.296, 0.346, 0.450, 0.105], head: [0.430, 0.260, 0.405, 0.225] },
+  cat_adult_big:    { eyes: [[0.276, 0.246, 0.038, 0.035], [0.581, 0.246, 0.034, 0.035]], muzzle: [0.428, 0.286, 0.330, 0.436, 0.095], head: [0.445, 0.250, 0.405, 0.215] },
+  cat_adult_slim:   { eyes: [[0.199, 0.269, 0.021, 0.034], [0.498, 0.267, 0.021, 0.034]], muzzle: [0.350, 0.306, 0.346, 0.436, 0.084], head: [0.300, 0.215, 0.300, 0.175] },
+  cat_kid:          { eyes: [[0.594, 0.347, 0.048, 0.041], [0.816, 0.335, 0.038, 0.038]], muzzle: [0.715, 0.405, 0.455, 0.565, 0.092], head: [0.680, 0.325, 0.325, 0.225] },
+  cat_baby:         { eyes: [[0.460, 0.345, 0.058, 0.062], [0.745, 0.315, 0.055, 0.060]], muzzle: [0.660, 0.405, 0.455, 0.550, 0.075], head: [0.570, 0.315, 0.395, 0.265] },
+  cat_walk_back:    { eyes: [], muzzle: null, head: [0.370, 0.245, 0.360, 0.235] }
+};
+function catFaceGeo(asset) {
+  let g = CAT_FACE_GEO[asset] || CAT_FACE_GEO.cat_adult_normal;
+  if (typeof g === "string") g = CAT_FACE_GEO[g] || CAT_FACE_GEO.cat_adult_normal;
+  return g;
+}
+function catTabbyGeoOf(asset) {
+  let g = CAT_TABBY_GEO[asset] || CAT_TABBY_GEO.cat_adult_normal;
+  if (typeof g === "string") g = CAT_TABBY_GEO[g] || CAT_TABBY_GEO.cat_adult_normal;
+  return g;
+}
+/* 무늬가 비켜야 할 얼굴 구역 [cx,cy,rx,ry] — 눈(넉넉히) + 코·입·턱 머즐 + 양쪽 수염 볼 */
+function catFaceZones(asset) {
+  const g = catFaceGeo(asset);
+  const out = [];
+  (g.eyes || []).forEach(function (e) { out.push([e[0], e[1], e[2] * 1.55 + 0.014, e[3] * 1.6 + 0.016]); });
+  if (g.muzzle) {
+    const m = g.muzzle;
+    out.push([m[0], (m[1] + m[3]) / 2 + (m[3] - m[1]) * 0.02, m[4] * 1.55 + 0.02, (m[3] - m[1]) * 0.60 + 0.012]);
+  }
+  if (g.head && g.eyes && g.eyes.length) {
+    const h = g.head;
+    out.push([h[0] - h[2] * 0.62, h[1] + h[3] * 0.52, h[2] * 0.36, h[3] * 0.20]);
+    out.push([h[0] + h[2] * 0.62, h[1] + h[3] * 0.52, h[2] * 0.36, h[3] * 0.20]);
+  }
+  return out;
+}
+function catInZones(zones, xn, yn, pad) {
+  for (let i = 0; i < zones.length; i++) {
+    const z = zones[i], dx = (xn - z[0]) / (z[2] + (pad || 0)), dy = (yn - z[1]) / (z[3] + (pad || 0));
+    if (dx * dx + dy * dy < 1) return true;
+  }
+  return false;
+}
+function catFurAt(asset, W, H, xn, yn) {
+  const md = (typeof CAT_ART !== "undefined" && CAT_ART.mask) ? CAT_ART.mask[asset] : null;
+  if (!md) return true;
+  const x = Math.floor(xn * W), y = Math.floor(yn * H);
+  if (x < 0 || y < 0 || x >= W || y >= H) return false;
+  return md[(y * W + x) * 4] > 200;
+}
+/* 몸통 얼룩(젖소·삼색) 자동 배치 — 머리 아래 몸통 털 영역 안, 얼굴 구역 밖에만 큰 반점을 count 개 */
+function catBodyPatchSpots(asset, W, H, count, seedBase) {
+  const g = catFaceGeo(asset), h = g.head;
+  const zone = catFaceZones(asset);
+  const y0 = h ? Math.min(0.82, h[1] + h[3] * 0.98) : 0.14;
+  let s0 = (seedBase || 1) + asset.length * 7;
+  const rnd = function () { s0 = (s0 * 1103515245 + 12345) & 0x7fffffff; return s0 / 0x80000000; };
+  const out = [];
+  for (let k = 0; k < 320 && out.length < count; k++) {
+    const px = 0.17 + rnd() * 0.66;
+    const py = y0 + rnd() * Math.max(0.06, 0.90 - y0);
+    if (!catFurAt(asset, W, H, px, py)) continue;
+    if (catInZones(zone, px, py, 0.015)) continue;
+    if (!catFurAt(asset, W, H, px - 0.055, py) || !catFurAt(asset, W, H, px + 0.055, py) || !catFurAt(asset, W, H, px, py - 0.045) || !catFurAt(asset, W, H, px, py + 0.045)) continue;
+    let near = false;
+    for (let j = 0; j < out.length; j++) { if (Math.hypot(px - out[j][0], (py - out[j][1]) * 1.05) < 0.30) { near = true; break; } }
+    if (near) continue;
+    out.push([px, py, 0.125 + rnd() * 0.045, 0.105 + rnd() * 0.04, rnd() * 1.6 - 0.8]);
+  }
+  return out;
+}
+/* 무늬 레이어에서 얼굴 구역(눈·코·입·수염 볼)을 부드럽게 비운다 — 무늬가 눈·코·입 위에 어색하게 겹치지 않게 */
+function catClearFaceZones(ctx, W, H, asset) {
+  const zones = catFaceZones(asset);
+  if (!zones.length) return;
+  ctx.save();
+  ctx.globalCompositeOperation = "destination-out";
+  zones.forEach(function (z) {
+    ctx.save();
+    ctx.translate(z[0] * W, z[1] * H); ctx.scale(z[2] * W, z[3] * H);
+    const g = ctx.createRadialGradient(0, 0, 0.70, 0, 0, 1);
+    g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(0.84, "rgba(0,0,0,1)"); g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, 0, 1, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  });
+  ctx.restore();
+}
+/* 이 무늬들은 얼굴 구역을 비워서 눈·코·입·수염을 침범하지 않는다 (tuxedo·tabby·starlight 는 자체 전용 좌표) */
+const CAT_CLEAR_FACE_PATS = { zebra: 1, spots: 1, leopard: 1 };
+
 /* ---------- 무늬 그리기 (마스크로 털 영역에만 클립됨) ---------- */
 function catDrawPattern(ctx, W, H, patId, f, maskCanvas, asset) {
   const fur = f.hex, light = f.light;
@@ -16913,11 +17381,22 @@ function catDrawPattern(ctx, W, H, patId, f, maskCanvas, asset) {
     // v2.1: 곡선 탭비(고등어·호랑이) — per-asset 기하(CAT_TABBY_GEO) · 이마 M · 볼 2줄 · 곡선 테이퍼드 옆구리 · 꼬리 링 · 크림 하이라이트
     catDrawTabby(ctx, W, H, patId, f, asset);
   } else if (patId === "spots") {
+    /* v3.30: 에셋별 자동 배치 — 털 영역 안이면서 얼굴(눈·코·입·수염·귀) 밖에만 점박이를 흩뿌린다 */
+    const zone = catFaceZones(asset);
     ctx.fillStyle = mark;
-    for (r = 0; r < 6; r++) for (c = 0; c < 4; c++) {
-      if ((r * 4 + c) % 5 === 0) continue;
-      x = W * (0.14 + c * 0.24 + (r % 2 ? 0.12 : 0)); y = H * (0.08 + r * 0.17);
-      ell(x / W, y / H, 0.028 + ((r + c) % 3) * 0.005, 0.028 + ((r + c) % 3) * 0.005, 0);
+    let s0 = 101 + asset.length * 17;
+    const rnd = function () { s0 = (s0 * 1103515245 + 12345) & 0x7fffffff; return s0 / 0x80000000; };
+    const placed = [];
+    for (let k = 0; k < 220 && placed.length < 20; k++) {
+      const px = 0.10 + rnd() * 0.80, py = 0.10 + rnd() * 0.85;
+      if (!catFurAt(asset, W, H, px, py)) continue;
+      if (catInZones(zone, px, py, 0.02)) continue;
+      let near = false;
+      for (let j = 0; j < placed.length; j++) { const dx = (px - placed[j][0]) * W, dy = (py - placed[j][1]) * H; if (dx * dx + dy * dy < (W * 0.085) * (W * 0.085)) { near = true; break; } }
+      if (near) continue;
+      placed.push([px, py]);
+      const rr = 0.022 + rnd() * 0.014;
+      ell(px, py, rr, rr, 0);
     }
   } else if (patId === "tuxedo") {
     /* v3.29: 에셋 8종 전용 좌표 — 양쪽 눈·이마는 어두운 털로 덮고,
@@ -16936,31 +17415,77 @@ function catDrawPattern(ctx, W, H, patId, f, maskCanvas, asset) {
       ctx.globalCompositeOperation = "source-over";
     }
   } else if (patId === "calico") {
+    /* v3.30: 삼색 — 에셋별 머리·몸통 위치에 맞춰, 눈·코·입·수염 위는 피하고 이마 위쪽·몸 옆면에만 색 반점 */
     ctx.fillStyle = white; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = "#F4A64E"; ell(0.24, 0.64, 0.22, 0.17, -0.4); ell(0.76, 0.24, 0.19, 0.14, 0.3); ell(0.5, 0.13, 0.11, 0.07, 0);
-    ctx.fillStyle = "#4B434B"; ell(0.76, 0.70, 0.20, 0.17, 0.3); ell(0.26, 0.22, 0.14, 0.10, -0.3); ell(0.5, 0.95, 0.10, 0.06, 0);
+    const g = catFaceGeo(asset);
+    const h = g.head;
+    const bodyOk = h && g.eyes && g.eyes.length;
+    const spotsCal = catBodyPatchSpots(asset, W, H, 2, 91);
+    ctx.fillStyle = "#F4A64E";
+    if (spotsCal[0]) ell(spotsCal[0][0], spotsCal[0][1], spotsCal[0][2], spotsCal[0][3], spotsCal[0][4]);   // 몸통 주황 얼룩
+    if (bodyOk) ell(h[0] + h[2] * 0.55, h[1] - h[3] * 0.62, 0.115, 0.082, 0.3);                             // 이마 위(눈 위 아님) 주황
+    ctx.fillStyle = "#4B434B";
+    if (spotsCal[1]) ell(spotsCal[1][0], spotsCal[1][1], spotsCal[1][2], spotsCal[1][3], spotsCal[1][4]);   // 몸통 까망 얼룩
+    if (bodyOk) ell(h[0] - h[2] * 0.62, h[1] - h[3] * 0.55, 0.085, 0.07, -0.3);                             // 반대쪽 이마 작은 까망 점
   } else if (patId === "siamese") {
-    ctx.fillStyle = darkFur ? "#F3E6CC" : deep; ctx.fillRect(0, 0, W, H);
+    /* v3.30: 샴 — 에셋별 몸통 배(chest) 중심으로 밝게 비우고, 귀 끝·코~입 얼굴 마스크·발끝·꼬리 끝만 진한 포인트 */
+    const gS = catFaceGeo(asset);
+    const tgS = catTabbyGeoOf(asset);
+    const darkS = darkFur ? "#F3E6CC" : deep;
+    ctx.fillStyle = darkS; ctx.fillRect(0, 0, W, H);
     ctx.globalCompositeOperation = "destination-out";
-    const g = ctx.createRadialGradient(W * 0.5, H * 0.60, W * 0.04, W * 0.5, H * 0.60, W * 0.54);
-    g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(0.52, "rgba(0,0,0,0.92)"); g.addColorStop(0.80, "rgba(0,0,0,0.45)"); g.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    const chS = tgS.chest || [0.45, 0.62, 0.12, 0.13];
+    const cxS = chS[0], cyS = chS[1] + 0.02;
+    const gSg = ctx.createRadialGradient(cxS * W, cyS * H, W * 0.04, cxS * W, cyS * H, W * 0.52);
+    gSg.addColorStop(0, "rgba(0,0,0,1)"); gSg.addColorStop(0.52, "rgba(0,0,0,0.94)"); gSg.addColorStop(0.82, "rgba(0,0,0,0.42)"); gSg.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = gSg; ctx.fillRect(0, 0, W, H);
     ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = darkS;
+    if (gS.muzzle) { const m = gS.muzzle; ell(m[0], (m[1] + m[3]) / 2 + 0.004, m[4] * 1.42, Math.max(0.055, (m[3] - m[1]) * 0.46), 0); }
+    if (gS.head) { const h = gS.head; ell(h[0] - h[2] * 0.80, h[1] - h[3] * 0.84, h[2] * 0.27, h[3] * 0.21, -0.3); ell(h[0] + h[2] * 0.80, h[1] - h[3] * 0.84, h[2] * 0.27, h[3] * 0.21, 0.3); }
+    (tgS.socks || []).forEach(function (sk) { ell(sk[0], sk[1], sk[2] * 1.05, sk[3] * 1.2, 0); });
+    if (tgS.tail && tgS.tail.pts && tgS.tail.pts.length) { const tp = tgS.tail.pts; const a1 = tp[Math.max(0, tp.length - 2)], b1 = tp[tp.length - 1]; ell((a1[0] + b1[0]) / 2, (a1[1] + b1[1]) / 2, 0.05, 0.06, 0); ell(b1[0], b1[1], 0.055, 0.065, 0); }
   } else if (patId === "leopard") {
-    ctx.strokeStyle = mark; ctx.fillStyle = mark;
-    for (r = 0; r < 5; r++) for (c = 0; c < 3; c++) {
-      x = W * (0.2 + c * 0.3 + (r % 2 ? 0.15 : 0)); y = H * (0.12 + r * 0.19);
-      const rr = W * 0.05;
-      ctx.lineWidth = Math.max(2, W * 0.026); ctx.beginPath(); ctx.arc(x, y, rr, 0.4, Math.PI * 2 - 0.4); ctx.stroke();
-      ctx.beginPath(); ctx.arc(x + rr * 0.15, y + rr * 0.1, rr * 0.32, 0, Math.PI * 2); ctx.fill();
+    /* v3.30: 표범 무늬(로제트) — 콩이처럼 C자 반점이 눈·이마 위에 어색하게 겹치던 문제 수정.
+       털 영역 안 + 얼굴 구역(눈·코·입·수염·귀) 밖에만 로제트를 흩뿌린다 (에셋 8종 자동 배치) */
+    const zone = catFaceZones(asset);
+    ctx.strokeStyle = mark; ctx.fillStyle = mark; ctx.lineCap = "round";
+    let s0 = 29 + asset.length * 13;
+    const rnd = function () { s0 = (s0 * 1103515245 + 12345) & 0x7fffffff; return s0 / 0x80000000; };
+    const rrL = W * 0.048;
+    const ptsL = [];
+    for (let k = 0; k < 260 && ptsL.length < 15; k++) {
+      const px = 0.10 + rnd() * 0.80, py = 0.10 + rnd() * 0.84;
+      if (!catFurAt(asset, W, H, px, py)) continue;
+      if (catInZones(zone, px, py, 0.042)) continue;
+      let near = false;
+      for (let j = 0; j < ptsL.length; j++) { const dx = (px - ptsL[j][0]) * W, dy = (py - ptsL[j][1]) * H; if (dx * dx + dy * dy < (rrL * 2.15) * (rrL * 2.15)) { near = true; break; } }
+      if (near) continue;
+      ptsL.push([px, py]);
+      const xL = px * W, yL = py * H;
+      const rad = rrL * (0.80 + rnd() * 0.32);
+      const a0 = 0.35 + rnd() * 0.9;
+      ctx.lineWidth = Math.max(2.2, W * 0.023);
+      ctx.beginPath(); ctx.arc(xL, yL, rad, a0, a0 + Math.PI * 1.32); ctx.stroke();          // 자연스러운 열린 고리(로제트)
+      ctx.beginPath(); ctx.arc(xL + rad * 0.10, yL + rad * 0.06, rad * 0.30, 0, Math.PI * 2); ctx.fill();
     }
   } else if (patId === "zebra") {
     ctx.strokeStyle = mark; ctx.lineCap = "round"; ctx.lineWidth = Math.max(3, W * 0.05);
     for (r = 0; r < 7; r++) { y = H * (0.05 + r * 0.14); ctx.beginPath(); ctx.moveTo(-W * 0.02, y); ctx.quadraticCurveTo(W * 0.25, y - H * 0.035, W * 0.5, y); ctx.quadraticCurveTo(W * 0.75, y + H * 0.035, W * 1.02, y); ctx.stroke(); }
   } else if (patId === "cow") {
+    /* v3.30: 젖소 얼룩 — 에셋별 머리·몸통 위치에 맞춰, 눈·코·입 위는 피하고 이마 위·몸 옆면에만 */
     ctx.fillStyle = white; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = isLight ? "#3B3742" : deep;
-    ell(0.26, 0.40, 0.21, 0.15, -0.35); ell(0.74, 0.68, 0.19, 0.19, 0.25); ell(0.72, 0.22, 0.12, 0.09, 0.2); ell(0.34, 0.86, 0.14, 0.10, 0);
+    const gC = catFaceGeo(asset);
+    const hC = gC.head;
+    const spotsCow = catBodyPatchSpots(asset, W, H, 2, 53);
+    spotsCow.forEach(function (sp) { ell(sp[0], sp[1], sp[2] * 1.1, sp[3] * 1.1, sp[4]); });   // 몸통 얼룩 2점
+    if (hC && gC.eyes && gC.eyes.length) {
+      ell(hC[0] + hC[2] * 0.58, hC[1] - hC[3] * 0.60, 0.085, 0.065, 0.2);       // 이마 위(눈 위 아님) 점
+      ell(hC[0] - hC[2] * 0.86, hC[1] - hC[3] * 0.05, 0.05, 0.07, -0.2);        // 반대쪽 옆머리 작은 점
+    } else if (hC) {
+      ell(hC[0] + hC[2] * 0.35, hC[1] - hC[3] * 0.55, 0.10, 0.08, 0.2);         // 뒷모습 이마 뒤
+    }
   } else if (patId === "toast") {
     ctx.fillStyle = catMixHex(fur, "#8A5320", 0.6); ctx.fillRect(0, 0, W, H);
     if (maskCanvas) {
@@ -16971,15 +17496,37 @@ function catDrawPattern(ctx, W, H, patId, f, maskCanvas, asset) {
     }
     ctx.fillStyle = light; ctx.globalAlpha = 0.55; ell(0.5, 0.66, 0.2, 0.18, 0); ell(0.5, 0.36, 0.14, 0.1, 0); ctx.globalAlpha = 1;
   } else if (patId === "panda") {
+    /* v3.30: 판다 — 에셋 8종의 실제 눈 위치에 맞춰 눈을 둘러싸는 동그란 패치 + 까만 귀 + 발 밴드 */
     ctx.fillStyle = pandaInk;
-    ell(0.29, 0.09, 0.18, 0.10, -0.2); ell(0.71, 0.09, 0.18, 0.10, 0.2);
-    ell(0.37, 0.33, 0.075, 0.095, -0.3); ell(0.63, 0.33, 0.075, 0.095, 0.3);
-    ctx.fillRect(0, H * 0.885, W, H * 0.13);
-    ell(0.12, 0.62, 0.07, 0.11, 0.2); ell(0.88, 0.62, 0.07, 0.11, -0.2);
+    const gP = catFaceGeo(asset);
+    const hP = gP.head;
+    if (gP.eyes && gP.eyes.length) {
+      ell(hP[0] - hP[2] * 0.70, hP[1] - hP[3] * 0.78, hP[2] * 0.30, hP[3] * 0.26, -0.35);
+      ell(hP[0] + hP[2] * 0.70, hP[1] - hP[3] * 0.78, hP[2] * 0.30, hP[3] * 0.26, 0.35);
+      gP.eyes.forEach(function (e) { ell(e[0], e[1] - e[3] * 0.04, e[2] * 1.55, e[3] * 1.58, e[0] < hP[0] ? -0.32 : 0.32); });
+      ctx.fillRect(0, H * 0.90, W, H * 0.10);
+      ell(hP[0] - hP[2] * 0.95, hP[1] + hP[3] * 1.72, 0.062, 0.10, 0.2);
+      ell(hP[0] + hP[2] * 0.95, hP[1] + hP[3] * 1.72, 0.062, 0.10, -0.2);
+    } else {
+      ell(hP[0] - hP[2] * 0.62, hP[1] - hP[3] * 0.62, hP[2] * 0.26, hP[3] * 0.24, -0.35);
+      ell(hP[0] + hP[2] * 0.62, hP[1] - hP[3] * 0.62, hP[2] * 0.26, hP[3] * 0.24, 0.35);
+      ell(0.28, 0.52, 0.09, 0.075, 0.2); ell(0.60, 0.70, 0.10, 0.08, -0.2);
+      ctx.fillRect(0, H * 0.90, W, H * 0.10);
+    }
   } else if (patId === "fox") {
-    ctx.fillStyle = darkFur ? "#FFF1D8" : deep; ell(0.17, 0.075, 0.14, 0.09, -0.25); ell(0.83, 0.075, 0.14, 0.09, 0.25);
-    ctx.fillStyle = white; ell(0.28, 0.36, 0.12, 0.075, 0.15); ell(0.72, 0.36, 0.12, 0.075, -0.15); ell(0.5, 0.69, 0.16, 0.22, 0);
-    ctx.fillStyle = light; ell(0.86, 0.52, 0.07, 0.11, 0.2);
+    /* v3.30: 여우 꼬리 — 에셋별 머리·가슴·꼬리 위치로: 진한 귀 끝 + 흰 머즐·가슴 + 밝은 꼬리 끝 */
+    const gF = catFaceGeo(asset);
+    const tgF = catTabbyGeoOf(asset);
+    const hF = gF.head;
+    ctx.fillStyle = darkFur ? "#FFF1D8" : deep;
+    ell(hF[0] - hF[2] * 0.80, hF[1] - hF[3] * 0.88, hF[2] * 0.27, hF[3] * 0.21, -0.3);
+    ell(hF[0] + hF[2] * 0.80, hF[1] - hF[3] * 0.88, hF[2] * 0.27, hF[3] * 0.21, 0.3);
+    ctx.fillStyle = white;
+    if (gF.muzzle) { const m = gF.muzzle; ell(m[0], (m[1] + m[3]) / 2, Math.max(0.075, m[4] * 1.35), Math.max(0.05, (m[3] - m[1]) * 0.42), 0); }
+    if (tgF.chest) ell(tgF.chest[0], tgF.chest[1], tgF.chest[2] * 1.05, tgF.chest[3] * 1.05, 0);
+    ctx.fillStyle = light;
+    if (tgF.tail && tgF.tail.pts && tgF.tail.pts.length) { const p1 = tgF.tail.pts[tgF.tail.pts.length - 1]; ell(p1[0], p1[1], 0.055, 0.065, 0.2); }
+    else ell(0.86, 0.30, 0.06, 0.07, 0.2);
   } else if (patId === "starlight") {
     catDrawStarlight(ctx, W, H, f, asset);
   } else if (patId === "galaxy") {
@@ -17027,6 +17574,7 @@ function catSkinDataUrl(asset, furIdx, patIdx, eyeIdx) {
       lx.clearRect(0, 0, W, H);
       lx.globalCompositeOperation = "source-over";
       catDrawPattern(lx, W, H, patId, f, maskCanvas, asset);
+      if (CAT_CLEAR_FACE_PATS[patId]) catClearFaceZones(lx, W, H, asset);   // v3.30: 얼룩말·점박이·표범은 얼굴 구역을 비운다
       lx.globalCompositeOperation = "destination-in";
       lx.drawImage(maskCanvas, 0, 0);
       lx.globalCompositeOperation = "source-over";
@@ -17098,23 +17646,37 @@ function catFamilyPicHtml(snapBaby, snapMom, opts) {
   return h;
 }
 
-/* ---------- 방 무대 계산 (배경 cover 크롭에 맞춰 고양이 발 위치 정렬) ---------- */
+/* ---------- 방 무대 계산 (배경 cover 크롭에 맞춰 고양이 크기·발 위치를 px 비례로 계산)
+   v3.30: 가로(넓고 낮은) 방에서도 고양이가 러그 한가운데에 온전히 안착하도록,
+   고양이 폭·높이·바닥 위치를 실제 방 카드 비율과 배경(756×1344) 커버 스케일에 비례해 계산한다. */
+const CAT_ROOM_BG_W = 756, CAT_ROOM_BG_H = 1344;
+const CAT_ASSET_ASPECT = { cat_baby: 460 / 440, cat_kid: 480 / 540, cat_adult_petite: 440 / 405, cat_adult_slim: 540 / 405, cat_adult_normal: 540 / 405, cat_adult_chubby: 520 / 402, cat_adult_big: 560 / 395, cat_walk_back: 480 / 387 };
+function catAssetAspect(asset) { return CAT_ASSET_ASPECT[asset] || 1; }
 function catRoomStage(cw, ch) {
   const ratio = cw / Math.max(1, ch);
-  const bgRatio = 756 / 1344;
-  const vf = Math.min(1, bgRatio / Math.max(0.2, ratio));
-  const top = (1 - vf) * 0.42;
-  const mapY = function (bgY) { return (bgY - top) / vf; };
-  return { feet: mapY(0.755), feetBack: mapY(0.700), feetFront: mapY(0.772), ratio: ratio };
+  const scale = Math.max(cw / CAT_ROOM_BG_W, ch / CAT_ROOM_BG_H);
+  const rw = CAT_ROOM_BG_W * scale, rh = CAT_ROOM_BG_H * scale;
+  const ox = (cw - rw) / 2, oy = (ch - rh) * 0.42;   // object-position: 50% 42%
+  return { feet: 0.755, feetBack: 0.700, feetFront: 0.772, ratio: ratio, rw: rw, rh: rh, ox: ox, oy: oy,
+    px: function (bgX) { return ox + bgX * rw; }, py: function (bgY) { return oy + bgY * rh; } };
 }
 
 /* ---------- 방 화면 (v2): 일러스트 배경 + 스킨 고양이 HTML ---------- */
 function catRoomActors(st, dim) {
   const geo = catRoomStage(dim.W, dim.H);
-  const baseW = 0.43;
-  const mkActor = function (cat, stage, xf, bottom, extra, z, opt) {
+  const cw = dim.W, ch = dim.H;
+  const mkActor = function (cat, stage, xf, feetY, extra, z, opt) {
     const asset = catArtAsset(cat, stage);
-    return Object.assign({ cat: cat, stage: stage, xf: xf, bottom: bottom, width: baseW * extra * catArtScale(asset), z: z, uid: catNextUid("a") }, opt || {});
+    let wpx = 0.43 * geo.rw * extra * catArtScale(asset);     // 배경 렌더 폭 기준 비례 크기
+    const hpx = wpx * catAssetAspect(asset);
+    const maxH = ch * 0.52;                                   // 방 높이의 52% 를 넘으면 비율 유지한 채 축소
+    if (hpx > maxH) wpx = wpx * (maxH / hpx);
+    let leftPx = geo.px(xf);
+    let bottomPx = ch - geo.py(feetY);                        // 발이 러그(배경 y=feet)에 닿도록
+    bottomPx = Math.max(ch * 0.03, Math.min(ch * 0.30, bottomPx));   // 몸통·다리가 절대 잘리지 않게 안전 여백
+    if (leftPx - wpx / 2 < cw * 0.02) leftPx = cw * 0.02 + wpx / 2;
+    if (leftPx + wpx / 2 > cw * 0.98) leftPx = cw * 0.98 - wpx / 2;
+    return Object.assign({ cat: cat, stage: stage, xf: leftPx / cw, bottom: 1 - bottomPx / ch, width: wpx / cw, z: z, uid: catNextUid("a") }, opt || {});
   };
   if (state.catDemo === "adults") {
     const xs = [0.142, 0.322, 0.50, 0.675, 0.845];
@@ -17246,6 +17808,7 @@ function catLayerInner() {
       <div class="cat-room-wrap" id="catRoomWrap">
         <div id="catRoomScene" class="cat-room-scene"></div>
         <button type="button" class="cat-name-tag" id="catNameBtn" onclick="catAct('name')" aria-label="고양이 이름 짓기 · 지금 이름 ${catDisplayName(st.gen)}"><span class="cat-name-ico" aria-hidden="true">🏷️</span><span class="cat-name-txt" id="catNameTagTxt">${catDisplayName(st.gen)}</span><span class="cat-name-pen" aria-hidden="true">✏️</span></button>
+        <button type="button" class="cat-bookshelf-btn" id="catBookshelfBtn" onclick="catAct('bookshelf')" aria-label="고양이 책장 열기 · 다 본 책 ${catShelfCount()}권"><span aria-hidden="true">📚</span><span>책장</span><span class="cat-bookshelf-n" id="catBookshelfN">${catShelfCount()}</span></button>
         <div class="cat-weather-chip" id="catWeatherChip">${w.emoji} ${w.label} · ${w.seasonLabel}</div>
         ${bubble}
       </div>
@@ -17463,7 +18026,9 @@ function catDexHtml() {
     const countHtml = done
       ? `<div class="cat-dex-count done" title="12 / 12" aria-label="12 / 12 완성!">👑 완성!</div>`
       : `<div class="cat-dex-count" title="${k} / 12">${k}/12</div>`;
-    h += `<button type="button" class="cat-dex-pat got${pt.rare ? " rare" : ""}${done ? " done" : ""}" data-pat="${i}" id="catDexPat${i}" aria-label="${pt.name} ${k}/12 · 털색 12색 보기" onclick="catAct('dexPat', ${i})">${pt.rare ? '<span class="cat-dex-rare-dot" aria-hidden="true">✨</span>' : ""}<div class="cat-dex-pic">${catSoloHtml(c, { stage: "adult", cls: "cat-dex-svg" })}</div><div class="cat-dex-name">${pt.name}</div>${countHtml}</button>`;
+    const firstD = catPatFirstDate(i);   // v3.30: 처음 해금된 날 (없으면 안전하게 — 표시)
+    const dateHtml = `<div class="cat-dex-date${firstD ? "" : " none"}" id="catDexDate${i}">${firstD ? ("첫 만남 " + firstD) : "첫 만남 —"}</div>`;
+    h += `<button type="button" class="cat-dex-pat got${pt.rare ? " rare" : ""}${done ? " done" : ""}" data-pat="${i}" id="catDexPat${i}" aria-label="${pt.name} ${k}/12 · 털색 12색 보기" onclick="catAct('dexPat', ${i})">${pt.rare ? '<span class="cat-dex-rare-dot" aria-hidden="true">✨</span>' : ""}<div class="cat-dex-pic">${catSoloHtml(c, { stage: "adult", cls: "cat-dex-svg" })}</div><div class="cat-dex-name">${pt.name}</div>${countHtml}${dateHtml}</button>`;
   });
   h += `</div>`;
   // 3) 하단 보조 — 특별 특징 (귀 3 · 꼬리 3 · 눈색 4) 미니 칩
@@ -17493,7 +18058,9 @@ function catDexPopupHtml() {
   const pt = CAT_PATTERNS[pIdx];
   const pm = catDexPairMap();
   const furs = pm.byPat[pIdx] || [];
-  const k = furs.length, got = k > 0, done = k >= CAT_FURS.length;
+  const k = furs.length;
+  const got = k > 0 || !!catDexList("cat_dex_p", CAT_PATTERNS.length)[pIdx];   // v3.30: 카드(도감 그리드)와 같은 기준 — 발견 표시 일치
+  const done = k >= CAT_FURS.length;
   const repFur = got ? furs[0] : 1;
   const c = catMake(repFur, pIdx, 0, 1, 1, 2, "F");
   const pic = got
@@ -17502,7 +18069,7 @@ function catDexPopupHtml() {
   let h = `<div class="cat-dex-pop-overlay" id="catDexPopOverlay" onclick="if(event.target===this)catAct('dexPopClose')">
     <div class="cat-dex-pop${pt.rare && got ? " rare" : ""}${done ? " done" : ""}" id="catDexPop" role="dialog" aria-modal="true" aria-label="${got ? pt.name : "미발견 무늬"} 털색 12색">
       <button type="button" class="cat-dex-pop-close" id="catDexPopClose" aria-label="털색 팝업 닫기" onclick="catAct('dexPopClose')">✕</button>
-      <div class="cat-dex-pop-head">${pic}<div class="cat-dex-pop-meta"><div class="cat-dex-pop-title">${got ? pt.name : "???"}${pt.rare && got ? ' <span class="cat-dex-pop-rare">✨ 희귀</span>' : ""}</div><div class="cat-dex-pop-sub">털색 12색 · <b>${k}/12</b>${done ? " · 👑 완성!" : ""}</div></div></div>
+      <div class="cat-dex-pop-head">${pic}<div class="cat-dex-pop-meta"><div class="cat-dex-pop-title">${got ? pt.name : "???"}${pt.rare && got ? ' <span class="cat-dex-pop-rare">✨ 희귀</span>' : ""}</div><div class="cat-dex-pop-sub">털색 12색 · <b>${k}/12</b>${done ? " · 👑 완성!" : ""}</div>${got ? `<div class="cat-dex-pop-date" id="catDexPopDate">첫 만남 · ${catPatFirstDate(pIdx) || "—"}</div>` : ""}</div></div>
       <div class="cat-dex-pop-grid" id="catDexPopGrid">`;
   CAT_FURS.forEach(function (f, fi) {
     const on = furs.indexOf(fi) >= 0;
@@ -17613,6 +18180,15 @@ function catNameSave() {
   catUIRefresh();
 }
 
+/* v3.30: 📚 고양이 책장 — 고양이방 버튼/아이콘으로 열면 오늘 탭 독서통장 「다 본 책」 탭과 똑같은 책장을 보여 준다 */
+function catShelfCount() { try { return readingFinishedList(readLocalFlags()).length; } catch (e) { return 0; } }
+function catBookModalHtml() {
+  const st = readLocalFlags();
+  const n = readingFinishedList(st).length;
+  const body = rdBookshelfHtml(st);
+  const pop = state.rdBsPop ? rdBsPopHtml(st) : "";
+  return `<div class="cat-book-sheet" id="catBookSheet" onclick="event.stopPropagation()"><div class="cat-book-head"><div class="cat-book-title">📚 고양이 책장 <span class="cat-book-total">다 본 책 ${n}권</span></div><button type="button" class="cat-book-close" id="catBookCloseBtn" aria-label="책장 닫기" onclick="catAct('bookClose')">✕</button></div><div class="cat-book-body" id="catBookBody">${body}</div></div>` + pop;
+}
 function catUIRefresh() {
   if (!state.catOpen) return;
   let layer = document.getElementById("catGameLayer");
@@ -17630,6 +18206,11 @@ function catUIRefresh() {
     if (!tm) { tm = el("div", { id: "catTreeModal", class: "cat-tree-overlay" }); tm.setAttribute("onclick", "if(event.target===this)catAct('treeClose')"); document.body.appendChild(tm); }
     tm.innerHTML = catFamilyTreeHtml();
   } else if (tm && tm.parentNode) tm.parentNode.removeChild(tm);
+  let bm = document.getElementById("catBookModal");
+  if (state.catBookOpen) {
+    if (!bm) { bm = el("div", { id: "catBookModal", class: "cat-book-overlay" }); bm.setAttribute("onclick", "if(event.target===this)catAct('bookClose')"); document.body.appendChild(bm); }
+    bm.innerHTML = catBookModalHtml();
+  } else if (bm && bm.parentNode) bm.parentNode.removeChild(bm);
   let cm = document.getElementById("catConfirmModal");
   if (state.catConfirm) {
     if (!cm) { cm = el("div", { id: "catConfirmModal", class: "cat-confirm-overlay" }); document.body.appendChild(cm); }
@@ -17655,6 +18236,8 @@ function catAct(action, arg) {
   }
   if (action === "dexPopClose") { state.catDexPopup = null; catUIRefresh(); return; }
   if (action === "treeOpen") { if (state.catDiaryOpen) { state.catTreeOpen = true; catUIRefresh(); } return; }
+  if (action === "bookshelf") { state.catBookOpen = true; state.rdBsPop = ""; catUIRefresh(); return; }
+  if (action === "bookClose") { state.catBookOpen = false; state.rdBsPop = ""; catUIRefresh(); return; }
   if (action === "treeClose") { state.catTreeOpen = false; catUIRefresh(); return; }
   if (action === "feed") { catActFeed(); return; }
   if (action === "toy") { catActToy(); return; }
@@ -17886,7 +18469,7 @@ loadDrawData(function () { render(); });   // v3.7.8: data/draw.json (뽑기 확
 render();
 loadStudyData(function () { render(); });   // v3.7.5: data/books.json · hanja.json · reviews.json 로드 후 다시 렌더 (캐시 있으면 첫 렌더부터 정확)
 loadOlympiadData().then(function () { if (state.tab === "math" && state.mathMode === "oly") render(); });   // v3.16 (미리보기): 경시 문제 데이터 — HANJA 공유 블록 밖에서 따로 로드
-loadReadingBooksData(function () { render(); });   // v3.27 📚 독서통장 책 목록 (data/reading_books.json)
+loadReadingBooksData(function () { render(); if (state.catOpen && typeof catUIRefresh === "function") catUIRefresh(); });   // v3.27 📚 독서통장 책 목록 (data/reading_books.json) · v3.30 고양이방 책장 권수 갱신
 initMathKeypad();   // v3.8: 수학 숫자 키패드 문서 리스너 (initSync 키다운보다 먼저 등록)
 initSync();
 if (urlCfgApplied) showToast("공유 링크로 시트 동기화를 연결했어요", "ok");

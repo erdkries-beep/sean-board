@@ -487,19 +487,39 @@ function readingSeenOn(stateMap, date) {
   if (!k) return false;
   return String((stateMap || {})[k] || "") === "1";
 }
+// v3.30: 🚶 독서 산책권 지급 기록 — 「오늘 책 봤어요!」 버튼을 눌러야만 하루 1장 생긴다 (다른 경로 자동 지급 없음 · 모든 기기 공통 1일 1회)
+const READING_TICKET_PREFIX = "rd_today_";
+function readingTicketKey(date) {
+  const d = normalizeDateStr(date);
+  return /^\d{4}-\d{2}-\d{2}$/.test(d) ? (READING_TICKET_PREFIX + d) : "";
+}
+function readingTicketOn(stateMap, date) {
+  const k = readingTicketKey(date);
+  if (!k) return false;
+  const s = stateMap || {};
+  if (String(s[k] || "") === "1") return true;
+  return readingSeenOn(s, date);   // v3.27~v3.29 에서 누른 날의 rd_seen_ 기록 호환
+}
 // ---- 「📖 다른 책 봤어요!」 (18권 목록 밖 책 · 제목 선택 · 바로 +5P) : rd_other_<YYYYMMDD>_<n> = "YYYY-MM-DD|책이름" ----
-function readingFormatOtherValue(date, title) {
+function readingFormatOtherValue(date, title, stars, chipLabel) {
   const d = normalizeDateStr(date);
   const t = String(title === null || title === undefined ? "" : title).replace(/[|\r\n]/g, " ").replace(/\s+/g, " ").trim().slice(0, 40);
-  return d + "|" + t;
+  const n = parseInt(stars, 10);
+  const st = (isFinite(n) && n >= 1) ? Math.min(5, n) : 0;
+  const c = String(chipLabel === null || chipLabel === undefined ? "" : chipLabel).replace(/[|\r\n]/g, " ").replace(/\s+/g, " ").trim();
+  return d + "|" + t + (st > 0 ? ("|" + st + "|" + c) : "");
 }
 function readingParseOtherValue(v) {
   const raw = String(v === null || v === undefined ? "" : v);
   if (!raw || raw === "0") return null;
-  const i = raw.indexOf("|");
-  const date = normalizeDateStr(i === -1 ? raw : raw.slice(0, i));
+  const parts = raw.split("|");
+  const date = normalizeDateStr(parts[0]);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
-  return { date: date, title: i === -1 ? "" : raw.slice(i + 1) };
+  const title = parts.length > 1 ? parts[1] : "";
+  const n = parseInt(parts[2], 10);
+  const stars = (isFinite(n) && n >= 1) ? Math.min(5, n) : 0;
+  const chip = parts.length > 3 ? parts.slice(3).join("|") : "";
+  return { date: date, title: title, stars: stars, chip: chip };
 }
 function readingOtherKey(date, seq) {
   const d = normalizeDateStr(date);
@@ -524,9 +544,24 @@ function readingOtherList(stateMap) {
   Object.keys(s).forEach(function (k) {
     if (k.indexOf("rd_other_") !== 0) return;
     const o = readingParseOtherValue(s[k]);
-    if (o) out.push({ key: k, date: o.date, title: o.title, pts: readingOtherPts(s) });
+    if (o) out.push({ key: k, date: o.date, title: o.title, stars: o.stars || 0, chip: o.chip || "", chipInfo: readingChipByLabel(o.chip || ""), pts: readingOtherPts(s) });
   });
   out.sort(function (a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : (a.key < b.key ? 1 : -1)); });
+  return out;
+}
+// v3.30: 🐱 고양이 책장 — 완독한 책(18권 「다 봤다」 + 「다른 책 봤어요!」)을 읽은 날짜순으로 모은 목록 (rd_ 키만 읽음 · 모든 기기 공통)
+function readingFinishedList(stateMap) {
+  const s = stateMap || {};
+  const out = [];
+  readingBooks().forEach(function (b, bi) {
+    const rec = readingRecordOf(s, b.id);
+    if (!rec) return;
+    out.push({ key: "b:" + b.id, kind: "book", type: b.type, title: b.title, date: rec.date, stars: rec.stars, chip: rec.chip, chipInfo: readingChipByLabel(rec.chip), ord: bi });
+  });
+  readingOtherList(s).forEach(function (o, oi) {
+    out.push({ key: "o:" + o.key, kind: "other", type: "other", title: (o.title || ""), date: o.date, stars: o.stars || 0, chip: o.chip || "", chipInfo: o.chipInfo || readingChipByLabel(o.chip || ""), ord: 1000 + oi });
+  });
+  out.sort(function (a, b) { if (a.date !== b.date) return a.date < b.date ? -1 : 1; return a.ord - b.ord; });
   return out;
 }
 // ---- 표시 도우미 ----
@@ -639,7 +674,7 @@ function hasReadToday(stateMap) {
 function getWalkTicketFromReading(date, stateMap) {
   const d = normalizeDateStr(date) || ((typeof todayKey === "function") ? todayKey() : "");
   if (!d) return 0;
-  return readingSeenOn(readingStateArg(stateMap), d) ? 1 : 0;
+  return readingTicketOn(readingStateArg(stateMap), d) ? 1 : 0;   // 하루 1장 (rd_today_<날짜> · 이전 rd_seen_<날짜> 호환)
 }
 function readingRecordedList(stateMap) {
   const s = stateMap || {};
@@ -4597,6 +4632,41 @@ function mergeSyncState(remote, pending, localFlags) {
   Object.keys(localFlags || {}).forEach(function (k) {
     if (!(k in merged) || merged[k] === "") merged[k] = String(localFlags[k]);
   });
+  /* v3.30: 🐱 고양이 일일 지급/사용 기록은 시트의 날짜별 잠금 키와 최신 동기화 값을 존중한다
+     · 날짜 잠금 키 cat_att_<날짜>·cat_walk_<날짜>·rd_today_<날짜> 는 한 번 "1" 이면 유지 (OR)
+     · cat_day·cat_gen·cat_wn·cat_wt_<날짜> 는 큰 값(최신) 유지
+     · 시트에 오늘 출석(cat_att_<오늘>="1")이 이미 있는데 이 기기의 대기값에 오늘 잠금이 없으면
+       출석에서 파생된 대기값(cat_day·cat_inv·cat_today …)은 버리고 시트 값을 따른다 (기기별 중복 +1 방지) */
+  const _rm = remote || {}, _pd = pending || {};
+  const _claimRe = /^(cat_att_|cat_walk_|rd_today_)\d{4}-\d{2}-\d{2}$/;
+  Object.keys(_pd).forEach(function (k) {
+    if (_claimRe.test(k) && (String(_rm[k] || "") === "1" || String(_pd[k]) === "1")) merged[k] = "1";
+  });
+  ["cat_day", "cat_gen", "cat_wn"].forEach(function (k) {
+    const a = parseInt(_rm[k], 10), b = parseInt(_pd[k], 10);
+    if (isFinite(a) && isFinite(b) && b < a) merged[k] = String(a);
+  });
+  Object.keys(_pd).forEach(function (k) {
+    if (k.indexOf("cat_wt_") === 0) {
+      const a = parseInt(_rm[k], 10), b = parseInt(_pd[k], 10);
+      if (isFinite(a) && (!isFinite(b) || a > b)) merged[k] = String(a);
+    }
+  });
+  const _today = (typeof todayKey === "function") ? todayKey() : "";
+  const _attK = _today ? ("cat_att_" + _today) : "";
+  if (_attK && String(_rm[_attK] || "") === "1") {
+    if (String(_pd[_attK] || "") !== "1") {
+      ["cat_day", "cat_inv", "cat_last", "cat_today", "cat_gen", "cat_wn", "cat_cohab", "cat_preg", "cat_cur", "cat_sexhist"].forEach(function (k) {
+        if (k in _pd) merged[k] = (k in _rm) ? String(_rm[k]) : "";
+      });
+    } else {
+      const ia = String(_rm["cat_inv"] || "").split("|"), ib = String(_pd["cat_inv"] || "").split("|");
+      if (ia.length >= 3 && ib.length >= 3) {
+        const ca = parseInt(ia[2], 10), cb = parseInt(ib[2], 10);
+        if (isFinite(ca) && isFinite(cb)) merged["cat_inv"] = [ia[0], ia[1], String(Math.max(ca, cb))].join("|");
+      }
+    }
+  }
   const items = {};
   Object.keys(pending || {}).forEach(function (k) { items[k] = merged[k]; });
   Object.keys(merged).forEach(function (k) {
@@ -6358,12 +6428,24 @@ function buildReadingManageCard(st, today) {
     ]);
   }) : [el("p", { class: "empty", text: "아직 😱 무서워요 · 🥱 지루해요 느낌을 남긴 책이 없어요." })];
   const otherNodes = others.length ? others.map(function (o) {
+    const stTxt = o.stars ? (" · " + readingStarsText(o.stars)) : "";
     return el("div", { class: "rd-p-honest-row rd-p-other-row", "data-rd-other": o.key }, [
       el("span", { class: "rd-p-honest-chip rd-p-other-chip", text: "📖 다른 책" }),
       el("span", { class: "rd-p-honest-title", text: o.title || "(제목 없음)" }),
-      el("span", { class: "rd-p-honest-meta", text: readingMmdd(o.date) + " · +" + o.pts + "P" })
+      el("span", { class: "rd-p-honest-meta", text: readingDotDate(o.date) + " · +" + o.pts + "P" + stTxt + (o.chip ? (" · " + o.chip) : "") })
     ]);
   }) : [el("p", { class: "empty", text: "아직 다른 책 기록이 없어요." })];
+  // v3.30: 다 본 책 — 완독 날짜 + 제목 + 종류(+별점) 한눈에 (최신 날짜순 · 18권 + 다른 책)
+  const finished = readingFinishedList(st).slice().reverse();
+  const doneNodes = finished.length ? finished.map(function (it) {
+    const ti = (it.type === "other") ? { name: "다른 책", emoji: "📖" } : readingTypeInfo(it.type);
+    const meta = (readingDotDate(it.date) || "날짜 없음") + (it.stars ? (" · " + readingStarsText(it.stars)) : "") + (it.chip ? (" · " + it.chip) : "");
+    return el("div", { class: "rd-p-honest-row rd-p-done-row" + (it.type === "other" ? " rd-p-other-row" : ""), "data-rd-done-row": it.key }, [
+      el("span", { class: "rd-p-honest-chip" + (it.type === "other" ? " rd-p-other-chip" : ""), text: ti.emoji + " " + ti.name }),
+      el("span", { class: "rd-p-honest-title", text: it.title || "(제목 없음)" }),
+      el("span", { class: "rd-p-honest-meta", text: meta })
+    ]);
+  }) : [el("p", { class: "empty", text: "아직 다 본 책이 없어요." })];
   return el("section", { class: "card", id: "readingManageCard" }, [
     el("h2", { class: "card-title" }, ["📚 독서통장", el("small", { id: "rdParentOverall", text: "완독 " + overall.done + "/" + overall.total + "권 (" + overall.pct + "%) · 📚 독서 " + days + "일째" })]),
     el("div", { class: "stat-line" }, [
@@ -6376,6 +6458,8 @@ function buildReadingManageCard(st, today) {
     ]),
     el("h3", { class: "dia-subtitle", text: "회차별 완독률" }),
     el("div", { class: "rd-p-rounds", id: "rdParentRounds" }, roundNodes.length ? roundNodes : [el("p", { class: "empty", text: "책 목록을 불러오는 중이에요…" })]),
+    el("h3", { class: "dia-subtitle", id: "rdParentDoneTitle", text: "📚 다 본 책 · 완독 날짜 (" + finished.length + "권)" }),
+    el("div", { class: "rd-p-honest", id: "rdParentDoneList" }, doneNodes),
     el("p", { class: "muted", id: "rdParentGuide", text: "아이 화면 「오늘」 탭 아래 📚 독서통장 서랍에서 「오늘 책 봤어요!」(하루 1회 → +" + readingSeenPts(st) + "P · 🚶 산책권 +1 · 고양이집에서 오늘 산책을 마친 뒤 산책권으로 한 번 더 산책!) · 「다 봤다」(1권 완독 + 별점 + 느낌 칩 → 만화·그림책 " + readingTypePts(st, "comic") + "P / 동화 " + readingTypePts(st, "story") + "P) · 「📖 다른 책 봤어요!」(18권 밖 책 · 제목 선택 → " + readingOtherPts(st) + "P)를 기록해요. 어떤 느낌이든 포인트·독서일은 똑같이 인정! " + overall.total + "권을 다 읽어도 4탭 올클리어(필수 과제) 조건에는 들어가지 않아요." }),
     el("h3", { class: "dia-subtitle", text: "포인트 설정 (느낌 칩과 상관없이 똑같이 지급)" }),
     el("div", { class: "grid2", id: "rdParentPtsGrid" }, ptsDefs.map(ptsInput)),
