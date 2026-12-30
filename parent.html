@@ -1772,6 +1772,9 @@ function pointsLedger(stateMap) {
       return;
     }
     if (k.indexOf("padj_") === 0) {
+      /* v3.35: 시트에서 내려온 동기화 삭제 표식 "0" — 0P '포인트 조정' 행을 만들지 않는다 (합산은 _intVal("0")=0 이라 영향 없음) */
+      const pvRaw = String(v === null || v === undefined ? "" : v).trim();
+      if (pvRaw === "" || pvRaw === "0") return;
       const pj = parsePadjValue(v);
       let date = pj.date;
       const am = k.match(/^padj_att_(\d{4}-\d{2}-\d{2})$/);
@@ -4681,7 +4684,10 @@ function mergeSyncState(remote, pending, localFlags) {
      · 날짜 잠금 키 cat_att_<날짜>·cat_walk_<날짜>·rd_today_<날짜> 는 한 번 "1" 이면 유지 (OR)
      · cat_day·cat_gen·cat_wn·cat_wt_<날짜> 는 큰 값(최신) 유지
      · 시트에 오늘 출석(cat_att_<오늘>="1")이 이미 있는데 이 기기의 대기값에 오늘 잠금이 없으면
-       출석에서 파생된 대기값(cat_day·cat_inv·cat_today …)은 버리고 시트 값을 따른다 (기기별 중복 +1 방지) */
+       출석에서 파생된 대기값(cat_day·cat_last·cat_gen·cat_cur …)은 버리고 시트 값을 따른다 (기기별 중복 +1 방지)
+     v3.35: 🐱 사료·장난감 소유(1)는 같은 세대(cat_gen 동일) 안에서 OR(Math.max) — 출석 뒤 새로 산 1 이 시트 옛 0 에 덮이지 않게.
+       오늘 돌봄(cat_today)은 같은 날짜면 글자 합집합(union) — 놀아주기·밥주기·쓰다듬기·츄르·산책 기록이 덮이지 않게.
+       새 세대(cat_gen 증가)로 넘어가면 이전 세대의 1|1 을 되살리지 않고 새 세대 cat_inv·cat_today 를 따른다. */
   const _rm = remote || {}, _pd = pending || {};
   const _claimRe = /^(cat_att_|cat_walk_|rd_today_)\d{4}-\d{2}-\d{2}$/;
   Object.keys(_pd).forEach(function (k) {
@@ -4699,19 +4705,64 @@ function mergeSyncState(remote, pending, localFlags) {
   });
   const _today = (typeof todayKey === "function") ? todayKey() : "";
   const _attK = _today ? ("cat_att_" + _today) : "";
-  if (_attK && String(_rm[_attK] || "") === "1") {
-    if (String(_pd[_attK] || "") !== "1") {
-      ["cat_day", "cat_inv", "cat_last", "cat_today", "cat_gen", "cat_wn", "cat_cohab", "cat_preg", "cat_cur", "cat_sexhist"].forEach(function (k) {
-        if (k in _pd) merged[k] = (k in _rm) ? String(_rm[k]) : "";
-      });
-    } else {
-      const ia = String(_rm["cat_inv"] || "").split("|"), ib = String(_pd["cat_inv"] || "").split("|");
-      if (ia.length >= 3 && ib.length >= 3) {
-        const ca = parseInt(ia[2], 10), cb = parseInt(ib[2], 10);
-        if (isFinite(ca) && isFinite(cb)) merged["cat_inv"] = [ia[0], ia[1], String(Math.max(ca, cb))].join("|");
-      }
+  const _rmAtt = !!(_attK && String(_rm[_attK] || "") === "1");
+  const _pdAtt = !!(_attK && String(_pd[_attK] || "") === "1");
+  const _catGenNum = function (m) { const g = parseInt(m && m["cat_gen"], 10); return (isFinite(g) && g > 0) ? g : 0; };
+  const _rmGenRaw = _catGenNum(_rm), _pdGenRaw = _catGenNum(_pd);
+  // 대기열(pending)에는 바뀐 키만 들어온다 — 한쪽에 cat_gen 이 없으면 상대 세대와 같은 세대로 본다
+  const _rmGen = _rmGenRaw || _pdGenRaw, _pdGen = _pdGenRaw || _rmGenRaw;
+  /* v3.35: cat_inv "사료|장난감|츄르" — 사료·장난감은 같은 세대에서 OR(소유 유지), 새 세대는 새 세대 값을 따른다 */
+  const _invParse = function (raw) {
+    const m = String(raw === null || raw === undefined ? "" : raw).trim().match(/^(\d+)\|(\d+)\|(\d+)$/);
+    if (!m) return null;
+    return [parseInt(m[1], 10) ? 1 : 0, parseInt(m[2], 10) ? 1 : 0, Math.max(0, parseInt(m[3], 10))];
+  };
+  const _mergeCatInv = function () {
+    if (!("cat_inv" in _rm) && !("cat_inv" in _pd)) return;
+    const ia = _invParse(_rm["cat_inv"]), ib = _invParse(_pd["cat_inv"]);
+    if (!ia && !ib) return;
+    if (!ib) { merged["cat_inv"] = ia.join("|"); return; }
+    if (!ia) { merged["cat_inv"] = ib.join("|"); return; }
+    if (_pdGen > _rmGen) { merged["cat_inv"] = ib.join("|"); return; }   // 이 기기가 새 세대 — 새 세대 cat_inv (옛 세대 1|1 부활 금지)
+    if (_rmGen > _pdGen) { merged["cat_inv"] = ia.join("|"); return; }   // 시트가 새 세대 — 새 세대 cat_inv 를 따른다
+    let churu;
+    if (_rmAtt && _pdAtt) churu = Math.max(ia[2], ib[2]);   // 양쪽 다 오늘 출석 주장 — 출석 츄르 중복 +1 방지
+    else if (_rmAtt && !_pdAtt) churu = ia[2];              // 시트가 오늘 출석 완료 — 이 기기의 출석 파생 츄르는 버림
+    else churu = ib[2];                                     // 기본: 이 기기의 대기값 우선 (예: 츄르 먹은 것 반영)
+    merged["cat_inv"] = [Math.max(ia[0], ib[0]), Math.max(ia[1], ib[1]), String(churu)].join("|");
+  };
+  /* v3.35: cat_today "YYYY-MM-DD|돌봄글자" — 같은 날짜면 글자 합집합(union), 다르면 더 늦은 날짜. 세대가 다르면 새 세대를 따른다 */
+  const _careParts = function (raw) {
+    const s = String(raw === null || raw === undefined ? "" : raw);
+    if (!s) return null;
+    const i = s.indexOf("|");
+    const d = (i >= 0 ? s.slice(0, i) : s).trim();
+    if (!d) return null;
+    return { date: d, flags: i >= 0 ? s.slice(i + 1) : "" };
+  };
+  const _mergeCatToday = function () {
+    if (!("cat_today" in _rm) && !("cat_today" in _pd)) return;
+    if (_pdGen > _rmGen) { if ("cat_today" in _pd) merged["cat_today"] = String(_pd["cat_today"]); return; }
+    if (_rmGen > _pdGen) { if ("cat_today" in _rm) merged["cat_today"] = String(_rm["cat_today"]); return; }
+    const a = _careParts(_rm["cat_today"]), b = _careParts(_pd["cat_today"]);
+    if (!a && !b) return;
+    if (!a) { merged["cat_today"] = String(_pd["cat_today"]); return; }
+    if (!b) { merged["cat_today"] = String(_rm["cat_today"]); return; }
+    if (a.date === b.date) {
+      let fl = a.flags;
+      for (let i = 0; i < b.flags.length; i++) { const ch = b.flags.charAt(i); if (fl.indexOf(ch) < 0) fl += ch; }
+      merged["cat_today"] = a.date + "|" + fl;
+      return;
     }
+    merged["cat_today"] = (a.date > b.date) ? String(_rm["cat_today"]) : String(_pd["cat_today"]);
+  };
+  if (_rmAtt && !_pdAtt && !(_pdGen > _rmGen)) {
+    ["cat_day", "cat_last", "cat_gen", "cat_wn", "cat_cohab", "cat_preg", "cat_cur", "cat_sexhist"].forEach(function (k) {
+      if (k in _pd) merged[k] = (k in _rm) ? String(_rm[k]) : "";
+    });
   }
+  _mergeCatInv();
+  _mergeCatToday();
   const items = {};
   Object.keys(pending || {}).forEach(function (k) { items[k] = merged[k]; });
   Object.keys(merged).forEach(function (k) {

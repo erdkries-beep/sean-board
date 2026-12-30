@@ -200,3 +200,34 @@
 - **원인**: 츄르 좌표가 `actorCx + 4%` · `oldMouthY(이미지 높이 60%)` 라는 일괄 공식이었고, `CAT_ASSET_ASPECT` 의 `cat_adult_petite`(440/405 → 실제 330×440) · `cat_adult_slim`(540/405 → 실제 438×540) 가 옛 파일 크기라 머즐 y 계산이 어긋났다.
 - **수정**: `catFxPropHtml` 츄르 = 젖병과 같은 `fp.mouth`(체형별 `CAT_FACE_GEO.muzzle`) 기준 `mouth.x + (mouthRx - mouth.x) * 0.28` · `mouth.y - 0.4%`. `.cp-churu` 는 0×0 기준점(`left: var(--cp-x); bottom: var(--cp-y)`)이고 `.cp-churu img` 가 츄르 뜯는 팁(`42.1% 19.7%`, `translate(-42.1%, -19.7%) rotate(-48deg)`)을 기준점에 맞추므로 어느 체형이든 팁이 입 바로 옆에 닿는다. `cpChuruIn`/`cpChuruWiggle` 은 `transform` 으로만 움직여 팁(입)을 축으로 살랑인다. `CAT_ASSET_ASPECT.cat_adult_petite = 440/330`, `cat_adult_slim = 540/438` 로 보정(젖병·손 높이 계산도 함께 정확해짐).
 - 검증: `baby` · `kid` · `adult_petite` · `adult_slim` · `adult_normal` · `adult_chubby` · `adult_big` 7종 스크린샷 눈 검수 + Playwright(팁 위치 dx 0.023~0.026 · dy 0.004~0.011 of actor ≈ 입 바로 오른쪽).
+
+
+## v3.35 (2026-12-30) — 사료·장난감 동기화 OR 병합 · cat_today union · 무한 돌봄 · 산책 3회 상한 · 장난감 3종
+
+### mergeSyncState (공유 [MERGE] 블록 — index.html · parent.html 바이트 동일)
+- **버그**: 시트에 오늘 출석(`cat_att_<오늘>="1"`)이 있는 상태에서 이 기기의 대기열에 출석 키가 없으면 `cat_inv`·`cat_today` 를 통째로 시트 값으로 덮어 → 새로 산 사료·장난감 `1`(10P 차감 후)이 즉시 `0` 으로 소멸, 오늘 돌봄(`f`/`t`/`p`/`c`/`w`)도 나갔다 오면 초기화.
+- **cat_inv**: 같은 세대(`cat_gen` 동일) 안에서는 사료·장난감을 `Math.max`(OR) 로 병합, 츄르는 양쪽 출석 주장 시 `max` · 시트 출석 완료 시 시트 값 · 기본은 대기값 우선. `cat_gen` 이 더 큰 쪽(새 세대)이 있으면 그 세대의 `cat_inv` 를 그대로 따른다(이전 세대 `1|1` 부활 금지). 한쪽에 `cat_gen` 이 없으면 상대 세대와 같은 세대로 본다.
+- **cat_today**: `"YYYY-MM-DD|글자"` — 같은 날짜면 글자 합집합(union), 다르면 더 늦은 날짜, 새 세대면 새 세대 값.
+- 중복 출석 방어는 유지: 시트 출석 완료 + 대기열에 오늘 출석 키 없음 → `cat_day`·`cat_last`·`cat_wn`·`cat_cur`·`cat_sexhist` 등은 시트 값, `cat_wn ≤ 0` 등 기존 규칙 그대로.
+
+### 무한 돌봄 (v3.35)
+- `catActFeed` · `catActToy` · `catActPet`: 하루 1회 차단 제거. 사료/장난감 보유 확인(`!st.inv.food` → 구매 확인)은 유지. 하루 첫 1회만 `catCareAdd` + `catDiaryAdd`(일기 1건), 이후엔 연출·소리·반응만 매번 재생.
+- 도크: `밥 주기` · `놀아주기` · `무료`(완료 `done` 클래스·`오늘 줬어요` 등 없음). 츄르 하루 1개·출석 성장 `+1일`·출석 츄르 `+1`·무료 산책 1회·포인트 지급 한도는 유지.
+
+### 산책 하루 3회 상한
+- `CAT_WALK_MAX_DAY = 3`. `cat_wt_<날짜>` = 오늘 총 산책 횟수(무료 포함, `mergeSyncState` `Math.max` 유지).
+- `catWalkFreeDone` · `catWalkTotalToday` · `catWalkTicketUsed(= 총 − 무료 1)` · `catWalkTicketLeft(= 산책권 수 − 사용)`.
+- `catStartWalk`: 총 횟수 `>= 3` → `"오늘은 산책 3번을 다 다녀왔어요! 내일 또 나가자 🐾"` 차단. 무료 산책 = `cat_wt_=1`, 산책권 산책 = `cat_wt_+1`. 도크 보조 문구 `오늘 X/3회`.
+
+### applyRollover 가드
+- `!PREVIEW && cfgApi() && !sync.loaded` 이면 `applyRollover` 가 `{skipped:true}` 를 돌려주고 `cpn_auto_*`·`ad_*` 를 기록하지 않는다. `ensureDefaultsAndRollover` 는 `bootDone = !(rollRes && rollRes.skipped)` 로 다음 동기화에서 재시도.
+- `pointsLedger` (공유 [POINTS] 블록): `padj_` 값이 `"0"`/빈 값이면 행을 만들지 않는다.
+
+### 동화풍 장난감 3종 (`assets/cat/`)
+| 파일 | 내용 | 크기 |
+|---|---|---|
+| `toy_yarn.webp` | 파스텔 베리핑크 털실공 + 풀린 실 — `cp-yarn` 좌우 통통 바운스 | 338×340 · 25KB |
+| `toy_wand.webp` | 나무 깃털 낚싯대(깃털 2개·방울) — `cp-wand` 살랑 흔들기 | 323×340 · 14KB |
+| `toy_mouse.webp` | 민트그레이 펠트 생쥐 인형 — `cp-mouse` 휙휙 좌우 달리기(방향 반전) + `fx-mouse` | 340×239 · 14KB |
+
+- `catActToy` 놀아주기 5종: `yarn` · `feather` · `mouse` · `laser` · `hide`(기존 레이저·숨바꼭질 유지). 흰 배경 제거 투명 WebP(가장자리 디컨태미네이션).

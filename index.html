@@ -2468,6 +2468,9 @@ html.fs-hint-guard .cat-room-wrap { min-height: 96px; }
 @keyframes catFxLaser { 0% { transform: translateX(-12%) rotate(-3deg); } 28% { transform: translateX(10%) translateY(-4%) rotate(3deg); } 54% { transform: translateX(-7%) translateY(-2%) rotate(-2deg); } 80% { transform: translateX(12%) translateY(-1%) rotate(2deg); } 100% { transform: translateX(-12%) rotate(-3deg); } }
 .cat-actor-img.fx-hide { animation: catFxHide 1.5s ease-in-out infinite; }
 @keyframes catFxHide { 0%, 18% { transform: translateY(4%) scale(1.08, 0.8); } 38% { transform: translateY(-17%) scale(0.94, 1.1) rotate(-3deg); } 54% { transform: translateY(0) scale(1.02, 0.97) rotate(2deg); } 70% { transform: translateY(-13%) scale(0.95, 1.08) rotate(0); } 100% { transform: translateY(4%) scale(1.08, 0.8); } }
+/* v3.35: 생쥐 인형 — 낮은 자세로 살금살금 휙휙 쫓아가기 */
+.cat-actor-img.fx-mouse { animation: catFxMouse 1.05s ease-in-out infinite alternate; }
+@keyframes catFxMouse { 0% { transform: translateX(-11%) translateY(3%) scaleY(0.95) rotate(-2.5deg); } 45% { transform: translateX(2%) translateY(-8%) scaleX(1.04) scaleY(1.01) rotate(1.5deg); } 100% { transform: translateX(13%) translateY(2%) scaleY(0.96) rotate(2.5deg); } }
 .cat-actor-img.fx-pet { animation: catFxPet 0.55s ease-in-out infinite alternate; }
 @keyframes catFxPet { from { transform: rotate(-2.5deg) scale(1.01); } to { transform: rotate(2.5deg) scale(1.03); } }
 .cat-room-wrap.cat-petting .cat-actor-img { animation: catFxPet 0.5s ease-in-out infinite alternate; }
@@ -2480,14 +2483,19 @@ html.fs-hint-guard .cat-room-wrap { min-height: 96px; }
 /* 소품 레이어 (털실공 · 깃털 · 레이저 점 · 젖병 · 밥그릇 · 츄르 스틱) */
 .cat-prop-layer { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 4; pointer-events: none; overflow: hidden; border-radius: 24px; }
 .cp { position: absolute; transform: translateX(-50%); }
-.cp-yarn { bottom: 13%; left: 50%; animation: cpYarnMove 1.3s ease-in-out infinite alternate; }
-.cp-yarn .cp-ball { display: block; font-size: 40px; line-height: 1; filter: drop-shadow(0 4px 3px rgba(70, 40, 10, 0.3)); animation: cpBallBounce 0.42s ease-in-out infinite alternate; }
-@keyframes cpYarnMove { from { left: 30%; } to { left: 68%; } }
-@keyframes cpBallBounce { from { transform: translateY(0) rotate(-25deg); } to { transform: translateY(-26px) rotate(30deg); } }
-.cp-feather { left: 59%; bottom: 47%; width: 0; height: 0; }
-.cp-feather .cp-wand { position: absolute; left: 16px; top: -34px; width: 4px; height: 66px; border-radius: 3px; background: linear-gradient(180deg, #C98A42, #8A5A2B); transform: rotate(28deg); transform-origin: 50% 0; box-shadow: 0 0 0 1.5px rgba(74, 42, 12, 0.35); }
-.cp-feather .cp-feather-e { position: absolute; left: -12px; top: 26px; font-size: 34px; line-height: 1; display: block; transform-origin: 70% 0; animation: cpFeatherSwing 0.9s ease-in-out infinite alternate; filter: drop-shadow(0 3px 2px rgba(70, 40, 10, 0.25)); }
-@keyframes cpFeatherSwing { from { transform: rotate(-22deg) translateY(0); } to { transform: rotate(22deg) translateY(-8px); } }
+/* v3.35: 놀아주기 동화풍 장난감 3종 일러스트 — 털실공(toy_yarn.webp) · 깃털 낚싯대(toy_wand.webp) · 생쥐 인형(toy_mouse.webp) */
+.cp-toy-img { display: block; height: auto; width: auto; user-select: none; pointer-events: none; }
+.cp-yarn { bottom: 13%; left: 50%; animation: cpYarnMove 1.15s ease-in-out infinite alternate; }
+.cp-yarn .cp-toy-img { width: clamp(54px, 15vw, 70px); filter: drop-shadow(0 4px 3px rgba(70, 40, 10, 0.3)); animation: cpBallBounce 0.36s ease-in-out infinite alternate; }
+@keyframes cpYarnMove { from { left: 26%; } to { left: 70%; } }
+@keyframes cpBallBounce { from { transform: translateY(0) rotate(-28deg); } to { transform: translateY(-30px) rotate(40deg); } }
+.cp-wand { right: 8%; top: 16%; left: auto; transform: none; transform-origin: 70% 6%; animation: cpWandSway 0.78s ease-in-out infinite alternate; }
+.cp-wand .cp-toy-img { width: clamp(68px, 20vw, 92px); filter: drop-shadow(0 4px 3px rgba(70, 40, 10, 0.25)); transform-origin: 70% 6%; }
+@keyframes cpWandSway { from { transform: rotate(-6deg); } to { transform: rotate(5deg); } }
+.cp-mouse { bottom: 12%; left: 50%; animation: cpMouseRun 1.5s ease-in-out infinite; }
+.cp-mouse .cp-toy-img { width: clamp(58px, 17vw, 82px); filter: drop-shadow(0 4px 3px rgba(70, 40, 10, 0.28)); animation: cpMouseScurry 0.2s ease-in-out infinite alternate; }
+@keyframes cpMouseRun { 0% { left: 70%; transform: translateX(-50%) scaleX(1); } 45% { left: 28%; transform: translateX(-50%) scaleX(1); } 50% { left: 28%; transform: translateX(-50%) scaleX(-1); } 95% { left: 70%; transform: translateX(-50%) scaleX(-1); } 100% { left: 70%; transform: translateX(-50%) scaleX(1); } }
+@keyframes cpMouseScurry { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-16%) rotate(3deg); } }
 .cp-laser { left: 50%; bottom: 15%; animation: cpLaserMove 1.5s ease-in-out infinite; }
 .cp-laser .cp-laser-dot { display: block; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle, #FFFFFF 0 18%, #FF3B30 42%, rgba(255, 59, 48, 0) 72%); box-shadow: 0 0 14px 5px rgba(255, 59, 48, 0.65); }
 @keyframes cpLaserMove { 0% { left: 32%; bottom: 15%; } 22% { left: 63%; bottom: 24%; } 45% { left: 40%; bottom: 28%; } 68% { left: 70%; bottom: 15%; } 86% { left: 56%; bottom: 11%; } 100% { left: 32%; bottom: 15%; } }
@@ -2546,13 +2554,7 @@ html.fs-hint-guard .cat-room-wrap { min-height: 96px; }
 .cp-bottle .cat-bottle-img { position: absolute; left: 0; top: 0; width: 100%; height: auto; display: block; transform-origin: 0% 52%; transform: translate(0, -52%) rotate(30deg); filter: drop-shadow(0 3px 2px rgba(70, 40, 10, 0.25)); animation: cpBottleSuck 0.46s ease-in-out infinite alternate; }
 @keyframes cpBottleIn { from { opacity: 0; margin-left: 26px; margin-bottom: 10px; } to { opacity: 1; margin-left: 0; margin-bottom: 0; } }
 @keyframes cpBottleSuck { from { transform: translate(0, -52%) rotate(29deg); } to { transform: translate(1px, calc(-52% + 1px)) rotate(33.5deg); } }
-/* 놀아주기 장난감 — 더 생동감 있게 */
-.cp-yarn { bottom: 13%; left: 50%; animation: cpYarnMove 1.0s ease-in-out infinite alternate; }
-@keyframes cpYarnMove { from { left: 26%; } to { left: 70%; } }
-.cp-yarn .cp-ball { display: block; font-size: 40px; line-height: 1; filter: drop-shadow(0 4px 3px rgba(70, 40, 10, 0.3)); animation: cpBallBounce 0.34s ease-in-out infinite alternate; }
-@keyframes cpBallBounce { from { transform: translateY(0) rotate(-40deg); } to { transform: translateY(-30px) rotate(55deg); } }
-.cp-feather .cp-feather-e { animation: cpFeatherSwing 0.62s ease-in-out infinite alternate; }
-@keyframes cpFeatherSwing { from { transform: rotate(-30deg) translateY(2px); } to { transform: rotate(30deg) translateY(-12px); } }
+/* 놀아주기 장난감 — 더 생동감 있게 (v3.35: 일러스트 3종은 위 .cp-yarn/.cp-wand/.cp-mouse 규칙 사용) */
 .cat-scratch-fx i { width: 3.4px; height: 40%; background: #7A4E2E; box-shadow: 0 0 0 1px rgba(255, 250, 238, 0.6); }
 .cat-scratch-fx i:nth-child(1) { left: 12%; top: 20%; --r: -16deg; animation-delay: 0s; }
 .cat-scratch-fx i:nth-child(2) { left: 46%; top: 2%; --r: -2deg; animation-delay: 0.12s; }
@@ -2563,7 +2565,7 @@ html.fs-hint-guard .cat-room-wrap { min-height: 96px; }
 .cat-hit:active { background: rgba(255, 255, 255, 0.18); }
 .cat-hit:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.92); outline-offset: -4px; }
 @media (prefers-reduced-motion: reduce) {
-  .cat-actor-img, .cat-idle-mark, .cp, .cp .cp-ball, .cp .cp-feather-e, .cp-bowl svg, .cat-pet-fx, .cat-pet-hand, .cat-scratch-fx i { animation: none !important; }
+  .cat-actor-img, .cat-idle-mark, .cp, .cp .cp-toy-img, .cp-bowl svg, .cat-pet-fx, .cat-pet-hand, .cat-scratch-fx i { animation: none !important; }
   .cat-actor { transition: none !important; }
 }
 </style>
@@ -4004,6 +4006,9 @@ function pointsLedger(stateMap) {
       return;
     }
     if (k.indexOf("padj_") === 0) {
+      /* v3.35: 시트에서 내려온 동기화 삭제 표식 "0" — 0P '포인트 조정' 행을 만들지 않는다 (합산은 _intVal("0")=0 이라 영향 없음) */
+      const pvRaw = String(v === null || v === undefined ? "" : v).trim();
+      if (pvRaw === "" || pvRaw === "0") return;
       const pj = parsePadjValue(v);
       let date = pj.date;
       const am = k.match(/^padj_att_(\d{4}-\d{2}-\d{2})$/);
@@ -7769,7 +7774,10 @@ function mergeSyncState(remote, pending, localFlags) {
      · 날짜 잠금 키 cat_att_<날짜>·cat_walk_<날짜>·rd_today_<날짜> 는 한 번 "1" 이면 유지 (OR)
      · cat_day·cat_gen·cat_wn·cat_wt_<날짜> 는 큰 값(최신) 유지
      · 시트에 오늘 출석(cat_att_<오늘>="1")이 이미 있는데 이 기기의 대기값에 오늘 잠금이 없으면
-       출석에서 파생된 대기값(cat_day·cat_inv·cat_today …)은 버리고 시트 값을 따른다 (기기별 중복 +1 방지) */
+       출석에서 파생된 대기값(cat_day·cat_last·cat_gen·cat_cur …)은 버리고 시트 값을 따른다 (기기별 중복 +1 방지)
+     v3.35: 🐱 사료·장난감 소유(1)는 같은 세대(cat_gen 동일) 안에서 OR(Math.max) — 출석 뒤 새로 산 1 이 시트 옛 0 에 덮이지 않게.
+       오늘 돌봄(cat_today)은 같은 날짜면 글자 합집합(union) — 놀아주기·밥주기·쓰다듬기·츄르·산책 기록이 덮이지 않게.
+       새 세대(cat_gen 증가)로 넘어가면 이전 세대의 1|1 을 되살리지 않고 새 세대 cat_inv·cat_today 를 따른다. */
   const _rm = remote || {}, _pd = pending || {};
   const _claimRe = /^(cat_att_|cat_walk_|rd_today_)\d{4}-\d{2}-\d{2}$/;
   Object.keys(_pd).forEach(function (k) {
@@ -7787,19 +7795,64 @@ function mergeSyncState(remote, pending, localFlags) {
   });
   const _today = (typeof todayKey === "function") ? todayKey() : "";
   const _attK = _today ? ("cat_att_" + _today) : "";
-  if (_attK && String(_rm[_attK] || "") === "1") {
-    if (String(_pd[_attK] || "") !== "1") {
-      ["cat_day", "cat_inv", "cat_last", "cat_today", "cat_gen", "cat_wn", "cat_cohab", "cat_preg", "cat_cur", "cat_sexhist"].forEach(function (k) {
-        if (k in _pd) merged[k] = (k in _rm) ? String(_rm[k]) : "";
-      });
-    } else {
-      const ia = String(_rm["cat_inv"] || "").split("|"), ib = String(_pd["cat_inv"] || "").split("|");
-      if (ia.length >= 3 && ib.length >= 3) {
-        const ca = parseInt(ia[2], 10), cb = parseInt(ib[2], 10);
-        if (isFinite(ca) && isFinite(cb)) merged["cat_inv"] = [ia[0], ia[1], String(Math.max(ca, cb))].join("|");
-      }
+  const _rmAtt = !!(_attK && String(_rm[_attK] || "") === "1");
+  const _pdAtt = !!(_attK && String(_pd[_attK] || "") === "1");
+  const _catGenNum = function (m) { const g = parseInt(m && m["cat_gen"], 10); return (isFinite(g) && g > 0) ? g : 0; };
+  const _rmGenRaw = _catGenNum(_rm), _pdGenRaw = _catGenNum(_pd);
+  // 대기열(pending)에는 바뀐 키만 들어온다 — 한쪽에 cat_gen 이 없으면 상대 세대와 같은 세대로 본다
+  const _rmGen = _rmGenRaw || _pdGenRaw, _pdGen = _pdGenRaw || _rmGenRaw;
+  /* v3.35: cat_inv "사료|장난감|츄르" — 사료·장난감은 같은 세대에서 OR(소유 유지), 새 세대는 새 세대 값을 따른다 */
+  const _invParse = function (raw) {
+    const m = String(raw === null || raw === undefined ? "" : raw).trim().match(/^(\d+)\|(\d+)\|(\d+)$/);
+    if (!m) return null;
+    return [parseInt(m[1], 10) ? 1 : 0, parseInt(m[2], 10) ? 1 : 0, Math.max(0, parseInt(m[3], 10))];
+  };
+  const _mergeCatInv = function () {
+    if (!("cat_inv" in _rm) && !("cat_inv" in _pd)) return;
+    const ia = _invParse(_rm["cat_inv"]), ib = _invParse(_pd["cat_inv"]);
+    if (!ia && !ib) return;
+    if (!ib) { merged["cat_inv"] = ia.join("|"); return; }
+    if (!ia) { merged["cat_inv"] = ib.join("|"); return; }
+    if (_pdGen > _rmGen) { merged["cat_inv"] = ib.join("|"); return; }   // 이 기기가 새 세대 — 새 세대 cat_inv (옛 세대 1|1 부활 금지)
+    if (_rmGen > _pdGen) { merged["cat_inv"] = ia.join("|"); return; }   // 시트가 새 세대 — 새 세대 cat_inv 를 따른다
+    let churu;
+    if (_rmAtt && _pdAtt) churu = Math.max(ia[2], ib[2]);   // 양쪽 다 오늘 출석 주장 — 출석 츄르 중복 +1 방지
+    else if (_rmAtt && !_pdAtt) churu = ia[2];              // 시트가 오늘 출석 완료 — 이 기기의 출석 파생 츄르는 버림
+    else churu = ib[2];                                     // 기본: 이 기기의 대기값 우선 (예: 츄르 먹은 것 반영)
+    merged["cat_inv"] = [Math.max(ia[0], ib[0]), Math.max(ia[1], ib[1]), String(churu)].join("|");
+  };
+  /* v3.35: cat_today "YYYY-MM-DD|돌봄글자" — 같은 날짜면 글자 합집합(union), 다르면 더 늦은 날짜. 세대가 다르면 새 세대를 따른다 */
+  const _careParts = function (raw) {
+    const s = String(raw === null || raw === undefined ? "" : raw);
+    if (!s) return null;
+    const i = s.indexOf("|");
+    const d = (i >= 0 ? s.slice(0, i) : s).trim();
+    if (!d) return null;
+    return { date: d, flags: i >= 0 ? s.slice(i + 1) : "" };
+  };
+  const _mergeCatToday = function () {
+    if (!("cat_today" in _rm) && !("cat_today" in _pd)) return;
+    if (_pdGen > _rmGen) { if ("cat_today" in _pd) merged["cat_today"] = String(_pd["cat_today"]); return; }
+    if (_rmGen > _pdGen) { if ("cat_today" in _rm) merged["cat_today"] = String(_rm["cat_today"]); return; }
+    const a = _careParts(_rm["cat_today"]), b = _careParts(_pd["cat_today"]);
+    if (!a && !b) return;
+    if (!a) { merged["cat_today"] = String(_pd["cat_today"]); return; }
+    if (!b) { merged["cat_today"] = String(_rm["cat_today"]); return; }
+    if (a.date === b.date) {
+      let fl = a.flags;
+      for (let i = 0; i < b.flags.length; i++) { const ch = b.flags.charAt(i); if (fl.indexOf(ch) < 0) fl += ch; }
+      merged["cat_today"] = a.date + "|" + fl;
+      return;
     }
+    merged["cat_today"] = (a.date > b.date) ? String(_rm["cat_today"]) : String(_pd["cat_today"]);
+  };
+  if (_rmAtt && !_pdAtt && !(_pdGen > _rmGen)) {
+    ["cat_day", "cat_last", "cat_gen", "cat_wn", "cat_cohab", "cat_preg", "cat_cur", "cat_sexhist"].forEach(function (k) {
+      if (k in _pd) merged[k] = (k in _rm) ? String(_rm[k]) : "";
+    });
   }
+  _mergeCatInv();
+  _mergeCatToday();
   const items = {};
   Object.keys(pending || {}).forEach(function (k) { items[k] = merged[k]; });
   Object.keys(merged).forEach(function (k) {
@@ -15277,6 +15330,12 @@ function buyCoupon(id) {
 /* ----- 기본 포인트 · 누적 이월 자동 정산 ----- */
 let bootDone = false;
 function applyRollover(today) {
+  /* v3.35: 시트 동기화 완료(sync.loaded) 전에는 자동 이월 차감(cpn_auto_* · ad_*)을 기록하지 않는다.
+     시트 load 가 실패했거나 아직 끝나기 전의 옛 로컬 상태로 정산하면, 시트에만 있는 완료·면제 기록을 못 보고
+     지난 과제를 미완료로 판단해 잘못 차감(-P)할 수 있다. (미리보기 · 시트 미설정 로컬 전용 기기는 예외) */
+  if (!PREVIEW && cfgApi() && !(typeof sync !== "undefined" && sync && sync.loaded)) {
+    return { writes: {}, carry: {}, detail: [], days: [], skipped: true };
+  }
   const st = readLocalFlags();
   const res = reconcileRollover(st, today, 14);
   const keys = Object.keys(res.writes);
@@ -15293,9 +15352,9 @@ function ensureDefaultsAndRollover(opts) {
   if (storeGet("padj_att_" + ATT_DATE) === null) setVal("padj_att_" + ATT_DATE, makePadjValue(10, ATT_DATE, "오늘 출석 포인트"));
   const seeds = seedScaleDefaults(readLocalFlags());
   Object.keys(seeds).forEach(function (k) { setVal(k, seeds[k]); });
-  applyRollover(today);
+  const rollRes = applyRollover(today);
   applyDiamondAward(today);
-  bootDone = true;
+  bootDone = !(rollRes && rollRes.skipped);   // v3.35: 시트 로드 전에 건너뛴 이월 정산은 다음 동기화에서 다시 시도
   // 매일 첫 접속 출석 포인트 (+cfg_att) + 오늘의 한마디 팝업 (PREVIEW 는 지급·팝업 없음)
   // opts.skipAttendance = 시트 load 직후 syncNow 가 runDailyAttendanceFlow · runWeeklyBillFlow 를 직접 호출하는 경우
   if (!(opts && opts.skipAttendance)) runDailyAttendanceFlow(today);
@@ -16741,11 +16800,16 @@ function catActFeed() {
   if (catIsCohabit(st)) { showToast("아직 아기 고양이와 함께하는 시간이에요 🐾", "warn"); return; }
   if (st.preg >= 0 && st.preg > 0) { /* 임신 중에도 밥은 줘요 */ }
   if (!st.inv.food) { catOpenBuyConfirm("food"); return; }
-  if (catCareHas("f")) { showToast("오늘 사료는 이미 줬어요 🍚", "warn"); return; }
   catGoRugNow();   // v3.32: 가구에 있거나 이동 중이면 러그 중앙에서 먹이를 받는다
-  catCareAdd("f");
-  const ev = catPickUnseen(CAT_CARE_EVENTS.feed, Math.random);
-  catDiaryAdd("care", ev.e, ev.t, 0, catPack(st.cur));
+  /* v3.35: 밥주기 무한 — 하루 첫 1회만 일기·돌봄 기록(catCareAdd("f")), 이후에는 연출·소리·반응을 매번 재생 */
+  let ev;
+  if (!catCareHas("f")) {
+    catCareAdd("f");
+    ev = catPickUnseen(CAT_CARE_EVENTS.feed, Math.random);
+    catDiaryAdd("care", ev.e, ev.t, 0, catPack(st.cur));
+  } else {
+    ev = catPick(CAT_CARE_EVENTS.feed, Math.random);
+  }
   // v3.31: 아기 고양이는 🍼 젖병으로 꼴깍꼴깍 · 어린이/어른(아기 20% 섞기)은 밥그릇 4종 중 하나가 뿅
   const bowls = ["kibble", "tuna", "salmon", "milk"];
   let fx;
@@ -16763,15 +16827,18 @@ function catActToy() {
   const st = catState(); if (!st) return;
   if (catIsCohabit(st)) { showToast("아직 아기 고양이와 함께하는 시간이에요 🐾", "warn"); return; }
   if (!st.inv.toy) { catOpenBuyConfirm("toy"); return; }
-  if (catCareHas("t")) { showToast("오늘은 이미 놀아줬어요 🧶", "warn"); return; }
   catGoRugNow();   // v3.32: 러그 중앙으로 복귀 후 놀이
-  catCareAdd("t");
-  const ev = catPickUnseen(CAT_CARE_EVENTS.toy, Math.random);
-  catDiaryAdd("care", ev.e, ev.t, 0, catPack(st.cur));
-  // v3.31: 놀아주기 4종 — 털실공 · 깃털 낚싯대 · 레이저 포인터 · 숨바꼭질·폴짝
+  /* v3.35: 놀아주기 무한 — 하루 첫 1회만 일기·돌봄 기록(catCareAdd("t")), 이후에는 연출·소리·반응을 매번 재생 */
+  if (!catCareHas("t")) {
+    catCareAdd("t");
+    const ev = catPickUnseen(CAT_CARE_EVENTS.toy, Math.random);
+    catDiaryAdd("care", ev.e, ev.t, 0, catPack(st.cur));
+  }
+  // v3.35: 놀아주기 5종 — 🧶 털실공 · 🪶 깃털 낚싯대 · 🐭 생쥐 인형(동화풍 일러스트 3종) + 🔴 레이저 포인터 · 📦 숨바꼭질·폴짝
   const plays = [
-    { kind: "yarn", emoji: "🧶", text: "털실공이 통통! 좌우로 점프하며 쫓아가요" },
-    { kind: "feather", emoji: "🪶", text: "깃털이 살랑살랑~ 껑충 뛰어 냥펀치!" },
+    { kind: "yarn", emoji: "🧶", text: "털실공이 통통통! 바닥을 굴러가면 좌우로 점프하며 쫓아가요" },
+    { kind: "feather", emoji: "🪶", text: "깃털 낚싯대가 살랑살랑~ 껑충 뛰어 냥펀치!" },
+    { kind: "mouse", emoji: "🐭", text: "생쥐 인형이 휙휙 달려가요! 낮은 자세로 살금살금 쫓아가요" },
     { kind: "laser", emoji: "🔴", text: "빨간 점을 따라 휙휙! 눈이 반짝반짝" },
     { kind: "hide", emoji: "📦", text: "살짝 웅크렸다 폴짝! 하트 퐁퐁" }
   ];
@@ -16784,11 +16851,16 @@ function catActToy() {
 function catActPet() {
   if (!catNeedSyncToast()) return;
   const st = catState(); if (!st) return;
-  if (catCareHas("p")) { showToast("오늘은 이미 쓰다듬어 줬어요 ✋", "warn"); return; }
   catGoRugNow();   // v3.32: 러그 중앙으로 복귀 후 쓰다듬기
-  catCareAdd("p");
-  const ev = catPickUnseen(CAT_CARE_EVENTS.pet, Math.random);
-  catDiaryAdd("care", ev.e, ev.t, 0, catPack(st.cur));
+  /* v3.35: 쓰다듬기 무한 — 하루 첫 1회만 일기·돌봄 기록(catCareAdd("p")), 이후에는 손+웨이브·반응을 매번 재생 */
+  let ev;
+  if (!catCareHas("p")) {
+    catCareAdd("p");
+    ev = catPickUnseen(CAT_CARE_EVENTS.pet, Math.random);
+    catDiaryAdd("care", ev.e, ev.t, 0, catPack(st.cur));
+  } else {
+    ev = catPick(CAT_CARE_EVENTS.pet, Math.random);
+  }
   catReaction("", ev.t, true);   // v3.32: 쓰다듬기 반응은 이모지 없이(손+웨이브·웃는 눈만) — 일기장에는 ev.e 저장
   catSound("pet");
   catFxPlay({ kind: "pet" }, 1600);
@@ -16837,14 +16909,35 @@ function catWalkTicketDay(d) {
   return /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : "";
 }
 function catWalkTicketKey(day) { const d = catWalkTicketDay(day); return d ? ("cat_wt_" + d) : ""; }
+const CAT_WALK_MAX_DAY = 3;   // v3.35: 하루 총 산책 횟수 상한 (무료 1회 + 독서통장 산책권 사용분 합산)
 function catWalkTicketCount(day) {
   const d = catWalkTicketDay(day);
   if (!d) return 0;
   // v3.30: 산책권은 「오늘 책 봤어요!」 버튼(rd_today_<날짜> · 이전 rd_seen_<날짜> 호환)으로만 하루 딱 1장
-  if (typeof getWalkTicketFromReading === "function") { try { return getWalkTicketFromReading(d) >= 1 ? 1 : 0; } catch (e) {} }
+  if (typeof getWalkTicketFromReading === "function") { try { return Math.max(0, _intVal(getWalkTicketFromReading(d))); } catch (e) {} }
   return 0;
 }
-function catWalkTicketUsed(day) { const k = catWalkTicketKey(day); return k ? Math.max(0, _intVal(storeGet(k))) : 0; }
+/* v3.35: cat_wt_<날짜> = 그날 총 산책 횟수(무료 포함 · 최대 3회).
+   무료 산책(cat_walk_<날짜>="1" · cat_today "w")만 하고 아직 cat_wt_ 가 없으면 1회로 센다. */
+function catWalkFreeDone(day) {
+  const d = catWalkTicketDay(day);
+  if (!d) return false;
+  if (String(storeGet("cat_walk_" + d) || "") === "1") return true;
+  if (typeof todayKey === "function" && d !== todayKey()) return false;
+  try { return (typeof catCareHas === "function") && catCareHas("w"); } catch (e) { return false; }
+}
+function catWalkTotalToday(day) {
+  const d = catWalkTicketDay(day);
+  if (!d) return 0;
+  const v = Math.max(0, _intVal(storeGet(catWalkTicketKey(d))));
+  return Math.max(v, catWalkFreeDone(d) ? 1 : 0);
+}
+function catWalkTicketUsed(day) {
+  const d = catWalkTicketDay(day);
+  if (!d) return 0;
+  // 무료 산책 1회는 산책권을 쓰지 않는다 → 산책권 사용분 = 총 산책 횟수 − 무료 1회
+  return Math.max(0, catWalkTotalToday(d) - (catWalkFreeDone(d) ? 1 : 0));
+}
 function catWalkTicketLeft(day) { const d = catWalkTicketDay(day); return d ? Math.max(0, catWalkTicketCount(d) - catWalkTicketUsed(d)) : 0; }
 
 /* ---------- 산책 ---------- */
@@ -16859,13 +16952,16 @@ function catStartWalk() {
   const st = catState(); if (!st) return;
   const today = todayKey();
   const freeKey = "cat_walk_" + today;      // v3.30: 무료 산책 하루 1회 날짜 잠금 (모든 기기 공통)
-  const wDone = catCareHas("w") || String(storeGet(freeKey) || "") === "1";
+  const wDone = catWalkFreeDone(today);
+  const totalToday = catWalkTotalToday(today);
+  // v3.35: 산책은 하루 총 3회까지 — 무료 1회 + 독서통장 산책권 사용분 합산
+  if (totalToday >= CAT_WALK_MAX_DAY) { showToast("오늘은 산책 3번을 다 다녀왔어요! 내일 또 나가자 🐾", "warn"); return; }
   let ticketWalk = false;
   if (wDone) {
-    // 🚶 독서 산책권 — 「오늘 책 봤어요!」로 받은 산책권이 있으면 오늘 한 번 더 산책! (하루 1장)
+    // 🚶 독서 산책권 — 「오늘 책 봤어요!」로 받은 산책권이 있으면 오늘 한 번 더 산책! (하루 1장 · 총 3회 상한 안에서)
     if (catWalkTicketLeft() > 0) {
       ticketWalk = true;
-      setVal(catWalkTicketKey(today), String(Math.min(1, catWalkTicketUsed(today) + 1)));
+      setVal(catWalkTicketKey(today), String(Math.min(CAT_WALK_MAX_DAY, totalToday + 1)));
     } else {
       showToast("오늘 산책은 이미 다녀왔어요 🌿 책을 보면 산책권이 생겨요!", "warn");
       return;
@@ -16874,6 +16970,7 @@ function catStartWalk() {
     catGoRugNow();   // v3.32: 산책 전에 러그로 깔끔 복귀
     catCareAdd("w");
     setVal(freeKey, "1");
+    setVal(catWalkTicketKey(today), String(Math.max(1, totalToday)));   // v3.35: 무료 산책 = 오늘 1회째 (cat_wt_ = 총 산책 횟수)
   }
   const w = catWeather();
   const bg = catPickWalkBg(w.kind, w.season, Math.random);
@@ -18505,12 +18602,12 @@ function catGoRugNow() {
   catRefreshActorSkin();
 }
 function catPlayLookStop() { if (catPlayLookTimer) { clearInterval(catPlayLookTimer); catPlayLookTimer = null; } }
-function catIsPlayKind(kind) { return kind === "yarn" || kind === "feather" || kind === "laser" || kind === "hide"; }
+function catIsPlayKind(kind) { return kind === "yarn" || kind === "feather" || kind === "mouse" || kind === "laser" || kind === "hide"; }
 function catPlayLookStartIf() {
   const kind = state.catFx && state.catFx.kind;
   if (!kind || !catIsPlayKind(kind) || !state.catOpen) return;
   catPlayLookStop();
-  const seqs = { yarn: ["l", "r", "r", "l"], feather: ["l", "r", "l", "r"], laser: ["l", "r", "l", "r"], hide: ["l", "", "r", ""] };
+  const seqs = { yarn: ["l", "r", "r", "l"], feather: ["l", "r", "l", "r"], mouse: ["r", "l", "l", "r"], laser: ["l", "r", "l", "r"], hide: ["l", "", "r", ""] };
   const seq = seqs[kind] || ["l", "r"];
   let n = 0;
   const tick = function () {
@@ -18766,8 +18863,10 @@ function catFxPropHtml(fx, fp, dim) {
   const chSpan = (fp.mouth && fp.mouthRx !== undefined) ? (fp.mouthRx - fp.mouth.x) : 0;
   const mxCh = ((chBase.x + chSpan * 0.28) * 100).toFixed(2), myCh = ((chBase.y - 0.004) * 100).toFixed(2);   // 츄르 뜯는 팁이 닿을 입 위치
   const mxR = (fp.mouthRx * 100).toFixed(2), myB = (fp.mouth.y * 100 - 0.5).toFixed(2);             // 젖병 — 입 옆(오른쪽)에 꽂혀 꼴깍꼴깍
-  if (k === "yarn") return `<div class="cat-prop-layer" aria-hidden="true"><div class="cp cp-yarn"><span class="cp-ball">🧶</span></div></div>`;
-  if (k === "feather") return `<div class="cat-prop-layer" aria-hidden="true"><div class="cp cp-feather"><span class="cp-wand"></span><span class="cp-feather-e">🪶</span></div></div>`;
+  /* v3.35: 놀아주기 3종 일러스트 소품 (이모지 0) — 털실공 통통 바운스 · 깃털 낚싯대 살랑 흔들기 · 생쥐 인형 휙휙 달리기 */
+  if (k === "yarn") return `<div class="cat-prop-layer" aria-hidden="true"><div class="cp cp-yarn"><img class="cp-toy-img" src="${CAT_ASSET_DIR}toy_yarn.webp" alt="" draggable="false"></div></div>`;
+  if (k === "feather") return `<div class="cat-prop-layer" aria-hidden="true"><div class="cp cp-wand"><img class="cp-toy-img" src="${CAT_ASSET_DIR}toy_wand.webp" alt="" draggable="false"></div></div>`;
+  if (k === "mouse") return `<div class="cat-prop-layer" aria-hidden="true"><div class="cp cp-mouse"><img class="cp-toy-img" src="${CAT_ASSET_DIR}toy_mouse.webp" alt="" draggable="false"></div></div>`;
   if (k === "laser") return `<div class="cat-prop-layer" aria-hidden="true"><div class="cp cp-laser"><span class="cp-laser-dot"></span></div></div>`;
   if (k === "hide") return `<div class="cat-prop-layer" aria-hidden="true"><div class="cp cp-hide-hearts"><i>💗</i><i>✨</i><i>💕</i></div></div>`;
   if (k === "bottle") return `<div class="cat-prop-layer" aria-hidden="true"><div class="cp cp-bottle" style="--cp-x:${mxR}%;--cp-y:${myB}%"><img class="cat-bottle-img" src="${CAT_ASSET_DIR}bottle_baby.webp" alt="" draggable="false"></div></div>`;
@@ -18973,19 +19072,21 @@ function catBadgeText(st) {
 }
 
 function catDockHtml(st) {
-  const care = st.care || "";
-  const fDone = care.indexOf("f") >= 0, tDone = care.indexOf("t") >= 0, pDone = care.indexOf("p") >= 0, wDone = care.indexOf("w") >= 0;
-  const foodCls = !st.inv.food ? "need-buy" : (fDone ? "done" : "");
-  const foodSub = !st.inv.food ? "10P 구매" : (fDone ? "오늘 줬어요" : "밥 주기");
-  const toyCls = !st.inv.toy ? "need-buy" : (tDone ? "done" : "");
-  const toySub = !st.inv.toy ? "10P 구매" : (tDone ? "오늘 놀았어요" : "놀아주기");
-  const petCls = pDone ? "done" : "";
-  const petSub = pDone ? "오늘 했어요" : "무료";
+  /* v3.35: 밥주기·놀아주기·쓰다듬기는 무한(하루 1회 잠금·완료 표시 없음) — 사료·장난감 없을 때만 구매 안내.
+     산책은 하루 총 3회 상한 — 보조 문구에 오늘 X/3회. */
+  const foodCls = !st.inv.food ? "need-buy" : "";
+  const foodSub = !st.inv.food ? "10P 구매" : "밥 주기";
+  const toyCls = !st.inv.toy ? "need-buy" : "";
+  const toySub = !st.inv.toy ? "10P 구매" : "놀아주기";
+  const petCls = "";
+  const petSub = "무료";
   const churuSub = st.inv.churu > 0 ? (st.inv.churu + "개") : "없음";
   const buff = catBuffActive();
   const ticketLeft = catWalkTicketLeft();
-  const walkCls = "walk" + ((wDone && ticketLeft <= 0) ? " done" : "") + (buff && !wDone ? " buffed" : "") + (ticketLeft > 0 ? " ticketed" : "");
-  const walkSub = (wDone && ticketLeft > 0) ? ("산책권 " + ticketLeft + "장") : (wDone ? "오늘 완료" : (buff ? "행운 버프 ✨" : (ticketLeft > 0 ? ("산책권 +" + ticketLeft) : "하루 1회")));
+  const walkTotal = catWalkTotalToday();
+  const walkMaxed = walkTotal >= CAT_WALK_MAX_DAY;
+  const walkCls = "walk" + (walkMaxed ? " done" : "") + (buff && !walkMaxed ? " buffed" : "") + (ticketLeft > 0 && !walkMaxed ? " ticketed" : "");
+  const walkSub = "오늘 " + walkTotal + "/" + CAT_WALK_MAX_DAY + "회";
   return [
     { act: "feed", emoji: "🍚", label: "사료", sub: foodSub, cls: foodCls },
     { act: "toy", emoji: "🧶", label: "장난감", sub: toySub, cls: toyCls },
@@ -18993,7 +19094,7 @@ function catDockHtml(st) {
     { act: "churu", emoji: '<img class="cat-dock-icon" src="assets/cat/churu_icon.svg" alt="" draggable="false">', label: "츄르", sub: churuSub, cls: st.inv.churu > 0 ? "" : "need-buy" },
     { act: "walk", emoji: "🌿", label: "산책", sub: walkSub, cls: walkCls }
   ].map(function (b) {
-    const star = (b.act === "walk" && catBuffActive() && !wDone) ? `<span class="cat-buff-star" aria-label="츄르 행운 버프">✨</span>` : "";
+    const star = (b.act === "walk" && catBuffActive() && !walkMaxed) ? `<span class="cat-buff-star" aria-label="츄르 행운 버프">✨</span>` : "";
     return `<button type="button" class="cat-dock-btn ${b.cls}" id="catDock_${b.act}" onclick="catAct('${b.act}')">${star}<span class="cat-dock-emoji">${b.emoji}</span><span class="cat-dock-label">${b.label}</span><span class="cat-dock-sub">${b.sub}</span></button>`;
   }).join("");
 }
