@@ -8127,7 +8127,8 @@ function schedSaveSheet() {
   for (let i = chunks.length; i < prevN; i++) { if (lsGet("cfg_sched_" + i) !== null) setVal("cfg_sched_" + i, null); }
   syncNow(false);
   render();
-  showToast("💾 시간표를 시트에 저장했어요 (" + chunks.length + "조각 · " + json.length + "자 · 시현이 기기에 자동 반영)", "ok");
+  if (!cfgApi()) showToast("💾 시간표를 이 기기에 저장했어요 (" + chunks.length + "조각 · " + json.length + "자 · 시트 연결은 ⚙️ 시스템설정에서)", "ok");
+  else showToast("💾 시간표를 시트에 저장했어요 (" + chunks.length + "조각 · " + json.length + "자 · 시현이 기기에 자동 반영)", "ok");
 }
 
 /* ---------- 시간표 관리 카드 ---------- */
