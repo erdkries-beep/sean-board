@@ -2627,6 +2627,117 @@ html.fs-hint-guard .cat-room-wrap { min-height: 96px; }
   .cat-actor-img, .cat-idle-mark, .cp, .cp .cp-toy-img, .cp-bowl svg, .cp-bowl .cat-bowl-img, .cp-churu img, .cat-pet-fx, .cat-pet-hand, .cat-scratch-fx i { animation: none !important; }
   .cat-actor { transition: none !important; }
 }
+/* ===== v3.40 🐾 고양이 생동감 모션 6종 — 발라당 · 캣타워 공놀이 · 동굴 수면 · 우다다 · 기지개 하품 · 쓰다듬기 녹아내리기 ===== */
+.cat-actor-shadow { position: absolute; left: 50%; bottom: 0.5%; width: 80%; height: 11%; z-index: -1; pointer-events: none; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(70, 42, 16, 0.5) 0%, rgba(70, 42, 16, 0.24) 48%, rgba(70, 42, 16, 0) 74%); opacity: 0; transform: translateX(-50%) scale(1); transform-origin: 50% 50%; }
+.cat-actor.mo-zoomies .cat-actor-shadow { opacity: 0.9; }
+.cat-actor.mo-zoom-hop .cat-actor-shadow { opacity: 0.9; animation: catZoomShadow 0.46s ease-in-out 3; }
+@keyframes catZoomShadow { 0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.85; } 45% { transform: translateX(-50%) scale(0.55); opacity: 0.4; } 58% { transform: translateX(-50%) scale(0.7); opacity: 0.55; } }
+/* ① 햇살·바닥 발라당 — 좌우로 데굴데굴 뒤집기 (각도는 자리·체형에 맞춰 JS 가 --roll-l/--roll-r 로 제한) */
+.cat-actor.mo-belly-roll .cat-actor-img { animation: catBellyRoll 2.8s ease-in-out 1 both; }
+@keyframes catBellyRoll {
+  0% { transform: translateX(0) translateY(0) rotate(0deg) scale(1, 1); }
+  8% { transform: translateX(0) translateY(2%) rotate(calc(var(--roll-l, 36deg) * -0.22)) scale(1.05, 0.93); }
+  22% { transform: translateX(calc(var(--sl, 8%) * 0.75)) translateY(-2%) rotate(calc(var(--roll-l, 36deg) * -1)) scale(1.03, 0.97); }
+  32% { transform: translateX(var(--sl, 8%)) translateY(-3%) rotate(calc(var(--roll-l, 36deg) * -1.06)) scale(1.02, 0.99); }
+  44% { transform: translateX(0) translateY(0) rotate(calc(var(--roll-l, 36deg) * -0.35)) scale(1.04, 0.95); }
+  56% { transform: translateX(calc(var(--sr, 8%) * -0.75)) translateY(-2%) rotate(var(--roll-r, 36deg)) scale(1.03, 0.97); }
+  66% { transform: translateX(calc(var(--sr, 8%) * -1)) translateY(-3%) rotate(calc(var(--roll-r, 36deg) * 1.06)) scale(1.02, 0.99); }
+  80% { transform: translateX(0) translateY(0) rotate(calc(var(--roll-r, 36deg) * 0.35)) scale(1.04, 0.95); }
+  92% { transform: translateX(0) translateY(1%) rotate(calc(var(--roll-r, 36deg) * -0.1)) scale(1.02, 0.97); }
+  100% { transform: translateX(0) translateY(0) rotate(0deg) scale(1, 1); }
+}
+.cat-actor.mo-belly-roll .cat-idle-mark { right: auto; transform: translateX(-50%); opacity: 0; animation: catBellyMark 2.8s ease-in-out 1 both; }
+@keyframes catBellyMark {
+  0% { left: 66%; top: -12%; opacity: 0; }
+  8% { left: 62%; top: -14%; opacity: 1; }
+  22% { left: var(--mk-l, 12%); top: var(--mk-lt, -6%); opacity: 1; }
+  32% { left: var(--mk-l, 12%); top: calc(var(--mk-lt, -6%) - 5%); opacity: 1; }
+  44% { left: 58%; top: -12%; opacity: 0.85; }
+  56% { left: var(--mk-r, 88%); top: var(--mk-rt, -6%); opacity: 1; }
+  66% { left: var(--mk-r, 88%); top: calc(var(--mk-rt, -6%) - 5%); opacity: 1; }
+  80% { left: 60%; top: -12%; opacity: 0.55; }
+  100% { left: 66%; top: -12%; opacity: 0; }
+}
+.cat-actor.mo-belly-roll .cat-idle-mark::before { content: "♥"; color: #F06292; }
+/* ② 캣타워 2층 공 장난 — 방울공이 플랫폼 위를 통통 굴러가고 고양이가 좌우로 톡톡 */
+.cat-shelf-ball { position: absolute; z-index: 4; pointer-events: none; transform: translateX(-50%); left: var(--b-from, 70%); animation: catShelfBallRoll 2.6s ease-in-out infinite; filter: drop-shadow(0 2px 1.5px rgba(60, 35, 10, 0.32)); }
+.cat-shelf-ball img { width: 100%; height: auto; display: block; transform-origin: 50% 50%; animation: catShelfBallSpin 2.6s linear infinite; }
+@keyframes catShelfBallRoll { 0%, 100% { left: var(--b-from, 70%); } 50% { left: var(--b-to, 85%); } }
+@keyframes catShelfBallSpin { 0% { transform: translateY(0) rotate(0deg); } 22% { transform: translateY(-20%) rotate(80deg); } 50% { transform: translateY(0) rotate(180deg); } 72% { transform: translateY(-20%) rotate(260deg); } 100% { transform: translateY(0) rotate(360deg); } }
+.cat-actor.mo-shelf-ball .cat-actor-img { animation: catShelfTap 1.3s ease-in-out infinite; }
+@keyframes catShelfTap {
+  0%, 100% { transform: translateX(0) translateY(0) rotate(0deg) scale(1, 1); }
+  12% { transform: translateX(-7%) translateY(-3%) rotate(-5deg) scale(1.02, 0.97); }
+  22% { transform: translateX(-2%) translateY(1%) rotate(-1deg) scale(1.03, 0.96); }
+  40% { transform: translateX(7%) translateY(-3%) rotate(5deg) scale(1.02, 0.97); }
+  50% { transform: translateX(2%) translateY(1%) rotate(1deg) scale(1.03, 0.96); }
+  64% { transform: translateX(-6%) translateY(-2%) rotate(-4deg) scale(1.02, 0.97); }
+  76% { transform: translateX(6%) translateY(-2%) rotate(4deg) scale(1.02, 0.97); }
+  90% { transform: translateX(0) translateY(0) rotate(0deg) scale(1.01, 0.99); }
+}
+.cat-actor.mo-shelf-ball .cat-idle-mark { opacity: 1; animation: catMarkFloat 1.3s ease-in-out 2; }
+.cat-actor.mo-shelf-ball .cat-idle-mark::before { content: "♪"; }
+/* ③ 캣타워 동굴 방 수면 — 낮고 웅크린 실루엣으로 조용히 숨쉬기 + Zzz 말풍선 */
+.cat-actor.mo-cave-sleep .cat-actor-img { transform-origin: 50% 100%; animation: catCaveSleep 3.8s ease-in-out infinite; }
+@keyframes catCaveSleep { 0%, 100% { transform: translateY(2%) scale(1.05, 0.88); } 50% { transform: translateY(1%) scale(1.06, 0.93); } }
+.cat-actor.mo-cave-sleep .cat-idle-mark { opacity: 1; right: -26%; top: -42%; font-size: 12px; padding: 1px 5px; border-radius: 999px; background: rgba(255, 253, 247, 0.94); border: 1.5px solid #E9C896; box-shadow: 0 1px 0 #E9C896; animation: catMarkFloat 2.8s ease-in-out infinite; }
+.cat-actor.mo-cave-sleep .cat-idle-mark::before { content: "Zzz"; }
+/* ④ 우다다 대시 & 폴짝 점프 */
+.cat-actor.mo-zoomies .cat-actor-img { animation: catZoomRun 0.2s ease-in-out infinite alternate; }
+@keyframes catZoomRun { from { transform: translateY(-2%) rotate(-3.5deg) scale(1.02, 0.97); } to { transform: translateY(-7%) rotate(3.5deg) scale(0.98, 1.03); } }
+.cat-actor.mo-zoom-hop .cat-actor-img { transform-origin: 50% 100%; animation: catZoomHop 0.46s ease-in-out 3 both; }
+@keyframes catZoomHop {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  14% { transform: translateY(2%) scale(1.07, 0.93); }
+  48% { transform: translateY(-17%) scale(0.97, 1.04) rotate(-2deg); }
+  74% { transform: translateY(-2%) scale(1.03, 0.97) rotate(1.5deg); }
+}
+.cat-actor.mo-zoom-hop .cat-idle-mark { opacity: 1; animation: catHopMark 0.46s ease-in-out 3; }
+@keyframes catHopMark { 0%, 100% { top: -12%; right: -4%; opacity: 0.9; transform: scale(1); } 45% { top: -34%; right: 12%; opacity: 1; transform: scale(1.18) rotate(-6deg); } 70% { top: -28%; right: 6%; opacity: 0.9; transform: scale(1.05); } }
+.cat-actor.mo-zoom-hop .cat-idle-mark::before { content: "✨"; }
+/* ⑤ 기지개 쭉~ + 하품 */
+.cat-actor.mo-stretch-yawn .cat-actor-img { transform-origin: 50% 100%; animation: catStretchYawn 3s ease-in-out 1 both; }
+@keyframes catStretchYawn {
+  0% { transform: translateY(0) scale(1, 1); }
+  10% { transform: translateY(1%) scale(0.98, 0.96); }
+  26% { transform: translateY(3%) scale(1.09, 0.85); }
+  40% { transform: translateY(4%) scale(1.13, 0.81) rotate(-1.5deg); }
+  52% { transform: translateY(3.5%) scale(1.11, 0.83) rotate(1deg); }
+  64% { transform: translateY(4%) scale(1.12, 0.82) rotate(-1deg); }
+  80% { transform: translateY(-2%) scale(0.97, 1.05) rotate(0deg); }
+  92% { transform: translateY(0) scale(1.01, 0.99); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+.cat-actor.mo-stretch-yawn .cat-idle-mark { opacity: 1; animation: catStretchMark 3s ease-in-out 1 both; }
+@keyframes catStretchMark {
+  0% { top: -12%; right: -4%; opacity: 0; transform: translateY(4px) scale(0.8); }
+  12% { top: -6%; right: 2%; opacity: 1; transform: translateY(0) scale(1); }
+  28% { top: 8%; right: 14%; opacity: 1; transform: translateY(0) scale(1.06); }
+  64% { top: 11%; right: 14%; opacity: 1; transform: translateY(0) scale(1.06); }
+  76% { top: 0%; right: 4%; opacity: 0.9; transform: translateY(-4px) scale(1); }
+  100% { top: -12%; right: -4%; opacity: 0; transform: translateY(-8px) scale(0.9); }
+}
+.cat-actor.mo-stretch-yawn .cat-idle-mark::before { content: "😪"; }
+/* ⑥ 쓰다듬기 0.8초 이상 — 살짝 납작하게 녹아내리기 + 하트 퐁퐁 */
+.cat-actor.mo-pet-melt .cat-actor-img { transform-origin: 50% 100%; animation: catPetMelt 1.05s ease-in-out infinite alternate; }
+@keyframes catPetMelt { from { transform: translateY(3%) scale(1.07, 0.82) rotate(-1.5deg); } to { transform: translateY(5%) scale(1.10, 0.76) rotate(1.5deg); } }
+.cat-melt-hearts { display: none; position: absolute; left: 50%; top: 14%; z-index: 5; transform: translateX(-50%); gap: 6px; font-size: 20px; line-height: 1; color: #F06292; pointer-events: none; white-space: nowrap; filter: drop-shadow(0 1px 1px rgba(255, 255, 255, 0.85)); }
+.cat-melt-hearts i { font-style: normal; display: inline-block; animation: catMeltHeart 1.3s ease-in-out infinite; }
+.cat-melt-hearts i:nth-child(2) { animation-delay: 0.22s; }
+.cat-melt-hearts i:nth-child(3) { animation-delay: 0.44s; }
+.cat-actor.mo-pet-melt .cat-melt-hearts { display: flex; }
+@keyframes catMeltHeart { 0% { opacity: 0; transform: translateY(12px) scale(0.5); } 35% { opacity: 1; transform: translateY(-4px) scale(1.12); } 100% { opacity: 0; transform: translateY(-30px) scale(0.95); } }
+/* 쌍둥이 기본 호흡/깜빡임 지연(-0.65s/-2.05s)이 일회성 모션 애니메이션의 시작 시점을 밀지 않도록 0s로 */
+.cat-actor.cat-twin.mo-belly-roll .cat-actor-img,
+.cat-actor.cat-twin.mo-stretch-yawn .cat-actor-img,
+.cat-actor.cat-twin.mo-shelf-ball .cat-actor-img,
+.cat-actor.cat-twin.mo-cave-sleep .cat-actor-img,
+.cat-actor.cat-twin.mo-zoomies .cat-actor-img,
+.cat-actor.cat-twin.mo-zoom-hop .cat-actor-img,
+.cat-actor.cat-twin.mo-pet-melt .cat-actor-img { animation-delay: 0s; }
+@media (prefers-reduced-motion: reduce) {
+  .cat-actor.mo-belly-roll .cat-actor-img, .cat-actor.mo-stretch-yawn .cat-actor-img, .cat-actor.mo-cave-sleep .cat-actor-img, .cat-actor.mo-shelf-ball .cat-actor-img, .cat-actor.mo-zoomies .cat-actor-img, .cat-actor.mo-zoom-hop .cat-actor-img, .cat-actor.mo-pet-melt .cat-actor-img, .cat-shelf-ball, .cat-shelf-ball img, .cat-actor-shadow, .cat-melt-hearts i, .cat-actor.mo-belly-roll .cat-idle-mark, .cat-actor.mo-shelf-ball .cat-idle-mark, .cat-actor.mo-cave-sleep .cat-idle-mark, .cat-actor.mo-zoom-hop .cat-idle-mark, .cat-actor.mo-stretch-yawn .cat-idle-mark { animation: none !important; }
+}
 /* ===== v3.38 📅 주간 시간표 — 오늘 탭 상단 카드 · 주간 시간표 모달 ===== */
 .sch-card { display: block; width: 100%; text-align: left; font-family: inherit; background: linear-gradient(135deg, #EFF6FF 0%, #FFFBEB 100%); border: 2px solid #93C5FD; border-radius: 16px; padding: 9px 10px 8px; box-shadow: 0 6px 16px rgba(37, 99, 235, 0.10); cursor: pointer; -webkit-tap-highlight-color: transparent; margin: 0 0 2px; }
 .sch-card:active { transform: translateY(1px); }
@@ -18770,7 +18881,7 @@ const CAT_SPOT_DEF = {
   cushion: { x: 0.625, y: 0.422, k: 0.61, pose: "cushion" },   // 베이지 방석 위 — 동그랗게 말려 낮잠
   window:  { x: 0.170, y: 0.452, k: 0.66, pose: "window" },    // 왼쪽 창가 — 창틀 짚고 밖 구경(뒷모습)
   tower:   { x: 0.748, y: 0.443, k: 0.66, pose: "tower" },     // 오른쪽 캣타워 기둥 — 앞발로 박박 스크래칭
-  cave:    { x: 0.915, y: 0.289, k: 0.27, pose: "cushion" },   // v3.38: 캣타워 동굴 안 — 웅크려 낮잠
+  cave:    { x: 0.935, y: 0.2635, k: 0.19, pose: "cushion" },   // v3.40: 캣타워 동굴 구멍 안쪽(0.893~0.978 × 0.205~0.263)에 쏙 들어가 웅크려 낮잠
   shelf:   { x: 0.775, y: 0.272, k: 0.30 },                    // v3.38: 캣타워 2층 플랫폼 위 — 올라가 앉아 있기
   sunny:   { x: 0.215, y: 0.520, k: 0.74 },                    // v3.38: 창가 햇살 바닥 — 햇볕 쬐기
   box:     { x: 0.140, y: 0.930, k: 0.36, pose: "cushion" }    // v3.38: 택배 상자 안 — 상자에 쏙 들어가 낮잠
@@ -18885,6 +18996,7 @@ function catDirectorStop() {
   if (catTwinBlinkEndT) { clearTimeout(catTwinBlinkEndT); catTwinBlinkEndT = null; }
   if (catTwinIdleTimer) { clearTimeout(catTwinIdleTimer); catTwinIdleTimer = null; }
   if (catTwinIdleEndT) { clearTimeout(catTwinIdleEndT); catTwinIdleEndT = null; }
+  catMotionStop();
 }
 /* v3.36: 쌍둥이 둘째의 깜빡임·미세 움직임 — 첫째와 다른 타이밍 */
 let catTwinBlinkTimer = null, catTwinBlinkEndT = null, catTwinIdleTimer = null, catTwinIdleEndT = null;
@@ -18893,7 +19005,7 @@ function catTwinBlinkSchedule() {
   const st = catState(); if (!st || !st.twin || !state.catOpen || state.catWalk) return;
   catTwinBlinkTimer = setTimeout(function () {
     catTwinBlinkTimer = null;
-    if (!state.catOpen || state.catWalk || state.catFx) { catTwinBlinkSchedule(); return; }
+    if (!state.catOpen || state.catWalk || state.catFx || catMotionNow) { catTwinBlinkSchedule(); return; }
     const a = catTwinEl();
     if (!a || state.catTwinExpr || a.classList.contains("roam-walk")) { catTwinBlinkSchedule(); return; }
     state.catTwinExpr = "blink"; catTwinRefreshSkin();
@@ -18910,10 +19022,14 @@ function catTwinIdleSchedule() {
   const st = catState(); if (!st || !st.twin || !state.catOpen || state.catWalk) return;
   catTwinIdleTimer = setTimeout(function () {
     catTwinIdleTimer = null;
-    if (!state.catOpen || state.catWalk || state.catFx) { catTwinIdleSchedule(); return; }
+    if (!state.catOpen || state.catWalk || state.catFx || catMotionNow) { catTwinIdleSchedule(); return; }
     const a = catTwinEl(); if (!a) { catTwinIdleSchedule(); return; }
-    const kinds = ["idle-tilt", "idle-tail", "idle-hop", "idle-stretch"];
+    const kinds = ["idle-tilt", "idle-tail", "idle-hop", "idle-stretch", "belly_roll", "stretch_yawn", "zoomies"];
     const kind = kinds[Math.floor(Math.random() * kinds.length) % kinds.length];
+    if (kind === "belly_roll" || kind === "stretch_yawn" || kind === "zoomies") {
+      if (catMotionEligible() && catMotionStart(kind, { actor: a, twin: true })) return;
+      catTwinIdleSchedule(); return;
+    }
     a.classList.add(kind);
     catTwinIdleEndT = setTimeout(function () {
       catTwinIdleEndT = null;
@@ -18921,6 +19037,328 @@ function catTwinIdleSchedule() {
       catTwinIdleSchedule();
     }, 1700 + Math.floor(Math.random() * 600));
   }, 3300 + Math.floor(Math.random() * 3200));
+}
+/* ---------- v3.40 🐾 고양이 생동감 모션 6종 (발라당 · 캣타워 공놀이 · 동굴 수면 · 우다다 · 기지개 하품 · 쓰다듬기 녹아내리기) ---------- */
+let catMotionNow = null, catMotionTimers = [], catMotionLaterT = null, catPetMeltT = null;
+const CAT_MOTION_CLASSES = ["mo-belly-roll", "mo-stretch-yawn", "mo-cave-sleep", "mo-shelf-ball", "mo-zoomies", "mo-zoom-hop", "mo-pet-melt"];
+function catMotionEligible() {
+  const st = catState();
+  if (!st) return false;
+  if (st.cohab || state.catDemo === "adults") return false;
+  return catCanRoam() || !!st.twin;
+}
+function catMotionActors() {
+  const out = [];
+  if (typeof document === "undefined" || !document.querySelectorAll) return out;
+  const els = catRoomActorEls();
+  for (let i = 0; i < els.length; i++) {
+    const k = els[i].getAttribute("data-catkey") || "";
+    if (k === "cur" || k === "twin") out.push(els[i]);
+  }
+  return out;
+}
+function catMotionLater(fn, ms) {
+  if (catMotionLaterT) { clearTimeout(catMotionLaterT); catMotionLaterT = null; }
+  catMotionLaterT = setTimeout(function () { catMotionLaterT = null; fn(); }, ms);
+}
+function catMotionTimersClear() {
+  for (let i = 0; i < catMotionTimers.length; i++) clearTimeout(catMotionTimers[i]);
+  catMotionTimers = [];
+  if (catMotionLaterT) { clearTimeout(catMotionLaterT); catMotionLaterT = null; }
+}
+function catMotionAfter(fn, ms) {
+  const id = setTimeout(function () {
+    const i = catMotionTimers.indexOf(id); if (i >= 0) catMotionTimers.splice(i, 1);
+    fn();
+  }, ms);
+  catMotionTimers.push(id);
+  return id;
+}
+function catMotionRemoveBall() {
+  const host = document.getElementById("catRoomScene");
+  const b = (host && host.querySelector) ? host.querySelector(".cat-shelf-ball") : null;
+  if (b && b.parentNode) b.parentNode.removeChild(b);
+}
+function catMotionClearClasses(a) {
+  if (!a) return;
+  for (let i = 0; i < CAT_MOTION_CLASSES.length; i++) a.classList.remove(CAT_MOTION_CLASSES[i]);
+  a.style.removeProperty("--roll-l"); a.style.removeProperty("--roll-r");
+  a.style.removeProperty("--sl"); a.style.removeProperty("--sr");
+  a.style.removeProperty("--mk-l"); a.style.removeProperty("--mk-lt");
+  a.style.removeProperty("--mk-r"); a.style.removeProperty("--mk-rt");
+}
+function catPetMeltCancel() {
+  if (catPetMeltT) { clearTimeout(catPetMeltT); catPetMeltT = null; }
+  const els = catRoomActorEls();
+  for (let i = 0; i < els.length; i++) els[i].classList.remove("mo-pet-melt");
+}
+function catPetPickActor(wrap, x, y) {
+  const els = catMotionActors();
+  if (!els.length) return null;
+  let best = els[0], bestD = Infinity;
+  for (let i = 0; i < els.length; i++) {
+    const r = els[i].getBoundingClientRect();
+    const dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom);
+    const d = Math.hypot(dx, dy);
+    if (d < bestD) { bestD = d; best = els[i]; }
+  }
+  return best;
+}
+function catPetMeltBegin(actor) {
+  catPetMeltCancel();
+  catPetMeltT = setTimeout(function () {
+    catPetMeltT = null;
+    if (!state.catOpen || state.catWalk || state.catFx) return;
+    const wrap = document.getElementById("catRoomWrap");
+    if (!wrap || !wrap.classList.contains("cat-petting")) return;
+    const targets = (actor && actor.isConnected) ? [actor] : catMotionActors();
+    for (let i = 0; i < targets.length; i++) targets[i].classList.add("mo-pet-melt");
+    if (!catSoundMuted()) catSound("nyang");   // 기분 좋은 반응 (🔇 뮤트 상태 존중)
+  }, 800);
+}
+function catMotionStop() {
+  catMotionTimersClear();
+  catPetMeltCancel();
+  const m = catMotionNow;
+  catMotionNow = null;
+  catMotionRemoveBall();
+  if (m && m.actor) {
+    catMotionClearClasses(m.actor);
+    if (m.zoom) {
+      m.actor.style.transition = "";
+      m.actor.style.left = m.restoreLeft; m.actor.style.bottom = m.restoreBottom;
+      if (m.restoreFlip !== undefined) m.actor.style.setProperty("--flip", m.restoreFlip);
+      if (m.restoreTilt !== undefined) m.actor.style.setProperty("--tilt", m.restoreTilt);
+    }
+  }
+}
+function catMotionFinish() {
+  const m = catMotionNow; if (!m) return;
+  catMotionNow = null;
+  catMotionRemoveBall();
+  catMotionClearClasses(m.actor);
+  if (m.zoom) {
+    m.actor.style.transition = "";
+    m.actor.style.left = m.restoreLeft; m.actor.style.bottom = m.restoreBottom;
+    if (m.restoreFlip !== undefined) m.actor.style.setProperty("--flip", m.restoreFlip);
+    if (m.restoreTilt !== undefined) m.actor.style.setProperty("--tilt", m.restoreTilt);
+  }
+  if (!state.catOpen || state.catWalk || state.catFx) return;
+  const spot = catCurrentSpot();
+  if (m.twin) { if (!catTwinIdleTimer) catTwinIdleSchedule(); }
+  else if (!catIdleTimer) catIdleSchedule();
+  if (catCanRoam() && !state.catForceSpot && !catRoamTimer) catRoamTimer = setTimeout(catRoamNext, catSpotStayMs(spot));
+  if (m.kind === "shelf_ball_play" && spot === "shelf") {
+    catMotionLater(function () {
+      if (state.catOpen && !state.catWalk && !state.catFx && !catMotionNow && catCurrentSpot() === "shelf") catMotionStart("shelf_ball_play");
+    }, 1100);
+  }
+}
+function catMotionPickIdle(spot) {
+  if (!catMotionEligible()) return "";
+  const r = Math.random();
+  if (spot === "sunny") {
+    if (r < 0.46) return "belly_roll";
+    if (r < 0.64) return "stretch_yawn";
+    if (r < 0.78) return "zoomies";
+    return "";
+  }
+  if (spot === "rug" || spot === "books") {
+    if (r < 0.24) return "belly_roll";
+    if (r < 0.42) return "stretch_yawn";
+    if (r < 0.60) return "zoomies";
+    return "";
+  }
+  return "";
+}
+function catMotionSpotEnter() {
+  if (!state.catOpen || state.catWalk || state.catFx) return;
+  const spot = catCurrentSpot();
+  if (spot === "cave") { catMotionStart("cave_sleep"); return; }
+  if (spot === "shelf") {
+    catMotionLater(function () {
+      const a = catActorEl();
+      if (state.catOpen && !state.catWalk && !state.catFx && !catMotionNow && catCurrentSpot() === "shelf" && a && !a.classList.contains("roam-walk")) catMotionStart("shelf_ball_play");
+    }, 450);
+  }
+}
+function catZoomRange(actor) {
+  const aL = parseFloat(actor.style.left), aW = parseFloat(actor.style.width);
+  if (!isFinite(aL) || !isFinite(aW)) return { ok: false };
+  let minC = Math.max(aW / 2 + 1.2, 5), maxC = Math.min(100 - aW / 2 - 1.2, 95);
+  const els = catMotionActors();
+  for (let i = 0; i < els.length; i++) {
+    const o = els[i]; if (o === actor) continue;
+    const oL = parseFloat(o.style.left), oW = parseFloat(o.style.width);
+    if (!isFinite(oL) || !isFinite(oW)) continue;
+    const gap = 1.4;
+    if (oL > aL) maxC = Math.min(maxC, oL - oW / 2 - gap - aW / 2);
+    else minC = Math.max(minC, oL + oW / 2 + gap + aW / 2);
+  }
+  return { ok: (maxC - minC) >= 12, minC: minC, maxC: maxC, aL: aL, aW: aW };
+}
+function catMotionRollDegs(actor, wrap) {
+  /* 발라당: 머리(윗변 좌우 35% 폭)가 방 밖·형제 몸을 넘지 않도록 지금 자리·체형 기준으로 좌우 각도와 반대쪽 밀림(slide)을 따로 계산 + ♥ 마크 위치 */
+  const cw = (wrap && wrap.clientWidth) || 370;
+  const wr = wrap.getBoundingClientRect(), rc = actor.getBoundingClientRect();
+  const centerX = rc.left + rc.width / 2 - wr.left;
+  const W = Math.max(40, rc.width), H = Math.max(40, rc.height);
+  const margin = 0.06 * cw;
+  const slideMax = 0.08 * W;
+  let leftAvail = centerX - margin, rightAvail = cw - margin - centerX;
+  let hasSibling = false;
+  const others = catMotionActors();   // 쌍둥이: 형제 몸과 부딪히지 않을 만큼만
+  for (let i = 0; i < others.length; i++) {
+    const o = others[i]; if (o === actor) continue;
+    hasSibling = true;
+    const orr = o.getBoundingClientRect();
+    const oc = orr.left + orr.width / 2 - wr.left;
+    if (oc < centerX) leftAvail = Math.min(leftAvail, centerX - (orr.right - wr.left) - 12);
+    else rightAvail = Math.min(rightAvail, (orr.left - wr.left) - 12 - centerX);
+  }
+  const baseExt = 0.35 * W;   // 정면 머리 반폭
+  const halfW = hasSibling ? 0.5 * W : 0.35 * W;   // 쌍둥이: 그림 상자 모서리까지 안 겹치게 보수적으로
+  /* 왼쪽으로 데굴 = 몸을 오른쪽으로 슬라이드(slideL) / 오른쪽으로 데굴 = 왼쪽으로 슬라이드(slideR) · 남는 공간만큼만 */
+  const slideL = Math.min(slideMax, Math.max(0, rightAvail - baseExt));
+  const slideR = Math.min(slideMax, Math.max(0, leftAvail - baseExt));
+  const safe = function (avail, slide) {
+    avail = avail + slide;
+    let deg = 0;
+    for (let d = 0; d <= 44; d += 0.5) {
+      const r = d * Math.PI / 180;
+      const ext = halfW * Math.cos(r) + 0.92 * H * Math.sin(r);
+      if (ext <= avail) deg = d; else break;
+    }
+    return Math.max(1.5, Math.min(34, deg * 0.90));
+  };
+  const l = safe(Math.max(8, leftAvail), slideL), r = safe(Math.max(8, rightAvail), slideR);
+  const rad = function (d) { return d * Math.PI / 180; };
+  const mk = function (d, sign, slide) {
+    return { x: Math.round((0.5 + sign * 0.92 * (H / W) * Math.sin(rad(d)) - sign * (slide / W)) * 100), t: Math.round((0.92 - 0.92 * Math.cos(rad(d))) * 100 - 10) };
+  };
+  const ml = mk(l, -1, slideL), mr = mk(r, 1, slideR);
+  return { l: Math.round(l), r: Math.round(r), ml: ml.x, mlt: ml.t, mr: mr.x, mrt: mr.t,
+    sl: Math.round(slideL / W * 1000) / 10, sr: Math.round(slideR / W * 1000) / 10 };
+}
+function catShelfBallCreate() {
+  const host = document.getElementById("catRoomScene"); if (!host) return null;
+  const wrap = document.getElementById("catRoomWrap");
+  const dim = { W: (wrap && wrap.clientWidth) || 370, H: (wrap && wrap.clientHeight) || 560 };
+  const geo = catRoomStage(dim.W, dim.H);
+  const sp = CAT_SPOT_DEF.shelf;
+  const x1 = 0.688, x2 = 0.850;
+  const y = sp.y + 0.012;   // 플랫폼 윗면 · 고양이 발선보다 살짝 앞
+  const bPx = Math.max(10, geo.rw * 0.038);
+  const el = document.createElement("div");
+  el.className = "cat-shelf-ball";
+  el.setAttribute("aria-hidden", "true");
+  el.style.setProperty("--b-from", (geo.px(x1) / dim.W * 100).toFixed(2) + "%");
+  el.style.setProperty("--b-to", (geo.px(x2) / dim.W * 100).toFixed(2) + "%");
+  el.style.left = (geo.px(x1) / dim.W * 100).toFixed(2) + "%";
+  el.style.bottom = ((1 - geo.py(y) / dim.H) * 100).toFixed(2) + "%";
+  el.style.width = (bPx / dim.W * 100).toFixed(2) + "%";
+  el.innerHTML = `<img src="${CAT_ASSET_DIR}toy_bell.webp" alt="" draggable="false">`;
+  host.appendChild(el);
+  return el;
+}
+function catMotionStart(kind, opt) {
+  if (!state.catOpen || state.catWalk || state.catFx) return false;
+  if (catMotionNow) return false;
+  if (!document.getElementById("catRoomScene")) return false;
+  const spot = catCurrentSpot();
+  const els = catMotionActors();
+  if (!els.length) return false;
+  let actor = (opt && opt.actor && els.indexOf(opt.actor) >= 0) ? opt.actor : els[0];
+  if (!actor || actor.classList.contains("roam-walk")) return false;
+  const floorSpot = (spot === "rug" || spot === "books" || spot === "sunny");
+  if (kind === "cave_sleep" && spot !== "cave") return false;
+  if (kind === "shelf_ball_play" && spot !== "shelf") return false;
+  if ((kind === "belly_roll" || kind === "stretch_yawn" || kind === "zoomies") && !floorSpot) return false;
+  if (["belly_roll", "stretch_yawn", "zoomies", "cave_sleep", "shelf_ball_play"].indexOf(kind) < 0) return false;
+  if (kind === "zoomies" && !catZoomRange(actor).ok) return false;
+  const twin = (actor.getAttribute("data-catkey") === "twin");
+  const wrap = document.getElementById("catRoomWrap");
+  if (catIdleTimer) { clearTimeout(catIdleTimer); catIdleTimer = null; }
+  if (catIdleEndTimer) { clearTimeout(catIdleEndTimer); catIdleEndTimer = null; }
+  if (floorSpot && catRoamTimer && catCanRoam()) { clearTimeout(catRoamTimer); catRoamTimer = null; }
+  catPlayLookStop();
+  catMotionTimersClear();
+  state.catLook = "";
+  actor.classList.remove("idle-walk", "idle-stretch", "idle-doze", "idle-tilt", "idle-hop", "idle-tail");
+  const m = { kind: kind, actor: actor, spot: spot, twin: twin, zoom: false };
+  if (kind === "zoomies") {
+    m.zoom = true;
+    m.restoreLeft = actor.style.left; m.restoreBottom = actor.style.bottom;
+    m.restoreFlip = actor.style.getPropertyValue("--flip") || String(state.catFlip || 1);
+    m.restoreTilt = actor.style.getPropertyValue("--tilt") || "0deg";
+  }
+  catMotionNow = m;
+  if (kind === "belly_roll") {
+    const d = catMotionRollDegs(actor, wrap);
+    actor.style.setProperty("--roll-l", d.l + "deg");
+    actor.style.setProperty("--roll-r", d.r + "deg");
+    actor.style.setProperty("--sl", d.sl + "%");
+    actor.style.setProperty("--sr", d.sr + "%");
+    actor.style.setProperty("--mk-l", d.ml + "%");
+    actor.style.setProperty("--mk-lt", d.mlt + "%");
+    actor.style.setProperty("--mk-r", d.mr + "%");
+    actor.style.setProperty("--mk-rt", d.mrt + "%");
+    actor.classList.add("mo-belly-roll");
+    catMotionAfter(function () { if (catMotionNow === m) catMotionFinish(); }, 2850);
+  } else if (kind === "stretch_yawn") {
+    actor.classList.add("mo-stretch-yawn");
+    catMotionAfter(function () { if (catMotionNow === m) catMotionFinish(); }, 3050);
+  } else if (kind === "cave_sleep") {
+    actor.classList.add("mo-cave-sleep");
+  } else if (kind === "shelf_ball_play") {
+    actor.classList.add("mo-shelf-ball");
+    catShelfBallCreate();
+    catMotionAfter(function () { if (catMotionNow === m) catMotionFinish(); }, 2650);
+  } else if (kind === "zoomies") {
+    catZoomiesStart(m);
+  }
+  return true;
+}
+function catZoomiesStart(m) {
+  const a = m.actor;
+  const rg = catZoomRange(a);
+  if (!rg.ok) { catMotionFinish(); return; }
+  const start = rg.aL;
+  const toRight = Math.min(rg.maxC, start + 28);
+  const toLeft = Math.max(rg.minC, start - 28);
+  const firstRight = (toRight - start) >= (start - toLeft);
+  const t1 = firstRight ? toRight : toLeft;
+  const t2 = firstRight ? Math.max(rg.minC, t1 - 34) : Math.min(rg.maxC, t1 + 34);
+  const seq = [];
+  let cur = start;
+  [t1, t2, start].forEach(function (x) {
+    const dx = x - cur;
+    if (Math.abs(dx) >= 5) {
+      seq.push({ x: x, ms: Math.max(250, Math.min(520, Math.round(230 + Math.abs(dx) * 6.5))), flip: dx >= 0 ? 1 : -1 });
+      cur = x;
+    }
+  });
+  if (!seq.length) { catMotionFinish(); return; }
+  a.classList.add("mo-zoomies");
+  let idx = 0;
+  const step = function () {
+    if (catMotionNow !== m) return;
+    if (idx >= seq.length) {
+      a.classList.remove("mo-zoomies");
+      a.style.transition = "";
+      a.style.left = m.restoreLeft || (start + "%");
+      a.style.setProperty("--flip", m.restoreFlip || "1");
+      a.classList.add("mo-zoom-hop");
+      catMotionAfter(function () { if (catMotionNow === m) catMotionFinish(); }, 1420);
+      return;
+    }
+    const s = seq[idx++];
+    a.style.transition = "left " + s.ms + "ms cubic-bezier(0.3, 0.55, 0.4, 1)";
+    a.style.left = s.x.toFixed(2) + "%";
+    a.style.setProperty("--flip", String(s.flip));
+    catMotionAfter(step, s.ms + 40);
+  };
+  step();
 }
 function catSpotStayMs(spot) {
   // v3.33: 체류 4~9초로 살짝 더 자주 움직이게
@@ -18941,23 +19379,25 @@ function catDirectorStart() {
   if (!catCanRoam()) {
     if (!state.catFx) catIdleSchedule();
     if (_stD && _stD.twin) { catBlinkSchedule(); catTwinBlinkSchedule(); if (!state.catFx) catTwinIdleSchedule(); }
+    if (!state.catFx) catMotionSpotEnter();
     return;
   }
   if (state.catFx) { catPlayLookStartIf(); return; }
   catBlinkSchedule();
-  if (state.catForceSpot) { catIdleSchedule(); return; }
+  if (state.catForceSpot) { catIdleSchedule(); catMotionSpotEnter(); return; }
   const spot = catCurrentSpot();
   const sp = CAT_SPOT_DEF[spot] || {};
   if (sp.pose === "tower") catStartScratchSound();
   catRoamTimer = setTimeout(catRoamNext, catSpotStayMs(spot));
   if (!sp.pose) catIdleSchedule();
+  catMotionSpotEnter();
 }
 function catBlinkSchedule() {
   if (catBlinkTimer) { clearTimeout(catBlinkTimer); catBlinkTimer = null; }
   if (!state.catOpen || state.catWalk) return;
   catBlinkTimer = setTimeout(function () {
     catBlinkTimer = null;
-    if (!state.catOpen || state.catWalk || state.catFx) return;
+    if (!state.catOpen || state.catWalk || state.catFx || catMotionNow) return;
     const a = catActorEl();
     const sp = CAT_SPOT_DEF[catCurrentSpot()] || {};
     if (a && !a.classList.contains("roam-walk") && !sp.pose && state.catExpr === "" && !state.catLook) {
@@ -19007,6 +19447,7 @@ function catInsertScratchFx() {
 function catRoamNext() {
   catRoamTimer = null;
   if (!state.catOpen || state.catWalk || state.catFx || state.catForceSpot) return;
+  if (catMotionNow) { catRoamTimer = setTimeout(catRoamNext, 1000); return; }
   if (!catCanRoam()) return;
   const cur = catCurrentSpot();
   catRoamWalkTo(catRoamPickNext(cur));
@@ -19029,7 +19470,7 @@ function catRoamWalkTo(target) {
   if (catRoamWalkT) { clearTimeout(catRoamWalkT); catRoamWalkT = null; }
   if (catLookEndT) { clearTimeout(catLookEndT); catLookEndT = null; }
   if (catBlinkEndT) { clearTimeout(catBlinkEndT); catBlinkEndT = null; }
-  catIdleClear(); catStopScratchSound();
+  catIdleClear(); catStopScratchSound(); catMotionStop();
   state.catSpot = target; state.catLook = ""; state.catExpr = ""; state.catFlip = dir;
   a.classList.remove("pose-cushion", "pose-window", "pose-tower", "idle-walk", "idle-stretch", "idle-doze", "idle-tilt", "idle-hop", "idle-tail");
   catRemoveScratchFx();
@@ -19064,6 +19505,7 @@ function catRoamArrive() {
   if (sp.pose === "tower") catStartScratchSound();
   if (!state.catForceSpot) catRoamTimer = setTimeout(catRoamNext, catSpotStayMs(spot));
   if (!sp.pose) catIdleSchedule();
+  catMotionSpotEnter();
 }
 function catGoRugNow() {
   catDirectorStop();
@@ -19108,6 +19550,7 @@ function catFxClear() {
 }
 function catFxPlay(fx, ms) {
   catFxClear();
+  catMotionStop();
   state.catFx = { kind: (fx && fx.kind) || "pet", bowl: (fx && fx.bowl) || "", at: Date.now() };
   state.catLook = ""; state.catExpr = "";
   catIdleClear();
@@ -19147,8 +19590,11 @@ function catIdleSchedule() {
   catIdleTimer = setTimeout(function () {
     catIdleTimer = null;
     if (!state.catOpen || state.catWalk || state.catFx) return;
+    if (catMotionNow) return catIdleSchedule();
     const actor = catActorEl();
     if (!actor || actor.classList.contains("roam-walk")) return catIdleSchedule();
+    const mv = catMotionPickIdle(catCurrentSpot());   // v3.40: 가끔 발라당·기지개 하품·우다다
+    if (mv && catMotionStart(mv)) return;
     let kind = CAT_IDLE_KINDS[Math.floor(Math.random() * CAT_IDLE_KINDS.length) % CAT_IDLE_KINDS.length];
     if (kind === catIdleLast) kind = CAT_IDLE_KINDS[(CAT_IDLE_KINDS.indexOf(kind) + 1) % CAT_IDLE_KINDS.length];
     catIdleLast = kind;
@@ -19271,6 +19717,7 @@ function catPetBind() {
       catGoRugNow();                              // 가구 포즈·이동 중 → 즉시 깔끔하게 러그로 복귀
       if (!hitCat) return;                        // 고양이가 아닌 곳 탭이면 복귀만
     }
+    if (catMotionNow) catMotionStop();            // v3.40: 우다다·발라당 중 쓰다듬으면 즉시 멈추고 러그 자리로
     down = true; moved = 0; downAt = Date.now(); lastX = ev.clientX; lastY = ev.clientY;
     catIdleClear();
     if (catRoamTimer) { clearTimeout(catRoamTimer); catRoamTimer = null; }
@@ -19278,6 +19725,7 @@ function catPetBind() {
     wrap.classList.add("cat-petting");
     catSetExpr("happy");
     catPetShowHand(wrap, ev.clientX, ev.clientY);
+    catPetMeltBegin(catPetPickActor(wrap, ev.clientX, ev.clientY));   // v3.40: 0.8초 이상 계속 쓰다듬으면 녹아내리기
     if (Date.now() - purrAt > 900) { purrAt = Date.now(); catSound("purr"); }
   });
   wrap.addEventListener("pointermove", function (ev) {
@@ -19292,6 +19740,7 @@ function catPetBind() {
     const held = Date.now() - downAt;
     const did = !cancelled && (moved >= 40 || held >= 380);
     down = false;
+    catPetMeltCancel();
     wrap.classList.remove("cat-petting");
     catPetHideHand(wrap);
     if (!did) { catSetExpr(""); catIdleSchedule(); return; }
@@ -19542,7 +19991,9 @@ function catRoomSceneHtml(dim, o) {
     const poseCls = a.pose ? (" pose-" + a.pose) : "";
     const twinCls = a.twin ? (" cat-twin tw" + a.twin) : "";
     h += `<div class="cat-actor${poseCls}${twinCls}" data-twin="${a.twin || ""}" data-catkey="${a.catKey || ""}" data-spot="${a.spot || ""}" data-pose="${a.pose || ""}" style="left:${(a.xf * 100).toFixed(2)}%;bottom:${((1 - a.bottom) * 100).toFixed(2)}%;width:${(a.width * 100).toFixed(2)}%;z-index:${a.z};--flip:${a.flip || 1}">`;
+    h += `<span class="cat-actor-shadow" aria-hidden="true"></span>`;
     h += `<img class="cat-actor-img${fxCls}" src="${url || catFallbackSrc(asset)}" alt="" draggable="false">`;
+    h += `<span class="cat-melt-hearts" aria-hidden="true"><i>💗</i><i>✨</i><i>💕</i></span>`;
     if (a.cute && !(fx && fx.kind === "pet")) h += `<span class="cat-fx-hearts"><i>💗</i><i>✨</i></span>`;   // v3.32: 쓰다듬기(fx pet)는 이모지 0 — 손+웨이브·웃는 눈만
     if (a.pregnant) h += `<span class="cat-fx-preg">💗</span>`;
     if (a.hearts) h += `<span class="cat-fx-love">💗</span>`;
@@ -20656,6 +21107,12 @@ window.CatGame = {
     return catCurrentSpot();
   },
   spot: catCurrentSpot, spots: CAT_SPOT_DEF, roamTo: catRoamWalkTo,
+  motion: function (kind, which) {   // v3.40 검수 훅 — 자리 조건에 맞으면 해당 모션을 바로 시작
+    const a = (which === 2 ? (catTwinEl() || catActorEl()) : catActorEl());
+    return catMotionStart(kind, { actor: a });
+  },
+  motionNow: function () { return catMotionNow ? catMotionNow.kind : ""; },
+  motionStop: catMotionStop,
   setExpr: catSetExpr, setLook: catApplyLook,
   feed: catActFeed, toy: catActToy, pet: catActPet, churu: catActChuru,
   grant: catGrantPts, spend: catSpendPts, open: catOpenGame, close: catCloseGame,
