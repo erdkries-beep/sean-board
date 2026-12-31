@@ -3818,16 +3818,34 @@ function deferralCost(stateMap, subOrSkipId) {
   return Math.round(couponPrice(stateMap, skipId) / 2);
 }
 // 지금 이 과목을 내일로 미룰 때 드는 포인트
-// v3.12: 에픽은 '과목 자체를 미루기' — 남은 책이 1권이든 2권이든 평일 1회 deferralCost(epic_skip) (완료×3) · 다 읽거나 면제되면 0P
-function deferCostNow(stateMap, subj, day) {
+// v3.41(2026-12-31): 에픽은 '과목 통째로 미루기' — 남은 권수만큼 요금 합산
+//   · 미완료·미면제 권마다 그 권 완료 포인트 × 3 (예: epic1 8P·epic2 10P → 2권 남음 = 24+30 = 54P)
+//   · 엄마가 cfg_dprice_epic_skip 을 직접 저장한 경우 그 값 × 남은 권수
+//   · 다 읽거나 면제되면 0P
+function epicRemainingCount(stateMap, day) {
   const s = stateMap || {};
-  if (subj === "epic") {
-    const ids = (typeof epicSlotIdsForDay === "function") ? epicSlotIdsForDay(s, day) : ["epic1", "epic2"];
-    let remaining = 0;
-    for (let i = 0; i < ids.length; i++) if (!taskDoneOn(s, ids[i], day)) remaining++;
-    return remaining > 0 ? deferralCost(s, "epic_skip") : 0;
+  const ids = (typeof epicSlotIdsForDay === "function") ? epicSlotIdsForDay(s, day) : ["epic1", "epic2"];
+  let n = 0;
+  for (let i = 0; i < ids.length; i++) if (!taskDoneOn(s, ids[i], day)) n++;
+  return n;
+}
+function epicDeferCostNow(stateMap, day) {
+  const s = stateMap || {};
+  const ids = (typeof epicSlotIdsForDay === "function") ? epicSlotIdsForDay(s, day) : ["epic1", "epic2"];
+  const ov = skipDeferOverride(s, "epic_skip");
+  let remaining = 0;
+  let sum = 0;
+  for (let i = 0; i < ids.length; i++) {
+    if (taskDoneOn(s, ids[i], day)) continue;
+    remaining++;
+    if (ov === null) sum += routinePtsFor(s, ids[i]) * DEFER_MULT;
   }
-  return deferralCost(s, subj);
+  if (remaining <= 0) return 0;
+  return ov !== null ? ov * remaining : sum;
+}
+function deferCostNow(stateMap, subj, day) {
+  if (subj === "epic") return epicDeferCostNow(stateMap, day);
+  return deferralCost(stateMap, subj);
 }
 function parsePadjValue(v) {
   const parts = String(v === null || v === undefined ? "" : v).split(":");
@@ -4130,10 +4148,13 @@ function reconcileRollover(stateMap, today, maxDays) {
       let chargedNow = false;
       if (unpaid > 0 && !exempt && !canceledDefer && !manual && !charged && !canceled) {
         const unit = deferralCost(s, sub.skipId);
-        const cost = unit;   // v3.12: 에픽도 과목 자체를 미루는 평탄(flat) 요금 — 남은 권수와 상관없이 1회 deferralCost(epic_skip) (완료 × 3 = 15P)
-        writes[adKey] = String(unpaid);
-        writes[autoKey] = "auto_" + sub.subj + ":" + cost + ":" + day + ":used";
-        chargedNow = true;
+        // v3.41: 에픽 자동 차감도 '남은 권수만큼 합산' — 그날 미완료·미면제 슬롯별 완료×3 (이월된 권은 미룬/차감된 날 이미 냈으므로 다시 매기지 않음)
+        const cost = (sub.subj === "epic") ? epicDeferCostNow(s, day) : unit;
+        if (cost > 0) {
+          writes[adKey] = String(unpaid);
+          writes[autoKey] = "auto_" + sub.subj + ":" + cost + ":" + day + ":used";
+          chargedNow = true;
+        }
       }
       detail.push({
         day: day, subj: sub.subj, expected: expected, done: done, unpaid: unpaid,
@@ -11733,13 +11754,14 @@ function confirmDefer(subj) {
   if (cost <= 0) { showToast("오늘 미룰 숙제가 없어요", "warn"); return; }
   const pts = calcPoints(st);
   if (pts.available < cost) { showToast("포인트가 " + (cost - pts.available) + "P 부족해요", "warn"); return; }
+  const epicN = subj === "epic" ? epicRemainingCount(st, today) : 0;
   openAppConfirmModal({
     id: "deferConfirmModal",
     emoji: "⏭️",
     title: "내일로 미룰까요?",
-    lead: "「" + def.name + "」 숙제를 " + cost + "P 쓰고 내일로 미뤄요",
+    lead: subj === "epic" ? ("「" + def.name + "」 남은 " + epicN + "권을 " + cost + "P 쓰고 내일로 미뤄요") : ("「" + def.name + "」 숙제를 " + cost + "P 쓰고 내일로 미뤄요"),
     rows: [
-      { label: "📚 과제", val: def.name },
+      { label: "📚 과제", val: subj === "epic" ? (def.name + " · 남은 " + epicN + "권 합산") : def.name },
       { label: "⭐ 포인트", val: cost + "P 사용 (" + pts.available + "P → " + (pts.available - cost) + "P)" },
       { label: "📅 내일 할 일", val: subj === "epic" ? "오늘 분 + 미룬 권수" : "오늘 분 + 미룬 분 = 2개" },
       { label: "안내", val: "오늘 완료 포인트는 내일 완료할 때 지급돼요" }

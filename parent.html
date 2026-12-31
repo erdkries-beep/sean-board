@@ -1387,16 +1387,34 @@ function deferralCost(stateMap, subOrSkipId) {
   return Math.round(couponPrice(stateMap, skipId) / 2);
 }
 // 지금 이 과목을 내일로 미룰 때 드는 포인트
-// v3.12: 에픽은 '과목 자체를 미루기' — 남은 책이 1권이든 2권이든 평일 1회 deferralCost(epic_skip) (완료×3) · 다 읽거나 면제되면 0P
-function deferCostNow(stateMap, subj, day) {
+// v3.41(2026-12-31): 에픽은 '과목 통째로 미루기' — 남은 권수만큼 요금 합산
+//   · 미완료·미면제 권마다 그 권 완료 포인트 × 3 (예: epic1 8P·epic2 10P → 2권 남음 = 24+30 = 54P)
+//   · 엄마가 cfg_dprice_epic_skip 을 직접 저장한 경우 그 값 × 남은 권수
+//   · 다 읽거나 면제되면 0P
+function epicRemainingCount(stateMap, day) {
   const s = stateMap || {};
-  if (subj === "epic") {
-    const ids = (typeof epicSlotIdsForDay === "function") ? epicSlotIdsForDay(s, day) : ["epic1", "epic2"];
-    let remaining = 0;
-    for (let i = 0; i < ids.length; i++) if (!taskDoneOn(s, ids[i], day)) remaining++;
-    return remaining > 0 ? deferralCost(s, "epic_skip") : 0;
+  const ids = (typeof epicSlotIdsForDay === "function") ? epicSlotIdsForDay(s, day) : ["epic1", "epic2"];
+  let n = 0;
+  for (let i = 0; i < ids.length; i++) if (!taskDoneOn(s, ids[i], day)) n++;
+  return n;
+}
+function epicDeferCostNow(stateMap, day) {
+  const s = stateMap || {};
+  const ids = (typeof epicSlotIdsForDay === "function") ? epicSlotIdsForDay(s, day) : ["epic1", "epic2"];
+  const ov = skipDeferOverride(s, "epic_skip");
+  let remaining = 0;
+  let sum = 0;
+  for (let i = 0; i < ids.length; i++) {
+    if (taskDoneOn(s, ids[i], day)) continue;
+    remaining++;
+    if (ov === null) sum += routinePtsFor(s, ids[i]) * DEFER_MULT;
   }
-  return deferralCost(s, subj);
+  if (remaining <= 0) return 0;
+  return ov !== null ? ov * remaining : sum;
+}
+function deferCostNow(stateMap, subj, day) {
+  if (subj === "epic") return epicDeferCostNow(stateMap, day);
+  return deferralCost(stateMap, subj);
 }
 function parsePadjValue(v) {
   const parts = String(v === null || v === undefined ? "" : v).split(":");
@@ -1699,10 +1717,13 @@ function reconcileRollover(stateMap, today, maxDays) {
       let chargedNow = false;
       if (unpaid > 0 && !exempt && !canceledDefer && !manual && !charged && !canceled) {
         const unit = deferralCost(s, sub.skipId);
-        const cost = unit;   // v3.12: 에픽도 과목 자체를 미루는 평탄(flat) 요금 — 남은 권수와 상관없이 1회 deferralCost(epic_skip) (완료 × 3 = 15P)
-        writes[adKey] = String(unpaid);
-        writes[autoKey] = "auto_" + sub.subj + ":" + cost + ":" + day + ":used";
-        chargedNow = true;
+        // v3.41: 에픽 자동 차감도 '남은 권수만큼 합산' — 그날 미완료·미면제 슬롯별 완료×3 (이월된 권은 미룬/차감된 날 이미 냈으므로 다시 매기지 않음)
+        const cost = (sub.subj === "epic") ? epicDeferCostNow(s, day) : unit;
+        if (cost > 0) {
+          writes[adKey] = String(unpaid);
+          writes[autoKey] = "auto_" + sub.subj + ":" + cost + ":" + day + ":used";
+          chargedNow = true;
+        }
       }
       detail.push({
         day: day, subj: sub.subj, expected: expected, done: done, unpaid: unpaid,
@@ -7113,7 +7134,7 @@ function buildManage() {
             ])
           ]);
         }
-        if (id === "epic2" || id === "epic3") return el("div", { class: "te-skip-note", text: "미룸·면제 포인트는 에픽 공통 (Epic 1권 카드에서 설정)" });
+        if (id === "epic2" || id === "epic3") return el("div", { class: "te-skip-note", text: "면제 포인트는 에픽 공통 (Epic 1권 카드에서 설정) · 미룸은 남은 권마다 각 권 완료×3 합산 (Epic 1권 카드의 미룸 P를 바꾸면 그 값 × 남은 권수)" });
         return null;
       })(),
       el("div", { class: "te-days" }, TASK_DAY_LABELS.map(function (lb, i) {
@@ -7396,7 +7417,7 @@ function buildManage() {
         el("input", { id: "price_" + c.id, type: "number", inputmode: "numeric", min: "0", max: "99999", value: String(couponPrice(st, c.id)) })
       ]);
     })),
-    el("p", { class: "muted", text: "미루기 = 완료 × 3: 한자 " + deferralCost(st, "hanja_skip") + "P · 에픽(과목 자체를 미루기 — 남은 권수와 상관없이 1회 " + deferralCost(st, "epic_skip") + "P, 다 읽거나 면제되면 0P) · 영어 " + deferralCost(st, "eng_skip") + "P · 국어 " + deferralCost(st, "guk_skip") + "P · 수학 " + deferralCost(st, "math_skip") + "P · 에픽 1권 면제는 하루 " + getEpicCount(st) + "회 · 한자·영어·국어·수학 면제는 각 하루 1회 · 🌴 오늘 전체 면제는 하루 1회(기본 50P, 0P도 가능 · 엄마 승인 필요)." }),
+    el("p", { class: "muted", text: "미루기 = 완료 × 3: 한자 " + deferralCost(st, "hanja_skip") + "P · 에픽(과목 통째로 미루기 — 남은 권수만큼 합산: 미완료 권마다 완료×3, 예: 2권 남으면 " + (routinePtsFor(st, "epic1") * DEFER_MULT + routinePtsFor(st, "epic2") * DEFER_MULT) + "P · 다 읽거나 면제되면 0P · 엄마가 미룸 P를 직접 저장하면 그 값 × 남은 권수) · 영어 " + deferralCost(st, "eng_skip") + "P · 국어 " + deferralCost(st, "guk_skip") + "P · 수학 " + deferralCost(st, "math_skip") + "P · 에픽 1권 면제는 하루 " + getEpicCount(st) + "회 · 한자·영어·국어·수학 면제는 각 하루 1회 · 🌴 오늘 전체 면제는 하루 1회(기본 50P, 0P도 가능 · 엄마 승인 필요)." }),
     el("p", { class: "muted", text: "📺 유튜브 30분 · 🎮 게임하기 30분의 가격·하루 한도·연속 요청·해금 조건·최대 보유량은 바로 아래 「🎁 쿠폰 규칙 · 커스텀 쿠폰 관리」 카드에서 한곳에 관리해요." }),
     el("button", { class: "btn btn-primary", text: "가격 저장", onclick: savePrices })
   ]);
