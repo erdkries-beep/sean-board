@@ -4056,14 +4056,23 @@ function subjectSkippedOn(s, sub, day) {
   return false;
 }
 function subjectDeferCanceledOn(s, sub, day) {
+  // v3.44: 같은 (과목, 날짜)에 살아 있는 미루기가 하나라도 있으면 취소된 것으로 보지 않는다.
+  //   · def_<날짜>_<과목> === "1" (미루기 적용 중) 이거나
+  //   · def_<과목> 쿠폰 중 state 가 used/req 인 활성 키가 하나라도 있으면 → false (취소 아님)
+  //   예) 12/31 에픽: cpn … def_epic:54:2026-12-31:used + 중복 def_epic:24:2026-12-31:cancel → 이월 2 유지
+  //   진짜 취소(엄마 페이지에서 취소 시 def_<날짜>_<과목>="0")처럼 활성 미루기가 없고 :cancel 만 있으면 true
+  if (String(s["def_" + day + "_" + sub.subj]) === "1") return false;
+  let canceled = false;
   const keys = Object.keys(s);
   for (let i = 0; i < keys.length; i++) {
     const k = keys[i];
     if (k.indexOf("cpn_") !== 0) continue;
     const p = parseCpnValue(s[k]);
-    if (p && p.id === "def_" + sub.subj && p.date === day && p.state === "cancel") return true;
+    if (!p || p.id !== "def_" + sub.subj || p.date !== day) continue;
+    if (p.state === "used" || p.state === "req") return false;
+    if (p.state === "cancel") canceled = true;
   }
-  return false;
+  return canceled;
 }
 function canRollBox(stateMap, dateKey) {
   const s = stateMap || {};
