@@ -21164,6 +21164,8 @@ window.CatGame = {
 
 /* =====================================================================
    v3.38 📅 주간 시간표 — `오늘` 탭 상단 카드 + 주간 시간표 모달
+   - v3.43: 시작일(start) 기준 자동 종료 — start 오름차순 정렬 후 effEnd = 다음 시작일 - 1일 (마지막은 계속)
+     · 모달 서브 라벨은 기간 이름 대신 날짜 범위(1/4~1/10) + 이번 주/다음 주/지난 주 · 미운영 배지
    - 시드: data/schedules.json (기간 3개 · 이모님 근무시간 기본값)
    - 부모페이지(parent.html) 저장분: 시트 State 의 cfg_sched_v · cfg_sched_n · cfg_sched_0..N 조각(190자) 덮어쓰기
    - 이모님페이계산_2026 읽기 전용 연동: 시트 State 의 cg_hours (IMPORTRANGE 수식 · 설정!E5:F9 "시작;종료" × 월~금)
@@ -21296,7 +21298,7 @@ function schedRangeText(p) {
   return e ? (s + "~" + e) : (s + "~");
 }
 
-/* ---------- 기간 자동 선택 ---------- */
+/* ---------- 기간 자동 선택 (v3.43: 시작일 기준 — 새 시작일이 생기면 이전 일정은 전날까지 자동 종료) ---------- */
 function schedPeriodsSorted(data) {
   const arr = (data && Array.isArray(data.periods)) ? data.periods.filter(function (p) { return p && typeof p === "object"; }) : [];
   return arr.slice().sort(function (a, b) {
@@ -21308,6 +21310,42 @@ function schedInPeriod(p, dateStr) {
   const s = String(p && p.start || ""), e = String(p && p.end || "");
   if (!s || !dateStr) return false;
   return dateStr >= s && (!e || dateStr <= e);
+}
+function schedGapHasWeekday(fromStr, toStr) {
+  let d = String(fromStr || "");
+  for (let i = 0; i < 400 && d && d <= toStr; i++) {
+    const n = schedDowNum(d);
+    if (n >= 1 && n <= 5) return true;
+    d = schedAddDays(d, 1);
+  }
+  return false;
+}
+/* v3.43: start 오름차순 정렬 후 effEnd = 다음 항목 start - 1일 (마지막은 null = 계속 적용)
+   · 명시적 end(기존 시드·저장분)는 다음 시작일 전날보다 앞서고 그 사이에 평일 미운영 구간이 있을 때만 인정
+     (예: 겨울방학 3 end 2/23 → 2/24~3/1 미운영 보존 · 1월 첫째 주 end 1/8 은 주말만 비어 1/10 으로 파생) */
+function schedPeriodBounds(data) {
+  const arr = schedPeriodsSorted(data);
+  return arr.map(function (p, i) {
+    const next = arr[i + 1];
+    const ns = next ? String(next.start || "") : "";
+    const cap = /^\d{4}-\d{2}-\d{2}$/.test(ns) ? schedAddDays(ns, -1) : null;
+    const ex = /^\d{4}-\d{2}-\d{2}$/.test(String(p.end || "")) ? String(p.end) : null;
+    let effEnd = null;
+    if (cap) {
+      if (ex && ex < cap) effEnd = schedGapHasWeekday(schedAddDays(ex, 1), cap) ? ex : cap;
+      else effEnd = cap;
+    } else if (ex) effEnd = ex;
+    return { period: p, start: String(p.start || ""), cap: cap, explicitEnd: ex, effEnd: effEnd };
+  });
+}
+function schedPeriodCovers(p, effEnd, dateStr) {
+  const s = String(p && p.start || "");
+  if (!s || !dateStr) return false;
+  return dateStr >= s && (!effEnd || dateStr <= effEnd);
+}
+function schedPeriodRangeText(startStr, effEnd) {
+  const s = schedMd(startStr);
+  return effEnd ? (s + "~" + schedMd(effEnd)) : (s + "~");
 }
 function schedDayEvents(p, dayKey) {
   const d = p && p.days && p.days[dayKey];
@@ -21324,15 +21362,15 @@ function schedPreviewDate(p) {
   return String(p.start || "");
 }
 function schedPick(data, today) {
-  const arr = schedPeriodsSorted(data);
+  const arr = schedPeriodBounds(data);
   if (!arr.length) return null;
-  for (let i = 0; i < arr.length; i++) if (schedInPeriod(arr[i], today)) return { period: arr[i], mode: "today", date: today };
+  for (let i = 0; i < arr.length; i++) if (schedPeriodCovers(arr[i].period, arr[i].effEnd, today)) return { period: arr[i].period, mode: "today", date: today };
   let up = null;
   for (let i = 0; i < arr.length; i++) {
-    if (String(arr[i].start || "") > today && (!up || String(arr[i].start) < String(up.start))) up = arr[i];
+    if (arr[i].start > today && (!up || arr[i].start < up.start)) up = arr[i];
   }
   if (!up) up = arr[arr.length - 1];
-  return { period: up, mode: "preview", date: schedPreviewDate(up) };
+  return { period: up.period, mode: "preview", date: schedPreviewDate(up.period) };
 }
 function schedPeriodDays(p) {
   const a = schedParseDate(p && p.start), b = schedParseDate(p && p.end);
@@ -21425,13 +21463,13 @@ function schedWeekDays(monday) {
   return out;
 }
 function schedWeekRange(data, today) {
-  const arr = schedPeriodsSorted(data);
+  const arr = schedPeriodBounds(data);
   const tw = schedWeekMonday(today);
   let first = "", last = "";
-  arr.forEach(function (p) {
-    const w0 = schedWeekMonday(p && p.start);
+  arr.forEach(function (it) {
+    const w0 = schedWeekMonday(it.start);
     if (!w0) return;
-    const e = String((p && p.end) || "");
+    const e = String(it.effEnd || "");
     let w1;
     if (e) w1 = schedWeekMonday(e);
     else w1 = (tw && tw > w0) ? tw : w0;   // 끝이 없는 기간: 오늘이 속한 주까지 (오늘 전이면 시작 주만)
@@ -21473,8 +21511,10 @@ function schedWeekRel(today, week) {
   return "";
 }
 function schedPeriodForDate(data, dateStr) {
-  const arr = schedPeriodsSorted(data);
-  for (let i = 0; i < arr.length; i++) if (schedInPeriod(arr[i], dateStr)) return arr[i];
+  const arr = schedPeriodBounds(data);
+  for (let i = arr.length - 1; i >= 0; i--) {
+    if (schedPeriodCovers(arr[i].period, arr[i].effEnd, dateStr)) return arr[i].period;
+  }
   return null;
 }
 function schedWeekPlan(data, monday) {
@@ -21517,10 +21557,17 @@ function schedDaySpanText(keys) {
   parts.push(span(s, pv));
   return parts.join(", ");
 }
-function schedWeekName(plan) {
-  const names = [];
-  schedWeekPeriods(plan).forEach(function (p) { const nm = String(p.name || "").trim(); if (nm && names.indexOf(nm) < 0) names.push(nm); });
-  return names.join(" → ");
+/* v3.43: 서브 라벨용 — 이름 대신 날짜 범위(1/4~1/10 · 3/2~)를 쓴다 */
+function schedWeekRangeLabel(data, plan) {
+  const b = schedPeriodBounds(data);
+  const out = [];
+  schedWeekPeriods(plan).forEach(function (p) {
+    let eff = null, st = String(p && p.start || "");
+    for (let i = 0; i < b.length; i++) if (b[i].period === p) { eff = b[i].effEnd; st = b[i].start; break; }
+    const t = schedPeriodRangeText(st, eff);
+    if (out.indexOf(t) < 0) out.push(t);
+  });
+  return out.join(" → ");
 }
 function schedWeekRangeText(monday) {
   return schedMd(monday) + "(월) ~ " + schedMd(schedAddDays(monday, 4)) + "(금)";
@@ -21643,7 +21690,8 @@ function schedModalHtml() {
   const rel = schedWeekRel(today, week);
   const miss = schedWeekMissDays(plan);
   const subParts = [];
-  if (schedWeekName(plan)) subParts.push(schedWeekName(plan));
+  const rangeLbl = schedWeekRangeLabel(data, plan);
+  if (rangeLbl) subParts.push(rangeLbl);
   if (rel) subParts.push(rel);
   const subTxt = subParts.join(" · ") || "등록된 일정이 없는 주예요";
   const missTxt = miss.length ? ("미운영 " + (miss.length >= 5 ? "월~금" : schedDaySpanText(miss))) : "";
