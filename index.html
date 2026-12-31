@@ -2697,6 +2697,11 @@ html.fs-hint-guard .cat-room-wrap { min-height: 96px; }
   .sch-gridwrap { padding: 5px 8px 5px; }
   .sch-foot { padding: 6px 10px 8px; gap: 3px; }
 }
+/* v3.39: 전체 우클릭·모바일 롱프레스 메뉴·텍스트 선택·이미지 드래그 금지 — 고양이 쓰다듬기(길게 누름) 중 메뉴/선택 핸들이 뜨지 않게. 입력칸만 예외로 편집 유지 */
+html, body { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+body, body * { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+img { -webkit-user-drag: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea, select, [contenteditable="true"] { -webkit-touch-callout: default !important; -webkit-user-select: text !important; user-select: text !important; }
 </style>
 </head>
 <body>
@@ -2705,6 +2710,28 @@ html.fs-hint-guard .cat-room-wrap { min-height: 96px; }
 
 <script src="quotes.js?v=3.2"></script>
 <script>
+/* v3.39: 전체 우클릭·모바일 롱프레스 메뉴·드래그·텍스트 선택 차단 — 고양이 쓰다듬기(길게 누름) 중 메뉴·선택 핸들이 뜨지 않게.
+   입력칸(input·textarea·select·[contenteditable="true"])만 예외로 편집·붙여넣기 유지. */
+(function () {
+  function sbEditableTarget(t) {
+    var el = t && t.nodeType === 1 ? t : (t && t.parentElement ? t.parentElement : null);
+    if (!el || !el.closest) return false;
+    if (el.isContentEditable) return true;
+    return !!el.closest('input, textarea, select, [contenteditable="true"]');
+  }
+  document.addEventListener("contextmenu", function (e) {
+    if (sbEditableTarget(e.target)) return;
+    e.preventDefault();
+  }, true);
+  document.addEventListener("dragstart", function (e) {
+    if (sbEditableTarget(e.target)) return;
+    e.preventDefault();
+  }, true);
+  document.addEventListener("selectstart", function (e) {
+    if (sbEditableTarget(e.target)) return;
+    e.preventDefault();
+  }, true);
+})();
 /* v3: 7권 주간 책 데이터(BOOKS · BOOK_IDS)는 아래 [ENGLISH-START] 블록에서 관리합니다. */
 
 const DAILY_TASKS = [
