@@ -308,6 +308,76 @@ input:focus { border-color: var(--blue-btn); background: var(--card); }
 .rd-p-honest-meta { flex: 0 0 auto; font-size: 10.5px; font-weight: 700; color: var(--ink-muted); white-space: nowrap; }
 .rd-p-other-row { background: #FFF9DB; border-color: #FFE08A; }
 .rd-p-other-chip { border-color: #FFE08A; color: #6B4A00; }
+/* ===== v3.38 📅 주간 시간표 관리 카드 (일일학습관리 탭) ===== */
+input[type="time"], select { min-height: 38px; padding: 6px 9px; border: 2px solid var(--line); border-radius: 10px; background: var(--card-soft); color: var(--ink); font-family: inherit; font-size: 13.5px; font-weight: 600; }
+#schedManageCard { gap: 10px; }
+.schp-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.schp-head-txt { min-width: 0; }
+.schp-head .card-title { display: block; }
+.schp-save-btn { flex: 0 0 auto; white-space: nowrap; }
+.schp-pbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; background: #F4F7FC; padding: 8px 10px; border-radius: 14px; border: 1.5px solid var(--line); }
+.schp-pb-lbl { font-size: 12px; font-weight: 900; color: var(--ink); margin-right: 2px; }
+.schp-pp { padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 800; background: #FFFFFF; border: 1.5px solid #C5D5E8; color: #47566B; cursor: pointer; font-family: inherit; white-space: nowrap; }
+.schp-pp.on { background: #DBEAFE; border-color: #3B82F6; color: #1E40AF; }
+.schp-pp.add { background: #ECFDF5; border-color: #6EE7B7; color: #047857; margin-left: auto; }
+.schp-pp.del { background: #FFF1F0; border-color: #FCA5A5; color: #B91C1C; }
+.schp-meta { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; }
+.schp-mf { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: var(--ink); min-width: 0; }
+.schp-mf > span { white-space: nowrap; }
+.schp-mf input[type="text"], .schp-mf input[type="date"] { min-height: 34px; padding: 4px 8px; font-size: 12.5px; }
+.schp-mf #schedName { width: 128px; }
+.schp-mf input[type="date"] { width: 136px; }
+.schp-mf-note { flex: 1 1 300px; min-width: 0; }
+.schp-mf-note input { flex: 1 1 auto; min-width: 0; width: 100%; }
+.schp-range { display: inline-flex; align-items: center; gap: 4px; }
+.schp-cg-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.schp-cg-badge { font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.schp-cg-badge.is-live { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
+.schp-cg-badge.is-wait { background: #FEF3C7; color: #92400E; border: 1px dashed #F59E0B; }
+.schp-days-wrap { width: 100%; }
+.schp-days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; align-items: stretch; }
+.schp-col { background: #F7F9FC; border: 1.5px solid var(--line); border-radius: 14px; padding: 7px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.schp-col-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 12.5px; font-weight: 900; color: var(--ink); padding-bottom: 5px; border-bottom: 1.5px solid var(--line); white-space: nowrap; }
+.schp-col-name.fri { color: #BE123C; }
+.schp-col-n { font-size: 10px; font-weight: 800; color: #2563EB; }
+.schp-imo { background: #FFFBEB; border: 1.5px dashed #F59E0B; border-radius: 10px; padding: 6px 7px; display: flex; flex-direction: column; gap: 3px; }
+.schp-imo.off { background: #F1F4F8; border-color: #CBD5E1; }
+.schp-imo-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 10.5px; font-weight: 900; color: #92400E; white-space: nowrap; }
+.schp-imo.off .schp-imo-top { color: #64748B; }
+.schp-toggle { position: relative; flex: 0 0 auto; width: 34px; height: 20px; border-radius: 999px; border: none; background: #F59E0B; cursor: pointer; padding: 0; -webkit-tap-highlight-color: transparent; }
+.schp-toggle.off { background: #CBD5E1; }
+.schp-toggle-knob { position: absolute; top: 3px; right: 3px; width: 14px; height: 14px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); }
+.schp-toggle.off .schp-toggle-knob { right: auto; left: 3px; }
+.schp-imo-tm { font-size: 10px; font-weight: 800; color: #78350F; line-height: 1.3; word-break: keep-all; }
+.schp-imo-tm.off { color: #94A3B8; font-weight: 700; }
+.schp-ev { background: #FFFFFF; border: 1.5px solid var(--line); border-left: 5px solid #60A5FA; border-radius: 10px; padding: 5px 6px; display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; }
+.schp-ev.band { border-left-style: dashed; background: #FBFCFE; }
+.schp-ev-sc { border-left-color: #22C55E; }
+.schp-ev-afs { border-left-color: #10B981; }
+.schp-ev-afj { border-left-color: #F59E0B; }
+.schp-ev-afr { border-left-color: #8B7CF6; }
+.schp-ev-en { border-left-color: #38BDF8; }
+.schp-ev-pi { border-left-color: #F472B6; }
+.schp-ev-ar { border-left-color: #A78BFA; }
+.schp-ev-ma { border-left-color: #F59E0B; }
+.schp-ev-care { border-left-color: #E8B96A; }
+.schp-ev-school { border-left-color: #9BB1D6; }
+.schp-ev-main { min-width: 0; }
+.schp-ev-n { font-size: 11.5px; font-weight: 900; color: #111827; line-height: 1.25; word-break: keep-all; overflow-wrap: anywhere; }
+.schp-ev-t { font-size: 10px; font-weight: 700; color: #6B7280; margin-top: 1px; word-break: keep-all; overflow-wrap: anywhere; }
+.schp-ev-edit { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 8px; border: 1px solid #D7E2EF; background: #F4F8FD; color: #64748B; font-size: 12px; cursor: pointer; padding: 0; -webkit-tap-highlight-color: transparent; }
+.schp-add-ev { margin-top: auto; border: 1.5px dashed #93C5FD; background: #EFF6FF; color: #2563EB; text-align: center; padding: 6px 0; border-radius: 9px; font-size: 11px; font-weight: 800; cursor: pointer; font-family: inherit; }
+.schp-ev-overlay { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 130; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; padding: 14px; }
+.schp-ev-modal { width: 100%; max-width: 420px; max-height: 100%; overflow-y: auto; background: #FFFFFF; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 9px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28); }
+.schp-ev-mtitle { font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: 16px; color: var(--ink); }
+.schp-ev-field { display: flex; flex-direction: column; gap: 3px; font-size: 11px; font-weight: 800; color: var(--ink-muted); min-width: 0; }
+.schp-ev-field input, .schp-ev-field select { width: 100%; min-height: 38px; padding: 6px 9px; border: 2px solid var(--line); border-radius: 10px; background: var(--card-soft); color: var(--ink); font-family: inherit; font-size: 13.5px; font-weight: 600; }
+.schp-ev-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.schp-ev-btns { display: flex; gap: 6px; }
+@media (max-width: 899px) {
+  .schp-days-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+  .schp-days { min-width: 720px; }
+}
 </style>
 </head>
 <body>
@@ -7568,10 +7638,11 @@ function buildManage() {
   const negSummary = negAlertNode("Summary");
   const billCard = buildBillManageCard(st, today);   // v3.10: 💸 지폐(1,000원) 용돈 관리 — 매주 월요일 자동 장수 · 시작 지폐 · 주기/빼기 · 승인/취소
   const readingCard = buildReadingManageCard(st, today);   // v3.27 📚 독서통장 요약 · 설정 (회차별 완독률 · 솔직 느낌 모아 보기)
+  const schedCard = buildSchedManageCard(st, today);   // v3.38 📅 주간 시간표 관리 (기간·요일별 일정·이모님 출근 토글 → cfg_sched_*)
   const tab = state.tab;
   let cards;
   // v3.19: 5탭 재편성 — 성취 / 일일학습관리 / 퀴즈관리(영어→한자→수학·경시) / 쿠폰·보상·내역 / 시스템설정
-  if (tab === "daily") cards = [taskEditCard, gtCard, carryCard];
+  if (tab === "daily") cards = [schedCard, taskEditCard, gtCard, carryCard];   // v3.38: 맨 위 📅 주간 시간표 관리
   else if (tab === "quiz") cards = [tabSettingsCard, balanceCard, engBookCard, emCard];
   else if (tab === "rewards") cards = [couponCard, billCard, priceCard, buildCouponRuleCard(st, today), diaCard, buildDrawSettingsCard(st, today), noteCard, adjCard, ledgerCard];
   else if (tab === "system") cards = [syncCard, rstartCard, buildBadgeResetCard(st)];
@@ -7614,6 +7685,535 @@ function render() {
   lastParentTab = state.tab;
 }
 
+/* =====================================================================
+   v3.38 📅 주간 시간표 관리 (일일학습관리 탭) — 기간·일정·이모님 출근 ON/OFF 편집 → 시트 cfg_sched_* 조각으로 저장
+   - 시드: data/schedules.json (index.html 과 같은 캐시 키)
+   - 저장: 시트 State 의 cfg_sched_v · cfg_sched_n · cfg_sched_0..N (각 190자 조각 · Apps Script 200자 제한 안전)
+   - 이모님 근무시간: 시트 State 의 cg_hours (이모님페이계산_2026 · 설정!E5:F9 원본 IMPORTRANGE · 읽기 전용)
+     · 없거나 "#REF!"(첫 1회 연결 허용 전)이면 schedules.json 기본값 + "연동 대기 · 기본값 표시" 배지
+   ===================================================================== */
+const SCHED_URL = "./data/schedules.json";
+const SCHED_CACHE = "sean_cache_schedules_v1";
+const SCHED_DAYS = ["mon", "tue", "wed", "thu", "fri"];
+const SCHED_DAY_KR = { mon: "월", tue: "화", wed: "수", thu: "목", fri: "금" };
+const SCHED_DOW_KR = ["일", "월", "화", "수", "목", "금", "토"];
+const SCHED_CG_KEY = "cg_hours";
+const SCHED_CHUNK = 190;
+const SCHED_CG_FALLBACK = { mon: ["15:45", "18:00"], tue: ["15:10", "18:00"], wed: ["15:40", "18:00"], thu: ["15:10", "18:00"], fri: ["15:10", "18:00"] };
+const SCHED_KINDS = {
+  sport:   { label: "운동",   em: "⚽", c: "sc" },
+  club:    { label: "방과후", em: "🎒", c: "afs" },
+  english: { label: "영어",   em: "📘", c: "en" },
+  piano:   { label: "피아노", em: "🎹", c: "pi" },
+  art:     { label: "미술",   em: "🎨", c: "ar" },
+  math:    { label: "수학",   em: "📐", c: "ma" },
+  care:    { label: "돌봄",   em: "🧸", c: "care" },
+  school:  { label: "학교",   em: "🏫", c: "school" },
+  etc:     { label: "기타",   em: "📌", c: "sc" }
+};
+const SCHED_COLORS = [
+  { id: "sc", label: "연초록 (운동)" }, { id: "afs", label: "민트 (방과후)" }, { id: "afj", label: "주황" },
+  { id: "afr", label: "보라" }, { id: "en", label: "하늘 (영어)" }, { id: "pi", label: "분홍 (피아노)" },
+  { id: "ar", label: "라벤더 (미술)" }, { id: "ma", label: "노랑 (수학)" }, { id: "care", label: "돌봄 (배경 띠)" }, { id: "school", label: "학교 (배경 띠)" }
+];
+let SCHED_SEED = null;
+
+function applySchedulesData(obj) {
+  if (!obj || typeof obj !== "object" || !Array.isArray(obj.periods) || !obj.periods.length) return false;
+  SCHED_SEED = obj;
+  if (!state.schedEditTouched) state.schedEdit = null;   // 아직 편집 전이면 새 시드로 다시 채운다
+  return true;
+}
+function loadSchedulesData(cb) {
+  const cached = dataCacheRead(SCHED_CACHE);
+  if (cached) applySchedulesData(cached);
+  const p = dataFetchJson(SCHED_URL + "?v=" + Date.now()).then(function (obj) {
+    const ok = applySchedulesData(obj);
+    if (ok) dataCacheWrite(SCHED_CACHE, obj);
+    return ok;
+  }).catch(function () { return false; });
+  if (typeof cb === "function") p.then(cb, cb);
+  return p;
+}
+function schedCgParseLive(raw) {
+  const s = String(raw === null || raw === undefined ? "" : raw).trim();
+  if (!s) return null;
+  const parts = s.split(";");
+  if (parts.length !== 10) return null;
+  const hhmm = function (v) {
+    const m = String(v).trim().match(/^(\d{1,2}):(\d{2})$/);
+    if (!m) return "";
+    const h = parseInt(m[1], 10), mi = parseInt(m[2], 10);
+    if (!(h >= 0 && h <= 23) || !(mi >= 0 && mi <= 59)) return "";
+    return (h < 10 ? "0" : "") + h + ":" + m[2];
+  };
+  const out = {};
+  for (let i = 0; i < 5; i++) {
+    const a = hhmm(parts[i * 2]), b = hhmm(parts[i * 2 + 1]);
+    if (!a || !b || a >= b) return null;
+    out[SCHED_DAYS[i]] = [a, b];
+  }
+  return out;
+}
+function schedCgLiveHours() { return schedCgParseLive(lsGet(SCHED_CG_KEY)); }
+function schedCgFallbackHours() {
+  const h = SCHED_SEED && SCHED_SEED.caregiver && SCHED_SEED.caregiver.hours;
+  if (h && h.mon && h.mon.length === 2) return h;
+  return SCHED_CG_FALLBACK;
+}
+function schedCgHours() { return schedCgLiveHours() || schedCgFallbackHours(); }
+function schedCgLive() { return !!schedCgLiveHours(); }
+function schedCgBadgeText() { return schedCgLive() ? "연동됨 · 이모님페이계산_2026" : "연동 대기 · 기본값 표시"; }
+
+function schedStoredOverride() {
+  const v = lsGet("cfg_sched_v");
+  if (!v || v === "0") return null;
+  const n = parseInt(lsGet("cfg_sched_n"), 10);
+  if (!isFinite(n) || n <= 0 || n > 400) return null;
+  let s = "";
+  for (let i = 0; i < n; i++) {
+    const c = lsGet("cfg_sched_" + i);
+    if (c === null || c === undefined || c === "0") return null;
+    s += String(c);
+  }
+  try {
+    const obj = JSON.parse(s);
+    return (obj && Array.isArray(obj.periods) && obj.periods.length) ? obj : null;
+  } catch (e) { return null; }
+}
+function schedData() {
+  const ov = schedStoredOverride();
+  if (ov) return ov;
+  return SCHED_SEED || { version: 1, periods: [], caregiver: { hours: SCHED_CG_FALLBACK } };
+}
+
+/* ---------- 날짜 유틸 ---------- */
+function schedParseDate(dateStr) {
+  const m = String(dateStr || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return null;
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  return isNaN(d.getTime()) ? null : d;
+}
+function schedDowNum(dateStr) { const d = schedParseDate(dateStr); return d ? d.getUTCDay() : -1; }
+function schedDowKr(dateStr) { const n = schedDowNum(dateStr); return n >= 0 ? SCHED_DOW_KR[n] : ""; }
+function schedDowKey(dateStr) {
+  const n = schedDowNum(dateStr);
+  return (n >= 1 && n <= 5) ? SCHED_DAYS[n - 1] : "";
+}
+function schedDayIdx(dateStr) { const k = schedDowKey(dateStr); return k ? SCHED_DAYS.indexOf(k) : -1; }
+function schedAddDays(dateStr, n) {
+  const d = schedParseDate(dateStr);
+  if (!d) return "";
+  d.setUTCDate(d.getUTCDate() + n);
+  const p = function (x) { return (x < 10 ? "0" : "") + x; };
+  return d.getUTCFullYear() + "-" + p(d.getUTCMonth() + 1) + "-" + p(d.getUTCDate());
+}
+function schedMd(dateStr) {
+  const m = String(dateStr || "").match(/^\d{4}-(\d{2})-(\d{2})$/);
+  return m ? (Number(m[1]) + "/" + Number(m[2])) : "";
+}
+function schedTimeToMin(t) {
+  const m = String(t || "").match(/^(\d{1,2}):(\d{2})$/);
+  return m ? (+m[1]) * 60 + (+m[2]) : NaN;
+}
+function schedValidHM(t) { const m = String(t || "").match(/^([01]\d|2[0-3]):[0-5]\d$/); return !!m; }
+function schedPeriodsSorted(data) {
+  const arr = (data && Array.isArray(data.periods)) ? data.periods.filter(function (p) { return p && typeof p === "object"; }) : [];
+  return arr.slice().sort(function (a, b) {
+    const x = String(a.start || ""), y = String(b.start || "");
+    return x < y ? -1 : (x > y ? 1 : 0);
+  });
+}
+function schedInPeriod(p, dateStr) {
+  const s = String(p && p.start || ""), e = String(p && p.end || "");
+  if (!s || !dateStr) return false;
+  return dateStr >= s && (!e || dateStr <= e);
+}
+function schedDayEvents(p, dayKey) {
+  const d = p && p.days && p.days[dayKey];
+  return Array.isArray(d) ? d : [];
+}
+function schedPreviewDate(p) {
+  let d = String(p && p.start || "");
+  if (!d) return "";
+  for (let i = 0; i < 10; i++) {
+    if (schedDowKey(d)) return d;
+    d = schedAddDays(d, 1);
+  }
+  return String(p.start || "");
+}
+function schedPick(data, today) {
+  const arr = schedPeriodsSorted(data);
+  if (!arr.length) return null;
+  for (let i = 0; i < arr.length; i++) if (schedInPeriod(arr[i], today)) return { period: arr[i], mode: "today", date: today };
+  let up = null;
+  for (let i = 0; i < arr.length; i++) {
+    if (String(arr[i].start || "") > today && (!up || String(arr[i].start) < String(up.start))) up = arr[i];
+  }
+  if (!up) up = arr[arr.length - 1];
+  return { period: up, mode: "preview", date: schedPreviewDate(up) };
+}
+function schedSortEvents(list) {
+  return (list || []).slice().sort(function (a, b) {
+    const x = schedTimeToMin(a && a.s), y = schedTimeToMin(b && b.s);
+    return (isFinite(x) ? x : 9999) - (isFinite(y) ? y : 9999);
+  });
+}
+function schedEvColor(ev) { return (ev && ev.c) || (SCHED_KINDS[ev && ev.k] && SCHED_KINDS[ev.k].c) || "sc"; }
+function schedEvBand(ev) { const c = schedEvColor(ev); return c === "care" || c === "school"; }
+function schedCgOn(p, dayKey) { return !!(p && p.cg && p.cg[dayKey]); }
+function schedCgNote(p, dk, startHM) {
+  const evs = schedDayEvents(p, dk);
+  for (let i = 0; i < evs.length; i++) if (evs[i] && evs[i].e === startHM && evs[i].s !== startHM) return evs[i].t;
+  return "집 출근";
+}
+function schedPPillText(p) {
+  const s = String(p.start || ""), e = String(p.end || "");
+  if (!e) return p.name + " (" + s + " ~)";
+  const sameYear = s.slice(0, 4) === e.slice(0, 4);
+  return p.name + " (" + s + " ~ " + (sameYear ? e.slice(5) : e) + ")";
+}
+function schedRefMonday(p, today) {
+  const ref = schedInPeriod(p, today) ? today : (schedPreviewDate(p) || today);
+  const idx = schedDayIdx(ref);
+  if (idx >= 0) return schedAddDays(ref, -idx);
+  const n = schedDowNum(ref);
+  if (n === 6) return schedAddDays(ref, -5);
+  if (n === 0) return schedAddDays(ref, -6);
+  return ref;
+}
+
+/* ---------- 편집 작업본 ---------- */
+function schedEd() {
+  if (!state.schedEdit) {
+    try { state.schedEdit = JSON.parse(JSON.stringify(schedData())); } catch (e) { state.schedEdit = { periods: [] }; }
+  }
+  const ed = state.schedEdit;
+  ed.periods = Array.isArray(ed.periods) ? ed.periods : [];
+  ed.periods.forEach(function (p, i) {
+    if (!p.id) p.id = "p" + i + Date.now().toString(36);
+    p.days = (p.days && typeof p.days === "object") ? p.days : {};
+    SCHED_DAYS.forEach(function (d) { if (!Array.isArray(p.days[d])) p.days[d] = []; });
+    p.cg = (p.cg && typeof p.cg === "object") ? p.cg : {};
+    p.notes = Array.isArray(p.notes) ? p.notes : [];
+  });
+  return ed;
+}
+function schedSelPeriod(ed) {
+  const arr = schedPeriodsSorted(ed);
+  if (!arr.length) return null;
+  if (state.schedPid) { for (let i = 0; i < arr.length; i++) if (arr[i].id === state.schedPid) return arr[i]; }
+  const pick = schedPick(ed, todayKey());
+  if (pick && pick.period) { state.schedPid = pick.period.id; return pick.period; }
+  state.schedPid = arr[0].id;
+  return arr[0];
+}
+function schedTouch() { state.schedEditTouched = true; }
+
+/* ---------- 편집 동작 ---------- */
+function schedMetaChange() {
+  const ed = schedEd(); const p = schedSelPeriod(ed); if (!p) return;
+  schedTouch();
+  const nEl = document.getElementById("schedName"), sEl = document.getElementById("schedStart"), eEl = document.getElementById("schedEnd"), noteEl = document.getElementById("schedNote");
+  if (nEl) p.name = String(nEl.value || "").trim().slice(0, 24) || "새 기간";
+  if (sEl) { const v = String(sEl.value || ""); if (/^\d{4}-\d{2}-\d{2}$/.test(v) || v === "") p.start = v; }
+  if (eEl) { const v = String(eEl.value || ""); if (/^\d{4}-\d{2}-\d{2}$/.test(v) || v === "") p.end = v; }
+  if (noteEl) p.note = String(noteEl.value || "").trim().slice(0, 120);
+  if (p.end && p.start && p.end < p.start) { p.end = ""; showToast("종료 날짜가 시작 날짜보다 빨라서 비웠어요 — 다시 골라 주세요", "warn"); }
+  render();
+}
+function schedPAdd() {
+  const ed = schedEd();
+  schedTouch();
+  const arr = ed.periods = Array.isArray(ed.periods) ? ed.periods : [];
+  const sorted = schedPeriodsSorted(ed);
+  const last = sorted.length ? sorted[sorted.length - 1] : null;
+  let start = todayKey();
+  if (last) {
+    if (last.end) start = schedAddDays(last.end, 1);
+    else start = schedAddDays(last.start || todayKey(), 7);
+  }
+  const id = "p" + Date.now().toString(36);
+  arr.push({ id: id, name: "새 기간", start: start, end: schedAddDays(start, 6), note: "", notes: [],
+    cg: { mon: false, tue: false, wed: false, thu: false, fri: false },
+    days: { mon: [], tue: [], wed: [], thu: [], fri: [] } });
+  state.schedPid = id;
+  render();
+  showToast("새 기간을 추가했어요 — 이름·기간·일정을 정하고 💾 시트에 저장을 눌러요", "ok");
+}
+function schedPDel() {
+  const ed = schedEd(); const p = schedSelPeriod(ed); if (!p) return;
+  if (!ed.periods || ed.periods.length <= 1) { showToast("기간이 하나뿐이라 지울 수 없어요", "warn"); return; }
+  if (typeof window !== "undefined" && window.confirm && !window.confirm("'" + p.name + "' 기간을 삭제할까요? (시트에 저장을 눌러야 반영돼요)")) return;
+  schedTouch();
+  const idx = ed.periods.indexOf(p);
+  ed.periods.splice(idx, 1);
+  state.schedPid = (ed.periods[idx] || ed.periods[idx - 1] || ed.periods[0]).id;
+  render();
+}
+function schedCgToggle(dk) {
+  const ed = schedEd(); const p = schedSelPeriod(ed); if (!p) return;
+  schedTouch();
+  if (!p.cg) p.cg = {};
+  p.cg[dk] = !p.cg[dk];
+  render();
+  showToast(p.cg[dk] ? (SCHED_DAY_KR[dk] + "요일 이모님 출근 ON — 💾 시트에 저장을 눌러 반영해요") : (SCHED_DAY_KR[dk] + "요일 이모님 출근 OFF — 💾 시트에 저장을 눌러 반영해요"), "ok");
+}
+
+/* ---------- 일정 추가/수정 모달 ---------- */
+function schedEvOpen(dk, evId) {
+  const ed = schedEd(); const p = schedSelPeriod(ed); if (!p) return;
+  let ev = null;
+  if (evId) { const arr = schedDayEvents(p, dk); for (let i = 0; i < arr.length; i++) if (arr[i] && arr[i].id === evId) ev = arr[i]; }
+  state.schedEv = { day: dk, id: ev ? ev.id : "", ev: ev ? Object.assign({}, ev) : { id: "", t: "", sh: "", s: "16:00", e: "17:00", k: "etc", c: "sc", em: "", m: "" } };
+  schedEvSync();
+}
+function schedEvClose() { state.schedEv = null; schedEvSync(); }
+function schedEvKindChange() {
+  const se = state.schedEv; if (!se) return;
+  const kEl = document.getElementById("schEvKind"), cEl = document.getElementById("schEvColor"), emEl = document.getElementById("schEvEm");
+  const k = kEl ? kEl.value : "etc";
+  const kd = SCHED_KINDS[k] || SCHED_KINDS.etc;
+  if (cEl) cEl.value = kd.c;
+  if (emEl) emEl.setAttribute("placeholder", "비우면 " + kd.em + " (" + kd.label + ")");
+}
+function schedEvSync() {
+  let ov = document.getElementById("schedEvModal");
+  if (!state.schedEv) { if (ov && ov.parentNode) ov.parentNode.removeChild(ov); return; }
+  if (!ov) {
+    ov = document.createElement("div");
+    ov.id = "schedEvModal";
+    ov.className = "schp-ev-overlay";
+    ov.addEventListener("click", function (e) { if (e.target === ov) schedEvClose(); });
+    document.body.appendChild(ov);
+  }
+  const se = state.schedEv, ev = se.ev;
+  const kindOpts = Object.keys(SCHED_KINDS).map(function (k) {
+    const o = document.createElement("option"); o.value = k; o.textContent = SCHED_KINDS[k].label + " (" + SCHED_KINDS[k].em + ")"; if (k === (ev.k || "etc")) o.selected = true; return o;
+  });
+  const colorOpts = SCHED_COLORS.map(function (c) {
+    const o = document.createElement("option"); o.value = c.id; o.textContent = c.label; if (c.id === schedEvColor(ev)) o.selected = true; return o;
+  });
+  const kd = SCHED_KINDS[ev.k || "etc"] || SCHED_KINDS.etc;
+  ov.replaceChildren(el("div", { class: "schp-ev-modal", role: "dialog", "aria-label": "일정 추가·수정" }, [
+    el("div", { class: "schp-ev-mtitle", text: (se.id ? "✎ 일정 수정" : "＋ 일정 추가") + " · " + SCHED_DAY_KR[se.day] + "요일" }),
+    el("label", { class: "schp-ev-field" }, [el("span", { text: "제목" }), el("input", { id: "schEvTitle", type: "text", maxlength: "40", placeholder: "예: 튼튼영어", value: ev.t || "" })]),
+    el("label", { class: "schp-ev-field" }, [el("span", { text: "짧은 이름 (주간표 칸 표시용 · 비우면 제목 그대로)" }), el("input", { id: "schEvShort", type: "text", maxlength: "20", placeholder: "예: 피아노 · 방과후 축구A", value: ev.sh || "" })]),
+    el("div", { class: "schp-ev-grid2" }, [
+      el("label", { class: "schp-ev-field" }, [el("span", { text: "시작" }), el("input", { id: "schEvStart", type: "time", value: ev.s || "" })]),
+      el("label", { class: "schp-ev-field" }, [el("span", { text: "종료" }), el("input", { id: "schEvEnd", type: "time", value: ev.e || "" })])
+    ]),
+    el("div", { class: "schp-ev-grid2" }, [
+      el("label", { class: "schp-ev-field" }, [el("span", { text: "종류" }), el("select", { id: "schEvKind", onchange: schedEvKindChange }, kindOpts)]),
+      el("label", { class: "schp-ev-field" }, [el("span", { text: "색상" }), el("select", { id: "schEvColor" }, colorOpts)])
+    ]),
+    el("label", { class: "schp-ev-field" }, [el("span", { text: "이모지 (비우면 종류 기본)" }), el("input", { id: "schEvEm", type: "text", maxlength: "4", placeholder: "비우면 " + kd.em + " (" + kd.label + ")", value: ev.em || "" })]),
+    el("label", { class: "schp-ev-field" }, [el("span", { text: "비고 (선택)" }), el("input", { id: "schEvMemo", type: "text", maxlength: "80", placeholder: "예: 2층 강당 · 1월까지", value: ev.m || "" })]),
+    el("div", { class: "schp-ev-btns" }, [
+      el("button", { type: "button", class: "btn btn-primary", id: "schedEvSaveBtn", style: "flex:1.3", text: "저장", onclick: schedEvSave }),
+      se.id ? el("button", { type: "button", class: "btn btn-danger", id: "schedEvDelBtn", text: "삭제", onclick: schedEvDelete }) : null,
+      el("button", { type: "button", class: "btn btn-secondary", id: "schedEvCancelBtn", text: "취소", onclick: schedEvClose })
+    ])
+  ]));
+}
+function schedEvSave() {
+  const se = state.schedEv; if (!se) return;
+  const ed = schedEd(); const p = schedSelPeriod(ed); if (!p) return;
+  const g = function (id) { const n = document.getElementById(id); return n ? String(n.value || "").trim() : ""; };
+  const t = g("schEvTitle").slice(0, 40);
+  const s = g("schEvStart"), e = g("schEvEnd");
+  if (!t) { showToast("제목을 넣어 주세요", "warn"); return; }
+  if (!schedValidHM(s) || !schedValidHM(e)) { showToast("시작·종료 시간을 골라 주세요", "warn"); return; }
+  if (s >= e) { showToast("종료 시간이 시작 시간보다 늦어야 해요", "warn"); return; }
+  const k = g("schEvKind") || "etc";
+  const c = g("schEvColor") || (SCHED_KINDS[k] || {}).c || "sc";
+  const ev = { id: se.id || ("e" + Date.now().toString(36)), t: t, s: s, e: e, k: k, c: c };
+  const sh = g("schEvShort").slice(0, 20); if (sh && sh !== t) ev.sh = sh;
+  const em = g("schEvEm"); if (em && em !== (SCHED_KINDS[k] || {}).em) ev.em = em;
+  const m = g("schEvMemo").slice(0, 80); if (m) ev.m = m;
+  schedTouch();
+  p.days[se.day] = Array.isArray(p.days[se.day]) ? p.days[se.day] : [];
+  const arr = p.days[se.day];
+  if (se.id) {
+    let done = false;
+    for (let i = 0; i < arr.length; i++) if (arr[i].id === se.id) { arr[i] = ev; done = true; }
+    if (!done) arr.push(ev);
+  } else arr.push(ev);
+  p.days[se.day] = schedSortEvents(arr);
+  state.schedEv = null; schedEvSync(); render();
+  showToast((se.id ? "일정을 수정했어요" : "일정을 추가했어요") + " — 💾 시트에 저장을 눌러 반영해요", "ok");
+}
+function schedEvDelete() {
+  const se = state.schedEv; if (!se || !se.id) return;
+  if (typeof window !== "undefined" && window.confirm && !window.confirm("'" + se.ev.t + "' 일정을 삭제할까요?")) return;
+  const ed = schedEd(); const p = schedSelPeriod(ed); if (!p) return;
+  schedTouch();
+  p.days[se.day] = (p.days[se.day] || []).filter(function (x) { return x && x.id !== se.id; });
+  state.schedEv = null; schedEvSync(); render();
+  showToast("일정을 삭제했어요 — 💾 시트에 저장을 눌러 반영해요", "ok");
+}
+
+/* ---------- 시트 저장 (cfg_sched_* 조각) ---------- */
+function schedCompact(obj) {
+  const out = { v: 1, periods: [] };
+  (obj.periods || []).forEach(function (p) {
+    const q = { id: p.id, name: String(p.name || "").trim(), start: p.start || "", end: p.end || "", note: p.note || "", notes: [], cg: {}, days: {} };
+    (p.notes || []).forEach(function (n) { if (n && n.t) q.notes.push({ k: n.k || "info", l: n.l || "메모", t: n.t }); });
+    SCHED_DAYS.forEach(function (d) { if (p.cg && p.cg[d]) q.cg[d] = true; });
+    SCHED_DAYS.forEach(function (d) {
+      const arr = Array.isArray(p.days && p.days[d]) ? p.days[d] : [];
+      q.days[d] = arr.map(function (ev) {
+        const k = ev.k || "etc";
+        const kd = SCHED_KINDS[k] || SCHED_KINDS.etc;
+        const e = { id: ev.id, t: String(ev.t || "").trim(), s: ev.s, e: ev.e, k: k, c: schedEvColor(ev) };
+        if (ev.sh && ev.sh !== ev.t) e.sh = ev.sh;
+        if (ev.em && ev.em !== kd.em) e.em = ev.em;
+        if (ev.m) e.m = ev.m;
+        return e;
+      });
+    });
+    out.periods.push(q);
+  });
+  return out;
+}
+function schedValidate(ed) {
+  if (!ed.periods || !ed.periods.length) return "기간이 하나도 없어요 — '+ 새 기간 추가'를 눌러 주세요";
+  const seen = {};
+  for (let i = 0; i < ed.periods.length; i++) {
+    const p = ed.periods[i];
+    if (!p.id || !/^[A-Za-z0-9_-]+$/.test(p.id)) return "기간 id가 올바르지 않아요";
+    if (seen[p.id]) p.id = p.id + "_" + i;
+    seen[p.id] = 1;
+    if (!String(p.name || "").trim()) return "기간 이름을 넣어 주세요";
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(p.start || ""))) return "'" + (p.name || "?") + "' 시작 날짜를 골라 주세요";
+    if (p.end && !/^\d{4}-\d{2}-\d{2}$/.test(String(p.end))) return "'" + p.name + "' 종료 날짜가 올바르지 않아요";
+    if (p.end && p.end < p.start) return "'" + p.name + "' 종료 날짜가 시작 날짜보다 빨라요";
+    for (let d = 0; d < SCHED_DAYS.length; d++) {
+      const arr = (p.days && p.days[SCHED_DAYS[d]]) || [];
+      for (let j = 0; j < arr.length; j++) {
+        const ev = arr[j] || {};
+        if (!String(ev.t || "").trim()) return "'" + p.name + "' " + SCHED_DAY_KR[SCHED_DAYS[d]] + "요일에 제목 없는 일정이 있어요";
+        if (!schedValidHM(ev.s) || !schedValidHM(ev.e) || ev.s >= ev.e) return "'" + p.name + "' " + SCHED_DAY_KR[SCHED_DAYS[d]] + "요일 '" + ev.t + "' 시간을 확인해 주세요";
+      }
+    }
+  }
+  return "";
+}
+function schedChunkJson(json) {
+  const chunks = [];
+  let pos = 0;
+  while (pos < json.length) {
+    let end = Math.min(json.length, pos + SCHED_CHUNK);
+    if (end < json.length) {
+      const code = json.charCodeAt(end - 1);
+      if (code >= 0xD800 && code <= 0xDBFF) end -= 1;   // 서로게이트 쌍 중간에서 자르지 않는다 (이모지 깨짐 방지)
+    }
+    chunks.push(json.slice(pos, end));
+    pos = end;
+  }
+  return chunks;
+}
+function schedSaveSheet() {
+  const ed = schedEd();
+  const err = schedValidate(ed);
+  if (err) { showToast("⚠️ " + err, "warn"); return; }
+  schedTouch();
+  const json = JSON.stringify(schedCompact(ed));
+  const chunks = schedChunkJson(json);
+  const prevN = parseInt(lsGet("cfg_sched_n") || "0", 10) || 0;
+  setVal("cfg_sched_v", "1");
+  setVal("cfg_sched_n", String(chunks.length));
+  chunks.forEach(function (c, i) { setVal("cfg_sched_" + i, c); });
+  for (let i = chunks.length; i < prevN; i++) { if (lsGet("cfg_sched_" + i) !== null) setVal("cfg_sched_" + i, null); }
+  syncNow(false);
+  render();
+  showToast("💾 시간표를 시트에 저장했어요 (" + chunks.length + "조각 · " + json.length + "자 · 시현이 기기에 자동 반영)", "ok");
+}
+
+/* ---------- 시간표 관리 카드 ---------- */
+function buildSchedManageCard(st, today) {
+  const ed = schedEd();
+  const p = schedSelPeriod(ed);
+  const live = schedCgLive();
+  const hours = schedCgHours();
+  const kids = [];
+  kids.push(el("div", { class: "schp-head" }, [
+    el("div", { class: "schp-head-txt" }, [
+      el("h2", { class: "card-title", text: "📅 주간 시간표 관리 (시현이 · 이모님)" }),
+      el("p", { class: "muted", style: "margin:2px 0 0", text: "저장하면 Google Sheets 동기화로 시현이 기기에 바로 반영돼요 · 오늘 날짜에 맞는 기간이 자동 표시됩니다." })
+    ]),
+    el("button", { type: "button", class: "btn btn-primary schp-save-btn", id: "schedSaveBtn", text: "💾 시트에 저장", onclick: schedSaveSheet })
+  ]));
+  if (!p) {
+    kids.push(el("p", { class: "empty", text: "아직 시간표 데이터가 없어요 — 잠시 후 다시 그려지거나 '+ 새 기간 추가'로 시작할 수 있어요." }));
+    return el("section", { class: "card span-2", id: "schedManageCard" }, kids);
+  }
+  /* 기간 선택 바 */
+  const pbarKids = [el("span", { class: "schp-pb-lbl", text: "기간 선택" })];
+  schedPeriodsSorted(ed).forEach(function (it) {
+    pbarKids.push(el("button", { type: "button", class: "schp-pp" + (it === p ? " on" : ""), "data-sched-pp": it.id, text: schedPPillText(it), onclick: function () { state.schedPid = it.id; render(); } }));
+  });
+  pbarKids.push(el("button", { type: "button", class: "schp-pp add", id: "schedPAddBtn", text: "+ 새 기간 추가", onclick: schedPAdd }));
+  pbarKids.push(el("button", { type: "button", class: "schp-pp del", id: "schedPDelBtn", text: "🗑 이 기간 삭제", onclick: schedPDel }));
+  kids.push(el("div", { class: "schp-pbar" }, pbarKids));
+
+  /* 적용 기간 · 상단 메모 */
+  kids.push(el("div", { class: "schp-meta" }, [
+    el("label", { class: "schp-mf" }, [el("span", { text: "기간 이름" }), el("input", { id: "schedName", type: "text", maxlength: "24", value: p.name || "", onchange: schedMetaChange })]),
+    el("label", { class: "schp-mf" }, [el("span", { text: "적용 기간" }), el("span", { class: "schp-range" }, [
+      el("input", { id: "schedStart", type: "date", value: p.start || "", onchange: schedMetaChange }),
+      el("span", { text: "~" }),
+      el("input", { id: "schedEnd", type: "date", value: p.end || "", "aria-label": "종료 날짜 (비우면 계속)", onchange: schedMetaChange })
+    ])]),
+    el("label", { class: "schp-mf schp-mf-note" }, [el("span", { text: "상단 메모" }), el("input", { id: "schedNote", type: "text", maxlength: "120", value: p.note || "", placeholder: "아이 화면 오늘 일정 카드 아래 한 줄 메모", onchange: schedMetaChange })])
+  ]));
+
+  /* 이모님페이계산_2026 연동 상태 */
+  kids.push(el("div", { class: "schp-cg-line", id: "schedCgStatus" }, [
+    el("span", { class: "schp-cg-badge " + (live ? "is-live" : "is-wait"), id: "schedCgBadge", text: (live ? "🟢 " : "🟡 ") + schedCgBadgeText() }),
+    el("span", { class: "muted", text: live ? "이모님 근무시간을 이모님페이계산_2026 · 설정!E5:F9 원본에서 실시간으로 읽어 왔어요 (읽기 전용 · 여기서는 수정하지 않아요)." : "이모님 근무시간은 이모님페이계산_2026 · 설정!E5:F9 원본을 읽기 전용으로 표시해요 — 첫 1회 시트에서 '연결 허용'을 누르면 실시간으로 바뀌어요. 지금은 data/schedules.json 기본값이에요." })
+  ]));
+
+  /* 요일별 편집 그리드 */
+  const monday = schedRefMonday(p, today);
+  const gridKids = SCHED_DAYS.map(function (dk, i) {
+    const evs = schedSortEvents(schedDayEvents(p, dk));
+    const cgOn = schedCgOn(p, dk);
+    const hrs = hours[dk] || ["16:00", "18:00"];
+    const ds = schedAddDays(monday, i);
+    const showD = schedInPeriod(p, ds) || (!p.end && ds >= String(p.start || ""));
+    const noteTxt = schedCgNote(p, dk, hrs[0]);
+    const colKids = [
+      el("div", { class: "schp-col-head" }, [
+        el("span", { class: "schp-col-name" + (dk === "fri" ? " fri" : ""), text: SCHED_DAY_KR[dk] + (showD ? " (" + schedMd(ds) + ")" : "") }),
+        el("span", { class: "schp-col-n", text: evs.length + "개" })
+      ]),
+      el("div", { class: "schp-imo" + (cgOn ? "" : " off") }, [
+        el("div", { class: "schp-imo-top" }, [
+          el("span", { text: cgOn ? "👵 이모님 출근" : "👵 이모님 없음" }),
+          el("button", { type: "button", class: "schp-toggle" + (cgOn ? "" : " off"), id: "schedCg_" + dk, role: "switch", "aria-checked": cgOn ? "true" : "false", "aria-label": SCHED_DAY_KR[dk] + "요일 이모님 출근", onclick: function () { schedCgToggle(dk); } }, [el("span", { class: "schp-toggle-knob" })])
+        ]),
+        el("div", { class: "schp-imo-tm" + (cgOn ? "" : " off"), text: cgOn ? (hrs[0] + " ~ " + hrs[1] + " · " + noteTxt) : "켜면 이모님 시간 표시 (읽기 전용)" })
+      ])
+    ];
+    evs.forEach(function (ev) {
+      const c = schedEvColor(ev);
+      colKids.push(el("div", { class: "schp-ev schp-ev-" + c + (schedEvBand(ev) ? " band" : ""), "data-sched-ev": ev.id, "data-sched-evday": dk }, [
+        el("div", { class: "schp-ev-main" }, [
+          el("div", { class: "schp-ev-n", text: ev.t || "" }),
+          el("div", { class: "schp-ev-t", text: String(ev.s || "") + " ~ " + String(ev.e || "") + (ev.m ? (" · " + ev.m) : "") })
+        ]),
+        el("button", { type: "button", class: "schp-ev-edit", text: "✎", "aria-label": (ev.t || "") + " 수정", onclick: function () { schedEvOpen(dk, ev.id); } })
+      ]));
+    });
+    colKids.push(el("button", { type: "button", class: "schp-add-ev", "data-sched-add": dk, text: "+ 일정 추가", onclick: function () { schedEvOpen(dk, ""); } }));
+    return el("div", { class: "schp-col", "data-sched-day": dk }, colKids);
+  });
+  kids.push(el("div", { class: "schp-days-wrap" }, [el("div", { class: "schp-days" }, gridKids)]));
+  kids.push(el("p", { class: "muted", style: "margin:0", text: "요일별 「👵 이모님 출근」을 켜면 주간 시간표에 점선 노란 구역(이모님 근무시간)이 표시돼요. 일정을 추가·수정한 뒤 「💾 시트에 저장」을 누르면 cfg_sched_* 조각으로 시트에 저장되고 시현이 기기에 자동으로 반영됩니다." }));
+  return el("section", { class: "card span-2", id: "schedManageCard" }, kids);
+}
+
 /* ----- 시작 ----- */
 window.addEventListener("storage", function (ev) {
   if (!ev) return;
@@ -7628,6 +8228,7 @@ loadLevelsData(function () { render(); });   // v3.7.8: data/levels.json (성장
 loadDrawData(function () { render(); });   // v3.7.8: data/draw.json (뽑기 확률표 상수)
 loadOlympiadData(function () { render(); });   // v3.12: data/math_olympiad.json (경시문제 개수)
 loadReadingBooksData(function () { render(); });   // v3.27 📚 독서통장 책 목록 (data/reading_books.json)
+loadSchedulesData(function () { render(); });   // v3.38 📅 주간 시간표 (data/schedules.json 시드 · 시트 cfg_sched_* 덮어쓰기)
 render();
 loadStudyData(function () { render(); });   // v3.7.5: data/*.json 로드 후 다시 렌더 (캐시 있으면 첫 렌더부터 정확)
 sync.lastAt = Number(lsGet(CFG.last) || 0) || 0;

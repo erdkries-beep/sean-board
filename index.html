@@ -2616,11 +2616,86 @@ html.fs-hint-guard .cat-room-wrap { min-height: 96px; }
 /* v3.33 가구 터치 히트영역 — 투명 · 책탑(z2)·상단 버튼(z2/4)보다 아래(z1)라 겹쳐도 가리지 않음 */
 .cat-hit-layer { position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; }
 .cat-hit { position: absolute; z-index: 1; margin: 0; padding: 0; border: none; background: transparent; border-radius: 24px; cursor: pointer; -webkit-tap-highlight-color: transparent; pointer-events: auto; }
-.cat-hit:active { background: rgba(255, 255, 255, 0.18); }
+/* v3.38: 스팟·버튼 터치 시 하얀 번쩍임 제거 — 탭 하이라이트·:active 배경 플래시 없음 */
+.cat-layer button, .cat-layer .cat-hit, .cat-layer [role="button"], .cat-name-tag, .cat-mute-btn, .cat-weather-chip, .cat-chip, .cat-bt-prop, .cat-diary-overlay button, .cat-confirm-overlay button, .cat-tree-overlay button, .cat-book-overlay button, .cat-name-overlay button { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+.cat-hit:active { background: transparent; -webkit-tap-highlight-color: transparent; }
+/* v3.38: 택배 상자 소품 (방 안 바닥 · 고양이 자리 box) */
+.cat-box-prop { position: absolute; height: auto; display: block; pointer-events: none; z-index: 1; filter: drop-shadow(0 3px 2px rgba(60, 35, 10, 0.28)); user-select: none; -webkit-user-select: none; }
+.cat-chip-walk { letter-spacing: -0.2px; }
 .cat-hit:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.92); outline-offset: -4px; }
 @media (prefers-reduced-motion: reduce) {
   .cat-actor-img, .cat-idle-mark, .cp, .cp .cp-toy-img, .cp-bowl svg, .cp-bowl .cat-bowl-img, .cp-churu img, .cat-pet-fx, .cat-pet-hand, .cat-scratch-fx i { animation: none !important; }
   .cat-actor { transition: none !important; }
+}
+/* ===== v3.38 📅 주간 시간표 — 오늘 탭 상단 카드 · 주간 시간표 모달 ===== */
+.sch-card { display: block; width: 100%; text-align: left; font-family: inherit; background: linear-gradient(135deg, #EFF6FF 0%, #FFFBEB 100%); border: 2px solid #93C5FD; border-radius: 16px; padding: 9px 10px 8px; box-shadow: 0 6px 16px rgba(37, 99, 235, 0.10); cursor: pointer; -webkit-tap-highlight-color: transparent; margin: 0 0 2px; }
+.sch-card:active { transform: translateY(1px); }
+.sch-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
+.sch-card-title { font-size: 13px; font-weight: 900; color: #1E3A8A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.sch-card-more { flex: 0 0 auto; font-size: 11px; font-weight: 800; color: #2563EB; background: rgba(255,255,255,0.85); border: 1px solid #BFDBFE; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+.sch-card-pills { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.sch-sp { font-size: 11.5px; font-weight: 800; padding: 3px 8px; border-radius: 9px; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; border: 1px solid transparent; line-height: 1.3; }
+.sch-sp-imo { background: #FEF3C7; color: #92400E; border: 1.5px dashed #F59E0B; }
+.sch-sp-none { background: #F3F4F6; color: #6B7280; border: 1px dashed #D1D5DB; }
+.sch-card-hint { margin-top: 5px; font-size: 10.5px; font-weight: 700; color: #6B7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sch-c-sc  { background: #E5F9EC; border-color: #9CE0B6; color: #1E7546; }
+.sch-c-afs { background: #DFF8EB; border-color: #6FD39F; color: #166534; }
+.sch-c-afj { background: #FFEFE0; border-color: #F7B77B; color: #9A3412; }
+.sch-c-afr { background: #E9E6FF; border-color: #A99BF5; color: #4338CA; }
+.sch-c-en  { background: #E3F5FF; border-color: #9ED8FA; color: #196494; }
+.sch-c-pi  { background: #FFF0F6; border-color: #F9B8D2; color: #A63464; }
+.sch-c-ar  { background: #F3ECFF; border-color: #CDB6FA; color: #5D39A8; }
+.sch-c-ma  { background: #FFF3DD; border-color: #FAD089; color: #9C5A0B; }
+.sch-c-care   { background: #FFF1D6; border-color: #E8B96A; color: #8A5A1B; }
+.sch-c-school { background: #E6EEFB; border-color: #9BB1D6; color: #3F5A85; }
+.sch-overlay { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 120; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px 10px 14px; }
+.sch-modal { width: 100%; max-width: 560px; height: 100%; max-height: calc(100vh - 30px); max-height: calc(100dvh - 30px); background: #FFFFFF; border-radius: 24px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28); }
+.sch-head { flex: 0 0 auto; padding: 12px 14px 9px; background: linear-gradient(135deg, #EFF6FF 0%, #FFFBEB 100%); border-bottom: 1.5px solid #E5E7EB; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sch-title { font-size: 16px; font-weight: 900; color: #1E3A8A; }
+.sch-sub { font-size: 11px; font-weight: 700; color: #6B7280; margin-top: 2px; }
+.sch-close { flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%; background: #FFF; border: 1.5px solid #D1D5DB; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 900; color: #4B5563; cursor: pointer; padding: 0; font-family: inherit; -webkit-tap-highlight-color: transparent; }
+.sch-ptabs { flex: 0 0 auto; display: flex; gap: 6px; padding: 9px 12px 4px; overflow-x: auto; scrollbar-width: none; }
+.sch-ptabs::-webkit-scrollbar { display: none; }
+.sch-ptab { flex: 0 0 auto; padding: 6px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800; background: #F3F4F6; color: #4B5563; white-space: nowrap; border: none; cursor: pointer; font-family: inherit; -webkit-tap-highlight-color: transparent; }
+.sch-ptab.on { background: #2563EB; color: #FFFFFF; }
+.sch-gridwrap { flex: 1 1 0; min-height: 0; padding: 6px 10px 6px; display: flex; flex-direction: column; }
+.sch-dayhead { flex: 0 0 auto; display: grid; grid-template-columns: 36px repeat(5, minmax(0, 1fr)); gap: 4px; margin-bottom: 6px; }
+.sch-dh { text-align: center; padding: 4px 0; border-radius: 8px; background: #F4F7FC; font-size: 11.5px; font-weight: 900; color: #364766; line-height: 1.15; overflow: hidden; }
+.sch-dh-d { display: block; }
+.sch-dh-m { display: block; font-size: 10px; font-weight: 800; }
+.sch-dh.is-today { background: #2563EB; color: #FFFFFF; }
+.sch-dh.is-fri { background: #FFF0F3; color: #C94E6B; }
+.sch-dh.is-fri.is-today { background: #2563EB; color: #FFFFFF; }
+.sch-dh-empty { background: transparent; }
+.sch-timeline { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 36px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.sch-hours { position: relative; min-height: 0; }
+.sch-hl { position: absolute; right: 5px; font-size: 10px; font-weight: 800; color: #9CA3AF; transform: translateY(-50%); white-space: nowrap; }
+.sch-cols { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; min-height: 0; height: 100%; }
+.sch-gl { position: absolute; left: 0; right: 0; border-top: 1px dashed #E5E7EB; }
+.sch-col { position: relative; height: 100%; min-height: 0; }
+.sch-col.is-today-bg { background: rgba(37, 99, 235, 0.04); border-radius: 8px; }
+.sch-imo-zone { position: absolute; left: 0; right: 0; z-index: 1; background: rgba(254, 243, 199, 0.65); border: 1.5px dashed #F59E0B; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 3px; pointer-events: none; overflow: hidden; }
+.sch-imo-zone span { font-size: 8.5px; font-weight: 900; color: #92400E; line-height: 1.1; text-align: center; }
+.sch-ev { position: absolute; z-index: 2; border-radius: 7px; padding: 2px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 1px solid transparent; overflow: hidden; }
+.sch-ev.sch-band { z-index: 1; justify-content: flex-start; padding-top: 2px; border-style: dashed; }
+.sch-ev-t { font-size: 9.5px; font-weight: 900; line-height: 1.12; letter-spacing: -0.3px; word-break: keep-all; overflow-wrap: anywhere; }
+.sch-ev-s { font-size: 8px; font-weight: 700; opacity: 0.85; margin-top: 1px; }
+.sch-foot { flex: 0 0 auto; padding: 8px 12px 10px; border-top: 1.5px solid #F3F4F6; background: #F9FAFB; display: flex; flex-direction: column; gap: 4px; font-size: 10.5px; font-weight: 700; color: #4B5563; }
+.sch-note-line { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.sch-np { font-size: 9.5px; font-weight: 900; padding: 2px 6px; border-radius: 6px; flex-shrink: 0; }
+.sch-np-warn { background: #FFE4E6; color: #BE123C; }
+.sch-np-info { background: #E0F2FE; color: #0369A1; }
+.sch-np-imo { background: #FEF3C7; color: #92400E; }
+.sch-cg-badge { font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 999px; white-space: nowrap; }
+.sch-cg-badge.is-live { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
+.sch-cg-badge.is-wait { background: #FEF3C7; color: #92400E; border: 1px dashed #F59E0B; }
+.sch-empty { padding: 28px 16px; text-align: center; font-size: 12.5px; font-weight: 700; color: #6B7280; }
+@media (max-height: 760px) {
+  .sch-head { padding: 9px 12px 7px; }
+  .sch-title { font-size: 14px; }
+  .sch-ptabs { padding: 7px 10px 3px; }
+  .sch-gridwrap { padding: 5px 8px 5px; }
+  .sch-foot { padding: 6px 10px 8px; gap: 3px; }
 }
 </style>
 </head>
@@ -12582,6 +12657,8 @@ function renderChecklist() {
   const engNoteNode = el("div", { class: "eng-note-row", id: "engReviewNote", text: "교재 복습 · 마감 " + due.dueLabel + "까지 · 완료할 때마다 +" + engPts + "P" });
   const engBlockNodes = [engHeader, engNoteNode, engList, engDoneFold].filter(Boolean);
   const nodes = [];
+  const schedCardNode = renderSchedTodayCard(today);   // v3.38 📅 오늘 일정 카드 (오늘 탭 맨 위)
+  if (schedCardNode) nodes.push(schedCardNode);
   // v3.7.10 / v3.23: 4탭 완료 배너 — 오늘 탭에는 🎟️ 무료 뽑기권(4탭 올클리어 보상)만 보여 줘요 (무한보너스는 과목 탭별로 이동 · isAllClearToday 조건은 그대로)
   if (!isAllClearToday(st, today)) {
     const leftTabs = allClearTabsLeft(st, today);
@@ -15666,6 +15743,7 @@ async function syncNow(manual) {
       sync.lastError = errorMsg;
     }
     if (changed) render();
+    if (typeof catWalkChipUpdate === "function") catWalkChipUpdate();   // v3.38 🚶 산책권 칩 실시간 갱신
   } catch (e) {
     const msg = (e && e.message) ? e.message : "";
     sync.lastError = (msg === "Failed to fetch" || msg === "Load failed" || msg === "NetworkError when attempting to fetch resource.")
@@ -17230,6 +17308,16 @@ function catWalkTicketUsed(day) {
   return Math.max(0, catWalkTotalToday(d) - (catWalkFreeDone(d) ? 1 : 0));
 }
 function catWalkTicketLeft(day) { const d = catWalkTicketDay(day); return d ? Math.max(0, catWalkTicketCount(d) - catWalkTicketUsed(d)) : 0; }
+/* v3.38: 고양이방 상단 칩 🚶 산책권 N개 — 남은 산책권(획득 즉시 +1 · 산책권으로 산책하면 −1) 실시간 갱신 */
+function catWalkChipText() { return "🚶 산책권 " + catWalkTicketLeft() + "개"; }
+function catWalkChipUpdate() {
+  const chip = document.getElementById("catChipWalk");
+  if (!chip) return;
+  const left = catWalkTicketLeft();
+  const txt = catWalkChipText();
+  if (chip.textContent !== txt) chip.textContent = txt;
+  if (left > 0) chip.classList.remove("is-off"); else chip.classList.add("is-off");
+}
 
 /* ---------- 산책 ---------- */
 function catPickWalkBg(weather, season, rnd) {
@@ -18654,15 +18742,23 @@ const CAT_SPOT_DEF = {
   books:   { x: 0.660, y: 0.842, k: 0.96 },                    // 책탑 근처
   cushion: { x: 0.625, y: 0.422, k: 0.61, pose: "cushion" },   // 베이지 방석 위 — 동그랗게 말려 낮잠
   window:  { x: 0.170, y: 0.452, k: 0.66, pose: "window" },    // 왼쪽 창가 — 창틀 짚고 밖 구경(뒷모습)
-  tower:   { x: 0.748, y: 0.443, k: 0.66, pose: "tower" }      // 오른쪽 캣타워 기둥 — 앞발로 박박 스크래칭
+  tower:   { x: 0.748, y: 0.443, k: 0.66, pose: "tower" },     // 오른쪽 캣타워 기둥 — 앞발로 박박 스크래칭
+  cave:    { x: 0.915, y: 0.289, k: 0.27, pose: "cushion" },   // v3.38: 캣타워 동굴 안 — 웅크려 낮잠
+  shelf:   { x: 0.775, y: 0.272, k: 0.30 },                    // v3.38: 캣타워 2층 플랫폼 위 — 올라가 앉아 있기
+  sunny:   { x: 0.215, y: 0.520, k: 0.74 },                    // v3.38: 창가 햇살 바닥 — 햇볕 쬐기
+  box:     { x: 0.140, y: 0.930, k: 0.36, pose: "cushion" }    // v3.38: 택배 상자 안 — 상자에 쏙 들어가 낮잠
 };
-const CAT_SPOT_IDS = ["rug", "cushion", "window", "tower", "books"];
+const CAT_SPOT_IDS = ["rug", "cushion", "window", "tower", "books", "cave", "shelf", "sunny", "box"];
 const CAT_ROAM_NEXT = {
-  rug:     [["cushion", 30], ["window", 26], ["tower", 22], ["books", 22]],
-  cushion: [["rug", 45], ["window", 25], ["tower", 15], ["books", 15]],
-  window:  [["rug", 40], ["cushion", 30], ["tower", 20], ["books", 10]],
-  tower:   [["rug", 40], ["cushion", 25], ["window", 20], ["books", 15]],
-  books:   [["rug", 45], ["cushion", 25], ["window", 20], ["tower", 10]]
+  rug:     [["cushion", 16], ["window", 14], ["tower", 14], ["books", 14], ["cave", 10], ["shelf", 12], ["sunny", 16], ["box", 16]],
+  cushion: [["rug", 24], ["window", 14], ["tower", 10], ["books", 10], ["cave", 8], ["shelf", 8], ["sunny", 16], ["box", 8]],
+  window:  [["rug", 20], ["cushion", 16], ["tower", 8], ["books", 8], ["cave", 6], ["shelf", 8], ["sunny", 22], ["box", 8]],
+  tower:   [["rug", 20], ["cushion", 12], ["window", 8], ["books", 8], ["cave", 16], ["shelf", 18], ["sunny", 10], ["box", 8]],
+  books:   [["rug", 24], ["cushion", 14], ["window", 10], ["tower", 8], ["cave", 8], ["shelf", 10], ["sunny", 12], ["box", 12]],
+  cave:    [["rug", 16], ["cushion", 14], ["window", 8], ["tower", 8], ["books", 8], ["shelf", 16], ["sunny", 14], ["box", 12]],
+  shelf:   [["rug", 18], ["cushion", 12], ["window", 8], ["tower", 10], ["books", 8], ["cave", 16], ["sunny", 14], ["box", 14]],
+  sunny:   [["rug", 24], ["cushion", 14], ["window", 18], ["tower", 8], ["books", 8], ["cave", 8], ["shelf", 8], ["box", 10]],
+  box:     [["rug", 22], ["cushion", 12], ["window", 8], ["tower", 8], ["books", 10], ["cave", 10], ["shelf", 10], ["sunny", 14]]
 };
 const CAT_POSE_ASSET = { cushion: "cat_cushion", window: "cat_window", tower: "cat_scratch" };
 let catRoamTimer = null, catRoamWalkT = null, catBlinkTimer = null, catBlinkEndT = null, catLookEndT = null, catPlayLookTimer = null, catScratchSoundT = null;
@@ -18805,6 +18901,10 @@ function catSpotStayMs(spot) {
   if (spot === "window") return 4200 + Math.floor(Math.random() * 2800);    // 4.2~7.0초
   if (spot === "tower") return 4000 + Math.floor(Math.random() * 2600);     // 4.0~6.6초
   if (spot === "books") return 4000 + Math.floor(Math.random() * 2200);     // 4.0~6.2초
+  if (spot === "cave") return 6000 + Math.floor(Math.random() * 3500);      // v3.38 동굴 낮잠 6.0~9.5초
+  if (spot === "box") return 6000 + Math.floor(Math.random() * 3500);       // v3.38 상자 낮잠 6.0~9.5초
+  if (spot === "shelf") return 4200 + Math.floor(Math.random() * 2600);     // v3.38 2층 플랫폼 4.2~6.8초
+  if (spot === "sunny") return 5000 + Math.floor(Math.random() * 3200);     // v3.38 햇살 바닥 5.0~8.2초
   return 4500 + Math.floor(Math.random() * 4500);                          // 4.5~9.0초
 }
 function catDirectorStart() {
@@ -19131,7 +19231,7 @@ function catPetBind() {
     if (hitEl) {
       const target = hitEl.getAttribute("data-spot") || "";
       const hitWalking = actor.classList.contains("roam-walk");
-      if (CAT_SPOT_DEF[target] && CAT_SPOT_DEF[target].pose && !(catCurrentSpot() === target && !hitWalking)) {
+      if (CAT_SPOT_DEF[target] && !(catCurrentSpot() === target && !hitWalking)) {
         catFurnitureGo(target);
         return;   // 가구 톡 → 즉시 걸어가 포즈 (같은 가구에 이미 있으면 아래 기존 복귀·쓰다듬기 흐름)
       }
@@ -19363,7 +19463,11 @@ function catFurnitureHitsHtml(dim) {
   const items = [
     { spot: "cushion", b: [0.465, 0.335, 0.790, 0.455], label: "베이지 방석으로 고양이 불러요" },
     { spot: "window",  b: [0.025, 0.125, 0.425, 0.315], label: "왼쪽 창가로 고양이 불러요" },
-    { spot: "tower",   b: [0.735, 0.145, 1.000, 0.465], label: "오른쪽 캣타워 기둥으로 고양이 불러요" }
+    { spot: "tower",   b: [0.735, 0.145, 1.000, 0.465], label: "오른쪽 캣타워 기둥으로 고양이 불러요" },
+    { spot: "cave",    b: [0.858, 0.170, 1.000, 0.292], label: "캣타워 동굴로 고양이 불러요" },
+    { spot: "shelf",   b: [0.705, 0.236, 0.860, 0.300], label: "캣타워 2층 플랫폼으로 고양이 불러요" },
+    { spot: "sunny",   b: [0.080, 0.430, 0.360, 0.545], label: "창가 햇살 바닥으로 고양이 불러요" },
+    { spot: "box",     b: [0.020, 0.842, 0.262, 0.985], label: "택배 상자로 고양이 불러요" }
   ];
   let h = `<div class="cat-hit-layer" aria-label="가구 터치로 고양이 부르기">`;
   items.forEach(function (it) {
@@ -19372,9 +19476,18 @@ function catFurnitureHitsHtml(dim) {
   h += `</div>`;
   return h;
 }
+/* v3.38: 택배 상자 소품 — 방 배경 좌표(756×1200) 기준 위치 · 일러스트(toy_box.webp) · 고양이가 앉는 자리(box)와 같은 좌표계 */
+function catBoxPropHtml(dim) {
+  const geo = catRoomStage(dim.W, dim.H);
+  const x0 = 0.030, x1 = 0.250, y0 = 0.858;
+  const l = Math.max(0, Math.min(dim.W, geo.px(x0))), r = Math.max(0, Math.min(dim.W, geo.px(x1)));
+  const t = Math.max(0, Math.min(dim.H, geo.py(y0)));
+  const w = Math.max(0, r - l);
+  return `<img class="cat-box-prop" id="catBoxProp" src="${CAT_ASSET_DIR}toy_box.webp" alt="" draggable="false" aria-hidden="true" style="left:${(l / dim.W * 100).toFixed(2)}%;top:${(t / dim.H * 100).toFixed(2)}%;width:${(w / dim.W * 100).toFixed(2)}%">`;
+}
 function catFurnitureGo(target) {
   if (!state.catOpen || state.catWalk) return false;
-  if (!CAT_SPOT_DEF[target] || !CAT_SPOT_DEF[target].pose) return false;
+  if (!CAT_SPOT_DEF[target]) return false;   // v3.38: 포즈 에셋이 없는 새 자리(2층 플랫폼·햇살 바닥)도 톡 이동 대상
   if (!catCanRoam() || state.catForceSpot) return false;
   const a = catActorEl();
   const cur = catCurrentSpot();
@@ -19410,6 +19523,7 @@ function catRoomSceneHtml(dim, o) {
     h += `</div>`;
   });
   h += `</div>`;
+  h += catBoxPropHtml(dim);   // v3.38: 택배 상자 소품 (고양이 자리 box 와 같은 배경 좌표)
   h += catFurnitureHitsHtml(dim);
   {
     const m0 = (o.cats && o.cats.length) ? o.cats[o.cats.length - 1] : null;
@@ -19517,7 +19631,7 @@ function catLayerInner() {
     return `<span class="cat-mini-avatar" title="${catRoleLabel(a.role)}${a.slot === 2 ? " · 둘째" : ""}">${catSoloHtml(c, { stage: stg, cls: "cat-mini-svg" })}</span>`;
   }).join("");
   const nameTagTxt = catDisplayName(st.gen, 1) + (st.twin ? (" · " + catDisplayName(st.gen, 2)) : "");
-  const chips = `<span class="cat-chip ${st.inv.food ? "" : "is-off"}">🍚 사료 ${st.inv.food ? "있음" : "없음"}</span><span class="cat-chip ${st.inv.toy ? "" : "is-off"}">🧶 장난감 ${st.inv.toy ? "있음" : "없음"}</span><span class="cat-chip ${st.inv.churu > 0 ? "" : "is-off"}"><img class="cat-chip-icon" src="assets/cat/churu_stick.webp" alt="" draggable="false">츄르 ${st.inv.churu}개</span>`;
+  const chips = `<span class="cat-chip ${st.inv.food ? "" : "is-off"}">🍚 사료 ${st.inv.food ? "있음" : "없음"}</span><span class="cat-chip ${st.inv.toy ? "" : "is-off"}">🧶 장난감 ${st.inv.toy ? "있음" : "없음"}</span><span class="cat-chip ${st.inv.churu > 0 ? "" : "is-off"}"><img class="cat-chip-icon" src="assets/cat/churu_stick.webp" alt="" draggable="false">츄르 ${st.inv.churu}개</span><span class="cat-chip cat-chip-walk ${catWalkTicketLeft() > 0 ? "" : "is-off"}" id="catChipWalk">🚶 산책권 ${catWalkTicketLeft()}개</span>`;
   return `<div class="cat-layout">
     <section class="cat-main">
       <div class="cat-head">
@@ -20526,6 +20640,416 @@ window.CatGame = {
 };
 /* [CAT-GAME-END] */
 
+/* =====================================================================
+   v3.38 📅 주간 시간표 — `오늘` 탭 상단 카드 + 주간 시간표 모달
+   - 시드: data/schedules.json (기간 3개 · 이모님 근무시간 기본값)
+   - 부모페이지(parent.html) 저장분: 시트 State 의 cfg_sched_v · cfg_sched_n · cfg_sched_0..N 조각(190자) 덮어쓰기
+   - 이모님페이계산_2026 읽기 전용 연동: 시트 State 의 cg_hours (IMPORTRANGE 수식 · 설정!E5:F9 "시작;종료" × 월~금)
+     · 값이 없거나 "#REF!"(첫 1회 연결 허용 전)이면 schedules.json 기본값 + "연동 대기 · 기본값 표시" 배지
+   - 날짜 자동 선택: today 가 기간 안이면 그 기간 · 아니면 가장 가까운 다가오는 기간 미리보기
+   ===================================================================== */
+const SCHED_URL = "./data/schedules.json";
+const SCHED_CACHE = "sean_cache_schedules_v1";
+const SCHED_DAYS = ["mon", "tue", "wed", "thu", "fri"];
+const SCHED_DAY_KR = { mon: "월", tue: "화", wed: "수", thu: "목", fri: "금" };
+const SCHED_DOW_KR = ["일", "월", "화", "수", "목", "금", "토"];
+const SCHED_CG_KEY = "cg_hours";
+const SCHED_CG_FALLBACK = { mon: ["15:45", "18:00"], tue: ["15:10", "18:00"], wed: ["15:40", "18:00"], thu: ["15:10", "18:00"], fri: ["15:10", "18:00"] };
+const SCHED_KINDS = {
+  sport:   { label: "운동",   em: "⚽", c: "sc" },
+  club:    { label: "방과후", em: "🎒", c: "afs" },
+  english: { label: "영어",   em: "📘", c: "en" },
+  piano:   { label: "피아노", em: "🎹", c: "pi" },
+  art:     { label: "미술",   em: "🎨", c: "ar" },
+  math:    { label: "수학",   em: "📐", c: "ma" },
+  care:    { label: "돌봄",   em: "🧸", c: "care" },
+  school:  { label: "학교",   em: "🏫", c: "school" },
+  etc:     { label: "기타",   em: "📌", c: "sc" }
+};
+const SCHED_TL_START = 8 * 60 + 30, SCHED_TL_END = 19 * 60 + 30, SCHED_TL_SPAN = SCHED_TL_END - SCHED_TL_START;
+let SCHED_SEED = null;
+
+function applySchedulesData(obj) {
+  if (!obj || typeof obj !== "object" || !Array.isArray(obj.periods) || !obj.periods.length) return false;
+  SCHED_SEED = obj;
+  return true;
+}
+function loadSchedulesData(cb) {
+  const cached = dataCacheRead(SCHED_CACHE);
+  if (cached) applySchedulesData(cached);
+  const p = dataFetchJson(SCHED_URL + "?v=" + Date.now()).then(function (obj) {
+    const ok = applySchedulesData(obj);
+    if (ok) dataCacheWrite(SCHED_CACHE, obj);
+    return ok;
+  }).catch(function () { return false; });
+  if (typeof cb === "function") p.then(cb, cb);
+  return p;
+}
+
+/* ---------- 이모님 근무시간: 이모님페이계산_2026 원본 읽기 전용 (cg_hours) ---------- */
+function schedCgParseLive(raw) {
+  const s = String(raw === null || raw === undefined ? "" : raw).trim();
+  if (!s) return null;
+  const parts = s.split(";");
+  if (parts.length !== 10) return null;
+  const hhmm = function (v) {
+    const m = String(v).trim().match(/^(\d{1,2}):(\d{2})$/);
+    if (!m) return "";
+    const h = parseInt(m[1], 10), mi = parseInt(m[2], 10);
+    if (!(h >= 0 && h <= 23) || !(mi >= 0 && mi <= 59)) return "";
+    return (h < 10 ? "0" : "") + h + ":" + m[2];
+  };
+  const out = {};
+  for (let i = 0; i < 5; i++) {
+    const a = hhmm(parts[i * 2]), b = hhmm(parts[i * 2 + 1]);
+    if (!a || !b || a >= b) return null;
+    out[SCHED_DAYS[i]] = [a, b];
+  }
+  return out;
+}
+function schedCgLiveHours() { return schedCgParseLive(storeGet(SCHED_CG_KEY)); }
+function schedCgFallbackHours() {
+  const h = SCHED_SEED && SCHED_SEED.caregiver && SCHED_SEED.caregiver.hours;
+  if (h && h.mon && h.mon.length === 2) return h;
+  return SCHED_CG_FALLBACK;
+}
+function schedCgHours() { return schedCgLiveHours() || schedCgFallbackHours(); }
+function schedCgLive() { return !!schedCgLiveHours(); }
+function schedCgBadgeText() { return schedCgLive() ? "연동됨 · 이모님페이계산_2026" : "연동 대기 · 기본값 표시"; }
+
+/* ---------- 데이터: 시트 cfgsched_* 조각 덮어쓰기 or data/schedules.json 시드 ---------- */
+function schedStoredOverride() {
+  const v = storeGet("cfg_sched_v");
+  if (!v || v === "0") return null;
+  const n = parseInt(storeGet("cfg_sched_n"), 10);
+  if (!isFinite(n) || n <= 0 || n > 400) return null;
+  let s = "";
+  for (let i = 0; i < n; i++) {
+    const c = storeGet("cfg_sched_" + i);
+    if (c === null || c === undefined || c === "0") return null;
+    s += String(c);
+  }
+  try {
+    const obj = JSON.parse(s);
+    return (obj && Array.isArray(obj.periods) && obj.periods.length) ? obj : null;
+  } catch (e) { return null; }
+}
+function schedData() {
+  const ov = schedStoredOverride();
+  if (ov) return ov;
+  return SCHED_SEED || { version: 1, periods: [], caregiver: { hours: SCHED_CG_FALLBACK } };
+}
+
+/* ---------- 날짜 유틸 ---------- */
+function schedParseDate(dateStr) {
+  const m = String(dateStr || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return null;
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  return isNaN(d.getTime()) ? null : d;
+}
+function schedDowNum(dateStr) { const d = schedParseDate(dateStr); return d ? d.getUTCDay() : -1; }
+function schedDowKr(dateStr) { const n = schedDowNum(dateStr); return n >= 0 ? SCHED_DOW_KR[n] : ""; }
+function schedDowKey(dateStr) {
+  const n = schedDowNum(dateStr);
+  return (n >= 1 && n <= 5) ? SCHED_DAYS[n - 1] : "";
+}
+function schedDayIdx(dateStr) { const k = schedDowKey(dateStr); return k ? SCHED_DAYS.indexOf(k) : -1; }
+function schedAddDays(dateStr, n) {
+  const d = schedParseDate(dateStr);
+  if (!d) return "";
+  d.setUTCDate(d.getUTCDate() + n);
+  const p = function (x) { return (x < 10 ? "0" : "") + x; };
+  return d.getUTCFullYear() + "-" + p(d.getUTCMonth() + 1) + "-" + p(d.getUTCDate());
+}
+function schedMd(dateStr) {
+  const m = String(dateStr || "").match(/^\d{4}-(\d{2})-(\d{2})$/);
+  return m ? (Number(m[1]) + "/" + Number(m[2])) : "";
+}
+function schedTimeToMin(t) {
+  const m = String(t || "").match(/^(\d{1,2}):(\d{2})$/);
+  return m ? (+m[1]) * 60 + (+m[2]) : NaN;
+}
+function schedRangeText(p) {
+  const s = schedMd(p.start), e = schedMd(p.end);
+  return e ? (s + "~" + e) : (s + "~");
+}
+
+/* ---------- 기간 자동 선택 ---------- */
+function schedPeriodsSorted(data) {
+  const arr = (data && Array.isArray(data.periods)) ? data.periods.filter(function (p) { return p && typeof p === "object"; }) : [];
+  return arr.slice().sort(function (a, b) {
+    const x = String(a.start || ""), y = String(b.start || "");
+    return x < y ? -1 : (x > y ? 1 : 0);
+  });
+}
+function schedInPeriod(p, dateStr) {
+  const s = String(p && p.start || ""), e = String(p && p.end || "");
+  if (!s || !dateStr) return false;
+  return dateStr >= s && (!e || dateStr <= e);
+}
+function schedDayEvents(p, dayKey) {
+  const d = p && p.days && p.days[dayKey];
+  return Array.isArray(d) ? d : [];
+}
+function schedPreviewDate(p) {
+  let d = String(p && p.start || "");
+  if (!d) return "";
+  for (let i = 0; i < 10; i++) {
+    const k = schedDowKey(d);
+    if (k) return d;
+    d = schedAddDays(d, 1);
+  }
+  return String(p.start || "");
+}
+function schedPick(data, today) {
+  const arr = schedPeriodsSorted(data);
+  if (!arr.length) return null;
+  for (let i = 0; i < arr.length; i++) if (schedInPeriod(arr[i], today)) return { period: arr[i], mode: "today", date: today };
+  let up = null;
+  for (let i = 0; i < arr.length; i++) {
+    if (String(arr[i].start || "") > today && (!up || String(arr[i].start) < String(up.start))) up = arr[i];
+  }
+  if (!up) up = arr[arr.length - 1];
+  return { period: up, mode: "preview", date: schedPreviewDate(up) };
+}
+function schedPeriodDays(p) {
+  const a = schedParseDate(p && p.start), b = schedParseDate(p && p.end);
+  if (!a || !b) return 999;
+  return Math.round((b.getTime() - a.getTime()) / 86400000) + 1;
+}
+function schedShowDates(p) { return schedPeriodDays(p) <= 7; }
+
+/* ---------- 이벤트 표기 ---------- */
+function schedSortEvents(list) {
+  return (list || []).slice().sort(function (a, b) {
+    const x = schedTimeToMin(a && a.s), y = schedTimeToMin(b && b.s);
+    return (isFinite(x) ? x : 9999) - (isFinite(y) ? y : 9999);
+  });
+}
+function schedEvShort(ev) { return String((ev && (ev.sh || ev.t)) || ""); }
+function schedEvEmoji(ev) { return (ev && ev.em) || (SCHED_KINDS[ev && ev.k] && SCHED_KINDS[ev.k].em) || "📌"; }
+function schedEvColor(ev) { return (ev && ev.c) || (SCHED_KINDS[ev && ev.k] && SCHED_KINDS[ev.k].c) || "sc"; }
+function schedEvChipLabel(ev) { return schedEvShort(ev).replace(/^방과후\s*/, ""); }
+function schedEvBand(ev) { const c = schedEvColor(ev); return c === "care" || c === "school"; }
+function schedCgOn(p, dayKey) { return !!(p && p.cg && p.cg[dayKey]); }
+function schedCgSummary(p) {
+  const hours = schedCgHours();
+  const groups = [];
+  SCHED_DAYS.forEach(function (d) {
+    if (!schedCgOn(p, d)) return;
+    const st = (hours[d] && hours[d][0]) || "";
+    let g = null;
+    for (let i = 0; i < groups.length; i++) if (groups[i].start === st) g = groups[i];
+    if (!g) { g = { start: st, days: [] }; groups.push(g); }
+    g.days.push(SCHED_DAY_KR[d]);
+  });
+  if (!groups.length) return "";
+  let endTxt = "";
+  SCHED_DAYS.forEach(function (d) { if (schedCgOn(p, d) && hours[d]) endTxt = hours[d][1]; });
+  return groups.map(function (g) { return g.days.join("·") + " " + g.start; }).join(" · ") + (endTxt ? " (~" + endTxt + ")" : "");
+}
+function schedEsc(v) {
+  return String(v === null || v === undefined ? "" : v)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+/* ---------- 오늘 탭 상단 카드 ---------- */
+function renderSchedTodayCard(today) {
+  const data = schedData();
+  const pick = schedPick(data, today);
+  if (!pick) return null;
+  const p = pick.period;
+  const isPreview = pick.mode === "preview";
+  const dateStr = pick.date || today;
+  const dayKey = schedDowKey(dateStr);
+  const events = dayKey ? schedSortEvents(schedDayEvents(p, dayKey)) : [];
+  const cgOn = dayKey ? schedCgOn(p, dayKey) : false;
+  const cgHours = schedCgHours();
+  const dowKr = schedDowKr(dateStr);
+  const titleTxt = (isPreview ? "📅 다음 일정 미리보기 · " : "📅 오늘 일정 · ") + schedMd(dateStr) + (dowKr ? "(" + dowKr + ")" : "");
+  const pills = [];
+  if (cgOn && cgHours[dayKey]) pills.push(el("span", { class: "sch-sp sch-sp-imo", text: "👵 이모님 " + cgHours[dayKey][0] }));
+  events.forEach(function (ev) {
+    pills.push(el("span", { class: "sch-sp sch-c-" + schedEvColor(ev), text: schedEvEmoji(ev) + " " + schedEvChipLabel(ev) + " " + String(ev.s || "") }));
+  });
+  if (!pills.length) pills.push(el("span", { class: "sch-sp sch-sp-none", text: isPreview ? "아직 일정이 없어요" : "오늘은 일정이 없어요 🌿" }));
+  const noteTxt = String(p.note || "").trim();
+  const hintTxt = noteTxt ? ("※ " + noteTxt) : "※ 누르면 전체 주간표가 열려요";
+  return el("button", {
+    type: "button", class: "sch-card" + (isPreview ? " is-preview" : ""), id: "todaySchedCard",
+    "aria-label": titleTxt + " · 주간 시간표 열기",
+    onclick: function () { schedOpen(""); }
+  }, [
+    el("div", { class: "sch-card-top" }, [
+      el("span", { class: "sch-card-title", text: titleTxt }),
+      el("span", { class: "sch-card-more", text: "주간 시간표 ▸" })
+    ]),
+    el("div", { class: "sch-card-pills" }, pills),
+    el("div", { class: "sch-card-hint", text: hintTxt, title: hintTxt })
+  ]);
+}
+
+/* ---------- 주간 시간표 모달 ---------- */
+function schedModalState() {
+  if (!state.schedModal) state.schedModal = { open: false, tab: "" };
+  return state.schedModal;
+}
+function schedOpen(pid) {
+  const ms = schedModalState();
+  ms.open = true;
+  ms.tab = (pid && /^[A-Za-z0-9_-]+$/.test(String(pid))) ? String(pid) : "";
+  schedModalSync();
+}
+function schedClose() { const ms = schedModalState(); ms.open = false; schedModalSync(); }
+function schedModalSync() {
+  const ms = schedModalState();
+  let ov = document.getElementById("schedModal");
+  if (!ms.open) { if (ov && ov.parentNode) ov.parentNode.removeChild(ov); return; }
+  if (!ov) {
+    ov = document.createElement("div");
+    ov.id = "schedModal";
+    ov.className = "sch-overlay";
+    ov.setAttribute("onclick", "if(event.target===this)schedClose()");
+    document.body.appendChild(ov);
+  }
+  ov.innerHTML = schedModalHtml();
+}
+function schedTlPct(min) {
+  return Math.max(0, Math.min(100, (min - SCHED_TL_START) / SCHED_TL_SPAN * 100));
+}
+function schedLaneItems(evs) {
+  const items = evs.map(function (ev) {
+    return { ev: ev, s: schedTimeToMin(ev.s), e: schedTimeToMin(ev.e) };
+  }).filter(function (x) { return isFinite(x.s) && isFinite(x.e) && x.e > x.s; });
+  items.sort(function (a, b) { return a.s - b.s || b.e - a.e; });
+  const laneEnd = [];
+  items.forEach(function (it) {
+    let li = -1;
+    for (let i = 0; i < laneEnd.length; i++) if (laneEnd[i] <= it.s) { li = i; break; }
+    if (li < 0) { li = laneEnd.length; laneEnd.push(it.e); } else laneEnd[li] = it.e;
+    it.lane = li;
+  });
+  const n = Math.max(1, laneEnd.length);
+  items.forEach(function (it) { it.lanes = n; });
+  return items;
+}
+function schedEvBlockHtml(ev, top, hgt, leftPct, widthPct) {
+  const color = schedEvColor(ev);
+  const band = schedEvBand(ev);
+  const tip = schedEvShort(ev) + " " + String(ev.s || "") + "~" + String(ev.e || "") + (ev.m ? (" · " + ev.m) : "");
+  const pos = leftPct === null ? "left:1px;right:1px;" : ("left:calc(" + leftPct.toFixed(2) + "% + 1px);width:calc(" + widthPct.toFixed(2) + "% - 2px);");
+  return `<div class="sch-ev sch-c-${schedEsc(color)}${band ? " sch-band" : ""}" style="top:${top.toFixed(2)}%;height:${hgt.toFixed(2)}%;${pos}" title="${schedEsc(tip)}"><div class="sch-ev-t">${schedEsc(schedEvShort(ev))}</div><div class="sch-ev-s">${schedEsc(ev.s || "")}</div></div>`;
+}
+function schedModalHtml() {
+  const data = schedData();
+  const today = todayKey();
+  const pick = schedPick(data, today);
+  const arr = schedPeriodsSorted(data);
+  const ms = schedModalState();
+  if (!arr.length) {
+    return `<div class="sch-modal" role="dialog" aria-label="시현이 주간 시간표"><div class="sch-head"><div><div class="sch-title">📅 시현이 주간 시간표</div><div class="sch-sub">시간표를 불러오는 중이에요</div></div><button type="button" class="sch-close" id="schedCloseBtn" onclick="schedClose()" aria-label="닫기">✕</button></div><div class="sch-empty">아직 등록된 시간표가 없어요</div></div>`;
+  }
+  let p = arr[0];
+  if (ms.tab) { for (let i = 0; i < arr.length; i++) if (arr[i].id === ms.tab) p = arr[i]; }
+  else if (pick) p = pick.period;
+  const inPeriod = schedInPeriod(p, today);
+  const isAutoPreview = !!(pick && pick.mode === "preview" && pick.period === p);
+  const refDate = inPeriod ? today : (schedPreviewDate(p) || today);
+  const idx = schedDayIdx(refDate);
+  let monday = refDate;
+  if (idx >= 0) monday = schedAddDays(refDate, -idx);
+  else { const n = schedDowNum(refDate); if (n === 6) monday = schedAddDays(refDate, -5); else if (n === 0) monday = schedAddDays(refDate, -6); }
+  const showDates = schedShowDates(p);
+  let hiKey = "";
+  if (inPeriod) hiKey = schedDowKey(today);
+  else if (isAutoPreview) hiKey = schedDowKey(pick.date);
+  let subTxt = "오늘 날짜에 맞는 기간이 자동으로 열려요";
+  if (!inPeriod && isAutoPreview) subTxt = "다음 일정 미리보기 · " + schedMd(pick.date) + "(" + schedDowKr(pick.date) + ")부터예요";
+  else if (!inPeriod) subTxt = "선택한 기간이에요 (" + schedRangeText(p) + ")";
+
+  let tabs = `<div class="sch-ptabs">`;
+  arr.forEach(function (it) {
+    const on = it === p;
+    tabs += `<button type="button" class="sch-ptab${on ? " on" : ""}" data-sched-tab="${schedEsc(it.id)}" onclick="schedOpen('${schedEsc(it.id)}')">${schedEsc(it.name)} (${schedEsc(schedRangeText(it))})</button>`;
+  });
+  tabs += `</div>`;
+
+  let dayHead = `<div class="sch-dayhead"><div class="sch-dh-empty"></div>`;
+  for (let i = 0; i < 5; i++) {
+    const dk = SCHED_DAYS[i];
+    const ds = schedAddDays(monday, i);
+    const cls = "sch-dh" + (dk === hiKey ? " is-today" : "") + (dk === "fri" ? " is-fri" : "");
+    dayHead += `<div class="${cls}"><span class="sch-dh-d">${SCHED_DAY_KR[dk]}</span>${showDates ? `<span class="sch-dh-m">${schedEsc(schedMd(ds))}</span>` : ""}</div>`;
+  }
+  dayHead += `</div>`;
+
+  let hours = `<div class="sch-hours">`;
+  let glines = "";
+  for (let h = 9; h <= 19; h++) {
+    const top = schedTlPct(h * 60);
+    hours += `<span class="sch-hl" style="top:${top.toFixed(2)}%">${h}:00</span>`;
+    glines += `<i class="sch-gl" style="top:${top.toFixed(2)}%"></i>`;
+  }
+  hours += `</div>`;
+
+  const cgHours = schedCgHours();
+  let cols = `<div class="sch-cols">${glines}`;
+  for (let i = 0; i < 5; i++) {
+    const dk = SCHED_DAYS[i];
+    let inner = "";
+    if (schedCgOn(p, dk) && cgHours[dk]) {
+      const s = schedTimeToMin(cgHours[dk][0]), e = schedTimeToMin(cgHours[dk][1]);
+      if (isFinite(s) && isFinite(e) && e > s) {
+        const t = schedTlPct(s), hgt = schedTlPct(e) - t;
+        inner += `<div class="sch-imo-zone" style="top:${t.toFixed(2)}%;height:${hgt.toFixed(2)}%"><span>이모님<br>${schedEsc(cgHours[dk][0])}~</span></div>`;
+      }
+    }
+    const evs = schedSortEvents(schedDayEvents(p, dk));
+    const bands = evs.filter(schedEvBand);
+    const normals = evs.filter(function (ev) { return !schedEvBand(ev); });
+    bands.forEach(function (ev) {
+      const s = schedTimeToMin(ev.s), e = schedTimeToMin(ev.e);
+      if (!isFinite(s) || !isFinite(e) || e <= s) return;
+      const t = schedTlPct(s), hgt = schedTlPct(e) - t;
+      if (hgt <= 0) return;
+      inner += schedEvBlockHtml(ev, t, hgt, null, null);
+    });
+    schedLaneItems(normals).forEach(function (it) {
+      const t = schedTlPct(it.s), hgt = schedTlPct(it.e) - t;
+      if (hgt <= 0) return;
+      const w = 100 / it.lanes, l = it.lane * w;
+      inner += schedEvBlockHtml(it.ev, t, hgt, l, w);
+    });
+    cols += `<div class="sch-col${dk === hiKey ? " is-today-bg" : ""}" data-sched-col="${dk}">${inner}</div>`;
+  }
+  cols += `</div>`;
+
+  let foot = "";
+  (p.notes || []).forEach(function (n) {
+    if (!n || !n.t) return;
+    const k = (n.k === "warn" || n.k === "imo") ? n.k : "info";
+    foot += `<div class="sch-note-line"><span class="sch-np sch-np-${k}">${schedEsc(n.l || "메모")}</span><span>${schedEsc(n.t)}</span></div>`;
+  });
+  const cgSum = schedCgSummary(p);
+  const cgBadge = `<span class="sch-cg-badge ${schedCgLive() ? "is-live" : "is-wait"}" id="schedCgBadge">${schedEsc(schedCgBadgeText())}</span>`;
+  if (cgSum) foot += `<div class="sch-note-line"><span class="sch-np sch-np-imo">이모님</span><span>${schedEsc(cgSum)}</span>${cgBadge}</div>`;
+  else foot += `<div class="sch-note-line"><span class="sch-np sch-np-imo">이모님</span><span>이 기간은 이모님 출근일이 아직 없어요</span>${cgBadge}</div>`;
+  if (!foot) foot = `<div class="sch-note-line"><span class="sch-np sch-np-info">메모</span><span>등록된 메모가 없어요</span></div>`;
+
+  return `<div class="sch-modal" role="dialog" aria-label="시현이 주간 시간표">
+    <div class="sch-head">
+      <div><div class="sch-title">📅 시현이 주간 시간표</div><div class="sch-sub">${schedEsc(subTxt)}</div></div>
+      <button type="button" class="sch-close" id="schedCloseBtn" onclick="schedClose()" aria-label="시간표 닫기">✕</button>
+    </div>
+    ${tabs}
+    <div class="sch-gridwrap">
+      ${dayHead}
+      <div class="sch-timeline">${hours}${cols}</div>
+    </div>
+    <div class="sch-foot" id="schedFoot">${foot}</div>
+  </div>`;
+}
+
 function render() {
   applyDiamondAward(todayKey());
   const autoBox = autoBoxCheck(todayKey());
@@ -20574,6 +21098,7 @@ function render() {
   mathKpAfterRender();   // v3.8: 수학 인앱 숫자 키패드 — 같은 화면/문제면 유지 + 위치 갱신, 바뀌면 닫기
   if (!PREVIEW) requestGiftPopup();
   if (!PREVIEW) levelAfterRender();
+  if (state.schedModal && state.schedModal.open) schedModalSync();   // v3.38 📅 주간 시간표 모달 열림 유지
 }
 
 const urlCfgApplied = applyUrlConfig();
@@ -20589,6 +21114,7 @@ render();
 loadStudyData(function () { render(); });   // v3.7.5: data/books.json · hanja.json · reviews.json 로드 후 다시 렌더 (캐시 있으면 첫 렌더부터 정확)
 loadOlympiadData().then(function () { if (state.tab === "math" && state.mathMode === "oly") render(); });   // v3.16 (미리보기): 경시 문제 데이터 — HANJA 공유 블록 밖에서 따로 로드
 loadReadingBooksData(function () { render(); if (state.catOpen && typeof catUIRefresh === "function") catUIRefresh(); });   // v3.27 📚 독서통장 책 목록 (data/reading_books.json) · v3.30 고양이방 책장 권수 갱신
+loadSchedulesData(function () { render(); if (state.schedModal && state.schedModal.open) schedModalSync(); });   // v3.38 📅 주간 시간표 (data/schedules.json 시드 + 시트 cfg_sched_* 덮어쓰기)
 initMathKeypad();   // v3.8: 수학 숫자 키패드 문서 리스너 (initSync 키다운보다 먼저 등록)
 initSync();
 if (urlCfgApplied) showToast("공유 링크로 시트 동기화를 연결했어요", "ok");

@@ -308,3 +308,24 @@
 ### 회귀·검증 (v3.37)
 - QuickJS 735/735 · Playwright 128/128(`390×844` · `1024×768` · `1280×720` · 콘솔 에러 0) + v3.36 Playwright 회귀 85/85(제목 입력 readonly 1건만 키보드 입력으로 적응).
 - 캡처: `downloads/seanboard_v337_kibble_390.png` · `_tuna_` · `_salmon_` · `_milk_` · `_churu_` · `_dex_date_` · `_treats_` · `_toy_bell_` · `_toy_box_` · `_book_kb_390.png`.
+
+
+## v3.38 (2026-12-31) — 새 자리 4곳 · 🚶 산책권 칩 · 흰 번쩍임 제거
+### 새 자리 4곳 (`CAT_SPOT_DEF` 9곳 · `.cat-hit` 7곳 · 로테이션 9곳)
+| id | 자리 | 좌표 (배경 756×1200 기준) | 포즈 | 체류 |
+|---|---|---|---|---|
+| `cave` | 캣타워 동굴 안 | x 0.915 · y 0.289 · k 0.27 | `cushion` (웅크린 낮잠 · zZ) | 6.0~9.5초 |
+| `shelf` | 캣타워 2층 플랫폼 | x 0.775 · y 0.272 · k 0.30 | 없음(서서 앉아 있기 · 포즈 에셋 없는 자리도 `.cat-hit` 톡 이동 허용) | 4.2~6.8초 |
+| `sunny` | 창가 햇살 바닥 | x 0.215 · y 0.520 · k 0.74 | 없음 | 5.0~8.2초 |
+| `box` | 택배 상자 안 | x 0.140 · y 0.930 · k 0.36 | `cushion` | 6.0~9.5초 |
+
+- `catBoxPropHtml(dim)`: `assets/cat/toy_box.webp` 를 방 배경 좌표(0.030~0.250 · y 0.858)에 맞춰 `<img class="cat-box-prop">` 로 그린다(코드 SVG 0 · `pointer-events:none`). 좌표가 배경 기준이라 어떤 화면 비율에서도 상자와 고양이 자리가 함께 맞는다.
+- `catFurnitureGo` 는 `CAT_SPOT_DEF[target]` 이기만 하면 이동(포즈 필수 조건 제거), `pointerdown` 의 `.cat-hit` 분기도 같은 조건. 로테이션 `CAT_ROAM_NEXT` 는 9곳 모두 서로를 목적지로 가진다.
+
+### 🚶 산책권 칩
+- `.cat-status-row` 네 번째 칩 `#catChipWalk` = `🚶 산책권 N개`(남은 산책권 `catWalkTicketLeft()` = 오늘 받은 산책권 − 산책권 사용분). 0이면 `is-off`(흐림).
+- `catWalkChipText()` · `catWalkChipUpdate()` — `catUIRefresh` 마다 새로 그리고, `syncNow` 로 시트 값이 바뀌면 칩만 즉시 갱신.
+
+### 흰 번쩍임 제거
+- `.cat-hit:active { background: rgba(255,255,255,0.18); }` 삭제 → `.cat-hit:active { background: transparent; }`.
+- 고양이방 모든 버튼·스팟·칩·소품·오버레이 버튼에 `-webkit-tap-highlight-color: transparent` (+ `-webkit-touch-callout: none`).
