@@ -856,6 +856,23 @@ html, body {
 .chk-side.carry.done { background: var(--mint-soft); border-color: var(--mint); color: #0B7A5E; cursor: default; }
 .chk-side.defer { width: 46px; color: var(--blue-btn); }
 .chk-side.deferred { width: 58px; border-style: dashed; color: var(--ink-muted); font-size: 10px; cursor: default; }
+/* ===== v3.45: 이월 큰 체크 카드 · 오늘 과제 잠금(이월 먼저 클리어) ===== */
+.chk-item.carry-big { background: #FFF9DB; border-color: #E0A800; }
+.chk-item.carry-big .chk-box { background: #FFE066; border-color: #E0A800; color: #6B4A00; }
+.chk-item.carry-big .chk-title { color: #241A00; }
+.chk-item.carry-big .chk-sub { color: #7A5200; font-weight: 700; }
+.chk-item.carry-big .chk-pt { background: #FFE066; color: #5C3D00; }
+.chk-item.carry-big.done { background: var(--mint-soft); border-color: var(--mint); }
+.chk-item.carry-big.done .chk-box { background: var(--mint); border-color: var(--mint-edge); color: #FFFFFF; }
+.chk-item.carry-big.done .chk-sub { color: #0B7A5E; }
+.chk-item.carry-big.done .chk-pt { background: var(--mint); color: #FFFFFF; }
+.chk-item.locked { background: #F1F5F9; border-color: #B9C8D9; border-style: dashed; cursor: not-allowed; }
+.chk-item.locked .chk-box { background: #E9EEF5; border-color: #C9D6E5; }
+.chk-item.locked .chk-title { opacity: 0.55; }
+.chk-item.locked .chk-pt { opacity: 0.6; }
+.chk-item.locked .task-actions { opacity: 1; }
+.chk-lock-note { color: #A31B54; font-weight: 800; }
+.today-sec-count.carry { background: #FFF9DB; color: #7A5200; }
 
 .bonus-row { flex-shrink: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .bonus-pill { min-height: 38px; min-width: 0; width: 100%; box-sizing: border-box; padding: 5px 6px; border: 2px solid var(--line); border-bottom-width: 3px; border-radius: 12px; background: var(--card-soft); color: var(--ink); font-family: "Jua", "Pretendard Variable", "Pretendard", sans-serif; font-size: clamp(11.5px, 3.2vw, 13px); cursor: pointer; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 1px 4px; white-space: normal; text-align: center; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.22; }
@@ -3845,7 +3862,33 @@ function epicRemainingCount(stateMap, day) {
   for (let i = 0; i < ids.length; i++) if (!taskDoneOn(s, ids[i], day)) n++;
   return n;
 }
-function epicDeferCostNow(stateMap, day) {
+// v3.45(2027-01-01): '이월 먼저 클리어 + 오늘 또 안 하면 이월금까지 다시 합산 차감'
+//   · 미완료 이월(carryLeft = max(0, carry[subj] - cd_<오늘>_<subj>))이 남아 있으면 미루기 요금에도 이월 몫을 더한다
+//   · 에픽 이월 1권 단가 = carryRoutinePts(s, "epic") × DEFER_MULT (이월 완료로 받는 그 권 완료 포인트 × 3 · 라이브 cfg_r_epic2=10 → 30P)
+//   · 엄마가 cfg_dprice_epic_skip 을 직접 저장한 경우 그 값 × (오늘 미완료 권수 + 미완료 이월 권수)
+//   · 오늘 자기 몫 deferCostNow(비에픽 포함) = (오늘 아직 안 한 개수 + 미완료 이월 개수) × 그 과목 미루기 단가
+//   · 다 읽거나 면제되면 0P
+// v3.45: 오늘(day) 기준 그 과목의 미완료 이월 개수 — 직전 날들까지의 carry 에서 오늘 완료분(cd_<day>_<subj>)을 뺀 값
+//   · reconcileRollover 안에서는 세 번째 인자(carryLeftOpt)로 넘겨 재귀 없이 계산한다
+function subjectCarryLeftNow(stateMap, subj, day) {
+  const s = stateMap || {};
+  const c = reconcileRollover(s, day, 14).carry[subj] || 0;
+  if (c <= 0) return 0;
+  return Math.max(0, c - _intVal(s["cd_" + day + "_" + subj]));
+}
+// v3.45: 오늘 자기 몫(이월 제외) 중 아직 안 한 개수 — 에픽은 미완료·미면제 권 수, 그 외 과목은 오늘 과제가 남았으면 1
+function subjectTodayPendingCount(stateMap, subj, day) {
+  const s = stateMap || {};
+  if (subj === "epic") return epicRemainingCount(s, day);
+  if (subj === "hanja" || subj === "eng" || subj === "guk" || subj === "math") {
+    if (typeof taskScheduledOn === "function" && !taskScheduledOn(s, subj, day)) return 0;
+    return taskDoneOn(s, subj, day) ? 0 : 1;
+  }
+  return 0;
+}
+// v3.45: 에픽 이월 1권 단가 — 이월 완료로 받는 포인트(carryRoutinePts) × 3
+function epicCarryUnitCost(stateMap) { return carryRoutinePts(stateMap || {}, "epic") * DEFER_MULT; }
+function epicDeferCostNow(stateMap, day, carryLeftOpt) {
   const s = stateMap || {};
   const ids = (typeof epicSlotIdsForDay === "function") ? epicSlotIdsForDay(s, day) : ["epic1", "epic2"];
   const ov = skipDeferOverride(s, "epic_skip");
@@ -3856,12 +3899,18 @@ function epicDeferCostNow(stateMap, day) {
     remaining++;
     if (ov === null) sum += routinePtsFor(s, ids[i]) * DEFER_MULT;
   }
-  if (remaining <= 0) return 0;
-  return ov !== null ? ov * remaining : sum;
+  const carryLeft = (typeof carryLeftOpt === "number") ? Math.max(0, carryLeftOpt) : subjectCarryLeftNow(s, "epic", day);
+  const total = remaining + carryLeft;
+  if (total <= 0) return 0;
+  if (ov !== null) return ov * total;
+  return sum + carryLeft * epicCarryUnitCost(s);
 }
 function deferCostNow(stateMap, subj, day) {
   if (subj === "epic") return epicDeferCostNow(stateMap, day);
-  return deferralCost(stateMap, subj);
+  const s = stateMap || {};
+  const total = subjectTodayPendingCount(s, subj, day) + subjectCarryLeftNow(s, subj, day);
+  if (total <= 0) return 0;
+  return deferralCost(s, subj) * total;
 }
 function parsePadjValue(v) {
   const parts = String(v === null || v === undefined ? "" : v).split(":");
@@ -3906,7 +3955,16 @@ function luckyBoxAfterTasks(stateMap, day, rollFn) {
   const ids = (typeof taskIdsForDay === "function") ? taskIdsForDay(s, day) : ROUTINE_IDS;
   const activeTotal = ids.length;
   const done = (typeof dailyCompletedCount === "function") ? dailyCompletedCount(s, day) : 0;
-  const allDone = activeTotal > 0 && done >= activeTotal;
+  // v3.45: 미완료 이월이 하나라도 남아 있으면 올클리어가 아니다 (행운 상자·무료 뽑기권 잠금 — 이월 먼저 클리어!)
+  let carryLeft = 0;
+  try {
+    const recBox = reconcileRollover(s, day, 14);
+    ["hanja", "epic", "eng", "guk", "math"].forEach(function (subj) {
+      const c = recBox.carry[subj] || 0;
+      if (c > 0) carryLeft += Math.max(0, c - _intVal(s["cd_" + day + "_" + subj]));
+    });
+  } catch (e) {}
+  const allDone = activeTotal > 0 && done >= activeTotal && carryLeft === 0;
   const cur = parseBoxVal(s["box_" + day]);
   if (allDone) {
     if (!cur) {
@@ -4155,11 +4213,13 @@ function reconcileRollover(stateMap, today, maxDays) {
       const exempt = needToday === 0;
       const canceledDefer = !exempt && subjectDeferCanceledOn(s, sub, day);
       let unpaid = 0;
+      let carryLeftDay = 0;
       if (exempt || canceledDefer) {
         c = 0;
         unpaid = 0;
       } else {
         unpaid = Math.max(0, expected - done);
+        carryLeftDay = Math.max(0, c - cd);   // v3.45: 이 날로 넘어온 이월 중 아직 못 한 개수 (자동 차감 재합산용)
         c = unpaid;
       }
       const manual = s["def_" + day + "_" + sub.subj] === "1";
@@ -4173,8 +4233,10 @@ function reconcileRollover(stateMap, today, maxDays) {
       let chargedNow = false;
       if (unpaid > 0 && !exempt && !canceledDefer && !manual && !charged && !canceled) {
         const unit = deferralCost(s, sub.skipId);
-        // v3.41: 에픽 자동 차감도 '남은 권수만큼 합산' — 그날 미완료·미면제 슬롯별 완료×3 (이월된 권은 미룬/차감된 날 이미 냈으므로 다시 매기지 않음)
-        const cost = (sub.subj === "epic") ? epicDeferCostNow(s, day) : unit;
+        // v3.41: 에픽 자동 차감도 '남은 권수만큼 합산' — 그날 미완료·미면제 슬롯별 완료×3
+        // v3.45: unpaid 에 이미 들어 있는 미완료 이월분(carryLeftDay)까지 합산해 다시 차감 — '오늘 또 안 하면 이월금까지 재차감'
+        const todayUndone = Math.max(0, needToday - Math.min(doneCnt, needToday));
+        const cost = (sub.subj === "epic") ? epicDeferCostNow(s, day, carryLeftDay) : unit * (todayUndone + carryLeftDay);
         if (cost > 0) {
           writes[adKey] = String(unpaid);
           writes[autoKey] = "auto_" + sub.subj + ":" + cost + ":" + day + ":used";
@@ -7924,6 +7986,12 @@ function todayRoutineMax(stateMap, today) {
     if (defs[i].id === "math" && typeof isMathOff === "function" && isMathOff(s, day)) continue;   // v3.21 수학 휴강일 = 0P
     sum += defs[i].pts;
   }
+  // v3.45: 어제 밀린 이월 숙제도 오늘 받을 수 있는 포인트 (이월 개수 × 이월 완료 포인트)
+  const recMax = reconcileRollover(s, day, 14);
+  ["hanja", "epic", "eng", "guk", "math"].forEach(function (subj) {
+    const c = recMax.carry[subj] || 0;
+    if (c > 0) sum += c * carryRoutinePts(s, subj);
+  });
   return sum;
 }
 function todayBonusMax(stateMap) {
@@ -9900,7 +9968,31 @@ function todayRemainingPoints(stateMap, today) {
     if (subj && String(s["def_" + day + "_" + subj]) === "1") continue;   // 오늘로 미룸
     routine += defs[i].pts;
   }
+  // v3.45: 미완료 이월 숙제 포인트도 오늘 남은 포인트에 포함 (이월 1개 끝낼 때마다 남은 포인트가 줄어요)
+  const carryLeftMap = carryLeftMapOn(s, day);
+  ["hanja", "epic", "eng", "guk", "math"].forEach(function (subj) {
+    if (carryLeftMap[subj] > 0) routine += carryLeftMap[subj] * carryRoutinePts(s, subj);
+  });
   return Math.max(0, routine);
+}
+// v3.45: 과목별 미완료 이월 개수 지도 (day 기준 · 이월 먼저 클리어 잠금·표시용)
+function carryLeftMapOn(stateMap, day) {
+  const s = stateMap || {};
+  const d = (day && /^\d{4}-\d{2}-\d{2}$/.test(String(day))) ? String(day) : todayKey();
+  const out = { hanja: 0, epic: 0, eng: 0, guk: 0, math: 0 };
+  let rec;
+  try { rec = reconcileRollover(s, d, 14); } catch (e) { return out; }
+  ["hanja", "epic", "eng", "guk", "math"].forEach(function (subj) {
+    const c = rec.carry[subj] || 0;
+    if (c > 0) out[subj] = Math.max(0, c - _intVal(s["cd_" + d + "_" + subj]));
+  });
+  return out;
+}
+function carryLeftTotalOn(stateMap, day) {
+  const m = carryLeftMapOn(stateMap, day);
+  let n = 0;
+  ["hanja", "epic", "eng", "guk", "math"].forEach(function (subj) { n += m[subj] || 0; });
+  return n;
 }
 function englishRemainingToday(stateMap, today) {
   const s = stateMap || {};
@@ -9947,6 +10039,7 @@ const BONUS_CAT_LABEL = { eng: "영어", math: "수학", hanja: "국어·한자"
 function isAllClearToday(stateMap, today) {
   const s = stateMap || {};
   const day = (today && /^\d{4}-\d{2}-\d{2}$/.test(String(today))) ? String(today) : todayKey();
+  if (carryLeftTotalOn(s, day) > 0) return false;   // v3.45: 미완료 이월이 남아 있으면 올클리어 아님 (무료 뽑기권·열공 보너스 잠금)
   return todayRemainingPoints(s, day) === 0 && englishRemainingToday(s, day) === 0 && mathRemainingToday(s, day) === 0 && hanjaRemainingToday(s, day) === 0;
 }
 // v3.23: 탭별 무한보너스 잠금 해제 — 그 탭의 오늘 포인트 상한을 다 채웠고(잔여 0P) 상한이 0P 는 아닐 때 (cat = "eng" | "math" | "hanja")
@@ -11753,6 +11846,17 @@ function newPadjKey() {
   }
   return k;
 }
+function carryTitleOf(st, subj) {
+  return subj === "epic" ? taskTitleOf(st, "epic1") : taskTitleOf(st, subj);
+}
+function subjectTodayHasDoneTask(st, subj, today) {
+  const ids = subjectTaskIdsForDay(st, subj, today);
+  if (!ids || !ids.length) return false;
+  for (let i = 0; i < ids.length; i++) {
+    if (String(st["daily_" + today + "_" + ids[i]]) === "1" || isTaskSkipped(st, ids[i], today)) return true;
+  }
+  return false;
+}
 function completeCarry(subj) {
   const today = todayKey();
   const st = readLocalFlags();
@@ -11765,6 +11869,25 @@ function completeCarry(subj) {
   setFlag(dk, true);
   playTone("ok");
   showPointPop(carryRoutinePts(readLocalFlags(), subj), "이월 완료 · " + subjName(subj));
+  syncLuckyBoxState(today);   // v3.45: 이월까지 끝내 오늘 과제도 다 했으면 행운 상자 열림
+  render();
+}
+// v3.45: 이월 완료 1개 되돌리기 (오늘 그 과목 숙제를 아직 안 시작했을 때만 · 포인트도 회수)
+function undoCarry(subj) {
+  const today = todayKey();
+  const st = readLocalFlags();
+  const cd = _intVal(st["cd_" + today + "_" + subj]);
+  if (cd <= 0) return;
+  if (subjectTodayHasDoneTask(st, subj, today)) {
+    showToast("오늘 " + subjName(subj) + " 숙제를 이미 시작해서 이월 완료는 되돌릴 수 없어요", "warn");
+    return;
+  }
+  const dk = "daily_" + today + "_carry_" + subj + (cd >= 2 ? "_" + cd : "");
+  setFlag(dk, false);
+  setVal("cd_" + today + "_" + subj, cd - 1 > 0 ? String(cd - 1) : null);
+  playTone("tap");
+  showToast("이월 완료 1개를 되돌렸어요", "warn");
+  syncLuckyBoxState(today);
   render();
 }
 function confirmDefer(subj) {
@@ -11779,17 +11902,23 @@ function confirmDefer(subj) {
   if (cost <= 0) { showToast("오늘 미룰 숙제가 없어요", "warn"); return; }
   const pts = calcPoints(st);
   if (pts.available < cost) { showToast("포인트가 " + (cost - pts.available) + "P 부족해요", "warn"); return; }
+  // v3.45: 오늘 자기 몫 + 어제 미완료 이월 몫을 합산 안내 — "오늘 N + 어제 이월 M = 총 (N+M) 합산 요금"
   const epicN = subj === "epic" ? epicRemainingCount(st, today) : 0;
+  const unitTxt = subj === "epic" ? "권" : "개";
+  const todayN = subjectTodayPendingCount(st, subj, today);
+  const carryLeftN = subjectCarryLeftNow(st, subj, today);
+  const totalN = todayN + carryLeftN;
+  const combo = "오늘 " + todayN + unitTxt + " + 어제 이월 " + carryLeftN + unitTxt + " = 총 " + totalN + unitTxt;
   openAppConfirmModal({
     id: "deferConfirmModal",
     emoji: "⏭️",
     title: "내일로 미룰까요?",
-    lead: subj === "epic" ? ("「" + def.name + "」 남은 " + epicN + "권을 " + cost + "P 쓰고 내일로 미뤄요") : ("「" + def.name + "」 숙제를 " + cost + "P 쓰고 내일로 미뤄요"),
+    lead: carryLeftN > 0 ? ("「" + def.name + "」 " + combo + "를 " + cost + "P 쓰고 내일로 미뤄요") : (subj === "epic" ? ("「" + def.name + "」 남은 " + epicN + "권을 " + cost + "P 쓰고 내일로 미뤄요") : ("「" + def.name + "」 숙제를 " + cost + "P 쓰고 내일로 미뤄요")),
     rows: [
-      { label: "📚 과제", val: subj === "epic" ? (def.name + " · 남은 " + epicN + "권 합산") : def.name },
+      { label: "📚 과제", val: carryLeftN > 0 ? (def.name + " · " + combo + " 합산 요금") : (subj === "epic" ? (def.name + " · 남은 " + epicN + "권 합산") : def.name) },
       { label: "⭐ 포인트", val: cost + "P 사용 (" + pts.available + "P → " + (pts.available - cost) + "P)" },
-      { label: "📅 내일 할 일", val: subj === "epic" ? "오늘 분 + 미룬 권수" : "오늘 분 + 미룬 분 = 2개" },
-      { label: "안내", val: "오늘 완료 포인트는 내일 완료할 때 지급돼요" }
+      { label: "📅 내일 할 일", val: carryLeftN > 0 ? ("오늘 분 + 미룬 " + totalN + unitTxt) : (subj === "epic" ? "오늘 분 + 미룬 권수" : "오늘 분 + 미룬 분 = 2개") },
+      { label: "안내", val: carryLeftN > 0 ? ("어제 이월 " + carryLeftN + unitTxt + "도 합산 요금! 오늘 또 안 하면 이월금까지 다시 차감된 채 또 이월돼요") : "오늘 완료 포인트는 내일 완료할 때 지급돼요" }
     ],
     okText: "미루기",
     onConfirm: function () {
@@ -11807,24 +11936,9 @@ function confirmDefer(subj) {
     }
   });
 }
-// 이월 버튼 / 미룸 표시 (미루기·면제 알약은 과제 행 아래 action bar 에서 항상 보임)
+// v3.45: 이월은 '오늘 할 일' 맨 위 큰 체크 카드로 (작은 노란 '이월 N' 알약 제거) · 여기서는 '내일로 미룸' 표시만
 function renderCarrySide(subj, today, st) {
-  const carry = reconcileRollover(st, today, 14).carry[subj] || 0;
-  const cd = _intVal(st["cd_" + today + "_" + subj]);
   const deferred = st["def_" + today + "_" + subj] === "1";
-  if (carry > 0) {
-    const capped = Math.min(cd, carry);
-    if (capped < carry) {
-      return el("button", {
-        class: "chk-side carry", title: "이월 임무 완료 (+" + carryRoutinePts(st, subj) + "P)",
-        onclick: function (ev) { ev.stopPropagation(); completeCarry(subj); }
-      }, [
-        el("span", { text: "이월 " + carry }),
-        el("small", { text: capped + "/" + carry + " +1" })
-      ]);
-    }
-    return el("span", { class: "chk-side carry done", text: "이월 " + carry + " ✓" });
-  }
   if (deferred) return el("span", { class: "chk-side deferred", text: "내일로 미룸" });
   return null;
 }
@@ -11833,6 +11947,13 @@ function renderDailyList(today) {
   const defs = taskDefsForDay(st, today);
   const pts = calcPoints(st);
   const allSkipSt = allSkipStateOn(st, today);
+  // v3.45: 이월 현황 (미완료 이월이 있으면 오늘 그 과목 카드 잠금 + 맨 위 큰 이월 카드)
+  const recCarryAll = reconcileRollover(st, today, 14).carry;
+  const carryLeftMap = {};
+  ["epic", "hanja", "guk", "math", "eng"].forEach(function (subj) {
+    const c = recCarryAll[subj] || 0;
+    carryLeftMap[subj] = c > 0 ? Math.max(0, c - _intVal(st["cd_" + today + "_" + subj])) : 0;
+  });
   const epicIdsToday = epicSlotIdsForDay(st, today);
   // v3.13: Epic! 한 권씩 — 앞 권을 끝내야 다음 권이 보이고(엄마 설정 권수 cfg_epic_count 만큼), 끝낸 칸은 해제할 수 있게 항상 보여요
   const epicSeq = epicSlotsToday(st, today);
@@ -11854,6 +11975,7 @@ function renderDailyList(today) {
     const subj = taskSubjOf(id);
     const deferred = !!(subj && st["def_" + today + "_" + subj] === "1");
     const taskPts = t.custom ? t.pts : routinePtsFor(st, id);
+    const lockedByCarry = !!(subj && (carryLeftMap[subj] || 0) > 0);
     const eInfo = epicInfo[id] || null;
     if (eInfo && !eInfo.visible) return;   // v3.13: 앞 권을 끝내야 다음 권이 보여요 (이미 끝낸 칸은 계속 보임)
     if (id === "eng" && isEngOff(st, today)) {
@@ -11914,6 +12036,8 @@ function renderDailyList(today) {
       el("span", { class: "chk-title", html: highlightTaskSubjectHtml(label) })
     ];
     if (sub) textKids.push(el("span", { class: "chk-sub", text: sub }));   // v3.28: 설명이 비면 빈 줄도 차지하지 않음
+    const carryLocked = lockedByCarry && !done;   // v3.45: 이월 먼저 클리어 — 이월이 남으면 오늘 자기 몫은 잠금
+    if (carryLocked) textKids.push(el("span", { class: "chk-sub chk-lock-note", text: "🔒 어제 밀린 과제부터 끝내 주세요!" }));
     if (id === "math" && showMathBar) {
       const pct = Math.max(0, Math.min(100, Math.round((gtToday.done / gtToday.total) * 100)));
       // v3.13: −/+ 대신 「한 장 더!」 (+ 누른 만큼만 「한 장 빼기」가 옆에 나타남)
@@ -11986,12 +12110,15 @@ function renderDailyList(today) {
     const itemKids = [el("div", { class: "chk-top" }, topKids)];
     if (actionNodes.length) itemKids.push(el("div", { class: "task-actions" }, actionNodes));
     const mainBtn = el("div", {
-      class: "chk-item" + (done ? " done" : "") + (skipped ? " skipped" : "") + (actionNodes.length ? " has-actions" : ""),
+      class: "chk-item" + (done ? " done" : "") + (skipped ? " skipped" : "") + (actionNodes.length ? " has-actions" : "") + (carryLocked ? " locked" : ""),
       role: "button",
       tabindex: "0",
       "data-task": id,
-      title: skipped ? "오늘 면제로 건너뛴 과제예요" : "",
+      "data-carry-locked": carryLocked ? "1" : false,
+      "aria-disabled": carryLocked ? "true" : false,
+      title: skipped ? "오늘 면제로 건너뛴 과제예요" : (carryLocked ? "🔒 어제 밀린 과제부터 끝내 주세요!" : ""),
       onclick: function () {
+        if (carryLocked) { showToast("🔒 어제 밀린 과제부터 끝내 주세요!", "warn"); return; }
         if (skipped) return;
         const was = String(readLocalFlags()[flagKey]) === "1";
         setFlag(flagKey, !was);
@@ -12023,27 +12150,55 @@ function renderDailyList(today) {
       doneSort: done || deferred
     });
   });
-  // 주말/쉬는 날: 그날 일정에는 없지만 이월된 과제(미룬 것)는 계속 보여서 주말에 풀 수 있어요
-  const recCarry = reconcileRollover(st, today, 14).carry;
-  ["hanja", "epic", "eng"].forEach(function (subj) {
-    const car = recCarry[subj] || 0;
+  // v3.45: 이월 큰 체크 카드 — '오늘 할 일' 맨 위에 이월이 남아 있는 과목별로 (주말·쉬는 날에도 똑같이 보여요)
+  //   · 일반 과제 카드와 같은 크기/톤 · 탭하면 completeCarry(subj) 와 동일하게 cd_<오늘>_<subj> +1 · 포인트 지급
+  //   · 완료되면 "↩ 어제 밀린 ... (2/2) ✓" 로 바뀌고 완료한 과제 쪽으로 내려가요 (되돌리기는 오늘 그 과목 숙제를 아직 안 했을 때만)
+  const carryRows = [];
+  ["epic", "hanja", "guk", "math", "eng"].forEach(function (subj) {
+    const car = recCarryAll[subj] || 0;
     if (car <= 0) return;
-    if (subjectTaskIdsForDay(st, subj, today).length > 0) return;   // 오늘 과제 행에 이미 이월 버튼이 보여요
     const cd = Math.min(car, _intVal(st["cd_" + today + "_" + subj]));
-    const side = renderCarrySide(subj, today, st);
-    if (!side) return;
-    const mainRow = el("div", { class: "chk-item carry-row" }, [
-      el("span", { class: "chk-box", text: "↩" }),
-      el("span", { class: "chk-text" }, [
-        el("span", { class: "chk-title", html: highlightTaskSubjectHtml("이월 숙제 · " + subjName(subj)) }),
-        el("span", { class: "chk-sub", text: "주말엔 미룬 과제만! " + cd + "/" + car + "개 완료 (" + (subj === "epic" ? "에픽 1권씩" : "1개씩") + ")" })
-      ]),
-      el("span", { class: "chk-pt", text: "+" + carryRoutinePts(st, subj) + "P" })
-    ]);
-    rows.push({ node: el("div", { class: "task-wrap", "data-carry-subj": subj }, [mainRow, el("div", { class: "task-actions" }, [side])]), doneSort: false });
+    const left = car - cd;
+    const doneAll = left <= 0;
+    const ptsC = carryRoutinePts(st, subj);
+    const baseTitle = carryTitleOf(st, subj);
+    const hasToday = subjectTaskIdsForDay(st, subj, today).length > 0;
+    const nm = subjName(subj);
+    const josa = (subj === "epic" || subj === "math") ? "이" : "가";
+    const titleTxt = "어제 밀린 " + baseTitle + " (" + (doneAll ? car : cd + 1) + "/" + car + ")" + (doneAll ? " ✓" : "");
+    const subTxt = doneAll
+      ? (hasToday ? ("이월 완료! 오늘 " + nm + " 숙제가 열렸어요") : "이월 완료!")
+      : (hasToday ? ("먼저 끝내야 오늘 " + nm + josa + " 열려요! · 안 하면 내일 또 이월금 차감") : "오늘은 쉬는 날! 미룬 숙제만 끝내요 · 안 하면 내일 또 이월금 차감");
+    const canUndo = cd > 0 && !subjectTodayHasDoneTask(st, subj, today);
+    const cardKids = [
+      el("div", { class: "chk-top" }, [
+        el("span", { class: "chk-box", text: doneAll ? "✓" : "↩" }),
+        el("span", { class: "chk-text" }, [
+          el("span", { class: "chk-title", html: highlightTaskSubjectHtml(titleTxt) }),
+          el("span", { class: "chk-sub", text: subTxt })
+        ]),
+        el("span", { class: "chk-pt", text: "+" + ptsC + "P" })
+      ])
+    ];
+    if (canUndo) cardKids.push(el("div", { class: "task-actions" }, [
+      el("button", { class: "task-act-btn undo", "data-act": "carry-undo-" + subj, text: "↩ 되돌리기", title: "이월 완료 1개 되돌리기 (포인트도 회수)", onclick: function (ev) { ev.stopPropagation(); undoCarry(subj); } })
+    ]));
+    const card = el("div", {
+      class: "chk-item carry-big" + (doneAll ? " done" : "") + (canUndo ? " has-actions" : ""),
+      role: "button", tabindex: "0",
+      "data-carry-subj": subj, "data-carry-state": doneAll ? "done" : "active", "data-carry-left": String(left),
+      title: doneAll ? (canUndo ? "눌러서 이월 완료 1개 되돌리기" : "이월 완료 ✓") : ("눌러서 어제 밀린 " + nm + " 완료 (+" + ptsC + "P)"),
+      onclick: function () {
+        if (!doneAll) { completeCarry(subj); return; }
+        if (canUndo) { undoCarry(subj); return; }
+        showToast("오늘 " + nm + " 숙제를 이미 시작해서 이월 완료는 되돌릴 수 없어요", "warn");
+      }
+    }, cardKids);
+    carryRows.push({ node: el("div", { class: "task-wrap", "data-carry-wrap": subj }, [card]), doneSort: doneAll });
   });
-  const top = rows.filter(function (r) { return !r.doneSort; }).map(function (r) { return r.node; });
-  const bottom = rows.filter(function (r) { return r.doneSort; }).map(function (r) { return r.node; });
+  const allRows = carryRows.concat(rows);
+  const top = allRows.filter(function (r) { return !r.doneSort; }).map(function (r) { return r.node; });
+  const bottom = allRows.filter(function (r) { return r.doneSort; }).map(function (r) { return r.node; });
   return el("div", { class: "chk-list daily" }, top.concat(bottom));
 }
 function renderBonusRow(today) {
@@ -12655,6 +12810,18 @@ function renderChecklist() {
   const totalN = dayIds.length;
   const engDone = engDoneCount();
   const due = engReviewDueInfo(st, today);
+  // v3.45: 이월 먼저 클리어 표시 — 미완료 이월 개수 / 오늘 완료한 이월 개수
+  const carryLeftMapToday = carryLeftMapOn(st, today);
+  const carryLeftTotalToday = ["hanja", "epic", "eng", "guk", "math"].reduce(function (a, k) { return a + (carryLeftMapToday[k] || 0); }, 0);
+  const carryDoneTotalToday = (function () {
+    const recC = reconcileRollover(st, today, 14).carry;
+    let n = 0;
+    ["hanja", "epic", "eng", "guk", "math"].forEach(function (subj) {
+      const c = recC[subj] || 0;
+      if (c > 0) n += Math.min(c, _intVal(st["cd_" + today + "_" + subj]));
+    });
+    return n;
+  })();
   const engTierCls = due.tier === "warn" ? " eng-warn" : due.tier === "urgent" ? " eng-urgent" : due.tier === "over" ? " eng-over" : "";
   const engItems = ENG_CHECKS.map(c => ({ id: c.id, title: c.title, sub: c.sub + ((c.due && !getFlag(c.id)) ? (" · ~" + Number(c.due.slice(5, 7)) + "/" + Number(c.due.slice(8, 10)) + "까지") : ""), done: getFlag(c.id), due: c.due || "" }));   // v3.7.5: 미완료 항목에 ~MM/DD 마감 표시
   // v3.7.7: 진행 중(미완료)만 바로 펼침 · 완료는 기한 안 지난 것만 접힘 보관 · 완료+기한 지남은 화면에서 자동 숨김 (chk_eng_* 키·포인트는 그대로!)
@@ -12723,7 +12890,7 @@ function renderChecklist() {
       if (sj && st["def_" + today + "_" + sj] === "1") continue;
       return false;
     }
-    return true;
+    return carryLeftTotalToday === 0;   // v3.45: 이월이 남아 있으면 오늘 할 일을 접지 않는다 (이월 카드·잠금 안내가 보이게)
   })();
   const mathRangeOn = isMathRangeOn(st) && !isMathOff(st, today);   // v3.21: 범위 설정 OFF 또는 오늘 수학 휴강이면 범위 UI 숨김
   const gt = mathRangeOn ? calcGitanGoal(st, today) : null;
@@ -12788,7 +12955,10 @@ function renderChecklist() {
   const topRow = el("div", { class: "today-top-row" }, [
     el("h2", { class: "today-sec-title", text: "오늘 할 일 · " + todayLabel() }),
     el("button", { class: "today-quote-pill", id: "todayQuoteBtn", text: "💬 오늘의 한마디", onclick: function (ev) { ev.stopPropagation(); showAttGreetModal({ awarded: false, pts: 0 }, today); } }),
-    el("span", { class: "today-sec-count" + (totalN > 0 && doneN >= totalN ? " ok" : ""), text: doneN + "/" + totalN + " 완료" })
+    el("span", { class: "today-sec-count" + (totalN > 0 && doneN >= totalN && carryLeftTotalToday === 0 ? " ok" : ""), text: doneN + "/" + totalN + " 완료" }),
+    carryLeftTotalToday > 0
+      ? el("span", { class: "today-sec-count carry", id: "todayCarryCount", text: "↩ 이월 " + carryLeftTotalToday + "개 남음" })
+      : (carryDoneTotalToday > 0 ? el("span", { class: "today-sec-count ok", id: "todayCarryCount", text: "↩ 이월 " + carryDoneTotalToday + "개 완료 ✓" }) : null)
   ]);
   const todayMaxTxt = el("div", { class: "today-max-note", text: "오늘 최대 " + todayMaxPoints(st, today) + "P + 🎁 행운 상자 10~50P (별 ⭐ = 포인트)" });
   const allSkipSt = allSkipStateOn(st, today);
@@ -12849,7 +13019,8 @@ function renderChecklist() {
     const leftTabs = allClearTabsLeft(st, today);
     const nLeft = leftTabs.length;
     let hintMain;
-    if (nLeft >= 4) hintMain = "오늘 · 영어 · 수학 · 국어·한자 모두 완료하면 🎟️ 무료 뽑기권 +1장!";
+    if (carryLeftTotalToday > 0) hintMain = "↩ 어제 밀린 숙제 " + carryLeftTotalToday + "개 남았어요! 이월까지 끝내야 🎟️ 무료 뽑기권 +1장!";
+    else if (nLeft >= 4) hintMain = "오늘 · 영어 · 수학 · 국어·한자 모두 완료하면 🎟️ 무료 뽑기권 +1장!";
     else if (nLeft === 3) hintMain = leftTabs.join(" · ") + " 3개 남았어요! 🎟️ 무료 뽑기권 +1장까지 출발!";
     else if (nLeft === 2) hintMain = leftTabs.join(" · ") + "만 더 하면 🎟️ 무료 뽑기권 +1장!";
     else if (nLeft === 1) hintMain = "딱 하나! " + leftTabs[0] + "만 남았다, 화이팅! 🎟️ 무료 뽑기권 +1장!";

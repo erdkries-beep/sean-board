@@ -1408,7 +1408,33 @@ function epicRemainingCount(stateMap, day) {
   for (let i = 0; i < ids.length; i++) if (!taskDoneOn(s, ids[i], day)) n++;
   return n;
 }
-function epicDeferCostNow(stateMap, day) {
+// v3.45(2027-01-01): '이월 먼저 클리어 + 오늘 또 안 하면 이월금까지 다시 합산 차감'
+//   · 미완료 이월(carryLeft = max(0, carry[subj] - cd_<오늘>_<subj>))이 남아 있으면 미루기 요금에도 이월 몫을 더한다
+//   · 에픽 이월 1권 단가 = carryRoutinePts(s, "epic") × DEFER_MULT (이월 완료로 받는 그 권 완료 포인트 × 3 · 라이브 cfg_r_epic2=10 → 30P)
+//   · 엄마가 cfg_dprice_epic_skip 을 직접 저장한 경우 그 값 × (오늘 미완료 권수 + 미완료 이월 권수)
+//   · 오늘 자기 몫 deferCostNow(비에픽 포함) = (오늘 아직 안 한 개수 + 미완료 이월 개수) × 그 과목 미루기 단가
+//   · 다 읽거나 면제되면 0P
+// v3.45: 오늘(day) 기준 그 과목의 미완료 이월 개수 — 직전 날들까지의 carry 에서 오늘 완료분(cd_<day>_<subj>)을 뺀 값
+//   · reconcileRollover 안에서는 세 번째 인자(carryLeftOpt)로 넘겨 재귀 없이 계산한다
+function subjectCarryLeftNow(stateMap, subj, day) {
+  const s = stateMap || {};
+  const c = reconcileRollover(s, day, 14).carry[subj] || 0;
+  if (c <= 0) return 0;
+  return Math.max(0, c - _intVal(s["cd_" + day + "_" + subj]));
+}
+// v3.45: 오늘 자기 몫(이월 제외) 중 아직 안 한 개수 — 에픽은 미완료·미면제 권 수, 그 외 과목은 오늘 과제가 남았으면 1
+function subjectTodayPendingCount(stateMap, subj, day) {
+  const s = stateMap || {};
+  if (subj === "epic") return epicRemainingCount(s, day);
+  if (subj === "hanja" || subj === "eng" || subj === "guk" || subj === "math") {
+    if (typeof taskScheduledOn === "function" && !taskScheduledOn(s, subj, day)) return 0;
+    return taskDoneOn(s, subj, day) ? 0 : 1;
+  }
+  return 0;
+}
+// v3.45: 에픽 이월 1권 단가 — 이월 완료로 받는 포인트(carryRoutinePts) × 3
+function epicCarryUnitCost(stateMap) { return carryRoutinePts(stateMap || {}, "epic") * DEFER_MULT; }
+function epicDeferCostNow(stateMap, day, carryLeftOpt) {
   const s = stateMap || {};
   const ids = (typeof epicSlotIdsForDay === "function") ? epicSlotIdsForDay(s, day) : ["epic1", "epic2"];
   const ov = skipDeferOverride(s, "epic_skip");
@@ -1419,12 +1445,18 @@ function epicDeferCostNow(stateMap, day) {
     remaining++;
     if (ov === null) sum += routinePtsFor(s, ids[i]) * DEFER_MULT;
   }
-  if (remaining <= 0) return 0;
-  return ov !== null ? ov * remaining : sum;
+  const carryLeft = (typeof carryLeftOpt === "number") ? Math.max(0, carryLeftOpt) : subjectCarryLeftNow(s, "epic", day);
+  const total = remaining + carryLeft;
+  if (total <= 0) return 0;
+  if (ov !== null) return ov * total;
+  return sum + carryLeft * epicCarryUnitCost(s);
 }
 function deferCostNow(stateMap, subj, day) {
   if (subj === "epic") return epicDeferCostNow(stateMap, day);
-  return deferralCost(stateMap, subj);
+  const s = stateMap || {};
+  const total = subjectTodayPendingCount(s, subj, day) + subjectCarryLeftNow(s, subj, day);
+  if (total <= 0) return 0;
+  return deferralCost(s, subj) * total;
 }
 function parsePadjValue(v) {
   const parts = String(v === null || v === undefined ? "" : v).split(":");
@@ -1469,7 +1501,16 @@ function luckyBoxAfterTasks(stateMap, day, rollFn) {
   const ids = (typeof taskIdsForDay === "function") ? taskIdsForDay(s, day) : ROUTINE_IDS;
   const activeTotal = ids.length;
   const done = (typeof dailyCompletedCount === "function") ? dailyCompletedCount(s, day) : 0;
-  const allDone = activeTotal > 0 && done >= activeTotal;
+  // v3.45: 미완료 이월이 하나라도 남아 있으면 올클리어가 아니다 (행운 상자·무료 뽑기권 잠금 — 이월 먼저 클리어!)
+  let carryLeft = 0;
+  try {
+    const recBox = reconcileRollover(s, day, 14);
+    ["hanja", "epic", "eng", "guk", "math"].forEach(function (subj) {
+      const c = recBox.carry[subj] || 0;
+      if (c > 0) carryLeft += Math.max(0, c - _intVal(s["cd_" + day + "_" + subj]));
+    });
+  } catch (e) {}
+  const allDone = activeTotal > 0 && done >= activeTotal && carryLeft === 0;
   const cur = parseBoxVal(s["box_" + day]);
   if (allDone) {
     if (!cur) {
@@ -1718,11 +1759,13 @@ function reconcileRollover(stateMap, today, maxDays) {
       const exempt = needToday === 0;
       const canceledDefer = !exempt && subjectDeferCanceledOn(s, sub, day);
       let unpaid = 0;
+      let carryLeftDay = 0;
       if (exempt || canceledDefer) {
         c = 0;
         unpaid = 0;
       } else {
         unpaid = Math.max(0, expected - done);
+        carryLeftDay = Math.max(0, c - cd);   // v3.45: 이 날로 넘어온 이월 중 아직 못 한 개수 (자동 차감 재합산용)
         c = unpaid;
       }
       const manual = s["def_" + day + "_" + sub.subj] === "1";
@@ -1736,8 +1779,10 @@ function reconcileRollover(stateMap, today, maxDays) {
       let chargedNow = false;
       if (unpaid > 0 && !exempt && !canceledDefer && !manual && !charged && !canceled) {
         const unit = deferralCost(s, sub.skipId);
-        // v3.41: 에픽 자동 차감도 '남은 권수만큼 합산' — 그날 미완료·미면제 슬롯별 완료×3 (이월된 권은 미룬/차감된 날 이미 냈으므로 다시 매기지 않음)
-        const cost = (sub.subj === "epic") ? epicDeferCostNow(s, day) : unit;
+        // v3.41: 에픽 자동 차감도 '남은 권수만큼 합산' — 그날 미완료·미면제 슬롯별 완료×3
+        // v3.45: unpaid 에 이미 들어 있는 미완료 이월분(carryLeftDay)까지 합산해 다시 차감 — '오늘 또 안 하면 이월금까지 재차감'
+        const todayUndone = Math.max(0, needToday - Math.min(doneCnt, needToday));
+        const cost = (sub.subj === "epic") ? epicDeferCostNow(s, day, carryLeftDay) : unit * (todayUndone + carryLeftDay);
         if (cost > 0) {
           writes[adKey] = String(unpaid);
           writes[autoKey] = "auto_" + sub.subj + ":" + cost + ":" + day + ":used";
@@ -4631,6 +4676,12 @@ function todayRoutineMax(stateMap, today) {
     if (defs[i].id === "math" && typeof isMathOff === "function" && isMathOff(s, day)) continue;   // v3.21 수학 휴강일 = 0P
     sum += defs[i].pts;
   }
+  // v3.45: 어제 밀린 이월 숙제도 오늘 받을 수 있는 포인트 (이월 개수 × 이월 완료 포인트)
+  const recMax = reconcileRollover(s, day, 14);
+  ["hanja", "epic", "eng", "guk", "math"].forEach(function (subj) {
+    const c = recMax.carry[subj] || 0;
+    if (c > 0) sum += c * carryRoutinePts(s, subj);
+  });
   return sum;
 }
 function todayBonusMax(stateMap) {
@@ -7255,7 +7306,7 @@ function buildManage() {
   const carryCard = el("section", { class: "card" }, [
     el("h2", { class: "card-title" }, ["오늘 누적 이월 현황", el("small", { text: "rstart " + (normalizeDateStr(st["rstart"]) || "-") })]),
     el("div", { class: "carry-grid" }, todayCarry),
-    el("p", { class: "muted", text: "자정(12시) 전까지 못 하면 면제값 1/2 자동 차감 & 내일 누적 이월! 미룬 날은 오늘 루틴 포인트가 없고, 면제권(req/used)을 쓴 날은 이월 0개예요. 쉬는 날(OFF·요일 아님)에는 차감·이월이 없어요." })
+    el("p", { class: "muted", text: "자정(12시) 전까지 못 하면 면제값 1/2 자동 차감 & 내일 누적 이월! 미룬 날은 오늘 루틴 포인트가 없고, 면제권(req/used)을 쓴 날은 이월 0개예요. 쉬는 날(OFF·요일 아님)에는 차감·이월이 없어요. v3.45: 미완료 이월이 남으면 아이 화면 오늘 그 과목 카드가 잠기고(이월 먼저 클리어!), 자정에 또 못 하면 오늘 분 + 이월 분을 합산해 다시 자동 차감해요(에픽 이월 1권 = 이월 완료 P×3 = 기본 30P). 미루기 요금도 오늘 분 + 이월 분을 합쳐요." })
   ]);
 
   // 최근 7일 표 (동적 과제 열)
