@@ -4142,14 +4142,124 @@ function dayQualifiesForWeek(s, day) {
   }
   return true;
 }
+// v3.48(2027-01-01): 주간 완결일 소급 인정 · 면제 인정 · 주말 제외 — '이번 주 N/5일' 집계 전용
+//   (isAllClearToday · perfectCount · reconcileRollover 는 그대로예요)
+//   ① 면제 인정: skip_* 면제 쿠폰(:used/:req) · 전체 면제 · 에픽 1권 면제로 건너뛴 과제는 기존 taskDoneOn/isTaskSkipped 이 이미 완료로 봐요
+//   ② 소급 인정: 평일 D 의 미완료 칸이 이월되어, 같은 주 안의 뒤 날짜(토·일 포함 · cutoff 이하)에서 이월 완료(cd_<날짜>_<과목>)로
+//      모두 해소됐다면 원래 평일 D 도 주간 완결일로 인정 (앞선 날부터 순서대로 FIFO)
+//      예) 12/31(목) 에픽 2권 미룸 → 1/1(금) cd_2027-01-01_epic >= 2 로 해소 → 12/31 소급 완결
+//   ③ 주말(토·일) 자체는 N/5일 수에 넣지 않아요 (분모 = 평일 5일 · 주말은 이월 해소에만 쓰여요)
+function weekTaskSubj(taskId) {
+  const id = String(taskId || "");
+  if (id === "epic1" || id === "epic2" || id === "epic3") return "epic";
+  if (id === "hanja" || id === "eng" || id === "guk" || id === "math") return id;
+  return "";
+}
+// 그 날 아직 안 한(미완료 · 미면제) 과제 id 목록
+function weekDayUndoneIds(s, day) {
+  const st = s || {};
+  const ids = (typeof taskIdsForDay === "function") ? taskIdsForDay(st, day) : ROUTINE_IDS;
+  const out = [];
+  for (let i = 0; i < ids.length; i++) if (!taskDoneOn(st, ids[i], day)) out.push(ids[i]);
+  return out;
+}
+// 그 날 그 과목 중 이월 대기열에 붙는 미완료 칸 수
+//   · hanja/epic/eng: 미완료면 자정에 자동 이월 (reconcileRollover 와 같은 규칙)
+//   · guk/math: def_<날짜>_<과목> === "1" 로 직접 미룬 날만 이월
+//   · 전체 면제 요청 대기(all_skip=req) · 취소된 미루기는 이월 없음
+function weekDayCarryCountFor(s, day, subj, undoneOpt) {
+  const st = s || {};
+  if (typeof allSkipStateOn === "function" && allSkipStateOn(st, day) === "req") return 0;
+  if (typeof subjectDeferCanceledOn === "function" && subjectDeferCanceledOn(st, { subj: subj }, day)) return 0;
+  if (subj === "guk" || subj === "math") {
+    if (String(st["def_" + day + "_" + subj]) !== "1") return 0;
+  }
+  const undone = undoneOpt || weekDayUndoneIds(st, day);
+  let n = 0;
+  for (let i = 0; i < undone.length; i++) if (weekTaskSubj(undone[i]) === subj) n++;
+  return n;
+}
+// 같은 주(월~일 · cutoff 이하) 안에서 과목별 이월 대기열을 FIFO 로 비워 본다
+//   · 그 날 들어온 이월 완료(cd_<날짜>_<과목>)가 앞선 날의 미완료 칸을 앞에서부터 해소
+//   · 반환: { "과목|날짜": true } — 그 날 그 과목의 이월된 미완료 칸이 모두 해소된 경우만
+function weekCarryResolvedMap(s, ws, cutoffDay) {
+  const st = s || {};
+  const days = weekDateKeys(ws);
+  const cut = (cutoffDay && /^\d{4}-\d{2}-\d{2}$/.test(String(cutoffDay))) ? String(cutoffDay) : "";
+  const resolved = {};
+  const subjs = ["hanja", "epic", "eng", "guk", "math"];
+  const undoneByDay = {};
+  for (let d0 = 0; d0 < days.length; d0++) {
+    if (cut && days[d0] > cut) continue;
+    undoneByDay[days[d0]] = weekDayUndoneIds(st, days[d0]);
+  }
+  for (let k = 0; k < subjs.length; k++) {
+    const subj = subjs[k];
+    const queue = [];   // 이월 대기 중인 칸의 원래 날짜 (앞이 먼저)
+    const pending = {}; // 날짜별 아직 안 풀린 칸 수
+    for (let i = 0; i < days.length; i++) {
+      const day = days[i];
+      if (cut && day > cut) continue;
+      // 1) 이 날 완료한 이월(cd_<날짜>_<과목>)이 앞선 날의 대기열을 앞에서부터 해소
+      let cd = _intVal(st["cd_" + day + "_" + subj]);
+      while (cd > 0 && queue.length) {
+        const orig = queue.shift();
+        pending[orig] = (pending[orig] || 0) - 1;
+        if (pending[orig] <= 0) resolved[subj + "|" + orig] = true;
+        cd--;
+      }
+      // 2) 이 날의 미완료 칸은 뒤에 붙는다 (이미 해소된 날짜라도 새로 붙으면 다시 미해소)
+      const n = weekDayCarryCountFor(st, day, subj, undoneByDay[day]);
+      for (let j = 0; j < n; j++) queue.push(day);
+      if (n > 0) { pending[day] = n; delete resolved[subj + "|" + day]; }
+    }
+  }
+  return resolved;
+}
+// 그 날이 소급 완결일인가 — 미완료 칸이 하나 이상 있고, 그 전부가 이월 대기열에 들어가 뒤 날짜의 이월 완료로 해소됐을 때
+function dayQualifiesForWeekRetro(s, day, resolvedMap) {
+  const st = s || {};
+  const undone = weekDayUndoneIds(st, day);
+  if (!undone.length) return false;
+  const res = resolvedMap || {};
+  for (let i = 0; i < undone.length; i++) {
+    const subj = weekTaskSubj(undone[i]);
+    if (!subj || res[subj + "|" + day] !== true) return false;
+  }
+  return true;
+}
+function weekIsWeekendDay(day) {
+  const p = String(day || "").split("-");
+  if (p.length !== 3) return false;
+  const dn = new Date(Date.UTC(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10))).getUTCDay();
+  return dn === 0 || dn === 6;
+}
+// v3.48: 오늘 남은 이월(carryLeftMap)을 다 끝냈다고 가정했을 때의 이번 주 완결일 수 — 상단 이월 배너 '이번 주 완성도 N/5일' 예상치
+function weekDoneAfterCarryLeft(s, day, carryLeftMap) {
+  const st = s || {};
+  const d = (day && /^\d{4}-\d{2}-\d{2}$/.test(String(day))) ? String(day) : todayKey();
+  const map = carryLeftMap || {};
+  const st2 = {};
+  Object.keys(st).forEach(function (k) { st2[k] = st[k]; });
+  ["hanja", "epic", "eng", "guk", "math"].forEach(function (subj) {
+    const left = _intVal(map[subj]);
+    if (left > 0) st2["cd_" + d + "_" + subj] = String(_intVal(st["cd_" + d + "_" + subj]) + left);
+  });
+  return weekQualifiedDays(st2, weekStartKey(d), d).length;
+}
 // v3.6: cutoffDay(YYYY-MM-DD) 를 넘기면 그 날까지만 센다 — ⏭ 미리 체크한 미래 날이 오늘 주간 다이아 카운트에 미리 잡히지 않게!
+// v3.48: 주말 제외 · 소급 완결일 포함 (cutoffDay 는 오늘까지의 날만)
 function weekQualifiedDays(s, ws, cutoffDay) {
+  const st = s || {};
   const days = weekDateKeys(ws);
   const cut = (cutoffDay && /^\d{4}-\d{2}-\d{2}$/.test(String(cutoffDay))) ? String(cutoffDay) : "";
   const out = [];
+  const retro = weekCarryResolvedMap(st, ws, cut);   // v3.48: 이월 완료로 되살아난 날
   for (let i = 0; i < days.length; i++) {
-    if (cut && days[i] > cut) continue;
-    if (dayQualifiesForWeek(s, days[i])) out.push(days[i]);
+    const day = days[i];
+    if (cut && day > cut) continue;
+    if (weekIsWeekendDay(day)) continue;   // v3.48: 주말(토·일) 자체는 N/5일 수에 넣지 않음
+    if (dayQualifiesForWeek(st, day) || dayQualifiesForWeekRetro(st, day, retro)) out.push(day);
   }
   return out;
 }
