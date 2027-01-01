@@ -2546,9 +2546,10 @@ html.fs-hint-guard .cat-room-wrap { min-height: 96px; }
 .cp-yarn .cp-toy-img { width: clamp(54px, 15vw, 70px); filter: drop-shadow(0 4px 3px rgba(70, 40, 10, 0.3)); animation: cpBallBounce 0.36s ease-in-out infinite alternate; }
 @keyframes cpYarnMove { from { left: 26%; } to { left: 70%; } }
 @keyframes cpBallBounce { from { transform: translateY(0) rotate(-28deg); } to { transform: translateY(-30px) rotate(40deg); } }
-.cp-wand { right: 8%; top: 16%; left: auto; transform: none; transform-origin: 70% 6%; animation: cpWandSway 0.78s ease-in-out infinite alternate; }
-.cp-wand .cp-toy-img { width: clamp(68px, 20vw, 92px); filter: drop-shadow(0 4px 3px rgba(70, 40, 10, 0.25)); transform-origin: 70% 6%; }
-@keyframes cpWandSway { from { transform: rotate(-6deg); } to { transform: rotate(5deg); } }
+/* 2027-01-01 깃털 낚싯대 좌표 수정: 방 구석(캣타워)이 아니라 고양이 앞(러그)에서 흔든다. 앵커(--cp-x/--cp-y) = 손잡이 매듭 위치(고양이 기하에서 JS 가 계산) · 좌우 반전해 깃털이 고양이 볼 앞으로 늘어지고 손잡이는 오른쪽 아래로 */
+.cp-wand { left: var(--cp-x, 50%); bottom: var(--cp-y, 34%); width: 0; height: 0; transform: none; transform-origin: 0 0; animation: cpWandSway 0.78s ease-in-out infinite alternate; }
+.cp-wand .cp-toy-img { position: absolute; left: 0; top: 0; width: clamp(68px, 20vw, 92px); filter: drop-shadow(0 4px 3px rgba(70, 40, 10, 0.25)); transform-origin: 0 0; transform: translate(68%, -6%) scaleX(-1); }
+@keyframes cpWandSway { from { transform: rotate(-5deg); } to { transform: rotate(4deg); } }
 .cp-mouse { bottom: 12%; left: 50%; animation: cpMouseRun 1.5s ease-in-out infinite; }
 .cp-mouse .cp-toy-img { width: clamp(58px, 17vw, 82px); filter: drop-shadow(0 4px 3px rgba(70, 40, 10, 0.28)); animation: cpMouseScurry 0.2s ease-in-out infinite alternate; }
 /* v3.37: 방울공 — 격자 구멍으로 러그가 비치는 일러스트, 통통 굴러가기 · 캣닙 물고기 — 톡톡 튕기며 좌우 흔들 · 택배 상자 — 살짝 들썩이며 기웃 */
@@ -19217,7 +19218,8 @@ function catFamilyPicHtml(snapBaby, snapMom, opts) {
 const CAT_ROOM_BG_W = 756, CAT_ROOM_BG_H = 1200;   // v3.31: 러그 아래 빈 나무 바닥을 잘라낸 room_bg(756×1200) 기준
 /* v3.34: 실제 에셋 높이/폭 비율로 보정 (cat_adult_petite 330×440 → 440/330 · cat_adult_slim 438×540 → 540/438).
    이전 값이 옛 파일 크기(405 폭)라 입·젖병·츄르 y좌표가 어긋났다 */
-const CAT_ASSET_ASPECT = { cat_baby: 460 / 440, cat_kid: 480 / 540, cat_adult_petite: 440 / 330, cat_adult_slim: 540 / 438, cat_adult_normal: 540 / 405, cat_adult_chubby: 520 / 402, cat_adult_big: 560 / 395, cat_walk_back: 480 / 387, cat_cushion: 450 / 320, cat_window: 435 / 540, cat_look: 405 / 540, cat_scratch: 415 / 540 };
+/* 2027-01-01: cat_look 은 실물 405×540(높이/폭 540/405) — 405/540 으로 뒤집혀 있어서 고개를 돌릴 때(fp.hFrac) 소품 좌표가 위아래로 튀었다 */
+const CAT_ASSET_ASPECT = { cat_baby: 460 / 440, cat_kid: 480 / 540, cat_adult_petite: 440 / 330, cat_adult_slim: 540 / 438, cat_adult_normal: 540 / 405, cat_adult_chubby: 520 / 402, cat_adult_big: 560 / 395, cat_walk_back: 480 / 387, cat_cushion: 450 / 320, cat_window: 435 / 540, cat_look: 540 / 405, cat_scratch: 415 / 540 };
 function catAssetAspect(asset) { return CAT_ASSET_ASPECT[asset] || 1; }
 function catRoomStage(cw, ch) {
   const ratio = cw / Math.max(1, ch);
@@ -20215,7 +20217,16 @@ function catFxPropHtml(fx, fp, dim) {
   const mxR = (fp.mouthRx * 100).toFixed(2), myB = (fp.mouth.y * 100 - 0.5).toFixed(2);             // 젖병 — 입 옆(오른쪽)에 꽂혀 꼴깍꼴깍
   /* v3.37: 놀아주기 6종 일러스트 소품 (이모지 0) — 방울공 · 캣닙 물고기 · 택배 상자 추가 */
   if (k === "yarn") return `<div class="cat-prop-layer" aria-hidden="true"><div class="cp cp-yarn"><img class="cp-toy-img" src="${CAT_ASSET_DIR}toy_yarn.webp" alt="" draggable="false"></div></div>`;
-  if (k === "feather") return `<div class="cat-prop-layer" aria-hidden="true"><div class="cp cp-wand"><img class="cp-toy-img" src="${CAT_ASSET_DIR}toy_wand.webp" alt="" draggable="false"></div></div>`;
+  if (k === "feather") {
+    /* 2027-01-01: 깃털 낚싯대가 캣타워(오른쪽 위)에 떠 있던 좌표 버그 수정 — 고양이 앞(러그)에서 흔들리게.
+       고양이 머즐 오른쪽 앞에 깃털 중심이 오도록 손잡이 매듭 앵커를 계산한다(체형별 fp 비례). */
+    const wW = Math.max(68, Math.min(92, ((typeof window !== "undefined" && window.innerWidth) || dim.W) * 0.20));
+    const wWf = wW / dim.W, wHf = (wW * (340 / 323)) / dim.H;
+    const kx0 = fp.actorCx + (fp.widthPx / dim.W) * 0.21 + 0.085 * wWf;
+    const kx = Math.max(0.32 * wWf, Math.min(1 - 0.70 * wWf, kx0));   // 방 밖으로 잘리지 않게 안전 클램프
+    const ky = fp.feet + fp.hFrac * 0.46 + 0.738 * wHf;
+    return `<div class="cat-prop-layer" aria-hidden="true"><div class="cp cp-wand" style="--cp-x:${(kx * 100).toFixed(2)}%;--cp-y:${(ky * 100).toFixed(2)}%"><img class="cp-toy-img" src="${CAT_ASSET_DIR}toy_wand.webp" alt="" draggable="false"></div></div>`;
+  }
   if (k === "mouse") return `<div class="cat-prop-layer" aria-hidden="true"><div class="cp cp-mouse"><img class="cp-toy-img" src="${CAT_ASSET_DIR}toy_mouse.webp" alt="" draggable="false"></div></div>`;
   if (k === "bell") return `<div class="cat-prop-layer" aria-hidden="true"><div class="cp cp-bell"><img class="cp-toy-img" src="${CAT_ASSET_DIR}toy_bell.webp" alt="" draggable="false"></div></div>`;
   if (k === "fish") return `<div class="cat-prop-layer" aria-hidden="true"><div class="cp cp-fish"><img class="cp-toy-img" src="${CAT_ASSET_DIR}toy_fish.webp" alt="" draggable="false"></div></div>`;

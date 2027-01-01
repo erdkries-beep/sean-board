@@ -335,3 +335,9 @@
 - **일기·돌봄 기록은 하루 첫 1회만**: `!catCareHas("c")` 일 때만 `catCareAdd("c")` + `catPickUnseen(CAT_CARE_EVENTS.churu)` + `catDiaryAdd(... "✨오늘 산책 행운 버프!")`, 두 번째부터는 `catPick(...)` 반응만(일기 중복 없음). 산책 행운 버프(`catBuffActive`)는 `c` 문자가 그날 남아 있는 한 하루 종일 유지.
 - **그대로 유지**: 츄르 스틱 소품·하트 애니메이션(`catFxPlay({kind:"churu"}, 3200)`) · 소리(`catSound("churu")`) · 특별 애교 포즈(`cute: true`) · `catGoRugNow()` 러그 복귀 · 도크 버튼 보조 문구(`N개` / `없음`)·상단 칩 `츄르 N개` · `cat_today` 합집합 · `cat_inv` 동기화 병합 · `parent.html` 공유 13블록 바이트 동일.
 - **검증**: QuickJS 단위테스트(5개 → 5번 지급 0개, 6번째 거부, 일기 1건, 버프 유지, 무한 돌봄·산책·출석 회귀) · Playwright 390×844 연속 탭 · GitHub Pages 라이브 SHA-256 일치.
+
+## 2027-01-01 — 🪶 깃털 낚싯대 좌표 수정 (장난감 막대기가 캣타워가 아니라 고양이 앞)
+- **원인**: `.cp-wand` 가 `right: 8%; top: 16%; left: auto` 로 방 오른쪽 위(캣타워) 고정 좌표에 떠 있었다 — 놀아주기(`catActToy`)가 고양이를 러그 중앙으로 불러도 막대기만 캣타워 위에서 흔들렸다.
+- **수정**: `.cp-wand` 를 0크기 앵커(손잡이 매듭, `--cp-x/--cp-y` 백분율)로 바꾸고 `catFxPropHtml("feather")` 가 고양이 기하(`fp` — actorCx · widthPx · feet · hFrac)에서 고양이 오른쪽 볼·가슴 앞에 깃털이 늘어지도록 매듭 위치를 계산한다. 이미지는 좌우 반전(`translate(68%, -6%) scaleX(-1)`)해 손잡이는 오른쪽 아래로, `cpWandSway` 는 매듭을 축으로 회전(−5°~+4°). 체형·단계(아기·어린이·성인 5체형·쌍둥이) 비례이고 방 밖으로 잘리지 않게 클램프.
+- **부수 수정**: `CAT_ASSET_ASPECT.cat_look` 이 실물(405×540)과 반대로 `405/540` 이라 고개를 돌릴 때(`cat_look`) `fp.hFrac` 이 0.56배로 작아져 소품이 아래로 튀었다 → `540/405`. (놀이 2초 뒤 말풍선이 사라지며 재렌더될 때 막대기가 내려앉던 원인)
+- **유지**: `shelf_ball_play`(캣타워 2층 공놀이 · 방울공 `toy_bell.webp`) 그대로 · 다른 놀잇감 7종(털실공·생쥐·방울공·물고기·상자·레이저·숨바꼭질) 그대로 · `index.html` 만 변경 · `parent.html`·`Code.gs`·`data/*`·공유 블록 무변경.
