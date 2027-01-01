@@ -17688,14 +17688,21 @@ function catBuffActive() {
 function catActChuru() {
   if (!catNeedSyncToast()) return;
   const st = catState(); if (!st) return;
-  if (catCareHas("c")) { showToast("오늘은 이미 츄르를 줬어요 🐟 (하루 1개)", "warn"); return; }   // v3.30: 츄르도 하루 1번
+  /* v3.47: 츄르 일일 제한 해제 — 가진 츄르(> 0)가 있는 만큼 하루에 몇 번이든 줄 수 있다. 0개일 때만 거부 */
   if (st.inv.churu <= 0) { showToast("츄르가 없어요! 출석하면 하나씩 생겨요 🐟", "warn"); return; }
   catGoRugNow();   // v3.32: 러그 중앙으로 복귀 후 츄르
   st.inv.churu -= 1; catSetInv(st.inv);
-  catCareAdd("c");   // 🐟 츄르 효과 — 특별 애교 포즈 + 하트 반응 + 그날 산책 행운 버프(반짝이 +2P · 희귀 자연친구 UP)
-  const ev = catPickUnseen(CAT_CARE_EVENTS.churu, Math.random);
-  catDiaryAdd("care", ev.e, ev.t + " ✨오늘 산책 행운 버프!", 0, catPack(st.cur));
-  catReaction(ev.e, ev.t + " ✨ 오늘 산책에 행운 버프!", true);
+  /* v3.47: 하루 첫 1회만 일기·돌봄 기록(catCareAdd("c")) — 이후 츄르는 연출·소리·반응을 매번 재생 (v3.35 무한 돌봄과 같은 방식) */
+  let ev;
+  if (!catCareHas("c")) {
+    catCareAdd("c");   // 🐟 츄르 효과 — 특별 애교 포즈 + 하트 반응 + 그날 산책 행운 버프(반짝이 +2P · 희귀 자연친구 UP)
+    ev = catPickUnseen(CAT_CARE_EVENTS.churu, Math.random);
+    catDiaryAdd("care", ev.e, ev.t + " ✨오늘 산책 행운 버프!", 0, catPack(st.cur));
+    catReaction(ev.e, ev.t + " ✨ 오늘 산책에 행운 버프!", true);
+  } else {
+    ev = catPick(CAT_CARE_EVENTS.churu, Math.random);
+    catReaction(ev.e, ev.t, true);
+  }
   catSound("churu");
   catFxPlay({ kind: "churu" }, 3200);   // v3.31: 스틱형 츄르가 입 앞으로 쭉~ + 하트 팡팡 + 특별 애교 포즈
 }
