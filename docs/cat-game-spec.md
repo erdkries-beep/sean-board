@@ -341,3 +341,21 @@
 - **수정**: `.cp-wand` 를 0크기 앵커(손잡이 매듭, `--cp-x/--cp-y` 백분율)로 바꾸고 `catFxPropHtml("feather")` 가 고양이 기하(`fp` — actorCx · widthPx · feet · hFrac)에서 고양이 오른쪽 볼·가슴 앞에 깃털이 늘어지도록 매듭 위치를 계산한다. 이미지는 좌우 반전(`translate(68%, -6%) scaleX(-1)`)해 손잡이는 오른쪽 아래로, `cpWandSway` 는 매듭을 축으로 회전(−5°~+4°). 체형·단계(아기·어린이·성인 5체형·쌍둥이) 비례이고 방 밖으로 잘리지 않게 클램프.
 - **부수 수정**: `CAT_ASSET_ASPECT.cat_look` 이 실물(405×540)과 반대로 `405/540` 이라 고개를 돌릴 때(`cat_look`) `fp.hFrac` 이 0.56배로 작아져 소품이 아래로 튀었다 → `540/405`. (놀이 2초 뒤 말풍선이 사라지며 재렌더될 때 막대기가 내려앉던 원인)
 - **유지**: `shelf_ball_play`(캣타워 2층 공놀이 · 방울공 `toy_bell.webp`) 그대로 · 다른 놀잇감 7종(털실공·생쥐·방울공·물고기·상자·레이저·숨바꼭질) 그대로 · `index.html` 만 변경 · `parent.html`·`Code.gs`·`data/*`·공유 블록 무변경.
+
+## v3.49 (2027-01-01) — 어린이 고양이 앉은 모습(`cat_kid_sit`) — 가만히 있을 땐 앉고, 이동·우다다·점프·공놀이는 뛴다
+
+### 새 에셋 (`assets/cat/`)
+| 파일 | 내용 | 크기 |
+|---|---|---|
+| `cat_kid_sit.webp` + `_m` | 어린이 고양이 **앉은 모습**(정면 · 입 벌리고 웃는 얼굴 · 왼쪽에 세운 꼬리 · 540×480 투명 WebP · 흰 털 베이스 + 마스크 R=털/G=홍채) | 43KB / 8KB |
+
+- 입력: `downloads/cat_kid_sit_draft.png`(라이킷님 승인 2027-01-01 09:04, 흰 배경 544×483). 바깥과 이어진 순백 배경만 플러드필로 분리하고, 외곽선 안티앨리어스 경계는 잉크색 역혼합(unmix: alpha + 잉크 RGB)으로 프린지 0 · 내부 흰 부분(눈 하이라이트·치아 등)은 보존. 잘린 콘텐츠를 472px 높이로 `cat_kid.webp` 와 같은 540×480 캔버스·상하 4px 여백·비율(480/540)·스케일 0.76 에 맞췄다(콘텐츠 451×472, 좌우 여백 44/45px — 앉은 자세가 좁아서).
+- 마스크 `cat_kid_sit_m.webp`(RGB · lossless WebP): R = 털 영역(분홍 귀 안쪽·볼터치·코·혀, 눈·외곽선 제외 · 눈 속 하이라이트 컴포넌트 제외), G = 홍채의 황금 영역. 기존 마스크와 같은 R=털/G=홍채 규칙.
+
+### 표시 전환 (`catArtAsset` · `catActorAssetFor` · `catSyncKidActorAsset`)
+- `stageId === "child"` 기본 에셋 = `cat_kid_sit`(앉은 모습): 기본 대기 · 자리(rug·books·sunny·shelf) · 쓰다듬기(happy) · 깜빡임(blink) · 사료/츄르/놀아주기 소품 · 일기·가족 앨범·도감·책탑 미니 아바타까지 모두 앉은 모습.
+- **뛰는 모습(`cat_kid`)으로 전환**: `roam-walk`(걸어 이동) · `mo-zoomies` / `mo-zoom-hop`(우다다·폴짝 점프) · `mo-shelf-ball`(캣타워 공놀이). `catSyncKidActorAsset` 이 모션 시작·종료(`catMotionStart`·`catMotionFinish`·`catMotionStop`)와 `catRoamWalkTo` 에서 `img.src` 만 교체한다.
+- 그대로 유지: `cushion`·`window`·`tower` 자리 포즈 에셋(cave·box = `cat_cushion` 포함) · 발라당(`mo-belly-roll`)·기지개(`mo-stretch-yawn`)·쓰다듬기 녹아내리기(`mo-pet-melt`)는 앉은 모습 위에서 CSS 모션만 · 아기·어른 5체형 · `cat_look` · 산책(`cat_walk_back`).
+- 좌표 테이블 추가: `CAT_ART_SCALE.cat_kid_sit` = 0.76 · `CAT_ASSET_ASPECT.cat_kid_sit` = 480/540 · `CAT_FACE_GEO`(눈 0.523·0.738 / 머즐 0.648 / 머리 0.595) · `CAT_EYE_BOX` · `CAT_TUXEDO_GEO` · `CAT_TABBY_GEO` · `CAT_STARHEART_SPOTS`.
+- 미리 로드 목록(고양이방 열기·데모 시드)에 `cat_kid`·`cat_kid_sit` 추가 → 전환 시 첫 로딩 깜빡임 없음.
+- 공유 블록 13개 바이트 동일 유지 · `parent.html`·`Code.gs`·`data/*` 무변경.

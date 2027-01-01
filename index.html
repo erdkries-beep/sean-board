@@ -18042,7 +18042,7 @@ function catOpenGame() {
   if (!CAT_SPOT_DEF[state.catSpot]) state.catSpot = "rug";
   if (state.catForceSpot && !CAT_SPOT_DEF[state.catForceSpot]) state.catForceSpot = null;
   state.catLook = ""; state.catExpr = ""; state.catFlip = 1;
-  try { ["cat_look", "cat_cushion", "cat_window", "cat_scratch"].forEach(function (A) { catArtEnsure(A); }); } catch (e) {}
+  try { ["cat_kid", "cat_kid_sit", "cat_look", "cat_cushion", "cat_window", "cat_scratch"].forEach(function (A) { catArtEnsure(A); }); } catch (e) {}
   catAudioPreload();   // v3.33: meow.mp3 · purr.mp3 미리 불러 두기
   catWeatherFetchOnce();
   if (!catState()) {
@@ -18095,7 +18095,7 @@ function catCloseGame() {
    ===================================================================== */
 const CAT_ASSET_DIR = "assets/cat/";
 const CAT_BODY_ASSET = { pocket: "cat_adult_petite", slim: "cat_adult_slim", chubby: "cat_adult_normal", round: "cat_adult_chubby", big: "cat_adult_big" };
-const CAT_ART_SCALE = { cat_baby: 0.52, cat_kid: 0.76, cat_adult_petite: 1.0, cat_adult_slim: 0.95, cat_adult_normal: 1.0, cat_adult_chubby: 1.02, cat_adult_big: 1.1, cat_walk_back: 1.0, cat_cushion: 1.0, cat_window: 1.0, cat_look: 1.0, cat_scratch: 1.0 };
+const CAT_ART_SCALE = { cat_baby: 0.52, cat_kid: 0.76, cat_kid_sit: 0.76, cat_adult_petite: 1.0, cat_adult_slim: 0.95, cat_adult_normal: 1.0, cat_adult_chubby: 1.02, cat_adult_big: 1.1, cat_walk_back: 1.0, cat_cushion: 1.0, cat_window: 1.0, cat_look: 1.0, cat_scratch: 1.0 };
 const CAT_ART = { img: {}, mask: {}, maskCanvas: {}, loading: {}, ready: {}, cache: {}, cacheN: 0 };
 let catUidSeq = 0;
 function catNextUid(p) { catUidSeq++; return (p || "c") + catUidSeq; }
@@ -18103,11 +18103,20 @@ function catNextUid(p) { catUidSeq++; return (p || "c") + catUidSeq; }
 function catArtAsset(cat, stageId, back) {
   if (back) return "cat_walk_back";
   if (stageId === "baby") return "cat_baby";
-  if (stageId === "child") return "cat_kid";
+  if (stageId === "child") return "cat_kid_sit";   // v3.49: 어린이 고양이 기본(대기·휴식) = 앉은 모습 · 이동·우다다·점프·공놀이 중엔 cat_kid(뛰는 모습)
   const b = cat && CAT_BODIES[cat.body] ? CAT_BODIES[cat.body].id : "chubby";
   return CAT_BODY_ASSET[b] || "cat_adult_normal";
 }
 function catArtScale(asset) { return CAT_ART_SCALE[asset] || 1; }
+/* v3.49: 어린이 고양이 앉은 모습 ↔ 뛰는 모습 — 걸어 이동(roam-walk)·우다다(mo-zoomies·mo-zoom-hop)·공놀이(mo-shelf-ball) 중에는 뛰는 모습(cat_kid) */
+function catKidRunAssetFor(asset) { return asset === "cat_kid_sit" ? "cat_kid" : asset; }
+function catActorRunState(a) {
+  if (!a || !a.classList) return false;
+  return a.classList.contains("roam-walk") || a.classList.contains("mo-zoomies") || a.classList.contains("mo-zoom-hop") || a.classList.contains("mo-shelf-ball");
+}
+function catActorAssetFor(a, baseAsset) {
+  return catActorRunState(a) ? catKidRunAssetFor(baseAsset) : baseAsset;
+}
 
 function catHexToRgb(h) { h = String(h || "#000000").replace("#", ""); if (h.length === 3) h = h.charAt(0) + h.charAt(0) + h.charAt(1) + h.charAt(1) + h.charAt(2) + h.charAt(2); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
 function catRgbToHex(r, g, b) { const f = function (v) { v = Math.max(0, Math.min(255, Math.round(v))); return (v < 16 ? "0" : "") + v.toString(16); }; return "#" + f(r) + f(g) + f(b); }
@@ -18260,6 +18269,22 @@ const CAT_TABBY_GEO = {
     ],
     tail: { pts: [[0.155, 0.52], [0.15, 0.42], [0.145, 0.30], [0.105, 0.19], [0.03, 0.145]], hw: 0.048, rings: [0.14, 0.34, 0.54, 0.74, 0.90] }
   },
+  /* v3.49: 어린이 고양이 앉은 모습 (540×480 · 머리 0.595,0.31 · 몸통 미러축 mx 0.48 · 꼬리 왼쪽 세움) */
+  cat_kid_sit: {
+    head: [0.595, 0.310, 0.290, 0.245], brow: 0.245, mx: 0.48, chin: [0.648, 0.470, 0.072, 0.028],
+    cheeks: [[0.335, 0.398, 0.385, 0.412, 0.440, 0.438], [0.348, 0.470, 0.392, 0.466, 0.440, 0.450]],
+    chest: [0.585, 0.615, 0.100, 0.062],
+    socks: [[0.385, 0.955, 0.055, 0.026], [0.550, 0.965, 0.055, 0.026], [0.675, 0.945, 0.045, 0.026]],
+    body: [
+      [0.440, 0.590, 0.405, 0.625, 0.370, 0.655],
+      [0.360, 0.640, 0.350, 0.685, 0.330, 0.725],
+      [0.310, 0.700, 0.320, 0.750, 0.315, 0.795],
+      [0.278, 0.770, 0.300, 0.805, 0.310, 0.850],
+      [0.262, 0.845, 0.290, 0.870, 0.320, 0.885],
+      "M"
+    ],
+    tail: { pts: [[0.235, 0.895], [0.195, 0.840], [0.180, 0.770], [0.185, 0.700], [0.192, 0.630], [0.190, 0.565], [0.165, 0.505], [0.125, 0.487], [0.093, 0.515]], hw: 0.034, rings: [0.12, 0.30, 0.48, 0.66, 0.86] }
+  },
   cat_baby: {
     head: [0.57, 0.315, 0.395, 0.265], brow: 0.268, mx: 0.53, cheekMirror: false, chin: [0.57, 0.475, 0.085, 0.034],
     cheeks: [[0.155, 0.33, 0.20, 0.345, 0.245, 0.385], [0.185, 0.44, 0.225, 0.425, 0.265, 0.41],
@@ -18386,6 +18411,12 @@ const CAT_TUXEDO_GEO = {
     muzzle: [0.715, 0.405, 0.455, 0.565, 0.092],
     bib: [0.600, 0.560, 0.640, 0.760, 0.105],
     socks: [[0.855, 0.735, 0.060, 0.050], [0.650, 0.845, 0.060, 0.052]]
+  },
+  /* v3.49: 어린이 고양이 앉은 모습 — 코·입·턱 머즐, 가슴 빕, 앞발 3개 양말 */
+  cat_kid_sit: {
+    muzzle: [0.648, 0.400, 0.452, 0.558, 0.082],
+    bib: [0.585, 0.545, 0.630, 0.745, 0.100],
+    socks: [[0.385, 0.955, 0.055, 0.032], [0.550, 0.965, 0.055, 0.032], [0.675, 0.945, 0.045, 0.030]]
   },
   cat_walk_back: {
     muzzle: null, bib: null,
@@ -18638,6 +18669,17 @@ const CAT_STARHEART_SPOTS = {
     ["s", 0.105, 0.360, 0.030, 0.12],
     ["h", 0.095, 0.225, 0.028, -0.20]
   ],
+  /* v3.49: 어린이 고양이 앉은 모습 — 이마 별 · 왼 볼 하트 · 가슴 하트 · 왼 옆구리·앞다리 별 · 꼬리 별/하트 */
+  cat_kid_sit: [
+    ["s", 0.600, 0.185, 0.055, -0.12],
+    ["h", 0.395, 0.335, 0.034, -0.22],
+    ["h", 0.575, 0.640, 0.042, -0.16],
+    ["s", 0.360, 0.690, 0.056, 0.16],
+    ["s", 0.325, 0.810, 0.040, -0.24],
+    ["s", 0.655, 0.740, 0.034, 0.18],
+    ["s", 0.180, 0.660, 0.028, 0.12],
+    ["h", 0.145, 0.510, 0.026, -0.18]
+  ],
   cat_walk_back: [
     ["s", 0.330, 0.215, 0.058, -0.14],
     ["h", 0.470, 0.305, 0.034, 0.22],
@@ -18762,6 +18804,8 @@ const CAT_FACE_GEO = {
   cat_adult_big:    { eyes: [[0.276, 0.246, 0.038, 0.035], [0.581, 0.246, 0.034, 0.035]], muzzle: [0.428, 0.286, 0.330, 0.436, 0.095], head: [0.445, 0.250, 0.405, 0.215] },
   cat_adult_slim:   { eyes: [[0.199, 0.269, 0.021, 0.034], [0.498, 0.267, 0.021, 0.034]], muzzle: [0.350, 0.306, 0.346, 0.436, 0.084], head: [0.300, 0.215, 0.300, 0.175] },
   cat_kid:          { eyes: [[0.594, 0.347, 0.048, 0.041], [0.816, 0.335, 0.038, 0.038]], muzzle: [0.715, 0.405, 0.455, 0.565, 0.092], head: [0.680, 0.325, 0.325, 0.225] },
+  /* v3.49: 어린이 고양이 앉은 모습 — 눈 실측 (왼 0.528,0.358 · 오 0.738,0.343) · 머즐 · 머리 */
+  cat_kid_sit:      { eyes: [[0.523, 0.348, 0.047, 0.040], [0.738, 0.333, 0.037, 0.037]], muzzle: [0.648, 0.400, 0.452, 0.558, 0.082], head: [0.595, 0.310, 0.290, 0.245] },
   cat_baby:         { eyes: [[0.460, 0.345, 0.058, 0.062], [0.745, 0.315, 0.055, 0.060]], muzzle: [0.660, 0.405, 0.455, 0.550, 0.075], head: [0.570, 0.315, 0.395, 0.265] },
   cat_walk_back:    { eyes: [], muzzle: null, head: [0.370, 0.245, 0.360, 0.235] },
   /* ===== v3.32 새 포즈 에셋 (마스크 홍채 G 없음 — 눈 위치는 무늬 배치·표정 오버레이 기준) ===== */
@@ -19048,6 +19092,7 @@ function catDrawPattern(ctx, W, H, patId, f, maskCanvas, asset) {
 const CAT_EYE_BOX = {
   cat_baby: [[0.482, 0.392, 0.084, 0.077], [0.768, 0.347, 0.070, 0.070]],
   cat_kid: [[0.600, 0.358, 0.065, 0.067], [0.816, 0.351, 0.047, 0.063]],
+  cat_kid_sit: [[0.528, 0.359, 0.064, 0.065], [0.738, 0.344, 0.046, 0.062]],
   cat_adult_normal: [[0.286, 0.277, 0.071, 0.049], [0.568, 0.277, 0.071, 0.049]],
   cat_adult_petite: "cat_adult_normal",
   cat_adult_slim: [[0.227, 0.268, 0.069, 0.044], [0.471, 0.268, 0.069, 0.044]],
@@ -19219,7 +19264,7 @@ const CAT_ROOM_BG_W = 756, CAT_ROOM_BG_H = 1200;   // v3.31: 러그 아래 빈 �
 /* v3.34: 실제 에셋 높이/폭 비율로 보정 (cat_adult_petite 330×440 → 440/330 · cat_adult_slim 438×540 → 540/438).
    이전 값이 옛 파일 크기(405 폭)라 입·젖병·츄르 y좌표가 어긋났다 */
 /* 2027-01-01: cat_look 은 실물 405×540(높이/폭 540/405) — 405/540 으로 뒤집혀 있어서 고개를 돌릴 때(fp.hFrac) 소품 좌표가 위아래로 튀었다 */
-const CAT_ASSET_ASPECT = { cat_baby: 460 / 440, cat_kid: 480 / 540, cat_adult_petite: 440 / 330, cat_adult_slim: 540 / 438, cat_adult_normal: 540 / 405, cat_adult_chubby: 520 / 402, cat_adult_big: 560 / 395, cat_walk_back: 480 / 387, cat_cushion: 450 / 320, cat_window: 435 / 540, cat_look: 540 / 405, cat_scratch: 415 / 540 };
+const CAT_ASSET_ASPECT = { cat_baby: 460 / 440, cat_kid: 480 / 540, cat_kid_sit: 480 / 540, cat_adult_petite: 440 / 330, cat_adult_slim: 540 / 438, cat_adult_normal: 540 / 405, cat_adult_chubby: 520 / 402, cat_adult_big: 560 / 395, cat_walk_back: 480 / 387, cat_cushion: 450 / 320, cat_window: 435 / 540, cat_look: 540 / 405, cat_scratch: 415 / 540 };
 function catAssetAspect(asset) { return CAT_ASSET_ASPECT[asset] || 1; }
 function catRoomStage(cw, ch) {
   const ratio = cw / Math.max(1, ch);
@@ -19374,7 +19419,8 @@ function catRefreshActorSkin() {
     const img = a.querySelector(".cat-actor-img"); if (!img) continue;
     const isTwin2 = (key === "twin");
     const cat = (isTwin2 && st.twin) ? st.twin : st.cur;
-    const asset = isTwin2 ? catArtAsset(cat, st.stage.id) : catActorAssetNow(st);
+    const baseAsset = isTwin2 ? catArtAsset(cat, st.stage.id) : catActorAssetNow(st);
+    const asset = catActorAssetFor(a, baseAsset);   // v3.49: 어린이 고양이 이동·우다다·점프·공놀이 중엔 뛰는 모습
     const expr = isTwin2 ? (state.catTwinExpr || ((state.catFx && state.catFx.kind === "pet") ? "happy" : "")) : catActorExprNow(asset);
     const url = catSkinUrl(cat, st.stage.id, { asset: asset, expr: expr });
     if (url && img.getAttribute("src") !== url) img.src = url;
@@ -19385,6 +19431,21 @@ function catRefreshActorSkin() {
     else if (state.catLook && !la) { a.style.setProperty("--tilt", state.catLook === "l" ? "-6deg" : "6deg"); }
     else { a.style.setProperty("--tilt", "0deg"); a.style.setProperty("--flip", String(state.catFlip || 1)); }
   }
+}
+/* v3.49: 배우 하나의 그림만 앉은 모습 ↔ 뛰는 모습으로 교체 (모션 클래스는 건드리지 않는다) */
+function catSyncKidActorAsset(a) {
+  if (!a || !a.getAttribute || !document.contains || !document.contains(a)) return;
+  const st = catState(); if (!st || !st.stage || st.stage.id !== "child") return;
+  const key = a.getAttribute("data-catkey") || "";
+  if (key !== "cur" && key !== "twin") return;
+  const img = a.querySelector(".cat-actor-img"); if (!img) return;
+  const isTwin2 = (key === "twin");
+  const cat = (isTwin2 && st.twin) ? st.twin : st.cur;
+  const base = isTwin2 ? catArtAsset(cat, st.stage.id) : catActorAssetNow(st);
+  const asset = catActorAssetFor(a, base);
+  const expr = isTwin2 ? (state.catTwinExpr || "") : catActorExprNow(asset);
+  const url = catSkinUrl(cat, st.stage.id, { asset: asset, expr: expr });
+  if (url && img.getAttribute("src") !== url) img.src = url;
 }
 function catTwinRefreshSkin() {
   const st = catState(); if (!st || !st.twin) return;
@@ -19564,6 +19625,7 @@ function catMotionStop() {
       if (m.restoreFlip !== undefined) m.actor.style.setProperty("--flip", m.restoreFlip);
       if (m.restoreTilt !== undefined) m.actor.style.setProperty("--tilt", m.restoreTilt);
     }
+    catSyncKidActorAsset(m.actor);   // v3.49: 모션이 끝나면 앉은 모습으로
   }
 }
 function catMotionFinish() {
@@ -19577,6 +19639,7 @@ function catMotionFinish() {
     if (m.restoreFlip !== undefined) m.actor.style.setProperty("--flip", m.restoreFlip);
     if (m.restoreTilt !== undefined) m.actor.style.setProperty("--tilt", m.restoreTilt);
   }
+  catSyncKidActorAsset(m.actor);   // v3.49: 모션 종료 → 앉은 모습 복귀 (어린이 고양이)
   if (!state.catOpen || state.catWalk || state.catFx) return;
   const spot = catCurrentSpot();
   if (m.twin) { if (!catTwinIdleTimer) catTwinIdleSchedule(); }
@@ -19751,6 +19814,7 @@ function catMotionStart(kind, opt) {
   } else if (kind === "zoomies") {
     catZoomiesStart(m);
   }
+  catSyncKidActorAsset(actor);   // v3.49: 우다다·점프·공놀이(뛰는 모습) ↔ 발라당·기지개·동굴(그대로)
   return true;
 }
 function catZoomiesStart(m) {
@@ -19912,7 +19976,7 @@ function catRoamWalkTo(target) {
   a.style.setProperty("--tilt", "0deg");
   a.style.setProperty("--flip", dir < 0 ? "-1" : "1");
   const baseAsset = catArtAsset(st.cur, st.stage.id);
-  const walkUrl = catSkinUrl(st.cur, st.stage.id, { asset: baseAsset });
+  const walkUrl = catSkinUrl(st.cur, st.stage.id, { asset: catKidRunAssetFor(baseAsset) });   // v3.49: 어린이 고양이는 걸어갈 때 뛰는 모습(cat_kid)
   if (walkUrl) img.src = walkUrl;
   a.style.setProperty("--walk-ms", ms + "ms");
   a.classList.add("roam-walk");
@@ -21401,7 +21465,7 @@ function catSeedDemo(scene) {
   state.catDiaryOpen = false; state.catDiaryTab = "timeline"; state.catDexPopup = null; state.catTreeOpen = false;
   state.catNameOpen = false; state.catNameDraft = null;
   state.catSpot = "rug"; state.catForceSpot = null; state.catLook = ""; state.catExpr = ""; state.catFlip = 1;
-  try { ["cat_look", "cat_cushion", "cat_window", "cat_scratch"].forEach(function (A) { catArtEnsure(A); }); } catch (e) {}
+  try { ["cat_kid", "cat_kid_sit", "cat_look", "cat_cushion", "cat_window", "cat_scratch"].forEach(function (A) { catArtEnsure(A); }); } catch (e) {}
   const mk = catMake;
   const addDex = function (list) { list.forEach(function (c) { catDexRecord(c); }); };
 
