@@ -3745,17 +3745,20 @@ function couponGate(stateMap, couponId, day) {
   const allSkipped = (typeof isAllSkipped === "function") && isAllSkipped(s, day);
   const allActiveDone = activeTotal > 0 && actualDone >= activeTotal;
   const allClear = !!allSkipped || allActiveDone;
+  // v3.50: 오늘 과제가 0/0(activeTotal === 0 · 주말·과제 없는 날)이면 과제 %/연속 요청 잠금 없이 바로 열림
+  //        (일일 한도 limitReached 는 그대로 · allActiveDone/allClear 는 '올클리어' 의미 유지 → 0/0 에서는 false)
+  const noTasks = activeTotal === 0;
   const pct = rule.pct;
   const need = pct > 0 ? Math.ceil(activeTotal * pct / 100) : 0;
-  const pctLocked = pct > 0 && !(allSkipped || (activeTotal > 0 && actualDone >= need));
+  const pctLocked = pct > 0 && !noTasks && !(allSkipped || (activeTotal > 0 && actualDone >= need));
   const gateKey = id === "yt30" ? ("ytgate_" + day) : ("ccgate_" + day + "_" + id);
   const gateDone = _intVal(s[gateKey]);
   let consecLocked = false;
-  if (rule.allowConsec === 0 && used > 0 && !allClear) consecLocked = !(actualDone > gateDone);
+  if (rule.allowConsec === 0 && used > 0 && !allClear && !noTasks) consecLocked = !(actualDone > gateDone);
   const limitReached = lim > 0 && used >= lim;
   const unlocked = !pctLocked && !consecLocked;
   const reason = pctLocked ? "pct" : (consecLocked ? "consec" : "");
-  return { unlocked: unlocked, reason: reason, limit: lim, limitReached: limitReached, used: used, activeTotal: activeTotal, actualDone: actualDone, pct: pct, need: need, allowConsec: rule.allowConsec, allSkipped: !!allSkipped, allActiveDone: allActiveDone, allClear: allClear, gateDone: gateDone, gateKey: gateKey, needMore: consecLocked ? 1 : 0 };
+  return { unlocked: unlocked, reason: reason, limit: lim, limitReached: limitReached, used: used, activeTotal: activeTotal, actualDone: actualDone, pct: pct, need: need, allowConsec: rule.allowConsec, allSkipped: !!allSkipped, allActiveDone: allActiveDone, allClear: allClear, noTasks: noTasks, pctLocked: pctLocked, consecLocked: consecLocked, gateDone: gateDone, gateKey: gateKey, needMore: consecLocked ? 1 : 0 };
 }
 function couponGateText(g) {
   if (!g) return "";
